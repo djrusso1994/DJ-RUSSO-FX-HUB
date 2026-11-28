@@ -1,3 +1,0 @@
-# FX HUB v0.8.46 — release candidate
-
-All seven AUTO MASTER X files are in the correct paths and the individual download is pinned. Nine bundled packages cover eleven of fourteen tools. Existing payload Git blobs are unchanged. Windows CI validates the bundled and remote SHA-256 hashes, builds the installer, and smoke-tests WPF. A branch-only showcase job creates the ten-frame GIF and updates its README reference. Neither job publishes a release on this branch. Before merging to main, verify Windows CI, test the installer with the owner, remove the temporary showcase job and branch-specific push trigger, and update stable release labels and release notes. The public v0.8.45 remains unchanged.

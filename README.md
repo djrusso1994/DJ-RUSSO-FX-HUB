@@ -7,17 +7,15 @@
 
 **Manage DJ RUSSO audio tools in one place.**
 
-[**Download latest stable version**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.45) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+[**Download latest stable version**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.46) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Candidate v0.8.46](docs/badges/v0.8.46/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Release v0.8.46](docs/badges/v0.8.46/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**Release candidate: v0.8.46 · 11/14 audio tools bundled (78.6%)**
-
-Published stable release: v0.8.45.
+**Latest stable release: v0.8.46 · 11/14 audio tools available (78.6%)**
 
 ![Suite development: 11 of 14 tools — 78.6%](docs/badges/v0.8.46/suite-progress.svg)
 
-**10 VST effects + 1 standalone application · 3 tools remaining in the candidate**
+**10 VST effects + 1 standalone application · 3 tools remaining**
 
 </div>
 
@@ -29,31 +27,29 @@ Published stable release: v0.8.45.
 
 ---
 
-> **v0.8.46 release candidate:** AUTO MASTER X v1.4.0 integration is complete on this branch; Windows CI verification and HUB acceptance testing are pending. The published stable release remains v0.8.45.
-
 ## Overview
 
-DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updating DJ RUSSO audio tools from a single interface. The v0.8.46 candidate brings ten VST effects and the standalone METER X audio analyzer together in the Neon Ghost environment.
+DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updating DJ RUSSO audio tools from a single interface. It brings ten VST effects and the standalone METER X audio analyzer together in the Neon Ghost environment.
 
 ## Download and install
 
-[**Download FX HUB v0.8.45 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.45/DJ_RUSSO_FX_HUB_Setup_v0.8.45.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+[**Download FX HUB v0.8.46 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.46/DJ_RUSSO_FX_HUB_Setup_v0.8.46.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
 1. Download and run the official Setup EXE. Choose English, Italian, Spanish, French or German.
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.46 — release candidate
+## What's new in v0.8.46 — current stable release
 
 - **AUTO MASTER X v1.4.0:** Intelligent Mastering Engine 2.0, seven-band adaptive EQ, three analysis modes, reference matching, 48 presets and level-matched A/B.
 - **Eleven of fourteen tools:** dedicated install/removal, bulk operations, detection, diagnostics and individual download for AUTO MASTER X.
 - Updated localized guide, original logo, real screenshots and versioned vector badges.
-- Existing audio binaries and plugin identities are preserved. AUTO MASTER X was tested and approved by the developer in FL Studio; Windows HUB verification is pending.
+- Existing audio binaries and plugin identities are preserved. AUTO MASTER X was tested and approved by the developer in FL Studio; Windows CI passed and the developer confirmed the HUB test version works.
 
 ## Individual downloads — no FX HUB required
 
-Prefer to download just one tool? The existing Windows x64 binaries are unchanged from FX HUB v0.8.45. The additional AUTO MASTER X binary is the developer-approved v1.4.0, included in the v0.8.46 candidate.
+Prefer to download just one tool? These official Windows x64 binaries are the same payloads included in FX HUB v0.8.46. All previously included binaries are unchanged from v0.8.45.
 
 | Tool | Version | Format | Download |
 |---|---|---|---|
@@ -107,7 +103,7 @@ METER X is a portable standalone application; Sidechain X, Reverse FX and Stutte
 
 Real FL Studio interface captures supplied by the developer. Click either screenshot to enlarge.
 
-### AUTO MASTER X v1.4.0 — Intelligent Mastering Engine 2.0 (release candidate)
+### AUTO MASTER X v1.4.0 — Intelligent Mastering Engine 2.0
 
 <p align="center"><img src="screenshots/auto-master-x-showcase.gif" width="960" alt="AUTO MASTER X — four real interface screenshots" /></p>
 
@@ -117,11 +113,11 @@ Real FL Studio interface captures supplied by the developer. Click either screen
 | **Live Glass settings** | **Reference Mastering** |
 | [![Settings](screenshots/auto-master-x-settings.png)](screenshots/auto-master-x-settings.png) | [![Reference](screenshots/auto-master-x-reference.png)](screenshots/auto-master-x-reference.png) |
 
-Automatic mastering with three analysis modes, seven-band adaptive EQ, reference audio matching, level-matched A/B, 48 presets and six plugin interface languages. Real developer-supplied screenshots. The individual download is pinned to the uploaded payload commit; the Windows workflow checks its size and SHA-256.
+Automatic mastering with three analysis modes, seven-band adaptive EQ, reference audio matching, level-matched A/B, 48 presets and six plugin interface languages. Real developer-supplied screenshots. The individual download is pinned to the uploaded payload commit; the Windows workflow verified its size and SHA-256.
 
 ## Included tools
 
-**Eleven audio tools** are bundled in the v0.8.46 candidate:
+**Eleven available audio tools** are managed through one Windows application:
 
 - **DJ RUSSO METER X v1.2.6** — Windows audio monitoring application.
 - **DJ RUSSO FX SHELL v3.0.3** — one shared VST3 module containing **Sidechain X**, **Reverse FX**, and **Stutter FX**.
