@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -61,7 +62,7 @@ public sealed class NeonProgressBar : ProgressBar
         double sweep=(t%1.35)/1.35*(length+shineWidth)-shineWidth;
         dc.DrawRectangle(glow,null,new Rect(start+sweep,1,shineWidth,h-2));
         double head=Math.Min(5,length);
-        dc.DrawRoundedRectangle(new SolidColorBrush(Colors.White){Opacity=completed?.45:.9},null,new Rect(start+length-head,2,head,Math.Max(1,h-4)),2,2);
+        dc.DrawRoundedRectangle(new SolidColorBrush(Colors.White){Opacity=completed ? .45 : .9},null,new Rect(start+length-head,2,head,Math.Max(1,h-4)),2,2);
         dc.Pop();dc.Pop();
     }
 }
@@ -78,10 +79,11 @@ public partial class MainWindow
         try{
             PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
             PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
+            InlineProgressStatus.Text=T2("Processing…","Operazione in corso…","Procesando…","Traitement en cours…","Bearbeitung läuft…");
             if(root!=null)root.IsEnabled=false;
-            await Dispatcher.Yield(DispatcherPriority.Render);
+            await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Render);
             int code=await Task.Run(work);
-            if(code==0)await CompleteNeonProgress(PluginDownloadProgress);
+            if(code==0){InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);}
             return (code,null);
         }catch(Exception ex){return (8,ex);}
         finally{
@@ -100,8 +102,12 @@ public partial class MainWindow
         bar.BeginAnimation(UIElement.OpacityProperty,null);
     }
     private string CollectionFooter(){
+        // The existing VST manifest excludes the standalone METER X executable.
+        var ids=manifest.packages.SelectMany(v=>v.effectIds).ToHashSet(StringComparer.OrdinalIgnoreCase);
         int packages=manifest.packages.Count;
-        int tools=manifest.packages.SelectMany(v=>v.effectIds).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        if(!manifest.packages.Any(v=>v.id=="meter-x") && File.Exists(BundledMeterPath))packages++;
+        if(File.Exists(BundledMeterPath))ids.Add("meter-x");
+        int tools=ids.Count;
         return "DJ RUSSO FX COLLECTION  •  "+tools+" "+T2("tools","strumenti","herramientas","outils","Tools")+"  •  "+packages+" "+T2("packages","pacchetti","paquetes","paquets","Pakete")+"  •  Windows x64";
     }
     private void InitializeTest3(){

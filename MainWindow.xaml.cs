@@ -1194,6 +1194,7 @@ public partial class MainWindow : Window
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
   PluginDownloadProgress.Visibility=Visibility.Visible;
   PluginDownloadProgress.IsIndeterminate=true;
+  InlineProgressStatus.Text=T2("Preparing download…","Preparazione download…","Preparando descarga…","Préparation du téléchargement…","Download wird vorbereitet…");
   using var timeout=new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(3));
   try{
    var package=await PluginDownload.ResolveAsync(id,timeout.Token);
@@ -1209,9 +1210,9 @@ public partial class MainWindow : Window
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
-   var progress=new Progress<int>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p;}});
+   var progress=new Progress<int>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p;InlineProgressStatus.Text=p+"%";}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
-   await CompleteNeonProgress(PluginDownloadProgress);
+   InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
   }catch(Exception ex){
@@ -1226,6 +1227,7 @@ public partial class MainWindow : Window
  private async void CheckPluginUpdates_Click(object sender,RoutedEventArgs e){
    if(OperationBusy)return;
    pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
+   InlineProgressStatus.Text=T2("Checking catalog…","Controllo catalogo…","Consultando catálogo…","Vérification du catalogue…","Katalog wird geprüft…");
    PluginUpdatesButton.IsEnabled=false;
    try{
      var id=selectedProductId;
