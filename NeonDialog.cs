@@ -475,8 +475,8 @@ internal static class NeonDialog
                         var info=new StackPanel{Orientation=Orientation.Horizontal};
                         info.Children.Add(CreateProductIcon(block==blocks[^1]?"@security":"@diagnostic",bg,secondary));
                         var textStack=new StackPanel();
-                        var title=block==blocks[^1]?new[]{"Read-only diagnostics","Diagnostica non invasiva","Diagnóstico de solo lectura","Diagnostic non invasif","Schreibgeschützte Diagnose"}[language]:new[]{"Independent VST3 detection","Rilevamento VST3 indipendenti","Detección de VST3 independientes","Détection des VST3 indépendants","Eigenständige VST3-Erkennung"}[language];
-                        var head=Label(title,secondary,14);head.FontWeight=FontWeights.SemiBold;textStack.Children.Add(head);
+                        var diagnosticTitle=block==blocks[^1]?new[]{"Read-only diagnostics","Diagnostica non invasiva","Diagnóstico de solo lectura","Diagnostic non invasif","Schreibgeschützte Diagnose"}[language]:new[]{"Independent VST3 detection","Rilevamento VST3 indipendenti","Detección de VST3 independientes","Détection des VST3 indépendants","Eigenständige VST3-Erkennung"}[language];
+                        var head=Label(diagnosticTitle,secondary,14);head.FontWeight=FontWeights.SemiBold;textStack.Children.Add(head);
                         textStack.Children.Add(label);
                         var dock=new DockPanel();var glyph=info.Children[0];info.Children.Clear();DockPanel.SetDock(glyph,Dock.Left);dock.Children.Add(glyph);dock.Children.Add(textStack);section.Children.Add(dock);continue;
                     }
