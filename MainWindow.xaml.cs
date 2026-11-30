@@ -2456,6 +2456,7 @@ public partial class MainWindow : Window
  {
   auxiliaryPanel=panel;
   SettingsPanel.Visibility=panel==AuxiliaryPanel.Settings?Visibility.Visible:Visibility.Collapsed;
+  if(SettingsPanel.IsVisible)SettingsPanel.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(160)));
   ScanResultsPanel.Visibility=panel==AuxiliaryPanel.Scan?Visibility.Visible:Visibility.Collapsed;
   SettingsButton.Tag=panel==AuxiliaryPanel.Settings?"Selected":null;
   ScanButton.Tag=panel==AuxiliaryPanel.Scan?"Selected":null;

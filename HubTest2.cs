@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_TEST4
+#if HUB_TEST5
+        " TEST 5";
+#elif HUB_TEST4
         " TEST 4";
 #elif HUB_TEST3
         " TEST 3";
@@ -126,7 +128,7 @@ public partial class MainWindow
         e.Cancel=true;if(choice==1)Dispatcher.BeginInvoke(new Action(HideInTray));
     }
     private Window Test2Window(string title,double width)=>new Window{Title=title,Owner=this,Width=width,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,AllowsTransparency=true,Background=Brushes.Transparent};
-    private Border Test2Frame(UIElement child)=>new Border{Child=child,Background=(Brush)FindResource("PanelBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(12)};
+    private Border Test2Frame(UIElement child)=>new Border{Child=child,Background=OpaquePanelBrush(),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(12)};
     private TextBlock Test2Text(string text,double size,bool heading=false)=>new TextBlock{Text=text,FontSize=size,TextWrapping=TextWrapping.Wrap,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush")};
     private Button Test2Button(string label)=>new Button{Content=label,Style=(Style)FindResource("WindowControlButton"),MinHeight=36,Padding=new Thickness(11,5,11,5),Margin=new Thickness(0,5,8,0),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
     // Ten physical packages, twelve tools. No simulated progress.
@@ -179,6 +181,7 @@ internal static class ClickParticles
 {
     private static bool registered;
     private static readonly ConditionalWeakTable<FrameworkElement,HoverStamp> stamps=new();
+    internal static double Intensity=100;
     private sealed class HoverStamp{public long Last; }
     public static void Register(){
         if(registered)return;registered=true;
@@ -193,7 +196,7 @@ internal static class ClickParticles
         Hover(el);
     }
     internal static void Hover(FrameworkElement el){
-        if(!el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
+        if(Intensity<=0 || Window.GetWindow(el)?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
         if(now-stamp.Last<350)return;stamp.Last=now;
         var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
@@ -211,7 +214,7 @@ internal static class ClickParticles
         private readonly DispatcherTimer timer=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(33)};
         public PerimeterSpark(FrameworkElement el,AdornerLayer layer,Color a,Color b):base(el){
             this.layer=layer;IsHitTestVisible=false;
-            double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Clamp((int)((w+h)/6),16,76);
+            double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Max(1,(int)(Math.Clamp((int)((w+h)/6),16,76)*Intensity/100));
             dots=new (Point,Vector,double,Color,double)[n];
             for(int i=0;i<n;i++){
                 double u=Random.Shared.NextDouble(),v=Random.Shared.NextDouble(),speed=10+v*27;
@@ -220,7 +223,7 @@ internal static class ClickParticles
                 if(i%3==0){point=new Point(u*w,v*h);direction=new Vector((u-.5)*25,(v-.5)*25);}
                 dots[i]=(point,direction,.8+v*1.6,i%4==0?Colors.White:i%3==0?b:a,.65+u*.58);
             }
-            timer.Tick+=(_,_)=>{if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
+            timer.Tick+=(_,_)=>{if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible||Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
         }
         public void Start(){clock.Start();timer.Start();InvalidateVisual();}
         protected override void OnRender(DrawingContext dc){

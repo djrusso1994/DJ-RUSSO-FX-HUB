@@ -26,6 +26,7 @@ internal static class NeonDialog
 
         var bg = Resource("BgBrush", new SolidColorBrush(Color.FromRgb(9, 12, 25)));
         var surface = Resource("PanelBrush", new SolidColorBrush(Color.FromRgb(21, 26, 48)));
+        if(surface is SolidColorBrush sb){var c=sb.Color;c.A=255;surface=new SolidColorBrush(c);}
         var panel = Resource("SidebarBrush", new SolidColorBrush(Color.FromRgb(16, 17, 39)));
         var fg = Resource("FgBrush", Brushes.White);
         var accent = Resource("AccentBrush", new SolidColorBrush(Color.FromRgb(163, 106, 255)));
@@ -360,6 +361,7 @@ internal static class NeonDialog
         Brush R(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
         var bg=R("BgBrush", Brushes.Black);
         var panel=R("PanelBrush", bg);
+        if(panel is SolidColorBrush sb){var c=sb.Color;c.A=255;panel=new SolidColorBrush(c);}
         var fg=R("FgBrush", Brushes.White);
         var accent=R("AccentBrush", Brushes.MediumPurple);
         var secondary=R("SecondaryBrush", fg);
