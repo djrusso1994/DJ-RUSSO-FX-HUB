@@ -49,6 +49,14 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Build high-resolution Windows icon from approved artwork
+        shell: pwsh
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { throw "Pillow installation failed." }
+          python tools/build-hub-icon.py
+          if ($LASTEXITCODE -ne 0) { throw "Icon generation failed." }
+
       - name: Find and publish FX HUB
         shell: pwsh
         run: |
@@ -145,7 +153,7 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_FX_HUB_Setup_v0.8.47
+          name: DJ_RUSSO_FX_HUB_Setup_v0.8.47_TEST2
           path: installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.47.exe
           if-no-files-found: error
 

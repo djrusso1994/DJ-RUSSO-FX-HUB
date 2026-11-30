@@ -417,7 +417,7 @@
   </Border>
   <Grid Margin="26,0,16,0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-    <Border Width="116" Height="76" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
+    <Border Width="142" Height="80" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
      <Image x:Name="HeaderLogo" Source="Assets/hub.png" Stretch="Uniform"
             RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
     </Border>

@@ -1,3 +1,9 @@
+v0.8.47 TEST 2 - HUB usability corrections
+- Distinct TRANSIENT X vector glyph; click-only WPF particle feedback; improved header logo and generated multiresolution Windows icon.
+- Notification area restore/exit, configurable minimize/close and remembered preference.
+- Bulk progress counts ten physical packages (twelve tools), preserves final outcome report; reordered internal guide with TRANSIENT X and tray instructions in five languages.
+- Candidate only; existing audio binaries unchanged; owner validation pending.
+
 v0.8.47 - TRANSIENT X integration (test candidate, 30 November 2026)
 - TRANSIENT X v1.2.2: dedicated VST3 install/remove, bulk actions, detection, diagnostics, individual download and five-language HUB UI.
 - 12/14 tools (85.7%); previous binaries unchanged. Three real screenshots, eleven-frame suite showcase and versioned badges.

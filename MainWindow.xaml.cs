@@ -133,7 +133,7 @@ public partial class MainWindow : Window
  private string ManagedPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","managed.json");
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion;Title="DJ RUSSO FX HUB — v"+assemblyVersion;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion;Title="DJ RUSSO FX HUB — v"+assemblyVersion;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -219,7 +219,7 @@ public partial class MainWindow : Window
    WindowState=WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;
    MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";
  }
- private void MinimizeWindow_Click(object sender,RoutedEventArgs e)=>WindowState=WindowState.Minimized;
+ private void MinimizeWindow_Click(object sender,RoutedEventArgs e){if(minimizeToTray)HideInTray();else WindowState=WindowState.Minimized;}
  private void MaximizeWindow_Click(object sender,RoutedEventArgs e)=>ToggleWindowMaximized();
  private void CloseWindow_Click(object sender,RoutedEventArgs e)=>Close();
  private void Social_Click(object sender,RoutedEventArgs e){if(sender is Button b && b.Tag is string url){try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(ex.Message,"DJ RUSSO FX HUB");}}}
@@ -267,7 +267,7 @@ public partial class MainWindow : Window
              }
          if(right>=left && bottom>=top){
            int cw=right-left+1,ch=bottom-top+1;
-           int pad=Math.Max(6,(int)(Math.Max(cw,ch)*0.045));
+           int pad=Math.Max(id=="header-hub"?2:6,(int)(Math.Max(cw,ch)*(id=="header-hub"?0.015:0.045)));
            int x0=Math.Max(0,left-pad),y0=Math.Max(0,top-pad);
            int x1=Math.Min(w,right+pad+1),y1=Math.Min(h,bottom+pad+1);
            // Ignore near-full-frame PNGs; do not accidentally cut full-bleed artwork.
@@ -289,7 +289,7 @@ public partial class MainWindow : Window
  private void Refresh()
  {
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
-     ThemeHint.Text=T("theme");SettingsHint.Text=T("settingshint");StartupMusicCheck.Content=new[]{"Startup music · Wave Pt. II","Musica di avvio · Wave Pt. II","Música de inicio · Wave Pt. II","Musique de démarrage · Wave Pt. II","Startmusik · Wave Pt. II"}[Index];
+     RefreshTrayPreferences();ThemeHint.Text=T("theme");SettingsHint.Text=T("settingshint");StartupMusicCheck.Content=new[]{"Startup music · Wave Pt. II","Musica di avvio · Wave Pt. II","Música de inicio · Wave Pt. II","Musique de démarrage · Wave Pt. II","Startmusik · Wave Pt. II"}[Index];
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");
      ProductSearch.ToolTip=T("searchTip");ProductFilter.ToolTip=T("filterTip");
      Language=System.Windows.Markup.XmlLanguage.GetLanguage(lang switch {"it"=>"it-IT","es"=>"es-ES","fr"=>"fr-FR","de"=>"de-DE",_=>"en-US"});
@@ -498,6 +498,9 @@ public partial class MainWindow : Window
      }[Index],
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
+  try{RunBulkProgress(false,step=>{
+
+  step("FX SHELL");
   var state=ShellInstaller.GetState();
   if(state==ShellInstaller.State.Missing){
    if(!ShellInstaller.HasExpectedPayload())messages.Add("FX SHELL: "+T("payloadBad"));
@@ -511,6 +514,7 @@ public partial class MainWindow : Window
   }else if(state==ShellInstaller.State.Managed || state==ShellInstaller.State.ExternalSameBinary)
     messages.Add("FX SHELL: "+BulkStatus("already"));
   else messages.Add("FX SHELL: "+T("shellConflict"));
+  step("REVERB X");
   var reverbState=ReverbInstaller.GetState();
   if(reverbState==ReverbInstaller.State.Missing){
    if(!ReverbInstaller.HasExpectedPayload())messages.Add("REVERB X: "+T("payloadBad"));
@@ -524,6 +528,7 @@ public partial class MainWindow : Window
   }else if(reverbState is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary)
    messages.Add("REVERB X: "+BulkStatus("already"));
   else messages.Add("REVERB X: "+BulkStatus("conflict"));
+  step("DELAY X");
   var delayState=DelayInstaller.GetState();
   if(delayState==DelayInstaller.State.Missing){
    if(!DelayInstaller.HasExpectedPayload())messages.Add("DELAY X: "+T("payloadBad"));
@@ -537,6 +542,7 @@ public partial class MainWindow : Window
   }else if(delayState is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary)
    messages.Add("DELAY X: "+BulkStatus("already"));
   else messages.Add("DELAY X: "+BulkStatus("conflict"));
+  step("COMPRESSOR X");
   var compressorState=CompressorInstaller.GetState();
   if(compressorState==CompressorInstaller.State.Missing){
    if(!CompressorInstaller.HasExpectedPayload())messages.Add("COMPRESSOR X: "+T("payloadBad"));
@@ -550,6 +556,7 @@ public partial class MainWindow : Window
   }else if(compressorState is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary)
    messages.Add("COMPRESSOR X: "+BulkStatus("already"));
   else messages.Add("COMPRESSOR X: "+BulkStatus("conflict"));
+  step("EQ X");
   var eqState=EqInstaller.GetState();
   if(eqState==EqInstaller.State.Missing){
    if(!EqInstaller.HasExpectedPayload())messages.Add("EQ X: "+T("payloadBad"));
@@ -563,6 +570,7 @@ public partial class MainWindow : Window
   }else if(eqState is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary)
    messages.Add("EQ X: "+BulkStatus("already"));
   else messages.Add("EQ X: "+BulkStatus("conflict"));
+  step("DRIVE X");
   var driveState=DriveInstaller.GetState();
   if(driveState==DriveInstaller.State.Missing){
    if(!DriveInstaller.HasExpectedPayload())messages.Add("DRIVE X: "+T("payloadBad"));
@@ -576,6 +584,7 @@ public partial class MainWindow : Window
   }else if(driveState is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary)
    messages.Add("DRIVE X: "+BulkStatus("already"));
   else messages.Add("DRIVE X: "+BulkStatus("conflict"));
+  step("STEREO X");
   var stereoState=StereoInstaller.GetState();
   if(stereoState==StereoInstaller.State.Missing){
    if(!StereoInstaller.HasExpectedPayload())messages.Add("STEREO X: "+T("payloadBad"));
@@ -589,6 +598,7 @@ public partial class MainWindow : Window
   }else if(stereoState is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary)
    messages.Add("STEREO X: "+BulkStatus("already"));
   else messages.Add("STEREO X: "+BulkStatus("conflict"));
+  step("AUTO MASTER X");
   var autoMasterState=AutoMasterInstaller.GetState();
   if(autoMasterState==AutoMasterInstaller.State.Missing){
    if(!AutoMasterInstaller.HasExpectedPayload())messages.Add("AUTO MASTER X: "+T("payloadBad"));
@@ -602,6 +612,7 @@ public partial class MainWindow : Window
   }else if(autoMasterState is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary)
    messages.Add("AUTO MASTER X: "+BulkStatus("already"));
   else messages.Add("AUTO MASTER X: "+BulkStatus("conflict"));
+  step("TRANSIENT X");
   var transientState=TransientInstaller.GetState();
   if(transientState==TransientInstaller.State.Missing){
    if(!TransientInstaller.HasExpectedPayload())messages.Add("TRANSIENT X: "+T("payloadBad"));
@@ -615,7 +626,9 @@ public partial class MainWindow : Window
   }else if(transientState is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)
    messages.Add("TRANSIENT X: "+BulkStatus("already"));
   else messages.Add("TRANSIENT X: "+BulkStatus("conflict"));
+  step("METER X");
   InstallMeterFile(out var meterDetail);messages.Add(meterDetail);
+  });}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"install",successfulStatuses:new[]{BulkStatus("installed"),BulkStatus("already")});
@@ -631,6 +644,9 @@ public partial class MainWindow : Window
      }[Index],
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
+  try{RunBulkProgress(true,step=>{
+
+  step("FX SHELL");
   if(ShellInstaller.GetState()==ShellInstaller.State.Managed){
    var result=RunElevated(ShellInstaller.RemoveArgument);
    if(result==0){
@@ -638,6 +654,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")");
   }else messages.Add("FX SHELL: "+BulkStatus("notManaged"));
+  step("REVERB X");
   if(ReverbInstaller.GetState()==ReverbInstaller.State.Managed){
    var reverbResult=RunElevated(ReverbInstaller.RemoveArgument);
    if(reverbResult==0){
@@ -645,6 +662,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("REVERB X: "+T(reverbResult==9?"cancelled":"ioError")+" ("+reverbResult+")");
   }else messages.Add("REVERB X: "+BulkStatus("notManaged"));
+  step("DELAY X");
   if(DelayInstaller.GetState()==DelayInstaller.State.Managed){
    var delayResult=RunElevated(DelayInstaller.RemoveArgument);
    if(delayResult==0){
@@ -652,6 +670,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("DELAY X: "+T(delayResult==9?"cancelled":"ioError")+" ("+delayResult+")");
   }else messages.Add("DELAY X: "+BulkStatus("notManaged"));
+  step("COMPRESSOR X");
   if(CompressorInstaller.GetState()==CompressorInstaller.State.Managed){
    var compressorResult=RunElevated(CompressorInstaller.RemoveArgument);
    if(compressorResult==0){
@@ -659,6 +678,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("COMPRESSOR X: "+T(compressorResult==9?"cancelled":"ioError")+" ("+compressorResult+")");
   }else messages.Add("COMPRESSOR X: "+BulkStatus("notManaged"));
+  step("EQ X");
   if(EqInstaller.GetState()==EqInstaller.State.Managed){
    var eqResult=RunElevated(EqInstaller.RemoveArgument);
    if(eqResult==0){
@@ -666,6 +686,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("EQ X: "+T(eqResult==9?"cancelled":"ioError")+" ("+eqResult+")");
   }else messages.Add("EQ X: "+BulkStatus("notManaged"));
+  step("DRIVE X");
   if(DriveInstaller.GetState()==DriveInstaller.State.Managed){
    var driveResult=RunElevated(DriveInstaller.RemoveArgument);
    if(driveResult==0){
@@ -673,6 +694,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("DRIVE X: "+T(driveResult==9?"cancelled":"ioError")+" ("+driveResult+")");
   }else messages.Add("DRIVE X: "+BulkStatus("notManaged"));
+  step("STEREO X");
   if(StereoInstaller.GetState()==StereoInstaller.State.Managed){
    var stereoResult=RunElevated(StereoInstaller.RemoveArgument);
    if(stereoResult==0){
@@ -680,6 +702,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("STEREO X: "+T(stereoResult==9?"cancelled":"ioError")+" ("+stereoResult+")");
   }else messages.Add("STEREO X: "+BulkStatus("notManaged"));
+  step("AUTO MASTER X");
   if(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed){
    var autoMasterResult=RunElevated(AutoMasterInstaller.RemoveArgument);
    if(autoMasterResult==0){
@@ -687,6 +710,7 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("AUTO MASTER X: "+T(autoMasterResult==9?"cancelled":"ioError")+" ("+autoMasterResult+")");
   }else messages.Add("AUTO MASTER X: "+BulkStatus("notManaged"));
+  step("TRANSIENT X");
   if(TransientInstaller.GetState()==TransientInstaller.State.Managed){
    var transientResult=RunElevated(TransientInstaller.RemoveArgument);
    if(transientResult==0){
@@ -694,10 +718,12 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
   }else messages.Add("TRANSIENT X: "+BulkStatus("notManaged"));
+  step("METER X");
   if(File.Exists(MeterExePath)){
    try{File.Delete(MeterExePath);messages.Add("METER X: "+BulkStatus("removed"));}
    catch(Exception ex){messages.Add("METER X: "+ex.Message);}
   }else messages.Add("METER X: "+BulkStatus("notInstalled"));
+  });}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"remove",successfulStatuses:new[]{BulkStatus("removed")});
@@ -1720,6 +1746,8 @@ public partial class MainWindow : Window
  Windows x64 hub for twelve audio tools: Sidechain X, Reverse FX and Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 and METER X v1.2.6.
  INSTALLATION AND REMOVAL
  Save projects and close your DAW and METER X. Select a product or Install all. Approve administrator access for VST3 installation. FX SHELL installs all three effects; REVERB X, DELAY X and COMPRESSOR X, EQ X are separate. VST3 location: C:\Program Files\Common Files\VST3. Rescan in your DAW. Remove all removes HUB-managed products; external VST3 copies are protected.
+ COMPATIBILITY AND REQUIREMENTS
+ Windows x64 and a compatible VST3 x64 host for effects. FL Studio is the primary test host; Cubase, Ableton Live and REAPER are not fully tested. FL Studio is not required for the HUB.
  SIDECHAIN X
  Rhythmic volume ducking and sidechain shaping.
  REVERSE FX
@@ -1730,14 +1758,6 @@ public partial class MainWindow : Window
  Spatial reverb with presets and stereo meters.
  DELAY X
  Tempo-synced delay with presets and stereo meters.
- FX HUB UPDATES
- Checks official GitHub releases for the HUB installer. Installation requires confirmation.
- PLUGIN UPDATES
- Checks the plugin catalog; automatic replacement is not enabled.
- SECURITY AND SHA-256
- SHA-256 checks file integrity, not malware. VirusTotal uploads are manual and may share the file with that service.
- METER X
- Independent portable audio meter, installable from the HUB. WASAPI loopback may not capture exclusive ASIO audio.
  COMPRESSOR X
  Independent VST3 compressor with 60 presets, a dynamic compression curve, Plasma Energy, lookahead and advanced stereo dynamics. Close your DAW before installing or removing it.
 
@@ -1751,12 +1771,21 @@ public partial class MainWindow : Window
  Independent VST3 stereo imaging with width, balance and phase monitoring.
   AUTO MASTER X
   Independent automatic mastering VST3 with three analysis modes, seven-band adaptive EQ and reference mastering.
- COMPATIBILITY AND REQUIREMENTS
- Windows x64 and a compatible VST3 x64 host for effects. FL Studio is the primary test host; Cubase, Ableton Live and REAPER are not fully tested. FL Studio is not required for the HUB.
+ TRANSIENT X
+ Independent multiband transient shaper with smart detection, adjustable crossovers, attack and sustain, mid/side, delta, gain matching, live waveform and 64 presets.
+ METER X
+ Independent portable audio meter, installable from the HUB. WASAPI loopback may not capture exclusive ASIO audio.
+ FX HUB UPDATES
+ Checks official GitHub releases for the HUB installer. Installation requires confirmation.
+ PLUGIN UPDATES
+ Checks the plugin catalog; automatic replacement is not enabled.
+ SECURITY AND SHA-256
+ SHA-256 checks file integrity, not malware. VirusTotal uploads are manual and may share the file with that service.
  DETECTION AND DIAGNOSTICS
  Detection counts installed tools; diagnostics checks paths, package integrity, installation status and known VST3 filenames. Neither guarantees successful DAW loading.
  UPDATES AND SETTINGS
  Internet access is required for online update checks. Plugin checks compare bundled and catalog versions; automatic installation may not be available. Settings offer themes and five languages. Download package saves an individually verified file, without installing or replacing anything. FX SHELL downloads as one shared VST3.
+ Settings let you choose whether minimizing or closing sends HUB to the notification area. Right-click its tray icon to restore or exit. Bulk progress counts processed packages; the final report shows outcomes.
  TROUBLESHOOTING
  Rescan VST3, check the standard path, restart the DAW and approve administrator access. Use diagnostics before reinstalling.
  SUPPORT
@@ -1770,6 +1799,8 @@ public partial class MainWindow : Window
  HUB Windows x64 per dodici strumenti: Sidechain X, Reverse FX e Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 e METER X v1.2.6.
  INSTALLAZIONE E RIMOZIONE
  Salva i progetti e chiudi la DAW e METER X. Seleziona un prodotto oppure Installa tutto. Autorizza l'amministratore per i VST3. FX SHELL installa tutti e tre gli effetti; REVERB X, DELAY X e COMPRESSOR X, EQ X sono separati. Percorso VST3: C:\Program Files\Common Files\VST3. Ripeti la scansione nella DAW. Rimuovi tutto rimuove i prodotti gestiti dall'HUB; le copie VST3 esterne sono protette.
+ COMPATIBILITÀ E REQUISITI
+ Windows x64 e host VST3 x64 compatibile per gli effetti. FL Studio è l'host principale di test; Cubase, Ableton Live e REAPER non sono stati testati completamente. FL Studio non è necessario per l'HUB.
  SIDECHAIN X
  Ducking ritmico del volume ed effetti sidechain.
  REVERSE FX
@@ -1780,14 +1811,6 @@ public partial class MainWindow : Window
  Riverbero spaziale con preset e meter stereo.
  DELAY X
  Delay sincronizzato al tempo con preset e meter stereo.
- AGGIORNAMENTI FX HUB
- Controlla le release ufficiali GitHub del programma. L'installazione richiede conferma.
- AGGIORNAMENTI PLUGIN
- Controlla il catalogo dei plugin; la sostituzione automatica non è attiva.
- SICUREZZA E SHA-256
- SHA-256 verifica l'integrità del file, non l'assenza di malware. Il caricamento su VirusTotal è manuale e può condividere il file con il servizio.
- METER X
- Misuratore audio portable indipendente, installabile dall'HUB. Il loopback WASAPI potrebbe non acquisire audio tramite ASIO esclusivo.
  COMPRESSOR X
  Compressore VST3 indipendente con 60 preset, curva dinamica, Plasma Energy, lookahead e dinamica stereo avanzata. Chiudi la DAW prima di installarlo o rimuoverlo.
 
@@ -1801,12 +1824,21 @@ public partial class MainWindow : Window
  VST3 indipendente per imaging stereo, larghezza, bilanciamento e monitor di fase.
   AUTO MASTER X
   VST3 indipendente per mastering automatico con tre modalità di analisi, EQ adattivo a sette bande e mastering con riferimento.
- COMPATIBILITÀ E REQUISITI
- Windows x64 e host VST3 x64 compatibile per gli effetti. FL Studio è l'host principale di test; Cubase, Ableton Live e REAPER non sono stati testati completamente. FL Studio non è necessario per l'HUB.
+ TRANSIENT X
+ VST3 indipendente per modellare i transienti multibanda con rilevamento intelligente, crossover regolabili, attacco e sustain, mid/side, delta, compensazione del guadagno, forma d’onda in tempo reale e 64 preset.
+ METER X
+ Misuratore audio portable indipendente, installabile dall'HUB. Il loopback WASAPI potrebbe non acquisire audio tramite ASIO esclusivo.
+ AGGIORNAMENTI FX HUB
+ Controlla le release ufficiali GitHub del programma. L'installazione richiede conferma.
+ AGGIORNAMENTI PLUGIN
+ Controlla il catalogo dei plugin; la sostituzione automatica non è attiva.
+ SICUREZZA E SHA-256
+ SHA-256 verifica l'integrità del file, non l'assenza di malware. Il caricamento su VirusTotal è manuale e può condividere il file con il servizio.
  RILEVAMENTO E DIAGNOSTICA
  Il rilevamento conta gli strumenti installati; la diagnostica verifica percorsi, integrità dei pacchetti, stato di installazione e nomi VST3 conosciuti. Non garantiscono il caricamento nella DAW.
  AGGIORNAMENTI E IMPOSTAZIONI
  Internet è necessario per verificare gli aggiornamenti online. Il controllo plugin confronta le versioni incluse e del catalogo; l'installazione automatica potrebbe non essere disponibile. Le impostazioni offrono temi e cinque lingue. Scarica pacchetto salva il file verificato singolarmente, senza installare o sostituire nulla. FX SHELL si scarica come unico VST3.
+ Nelle impostazioni puoi scegliere se ridurre a icona o chiudere l’HUB nell’area di notifica. Fai clic destro sull’icona tray per riaprire o uscire. L’avanzamento conta i pacchetti elaborati; il riepilogo mostra gli esiti.
  RISOLUZIONE DEI PROBLEMI
  Ripeti la scansione VST3, verifica il percorso standard, riavvia la DAW e autorizza l'amministratore. Usa la diagnostica prima di reinstallare.
  SUPPORTO
@@ -1820,6 +1852,8 @@ public partial class MainWindow : Window
  HUB Windows x64 para doce herramientas: Sidechain X, Reverse FX y Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 y METER X v1.2.6.
  INSTALACIÓN Y ELIMINACIÓN
  Guarda los proyectos y cierra la DAW y METER X. Selecciona un producto o Instalar todo. Autoriza los permisos de administrador para VST3. FX SHELL instala los tres efectos; REVERB X, DELAY X y COMPRESSOR X, EQ X son independientes. Ruta VST3: C:\Program Files\Common Files\VST3. Vuelve a escanear en la DAW. Eliminar todo elimina los productos gestionados por el HUB y protege las copias VST3 externas.
+ COMPATIBILIDAD Y REQUISITOS
+ Windows x64 y host VST3 x64 compatible. FL Studio es el host principal de pruebas; Cubase, Ableton Live y REAPER no se han probado completamente. FL Studio no es necesario para el HUB.
  SIDECHAIN X
  Reducción rítmica de volumen y efectos sidechain.
  REVERSE FX
@@ -1830,14 +1864,6 @@ public partial class MainWindow : Window
  Reverberación espacial con presets y medidores estéreo.
  DELAY X
  Delay sincronizado al tempo con presets y medidores estéreo.
- ACTUALIZACIONES FX HUB
- Consulta las versiones oficiales de GitHub. La instalación requiere confirmación.
- ACTUALIZACIONES PLUGIN
- Consulta el catálogo; el reemplazo automático no está habilitado.
- SEGURIDAD Y SHA-256
- SHA-256 verifica la integridad, no la ausencia de malware. La subida manual a VirusTotal puede compartir el archivo con el servicio.
- METER X
- Medidor portátil independiente instalable desde el HUB. WASAPI loopback puede no capturar audio ASIO exclusivo.
  COMPRESSOR X
  Compresor VST3 independiente con 60 presets, curva dinámica, Plasma Energy, lookahead y dinámica estéreo avanzada. Cierra la DAW antes de instalarlo o eliminarlo.
 
@@ -1851,12 +1877,21 @@ public partial class MainWindow : Window
  VST3 independiente de imagen estéreo con anchura, balance y monitor de fase.
   AUTO MASTER X
   VST3 independiente de masterización automática con tres modos, EQ adaptativo de siete bandas y referencia.
- COMPATIBILIDAD Y REQUISITOS
- Windows x64 y host VST3 x64 compatible. FL Studio es el host principal de pruebas; Cubase, Ableton Live y REAPER no se han probado completamente. FL Studio no es necesario para el HUB.
+ TRANSIENT X
+ VST3 independiente para transitorios multibanda con detección inteligente, cruces ajustables, ataque y sustain, mid/side, delta, compensación de ganancia, forma de onda en directo y 64 presets.
+ METER X
+ Medidor portátil independiente instalable desde el HUB. WASAPI loopback puede no capturar audio ASIO exclusivo.
+ ACTUALIZACIONES FX HUB
+ Consulta las versiones oficiales de GitHub. La instalación requiere confirmación.
+ ACTUALIZACIONES PLUGIN
+ Consulta el catálogo; el reemplazo automático no está habilitado.
+ SEGURIDAD Y SHA-256
+ SHA-256 verifica la integridad, no la ausencia de malware. La subida manual a VirusTotal puede compartir el archivo con el servicio.
  DETECCIÓN Y DIAGNÓSTICO
  La detección cuenta las herramientas instaladas; el diagnóstico comprueba rutas, integridad, estado y nombres VST3 conocidos. No garantizan la carga en la DAW.
  ACTUALIZACIONES Y AJUSTES
  Se necesita Internet para comprobar actualizaciones. Se comparan versiones incluidas y del catálogo; la instalación automática puede no estar disponible. Hay temas y cinco idiomas. Descargar paquete guarda un archivo verificado individual sin instalarlo ni sustituir nada. FX SHELL se descarga como un VST3 compartido.
+ En Ajustes puedes elegir si minimizar o cerrar envía HUB al área de notificación. Haz clic derecho en el icono para restaurar o salir. El progreso cuenta paquetes procesados; el informe muestra los resultados.
  SOLUCIÓN DE PROBLEMAS
  Repite el escaneo VST3, comprueba la ruta, reinicia la DAW y autoriza los permisos. Usa el diagnóstico antes de reinstalar.
  SOPORTE
@@ -1870,6 +1905,8 @@ public partial class MainWindow : Window
  HUB Windows x64 pour douze outils : Sidechain X, Reverse FX et Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 et METER X v1.2.6.
  INSTALLATION ET SUPPRESSION
  Enregistrez les projets et fermez la STAN et METER X. Sélectionnez un produit ou Tout installer. Autorisez les droits administrateur pour les VST3. FX SHELL installe les trois effets ; REVERB X, DELAY X et COMPRESSOR X, EQ X sont indépendants. Chemin VST3 : C:\Program Files\Common Files\VST3. Relancez la recherche dans la STAN. Tout supprimer retire les produits gérés par le HUB et protège les copies VST3 externes.
+ COMPATIBILITÉ ET CONFIGURATION
+ Windows x64 et hôte VST3 x64 compatible. FL Studio est l'hôte principal de test ; Cubase, Ableton Live et REAPER ne sont pas entièrement testés. FL Studio n'est pas requis pour le HUB.
  SIDECHAIN X
  Ducking rythmique du volume et effets sidechain.
  REVERSE FX
@@ -1880,14 +1917,6 @@ public partial class MainWindow : Window
  Réverbération spatiale avec presets et vu-mètres stéréo.
  DELAY X
  Delay synchronisé au tempo avec presets et vu-mètres stéréo.
- MISES À JOUR FX HUB
- Consulte les versions officielles GitHub. L’installation nécessite une confirmation.
- MISES À JOUR PLUGINS
- Consulte le catalogue ; le remplacement automatique est désactivé.
- SÉCURITÉ ET SHA-256
- SHA-256 vérifie l’intégrité, pas l’absence de logiciel malveillant. L’envoi manuel à VirusTotal peut partager le fichier avec le service.
- METER X
- Mesureur audio portable indépendant, installable depuis le HUB. Le loopback WASAPI peut ne pas capturer le signal ASIO exclusif.
  COMPRESSOR X
  Compresseur VST3 indépendant avec 60 presets, courbe dynamique, Plasma Energy, lookahead et dynamique stéréo avancée. Fermez la STAN avant de l'installer ou de le supprimer.
 
@@ -1901,12 +1930,21 @@ public partial class MainWindow : Window
  VST3 indépendant d’image stéréo avec largeur, balance et contrôle de phase.
   AUTO MASTER X
   VST3 indépendant de mastering automatique avec trois modes, EQ adaptatif à sept bandes et mastering de référence.
- COMPATIBILITÉ ET CONFIGURATION
- Windows x64 et hôte VST3 x64 compatible. FL Studio est l'hôte principal de test ; Cubase, Ableton Live et REAPER ne sont pas entièrement testés. FL Studio n'est pas requis pour le HUB.
+ TRANSIENT X
+ VST3 indépendant de traitement multibande des transitoires avec détection intelligente, filtres de séparation réglables, attaque et sustain, mid/side, delta, compensation de gain, forme d’onde en direct et 64 presets.
+ METER X
+ Mesureur audio portable indépendant, installable depuis le HUB. Le loopback WASAPI peut ne pas capturer le signal ASIO exclusif.
+ MISES À JOUR FX HUB
+ Consulte les versions officielles GitHub. L’installation nécessite une confirmation.
+ MISES À JOUR PLUGINS
+ Consulte le catalogue ; le remplacement automatique est désactivé.
+ SÉCURITÉ ET SHA-256
+ SHA-256 vérifie l’intégrité, pas l’absence de logiciel malveillant. L’envoi manuel à VirusTotal peut partager le fichier avec le service.
  DÉTECTION ET DIAGNOSTIC
  La détection compte les outils installés ; le diagnostic vérifie les chemins, l'intégrité, l'état et les noms VST3 connus. Ils ne garantissent pas le chargement dans la STAN.
  MISES À JOUR ET PARAMÈTRES
  Internet est requis pour vérifier les mises à jour. Les versions incluses et du catalogue sont comparées ; l'installation automatique peut être indisponible. Thèmes et cinq langues sont proposés. Télécharger le paquet enregistre un fichier vérifié sans installer ni remplacer quoi que ce soit. FX SHELL est un VST3 partagé.
+ Les paramètres permettent de réduire ou fermer HUB dans la zone de notification. Faites un clic droit sur son icône pour restaurer ou quitter. La progression compte les paquets traités ; le rapport indique les résultats.
  DÉPANNAGE
  Relancez la recherche VST3, vérifiez le chemin, redémarrez la STAN et autorisez les droits administrateur. Utilisez le diagnostic avant de réinstaller.
  ASSISTANCE
@@ -1920,6 +1958,8 @@ public partial class MainWindow : Window
  Windows-x64-HUB für zwölf Werkzeuge: Sidechain X, Reverse FX und Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 und METER X v1.2.6.
  INSTALLATION UND ENTFERNUNG
  Projekte speichern und DAW sowie METER X schließen. Produkt oder Alles installieren wählen. Administratorrechte für VST3 bestätigen. FX SHELL installiert alle drei Effekte; REVERB X, DELAY X und COMPRESSOR X, EQ X sind separat. VST3-Pfad: C:\Program Files\Common Files\VST3. Plugins in der DAW erneut scannen. Alles entfernen entfernt HUB-verwaltete Produkte; externe VST3-Kopien bleiben geschützt.
+ KOMPATIBILITÄT UND ANFORDERUNGEN
+ Windows x64 und kompatibler VST3-x64-Host. FL Studio ist der primäre Testhost; Cubase, Ableton Live und REAPER sind nicht vollständig getestet. FL Studio ist für den HUB nicht erforderlich.
  SIDECHAIN X
  Rhythmisches Volume-Ducking und Sidechain-Effekte.
  REVERSE FX
@@ -1930,14 +1970,6 @@ public partial class MainWindow : Window
  Räumlicher Hall mit Presets und Stereo-Pegeln.
  DELAY X
  Tempo-synchronisiertes Delay mit Presets und Stereo-Pegeln.
- FX HUB UPDATES
- Prüft offizielle GitHub-Releases. Installation erfordert Bestätigung.
- PLUGIN-UPDATES
- Prüft den Katalog; automatischer Austausch ist deaktiviert.
- SICHERHEIT UND SHA-256
- SHA-256 prüft Integrität, nicht Schadsoftwarefreiheit. Manuelles Hochladen zu VirusTotal kann die Datei mit dem Dienst teilen.
- METER X
- Eigenständiges portables Audiometer, über den HUB installierbar. WASAPI-Loopback erfasst möglicherweise kein exklusives ASIO-Audio.
  COMPRESSOR X
  Eigenständiger VST3-Kompressor mit 60 Presets, dynamischer Kurve, Plasma Energy, Lookahead und erweiterter Stereo-Dynamik. DAW vor der Installation oder Entfernung schließen.
 
@@ -1951,12 +1983,21 @@ public partial class MainWindow : Window
  Eigenständiger Stereo-Imaging-VST3 mit Breite, Balance und Phasenmonitor.
   AUTO MASTER X
   Eigenständiger Mastering-VST3 mit drei Analysemodi, adaptivem Siebenband-EQ und Referenz-Mastering.
- KOMPATIBILITÄT UND ANFORDERUNGEN
- Windows x64 und kompatibler VST3-x64-Host. FL Studio ist der primäre Testhost; Cubase, Ableton Live und REAPER sind nicht vollständig getestet. FL Studio ist für den HUB nicht erforderlich.
+ TRANSIENT X
+ Eigenständiger Multiband-Transienten-VST3 mit intelligenter Erkennung, einstellbaren Frequenzweichen, Attack und Sustain, Mid/Side, Delta, Pegelabgleich, Live-Wellenform und 64 Presets.
+ METER X
+ Eigenständiges portables Audiometer, über den HUB installierbar. WASAPI-Loopback erfasst möglicherweise kein exklusives ASIO-Audio.
+ FX HUB UPDATES
+ Prüft offizielle GitHub-Releases. Installation erfordert Bestätigung.
+ PLUGIN-UPDATES
+ Prüft den Katalog; automatischer Austausch ist deaktiviert.
+ SICHERHEIT UND SHA-256
+ SHA-256 prüft Integrität, nicht Schadsoftwarefreiheit. Manuelles Hochladen zu VirusTotal kann die Datei mit dem Dienst teilen.
  ERKENNUNG UND DIAGNOSE
  Die Erkennung zählt installierte Werkzeuge; die Diagnose prüft Pfade, Integrität, Installationsstatus und bekannte VST3-Dateinamen. Das Laden in der DAW wird nicht garantiert.
  UPDATES UND EINSTELLUNGEN
  Internet ist für Updateprüfungen erforderlich. Enthaltene Versionen werden mit dem Katalog verglichen; automatische Installation ist möglicherweise nicht verfügbar. Designs und fünf Sprachen stehen zur Verfügung. Paket herunterladen speichert eine geprüfte Datei ohne Installation oder Ersatz. FX SHELL ist eine gemeinsame VST3-Datei.
+ In den Einstellungen kann HUB beim Minimieren oder Schließen in den Infobereich verschoben werden. Rechtsklick auf das Symbol zum Wiederherstellen oder Beenden. Der Fortschritt zählt bearbeitete Pakete; der Bericht zeigt die Ergebnisse.
  FEHLERBEHEBUNG
  VST3 erneut scannen, Pfad prüfen, DAW neu starten und Administratorrechte bestätigen. Vor Neuinstallation Diagnose verwenden.
  SUPPORT
