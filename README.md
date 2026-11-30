@@ -9,27 +9,29 @@
 
 [**Download latest stable version**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.46) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Release v0.8.46](docs/badges/v0.8.46/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Candidate v0.8.47](docs/badges/v0.8.47/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**Latest stable release: v0.8.46 · 11/14 audio tools available (78.6%)**
+**Test candidate: v0.8.47 · 12/14 audio tools available (85.7%)**
 
-![Suite development: 11 of 14 tools — 78.6%](docs/badges/v0.8.46/suite-progress.svg)
+Latest public stable release: v0.8.46. Candidate pending owner validation.
 
-**10 VST effects + 1 standalone application · 3 tools remaining**
+![Suite development: 12 of 14 tools — 85.7%](docs/badges/v0.8.47/suite-progress.svg)
+
+**11 VST effects + 1 standalone application · 2 tools remaining**
 
 </div>
 
 <p align="center">
-  <img src="screenshots/suite-showcase-v0.8.46-10slides.gif" alt="DJ RUSSO FX HUB showcase — ten interface slides including AUTO MASTER X" width="960" />
+  <img src="screenshots/suite-showcase-v0.8.47-11slides.gif" alt="DJ RUSSO FX HUB showcase — eleven interface slides including TRANSIENT X" width="960" />
 </p>
 
-<p align="center"><em>FX HUB showcase · Ten real interface slides · Neon Ghost · HUB v0.8.43 and plugin captures including STEREO X v1.2.0 and AUTO MASTER X v1.4.0</em></p>
+<p align="center"><em>FX HUB showcase · Eleven real interface slides · Neon Ghost · HUB v0.8.43 and plugin captures including STEREO X v1.2.0, AUTO MASTER X v1.4.0 and TRANSIENT X v1.2.2</em></p>
 
 ---
 
 ## Overview
 
-DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updating DJ RUSSO audio tools from a single interface. It brings ten VST effects and the standalone METER X audio analyzer together in the Neon Ghost environment.
+DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updating DJ RUSSO audio tools from a single interface. It brings eleven VST effects and the standalone METER X audio analyzer together in the Neon Ghost environment.
 
 ## Download and install
 
@@ -40,16 +42,16 @@ DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updati
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.46 — current stable release
+## What's new in v0.8.47 — test candidate
 
-- **AUTO MASTER X v1.4.0:** Intelligent Mastering Engine 2.0, seven-band adaptive EQ, three analysis modes, reference matching, 48 presets and level-matched A/B.
-- **Eleven of fourteen tools:** dedicated install/removal, bulk operations, detection, diagnostics and individual download for AUTO MASTER X.
-- Updated localized guide, original logo, real screenshots and versioned vector badges.
-- Existing audio binaries and plugin identities are preserved. AUTO MASTER X was tested and approved by the developer in FL Studio; Windows CI passed and the developer confirmed the HUB test version works.
+- **TRANSIENT X v1.2.2:** multiband transient shaping, 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform.
+- Independent installation/removal, bulk operations, diagnostics and individual verified download in five HUB languages.
+- Twelve of fourteen tools; existing audio binaries unchanged. Plugin tested in FL Studio by owner; HUB candidate validation pending.
+- Updated versioned vector badges and eleven-slide showcase.
 
 ## Individual downloads — no FX HUB required
 
-Prefer to download just one tool? These official Windows x64 binaries are the same payloads included in FX HUB v0.8.46. All previously included binaries are unchanged from v0.8.45.
+Prefer to download just one tool? These official Windows x64 binaries are the same payloads included in FX HUB v0.8.47 candidate. All previously included binaries are unchanged from v0.8.46.
 
 | Tool | Version | Format | Download |
 |---|---|---|---|
@@ -61,6 +63,7 @@ Prefer to download just one tool? These official Windows x64 binaries are the sa
 | **DRIVE X** | 1.3.3 | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/f2c72c828c339c3ab81aa54f7843523c00a8c216/Payload/DJ%20RUSSO%20DRIVE%20X.vst3) |
 | **STEREO X** | 1.2.0 | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/f99f2130c7893b2e391b6b870d57d2060203692a/Payload/DJ%20RUSSO%20STEREO%20X.vst3) |
 | **AUTO MASTER X** | 1.4.0 | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/464a747d3ba3976bf0267c0753d4ca5b008a508d/Payload/DJ%20RUSSO%20AUTO%20MASTER%20X.vst3) |
+| **TRANSIENT X** | 1.2.2 | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/6460336950cc69d89d815a4c098e21655dc37f/Payload/DJ%20RUSSO%20TRANSIENT%20X.vst3) |
 | **METER X** | 1.2.6 | Portable EXE | [Download EXE](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/2c6dcfef8ebd5da832bb40d1bb2bfb782e4b8d1a/Payload/DJ%20RUSSO%20METER%20X.exe) |
 
 **Manual installation:** close your DAW, back up any existing plugin, then copy the downloaded `.vst3` file to `C:\Program Files\Common Files\VST3` (administrator permission may be required). Rescan your plugins in your DAW. METER X is a standalone Windows executable and does not belong in the VST3 folder.
@@ -115,9 +118,18 @@ Real FL Studio interface captures supplied by the developer. Click either screen
 
 Automatic mastering with three analysis modes, seven-band adaptive EQ, reference audio matching, level-matched A/B, 48 presets and six plugin interface languages. Real developer-supplied screenshots. The individual download is pinned to the uploaded payload commit; the Windows workflow verified its size and SHA-256.
 
+### TRANSIENT X v1.2.2 — Advanced Multiband Transient Shaper
+
+<p align="center"><img src="screenshots/transient-x-main.png" width="960" alt="TRANSIENT X real main interface" /></p>
+
+| Presets | Settings |
+|---|---|
+| [![Presets](screenshots/transient-x-presets.png)](screenshots/transient-x-presets.png) | [![Settings](screenshots/transient-x-settings.png)](screenshots/transient-x-settings.png) |
+
+
 ## Included tools
 
-**Eleven available audio tools** are managed through one Windows application:
+**Twelve available audio tools** are managed through one Windows application:
 
 - **DJ RUSSO METER X v1.2.6** — Windows audio monitoring application.
 - **DJ RUSSO FX SHELL v3.0.3** — one shared VST3 module containing **Sidechain X**, **Reverse FX**, and **Stutter FX**.
@@ -128,9 +140,10 @@ Automatic mastering with three analysis modes, seven-band adaptive EQ, reference
 - **DJ RUSSO DRIVE X v1.3.3** — independent saturation VST3 with six algorithms and live spectrum.
 - **DJ RUSSO STEREO X v1.2.0** — independent stereo imaging VST3 with width, balance and phase monitoring.
 - **DJ RUSSO AUTO MASTER X v1.4.0** — automatic mastering, adaptive seven-band EQ and reference mastering.
-- **Coming soon:** PITCH X, TRANSIENT X and VOCAL REMOVER X.
+- **DJ RUSSO TRANSIENT X v1.2.2** — multiband transient shaper, smart detection and 64 presets.
+- **Coming soon:** PITCH X and VOCAL REMOVER X.
 
-The FX HUB itself is a **Windows application, not a VST3 plugin**. FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X and METER X can be installed or removed individually, or managed together with the supported bulk actions.
+The FX HUB itself is a **Windows application, not a VST3 plugin**. FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X can be installed or removed individually, or managed together with the supported bulk actions.
 
 ## Main features
 
