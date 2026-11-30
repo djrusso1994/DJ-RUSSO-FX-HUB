@@ -37,7 +37,7 @@ public partial class MainWindow{
         FontFamily=new FontFamily("Segoe UI");
         void Adapt(){DetailColumn.Width=new GridLength(ActualWidth<1150?250:310);}
         SizeChanged+=(_,_)=>Adapt();Loaded+=(_,_)=>Adapt();
-        EventManager.RegisterClassHandler(typeof(ToolTip),ToolTip.OpenedEvent,new RoutedEventHandler((sender,_)=>{
+        EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ToolTip),System.Windows.Controls.ToolTip.OpenedEvent,new RoutedEventHandler((sender,_)=>{
             if(sender is not ToolTip tip || Application.Current.MainWindow is not MainWindow hub)return;
             tip.FontFamily=hub.FontFamily;tip.FontWeight=FontWeights.SemiBold;tip.FontSize=12;
             tip.Background=(Brush)hub.FindResource("PanelBrush");tip.Foreground=(Brush)hub.FindResource("FgBrush");tip.BorderBrush=(Brush)hub.FindResource("AccentBrush");tip.BorderThickness=new Thickness(1);tip.Padding=new Thickness(10,6,10,6);
