@@ -137,6 +137,21 @@
         "sha256": "4d780ac61ac922200da453ece275bdb96869c13fc9c0546ea8c7de7948ba0227",
         "commit": "464a747d3ba3976bf0267c0753d4ca5b008a508d"
       }
+    },
+    {
+      "id": "transient-x",
+      "version": "1.2.2",
+      "effectIds": [
+        "transient-x"
+      ],
+      "downloadAvailable": false,
+      "identityPolicy": "preserve-vst3-class-ids-parameter-ids-and-state",
+      "download": {
+        "fileName": "DJ RUSSO TRANSIENT X.vst3",
+        "sizeBytes": 10316800,
+        "sha256": "8647514c0f85377b2299f7f66156cae80e53214a151df29f9e7065115dff2069",
+        "commit": "6460336950cc69d89a9d815a4c098e21655dc37f"
+      }
     }
   ]
 }

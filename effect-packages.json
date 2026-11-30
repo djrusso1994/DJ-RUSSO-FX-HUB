@@ -58,6 +58,13 @@
       "effectIds": [
         "auto-master-x"
       ]
+    },
+    {
+      "id": "transient-x",
+      "detector": "bundled-transient-sha256",
+      "effectIds": [
+        "transient-x"
+      ]
     }
   ]
 }
