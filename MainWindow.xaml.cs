@@ -312,6 +312,7 @@ public partial class MainWindow : Window
      SettingsPanelHeading.Text=T("settings");
      ChipPlayButton.ToolTip=new[]{"Play / Pause","Riproduci / Pausa","Reproducir / Pausa","Lecture / Pause","Wiedergabe / Pause"}[Index];
      ChipNextButton.ToolTip=new[]{"Next track","Traccia successiva","Siguiente pista","Piste suivante","Nächster Titel"}[Index];
+     ChipVolumeSlider.ToolTip=T2("Music volume","Volume musica","Volumen de música","Volume de la musique","Musiklautstärke");
      ChipMuteButton.ToolTip=new[]{"Mute","Silenzia","Silenciar","Muet","Stummschalten"}[Index];
      // Keep filter captions synchronized with the selected UI language.
      string[][] filterLabels = {

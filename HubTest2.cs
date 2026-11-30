@@ -194,7 +194,7 @@ internal static class ClickParticles
     }
     internal static void Hover(FrameworkElement el){
         if(!el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
-        var stamp=stamps.GetOrCreateValue(el);long now=Environment.TickCount64;
+        var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
         if(now-stamp.Last<350)return;stamp.Last=now;
         var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
         try{

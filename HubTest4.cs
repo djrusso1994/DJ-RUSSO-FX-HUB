@@ -33,8 +33,10 @@ public partial class MainWindow{
     private Button? glassReset;
     private string GlassPath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"glass-settings.txt");
     private void InitializeTest4(){
-        try{if(double.TryParse(File.ReadAllText(GlassPath),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var g))glassIntensity=Math.Clamp(g,0,100);}catch{}
+        try{if(double.TryParse(File.ReadAllText(GlassPath),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var g)&&double.IsFinite(g))glassIntensity=Math.Clamp(g,0,100);}catch{}
         FontFamily=new FontFamily("Segoe UI");
+        void Adapt(){DetailColumn.Width=new GridLength(ActualWidth<1150?250:310);}
+        SizeChanged+=(_,_)=>Adapt();Loaded+=(_,_)=>Adapt();
         EventManager.RegisterClassHandler(typeof(ToolTip),ToolTip.OpenedEvent,new RoutedEventHandler((sender,_)=>{
             if(sender is not ToolTip tip || Application.Current.MainWindow is not MainWindow hub)return;
             tip.FontFamily=hub.FontFamily;tip.FontWeight=FontWeights.SemiBold;tip.FontSize=12;
