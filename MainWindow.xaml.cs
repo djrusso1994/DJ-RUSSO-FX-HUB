@@ -21,15 +21,15 @@ public partial class MainWindow : Window
   grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
   var glyph=new System.Windows.Shapes.Path{Data=Geometry.Parse(geometry),Width=17,Height=17,Stretch=Stretch.Uniform,StrokeThickness=1.5,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
   glyph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"SecondaryBrush");
-  var text=new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,FontSize=13,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center};
+  var text=new TextBlock{Text=label,TextWrapping=TextWrapping.NoWrap,TextAlignment=TextAlignment.Center,FontFamily=button.FontFamily,FontSize=13,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center};
   text.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");
-  grid.Children.Add(glyph);Grid.SetColumn(text,1);grid.Children.Add(text);
-  button.Content=grid;
+  grid.Children.Add(glyph);var fit=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,Child=text};Grid.SetColumn(fit,1);grid.Children.Add(fit);
+  button.HorizontalContentAlignment=HorizontalAlignment.Stretch;button.Content=grid;
  }
 
 
  private record PluginInfo(string id,string name,string category,string status);
- private sealed class PluginCard { public string Id {get;set;}=""; public bool IsSelected {get;set;} public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; }
+ private sealed class PluginCard { public string Id {get;set;}=""; public bool IsSelected {get;set;} public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; public string SelectTip {get;set;}=""; }
  private record EffectPackage(string id,string detector,List<string> effectIds);
  private record EffectManifest(int schemaVersion,List<EffectPackage> packages);
  private EffectManifest manifest=new(1,new());
@@ -133,7 +133,7 @@ public partial class MainWindow : Window
  private string ManagedPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","managed.json");
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();InitializeTest4();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -152,8 +152,8 @@ public partial class MainWindow : Window
    if(!IsLoaded)return;
    if(!resizingFastMode){
     resizingFastMode=true;
-    RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.LowQuality);
-    RenderOptions.SetBitmapScalingMode(ProductPanelLogo,BitmapScalingMode.LowQuality);
+    RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.Fant);
+    RenderOptions.SetBitmapScalingMode(ProductPanelLogo,BitmapScalingMode.Fant);
    }
    resizeQualityTimer.Stop();
    resizeQualityTimer.Start();
@@ -289,7 +289,7 @@ public partial class MainWindow : Window
  private void Refresh()
  {
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
-     RefreshTrayPreferences();ThemeHint.Text=T("theme");SettingsHint.Text=T("settingshint");StartupMusicCheck.Content=new[]{"Startup music · Wave Pt. II","Musica di avvio · Wave Pt. II","Música de inicio · Wave Pt. II","Musique de démarrage · Wave Pt. II","Startmusik · Wave Pt. II"}[Index];
+     RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");
      ProductSearch.ToolTip=T("searchTip");ProductFilter.ToolTip=T("filterTip");
      Language=System.Windows.Markup.XmlLanguage.GetLanguage(lang switch {"it"=>"it-IT","es"=>"es-ES","fr"=>"fr-FR","de"=>"de-DE",_=>"en-US"});
@@ -326,7 +326,7 @@ public partial class MainWindow : Window
              filterItem.Content = filterLabels[Index][i];
 
      GitHubProjectButton.ToolTip=new[]{"Open the official GitHub repository","Apri il repository ufficiale GitHub","Abrir el repositorio oficial en GitHub","Ouvrir le dépôt GitHub officiel","Offizielles GitHub-Repository öffnen"}[Index];
-     SecurityHeading.Text=new[]{"Security & authenticity","Sicurezza e autenticità","Seguridad y autenticidad","Sécurité et authenticité","Sicherheit und Authentizität"}[Index];
+     SecurityHeading.Text=T2("Security and integrity","Sicurezza e integrità","Seguridad e integridad","Sécurité et intégrité","Sicherheit und Integrität");
      SecurityExplanation.Text=new[]{"Official GitHub releases. SHA-256 checks file integrity, not malware safety. VirusTotal may have no report.","Release ufficiali GitHub. SHA-256 verifica l'integrità, non l'assenza di malware. VirusTotal potrebbe non avere un rapporto.","Versiones oficiales de GitHub. SHA-256 comprueba la integridad, no la ausencia de malware. Puede que VirusTotal no tenga informe.","Versions officielles GitHub. SHA-256 vérifie l'intégrité, pas l'absence de logiciels malveillants. Le rapport VirusTotal peut être absent.","Offizielle GitHub-Releases. SHA-256 prüft die Integrität, nicht die Malware-Freiheit. Ein VirusTotal-Bericht ist eventuell nicht verfügbar."}[Index];
      VirusTotalReportButton.Content=new[]{"Open VirusTotal upload","Apri caricamento VirusTotal","Abrir carga de VirusTotal","Ouvrir VirusTotal","VirusTotal-Upload öffnen"}[Index];
      CopyInstallerHashButton.Content=new[]{"Copy SHA-256","Copia SHA-256","Copiar SHA-256","Copier SHA-256","SHA-256 kopieren"}[Index];
@@ -367,7 +367,7 @@ public partial class MainWindow : Window
          var category=fx.category switch {"Dynamics"=>"dynamics","Creative FX"=>"creative","Analysis"=>"analysis","Mastering"=>"mastering","Vocal"=>"vocal","EQ"=>"eq","Spatial"=>"spatial","Saturation"=>"saturation","AI Offline"=>"ai",_=>"creative"};
          bool installed=fx.id=="meter-x" ? File.Exists(MeterExePath) : fx.id=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : fx.id=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : fx.id=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :fx.id=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :fx.id=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :fx.id=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :fx.id=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : fx.id=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : (!planned && verifiedIds.Contains(fx.id));
          bool conflict=VstConflict(fx.id),external=VstExternal(fx.id);
-         cards.Add(new PluginCard {
+         cards.Add(new PluginCard {SelectTip=T2("Select product","Seleziona prodotto","Seleccionar producto","Sélectionner le produit","Produkt auswählen"),
              Id=fx.id,IsSelected=fx.id==selectedProductId,IsReady=false,
              BadgeSymbol=conflict?"!":installed?"✓":planned?"…":"✕",
              BadgeBrush=conflict?System.Windows.Media.Brushes.Orange:installed?System.Windows.Media.Brushes.LimeGreen:planned?System.Windows.Media.Brushes.MediumPurple:System.Windows.Media.Brushes.IndianRed,
@@ -460,6 +460,7 @@ public partial class MainWindow : Window
   MeterPanelLaunchButton.Foreground=new SolidColorBrush((Color)ColorConverter.ConvertFromString(light?"#164D59":"#FFFFFF"));
   if(MiniWaveCanvas!=null)BuildMiniWave();
   Resources["HeadingBrush"] = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(light?"#065C91":"#71F4FF"),(Color)ColorConverter.ConvertFromString(light?"#7A3CC9":"#D58BFF"),0);
+  ApplyGlass();
  }
 
  private string BulkStatus(string key)=>key switch{
@@ -1736,6 +1737,8 @@ public partial class MainWindow : Window
              detail+="\n"+T(state==ShellInstaller.State.ModifiedManaged?"shellModified":"shellOther");
          Refresh();
          ScanResultsHeading.Text=headline;
+         var missingNames=plugins.Where(p=>released.Contains(p.id)&&!found.Contains(p.id)).Select(p=>p.name).ToArray();
+         if(missingNames.Length>0)detail+="\n"+T2("Not detected: ","Non rilevati: ","No detectados: ","Non détectés : ","Nicht erkannt: ")+string.Join(", ",missingNames);
          ScanResultsDetails.Text=detail;
          RenderScanResults(count,total,found,meterInstalled,state);
          ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+MeterExePath;

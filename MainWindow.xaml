@@ -1,5 +1,5 @@
-<Window x:Class="DJRussoFXHub.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DJRussoFXHub" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" Title="DJ RUSSO FX HUB" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True" SnapsToDevicePixels="True" Width="1500" Height="900" MinWidth="1050" MinHeight="680" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}" Icon="Assets/hub.ico" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize">
-<shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
+<Window x:Class="DJRussoFXHub.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DJRussoFXHub" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" Title="DJ RUSSO FX HUB" FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True" SnapsToDevicePixels="True" Width="1500" Height="900" MinWidth="1050" MinHeight="680" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}" Icon="Assets/hub.ico" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize">
+<shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="82" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
 <Window.Resources>
  <SolidColorBrush x:Key="BgBrush" Color="#090C19"/>
  <SolidColorBrush x:Key="PanelBrush" Color="#151A30"/>
@@ -33,10 +33,23 @@
  <SolidColorBrush x:Key="PluginUpdateTextBrush" Color="#FFFFFF"/>
  <LinearGradientBrush x:Key="CardFillBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#14152D" Offset="0"/><GradientStop Color="#111329" Offset="0.6"/><GradientStop Color="#1A0C2D" Offset="1"/></LinearGradientBrush>
  <LinearGradientBrush x:Key="HeaderFillBrush" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#080B1E" Offset="0"/><GradientStop Color="#16112B" Offset="0.55"/><GradientStop Color="#080B1E" Offset="1"/></LinearGradientBrush>
+ <Style x:Key="NeonSliderStyle" TargetType="Slider">
+ <Setter Property="Height" Value="28"/><Setter Property="IsMoveToPointEnabled" Value="True"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+  <Grid Background="Transparent" Margin="4,0">
+   <Border Height="6" CornerRadius="3" Background="{DynamicResource ScrollRailBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center"/>
+   <Track x:Name="PART_Track" VerticalAlignment="Center">
+    <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="7" CornerRadius="3.5" VerticalAlignment="Center"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#26DDEA" Offset="0"/><GradientStop Color="#9665FF" Offset=".55"/><GradientStop Color="#ED78E8" Offset="1"/></LinearGradientBrush></Border.Background><Border.Effect><DropShadowEffect Color="#A86EFF" BlurRadius="8" ShadowDepth="0" Opacity=".55"/></Border.Effect></Border></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+    <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+    <Track.Thumb><Thumb Width="14" Height="22"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Ellipse Width="12" Height="12" Fill="{DynamicResource FgBrush}" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="2"><Ellipse.Effect><DropShadowEffect Color="#62F5FF" ShadowDepth="0" BlurRadius="9" Opacity=".8"/></Ellipse.Effect></Ellipse></Grid></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+   </Track>
+  </Grid>
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
  <Style x:Key="NavNeonButton" TargetType="Button">
   <Setter Property="Height" Value="49"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
   <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5F6FF"/>
-  <Setter Property="Padding" Value="14,6"/><Setter Property="Margin" Value="0,0,0,8"/>
+  <Setter Property="Padding" Value="6,6"/><Setter Property="Margin" Value="0,0,0,8"/>
 
   <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}"/>
   <Setter Property="BorderThickness" Value="1"/>
@@ -76,7 +89,7 @@
  <Style x:Key="SettingsNavButton" TargetType="Button" BasedOn="{StaticResource NavNeonButton}">
   <Style.Triggers>
    <Trigger Property="Tag" Value="Selected">
-    <Setter Property="Background" Value="{DynamicResource NavSelectedBrush}"/>
+    <Setter Property="Background" Value="{DynamicResource CardFillBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/>
     <Setter Property="BorderThickness" Value="2"/>
     <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#12DBF4" BlurRadius="14" ShadowDepth="0" Opacity="0.58"/></Setter.Value></Setter>
@@ -113,12 +126,12 @@
   <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}"/>
   <Setter Property="BorderThickness" Value="1.6"/>
   <Setter Property="CornerRadius" Value="13"/>
-  <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#8B42F8" BlurRadius="8" ShadowDepth="0" Opacity="0.24"/></Setter.Value></Setter>
+  
   <Style.Triggers>
-   <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource NeonPinkBrush}"/><Setter Property="BorderThickness" Value="2.8"/><Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#E62AFF" BlurRadius="21" ShadowDepth="0" Opacity="0.85"/></Setter.Value></Setter></DataTrigger>
+   <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource NeonPinkBrush}"/><Setter Property="BorderThickness" Value="2.8"/></DataTrigger>
    <Trigger Property="IsMouseOver" Value="True">
     <Setter Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/>
-    <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#00DDF8" BlurRadius="18" ShadowDepth="0" Opacity="0.7"/></Setter.Value></Setter>
+    
    </Trigger>
    <EventTrigger RoutedEvent="MouseEnter">
     <BeginStoryboard><Storyboard>
@@ -410,14 +423,14 @@
   </Style.Triggers>
  </Style>
  </Window.Resources>
-<Grid>
+<Grid x:Name="GlassRoot">
  <Grid.RowDefinitions><RowDefinition Height="82"/><RowDefinition Height="*"/></Grid.RowDefinitions>
  <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
  <Grid Grid.Row="0" Grid.ColumnSpan="2">
   <Border Background="{DynamicResource HeaderFillBrush}" BorderBrush="{DynamicResource NeonPinkBrush}" BorderThickness="0,0,0,2">
    <Border.Effect><DropShadowEffect Color="#A53AFF" BlurRadius="15" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
   </Border>
-  <Grid Margin="26,0,16,0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+  <Grid Margin="26,0,16,0" Background="Transparent"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
     <Border Width="142" Height="76" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
      <Image x:Name="HeaderLogo" Source="Assets/hub.png" Stretch="Uniform"
@@ -434,9 +447,9 @@
    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
     <TextBlock Text="NEON GHOST  •  " Foreground="{DynamicResource SecondaryBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
     <TextBlock x:Name="HubVersionText" Foreground="{DynamicResource NeonCyanBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,18,0"/>
-    <Button x:Name="MinimizeWindowButton" Content="&#x2013;" Click="MinimizeWindow_Click" Width="40" Height="32" FontSize="19" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Minimize" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
-    <Button x:Name="MaximizeWindowButton" Content="&#x25A1;" Click="MaximizeWindow_Click" Width="40" Height="32" FontSize="17" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Maximize / Restore" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
-    <Button x:Name="CloseWindowButton" Content="&#x00D7;" Click="CloseWindow_Click" Width="40" Height="32" FontSize="23" Foreground="#FFFFFF" Background="#512039" BorderBrush="#C04B78" BorderThickness="1" ToolTip="Close" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
+    <Button x:Name="MinimizeWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x2013;" Click="MinimizeWindow_Click" Width="40" Height="32" FontSize="19" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Minimize" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
+    <Button x:Name="MaximizeWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x25A1;" Click="MaximizeWindow_Click" Width="40" Height="32" FontSize="17" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Maximize / Restore" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
+    <Button x:Name="CloseWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x00D7;" Click="CloseWindow_Click" Width="40" Height="32" FontSize="23" Foreground="#FFFFFF" Background="#512039" BorderBrush="#C04B78" BorderThickness="1" ToolTip="Close" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
    </StackPanel>
   </Grid>
  </Grid>
@@ -544,7 +557,7 @@
        <TextBlock x:Name="FilterCaption" Text="FILTER PRODUCTS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="2,0,0,5"/><ComboBox x:Name="ProductFilter" FontSize="14" FontWeight="SemiBold" SelectionChanged="ProductFilter_Changed" SelectedIndex="0" MinHeight="30"><ComboBoxItem Content="All products" ContentTemplate="{StaticResource FilterAllTemplate}"/><ComboBoxItem Content="Installed" ContentTemplate="{StaticResource FilterInstalledTemplate}"/><ComboBoxItem Content="Available" ContentTemplate="{StaticResource FilterAvailableTemplate}"/><ComboBoxItem Content="Coming soon" ContentTemplate="{StaticResource FilterSoonTemplate}"/></ComboBox>
       </StackPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,8,0"><ItemsControl x:Name="PluginList" HorizontalAlignment="Stretch" Margin="0,12,0,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="210"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
- <ItemsControl.ItemTemplate><DataTemplate><Border Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseLeftButtonUp="ProductCard_Click" ToolTip="Select product / Seleziona prodotto" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <ItemsControl.ItemTemplate><DataTemplate><local:RoundedProductBorder Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseLeftButtonUp="ProductCard_Click" ToolTip="{Binding SelectTip}" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
   <Grid>
    <Image Source="{Binding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" HorizontalAlignment="Center" Height="{Binding LogoHeight}" MaxWidth="{Binding LogoMaxWidth}" VerticalAlignment="Center" UseLayoutRounding="True"/>
    <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
@@ -570,7 +583,7 @@
   <TextBlock Grid.Row="2" Text="{Binding Footer}" Foreground="{DynamicResource FgBrush}" FontSize="12.7" FontWeight="SemiBold" LineHeight="17" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,2" TextWrapping="Wrap" TextTrimming="None"/>
 
 
- </Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+ </Grid></local:RoundedProductBorder></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
 
     </DockPanel>
    </Border>
@@ -600,7 +613,7 @@
      <Button x:Name="ChipPlayButton" Width="47" Height="36" Padding="0" Margin="0,0,5,0" Click="ChipPlay_Click" ToolTip="Play / Pause"><Grid Width="26" Height="26"><Path x:Name="ChipPauseIcon" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 4,2 L 10,2 10,22 4,22 Z M 14,2 L 20,2 20,22 14,22 Z"/><Path x:Name="ChipResumeIcon" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 4,2 L 22,12 4,22 Z" Visibility="Collapsed"/></Grid></Button>
      <Button x:Name="ChipNextButton" Width="47" Height="36" Padding="0" Margin="0,0,5,0" Click="ChipNext_Click" ToolTip="Next track"><Path Width="26" Height="26" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 1,3 L 11,12 1,21 Z M 11,3 L 21,12 11,21 Z M 22,3 L 25,3 25,21 22,21 Z"/></Button>
      <Button x:Name="ChipMuteButton" Width="47" Height="36" Padding="0" Margin="0" Click="ChipMute_Click" ToolTip="Mute"><Grid Width="26" Height="26"><Path Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 2,8 L 8,8 15,2 15,22 8,16 2,16 Z"/><Path x:Name="ChipSoundWaves" Stroke="{DynamicResource ChipIconBrush}" StrokeThickness="2" StrokeStartLineCap="Round" Fill="Transparent" Stretch="Uniform" Data="M 17,7 C 20,9 20,15 17,17 M 20,3 C 25,8 25,16 20,21"/><Path x:Name="ChipMutedMark" Stroke="#FF87D9" StrokeThickness="3" Stretch="Uniform" Data="M 17,5 L 24,19 M 24,5 L 17,19" Visibility="Collapsed"/></Grid></Button>
-     <Slider x:Name="ChipVolumeSlider" Minimum="0" Maximum="100" Value="10" Width="65" Margin="9,0,0,0" VerticalAlignment="Center" ValueChanged="ChipVolume_Changed" ToolTip="Music volume"/>
+     <local:ParticleSlider x:Name="ChipVolumeSlider" Style="{StaticResource NeonSliderStyle}" Minimum="0" Maximum="100" Value="10" Width="65" Margin="9,0,0,0" VerticalAlignment="Center" ValueChanged="ChipVolume_Changed" ToolTip="Music volume"/>
     </StackPanel>
    </StackPanel>
   </Border>

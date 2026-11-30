@@ -1,3 +1,8 @@
+v0.8.47 TEST 4 - visual and window refinements
+- Shared full-element hover sparks replace click bursts; completion feedback retained. Rounded glow, consistent font, single-line navigation, themed tooltips.
+- Adjustable Neon Glass background (0–100), shared slider styling, grouped settings and native caption dragging.
+- Existing progress bars and plugin binaries unchanged. Manual Windows interaction checks pending.
+
 v0.8.47 TEST 3 - shared Neon UI refinements
 - Grouped responsive guide index; strengthened click particles; shared animated progress for individual and bulk operations and verified downloads. No fabricated intermediate percentages.
 - Improved tray buttons and checkbox, diagnostics footer and dynamic collection summary; original logo retained with restrained glow.

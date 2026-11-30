@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_TEST3
+#if HUB_TEST4
+        " TEST 4";
+#elif HUB_TEST3
         " TEST 3";
 #elif HUB_TEST2
         " TEST 2";
@@ -83,11 +85,11 @@ public partial class MainWindow
         if(minimizeCheck==null || closeModeBox==null)return;
         traySettingsLoading=true;
         try{
-            minimizeCheck.Content=T2("Minimize to notification area","Riduci nella system tray","Minimizar a la bandeja","Réduire dans la zone de notification","In den Infobereich minimieren");
+            minimizeCheck.Content=T2("Minimize to notification area","Minimizza nell’area di notifica","Minimizar a la bandeja","Réduire dans la zone de notification","In den Infobereich minimieren");
             closeModeBox.ItemsSource=new[]{
-                T2("On close: ask every time","Alla chiusura: chiedi sempre","Al cerrar: preguntar","À la fermeture : demander","Beim Schließen: fragen"),
-                T2("On close: keep in tray","Alla chiusura: riduci nella tray","Al cerrar: mantener en bandeja","À la fermeture : garder en notification","Beim Schließen: im Infobereich behalten"),
-                T2("On close: exit","Alla chiusura: esci","Al cerrar: salir","À la fermeture : quitter","Beim Schließen: beenden")};
+                T2("On close: ask every time","Chiedi sempre","Al cerrar: preguntar","À la fermeture : demander","Beim Schließen: fragen"),
+                T2("On close: keep in tray","Riduci nell’area di notifica","Al cerrar: mantener en bandeja","À la fermeture : garder en notification","Beim Schließen: im Infobereich behalten"),
+                T2("On close: exit","Chiudi completamente","Al cerrar: salir","À la fermeture : quitter","Beim Schließen: beenden")};
             closeModeBox.SelectedIndex=closePreference;minimizeCheck.IsChecked=minimizeToTray;
         }finally{traySettingsLoading=false;}
     }
@@ -176,42 +178,61 @@ public partial class MainWindow
 internal static class ClickParticles
 {
     private static bool registered;
-    private static readonly ConditionalWeakTable<MouseButtonEventArgs,object> handled=new();
-    private static readonly object marker=new();
+    private static readonly ConditionalWeakTable<FrameworkElement,HoverStamp> stamps=new();
+    private sealed class HoverStamp{public long Last; }
     public static void Register(){
         if(registered)return;registered=true;
-        var handler=new MouseButtonEventHandler(OnPress);
-        foreach(var type in new[]{typeof(Window),typeof(ButtonBase),typeof(ComboBox),typeof(ComboBoxItem),typeof(ListBoxItem),typeof(MenuItem)})
-            EventManager.RegisterClassHandler(type,Mouse.PreviewMouseDownEvent,handler,true);
+        var handler=new MouseEventHandler(OnEnter);
+        foreach(var type in new[]{typeof(ButtonBase),typeof(Border),typeof(ComboBox),typeof(ComboBoxItem),typeof(ListBoxItem),typeof(MenuItem),typeof(Slider),typeof(TextBox),typeof(TabItem)})
+            EventManager.RegisterClassHandler(type,Mouse.MouseEnterEvent,handler,true);
     }
-    private static DependencyObject? Parent(DependencyObject node)=>node is Visual || node is System.Windows.Media.Media3D.Visual3D?VisualTreeHelper.GetParent(node):node is FrameworkContentElement content?content.Parent:LogicalTreeHelper.GetParent(node);
-    private static void OnPress(object sender,MouseButtonEventArgs e){
-        if(e.ChangedButton!=MouseButton.Left || handled.TryGetValue(e,out _) || e.OriginalSource is not DependencyObject source)return;
-        FrameworkElement? target=null;
-        for(var node=source;node!=null;node=Parent(node)){
-            if(node is FrameworkElement el && el.IsEnabled && (el is ButtonBase || el is ComboBox || el is ComboBoxItem || el is ListBoxItem || el is MenuItem || el.Cursor==Cursors.Hand)){target=el;break;}
-            if(node is Hyperlink link && link.Parent is FrameworkElement parent){target=parent;break;}
+    private static void OnEnter(object sender,MouseEventArgs e){
+        if(sender is not FrameworkElement el || !el.IsEnabled || !el.IsVisible || !el.IsMouseOver)return;
+        if(el is Border && el.Cursor!=Cursors.Hand)return;
+        if(el is Thumb || el is RepeatButton)return;
+        Hover(el);
+    }
+    internal static void Hover(FrameworkElement el){
+        if(!el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
+        var stamp=stamps.GetOrCreateValue(el);long now=Environment.TickCount64;
+        if(now-stamp.Last<350)return;stamp.Last=now;
+        var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
+        try{
+            var owner=Window.GetWindow(el)??Application.Current.MainWindow;
+            var a=(owner?.TryFindResource("SecondaryBrush") as SolidColorBrush)?.Color??Color.FromRgb(125,239,255);
+            var b=(owner?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Color.FromRgb(163,106,255);
+            var sparkle=new PerimeterSpark(el,layer,a,b);layer.Add(sparkle);sparkle.Start();
+        }catch{}
+    }
+    private sealed class PerimeterSpark:Adorner{
+        private readonly AdornerLayer layer;
+        private readonly (Point start,Vector direction,double radius,Color color,double life)[] dots;
+        private readonly Stopwatch clock=new();
+        private readonly DispatcherTimer timer=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(33)};
+        public PerimeterSpark(FrameworkElement el,AdornerLayer layer,Color a,Color b):base(el){
+            this.layer=layer;IsHitTestVisible=false;
+            double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Clamp((int)((w+h)/6),16,76);
+            dots=new (Point,Vector,double,Color,double)[n];
+            for(int i=0;i<n;i++){
+                double u=Random.Shared.NextDouble(),v=Random.Shared.NextDouble(),speed=10+v*27;
+                var point=(i%4) switch{0=>new Point(u*w,0),1=>new Point(w,u*h),2=>new Point(u*w,h),_=>new Point(0,u*h)};
+                var direction=(i%4) switch{0=>new Vector((v-.5)*24,-speed),1=>new Vector(speed,(v-.5)*24),2=>new Vector((v-.5)*24,speed),_=>new Vector(-speed,(v-.5)*24)};
+                if(i%3==0){point=new Point(u*w,v*h);direction=new Vector((u-.5)*25,(v-.5)*25);}
+                dots[i]=(point,direction,.8+v*1.6,i%4==0?Colors.White:i%3==0?b:a,.65+u*.58);
+            }
+            timer.Tick+=(_,_)=>{if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
         }
-        if(target==null || !target.IsVisible)return;
-        var root=Window.GetWindow(target)?.Content as UIElement;
-        var layer=root!=null?AdornerLayer.GetAdornerLayer(root):null;
-        if(layer==null || root==null || PresentationSource.FromVisual(root)!=PresentationSource.FromVisual(target)){
-            root=target;layer=AdornerLayer.GetAdornerLayer(target);
-            if(layer!=null){
-                // Use the popup decorator's content so particles can extend beyond the clicked item.
-                for(var node=Parent(target);node!=null;node=Parent(node)){
-                    if(node is AdornerDecorator decorator && decorator.Child is UIElement child){root=child;break;}
-                }
+        public void Start(){clock.Start();timer.Start();InvalidateVisual();}
+        protected override void OnRender(DrawingContext dc){
+            double t=clock.Elapsed.TotalSeconds;
+            foreach(var p in dots){
+                double alpha=Math.Max(0,1-t/p.life);if(alpha<=0)continue;
+                Point q=p.start+p.direction*t;Point tail=q-p.direction*.15;
+                dc.DrawLine(new Pen(new SolidColorBrush(p.color){Opacity=alpha*.16},p.radius*4),tail,q);
+                dc.DrawLine(new Pen(new SolidColorBrush(p.color){Opacity=alpha*.9},p.radius),tail,q);
+                dc.DrawEllipse(new SolidColorBrush(Colors.White){Opacity=alpha*.8},null,q,p.radius*.5,p.radius*.5);
             }
         }
-        if(layer==null || root==null)return;
-        try{
-            var theme=Window.GetWindow(target)??Application.Current.MainWindow;
-            var a=(theme?.TryFindResource("SecondaryBrush") as SolidColorBrush)?.Color??Color.FromRgb(125,239,255);
-            var b=(theme?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Color.FromRgb(163,106,255);
-            var burst=new Burst(root,layer,e.GetPosition(root),a,b);
-            layer.Add(burst);handled.Add(e,marker);burst.Start();
-        }catch{}
     }
     internal static void Completion(FrameworkElement target){
         var layer=AdornerLayer.GetAdornerLayer(target);
