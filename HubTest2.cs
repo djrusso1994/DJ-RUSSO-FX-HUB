@@ -17,6 +17,12 @@ namespace DJRussoFXHub;
 
 public partial class MainWindow
 {
+    private static string Test2BuildSuffix =>
+#if HUB_TEST2
+        " TEST 2";
+#else
+        "";
+#endif
     private Forms.NotifyIcon? trayIcon;
     private System.Drawing.Icon? trayArtwork;
     private bool allowExit, minimizeToTray, traySettingsLoading, bulkBusy;
@@ -126,6 +132,14 @@ public partial class MainWindow
             var percent=Test2Text("0%",36,true);percent.Margin=new Thickness(0,12,0,8);percent.TextAlignment=TextAlignment.Center;stack.Children.Add(percent);
             var bar=new ProgressBar{Minimum=0,Maximum=10,Value=0,Height=12,Margin=new Thickness(0,0,0,16),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
             stack.Children.Add(bar);
+            void UpdateBar(double value){
+                double from=bar.Value;
+                bar.BeginAnimation(ProgressBar.ValueProperty,null);
+                bar.Value=value;
+                bar.BeginAnimation(ProgressBar.ValueProperty,new System.Windows.Media.Animation.DoubleAnimation(from,value,TimeSpan.FromMilliseconds(160)){
+                    FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop,
+                    EasingFunction=new System.Windows.Media.Animation.CubicEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut}});
+            }
             var row=new StackPanel{Orientation=Orientation.Horizontal};
             var current=Test2Text(T2("Preparing…","Preparazione…","Preparando…","Préparation…","Vorbereitung…"),15,true);
             var icon=new ContentControl{Margin=new Thickness(0,0,10,0)};row.Children.Add(icon);row.Children.Add(current);stack.Children.Add(row);
@@ -138,10 +152,10 @@ public partial class MainWindow
                 try{
                     await Task.Run(()=>operation(name=>Dispatcher.Invoke(()=>{
                         int done=started++;
-                        bar.Value=done;percent.Text=(done*10)+"%";count.Text=done+" / 10";current.Text=name;
+                        UpdateBar(done);percent.Text=(done*10)+"%";count.Text=done+" / 10";current.Text=name;
                         icon.Content=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
                     })));
-                    bar.Value=10;percent.Text="100%";count.Text="10 / 10";
+                    UpdateBar(10);percent.Text="100%";count.Text="10 / 10";
                     current.Text=T2("Processing complete","Elaborazione completata","Procesamiento completo","Traitement terminé","Bearbeitung abgeschlossen");
                     await Task.Delay(350);
                 }catch(Exception ex){failure=ex;}
@@ -174,7 +188,15 @@ internal static class ClickParticles
         if(target==null || !target.IsVisible)return;
         var root=Window.GetWindow(target)?.Content as UIElement;
         var layer=root!=null?AdornerLayer.GetAdornerLayer(root):null;
-        if(layer==null || root==null || PresentationSource.FromVisual(root)!=PresentationSource.FromVisual(target)){root=target;layer=AdornerLayer.GetAdornerLayer(target);}
+        if(layer==null || root==null || PresentationSource.FromVisual(root)!=PresentationSource.FromVisual(target)){
+            root=target;layer=AdornerLayer.GetAdornerLayer(target);
+            if(layer!=null){
+                // Use the popup decorator's content so particles can extend beyond the clicked item.
+                for(var node=Parent(target);node!=null;node=Parent(node)){
+                    if(node is AdornerDecorator decorator && decorator.Child is UIElement child){root=child;break;}
+                }
+            }
+        }
         if(layer==null || root==null)return;
         try{
             var theme=Window.GetWindow(target)??Application.Current.MainWindow;
