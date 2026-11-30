@@ -471,6 +471,15 @@ internal static class NeonDialog
                 }else{
                     bool heading=lines.Length>1&&line==lines[0]&&split<0;
                     var label=Label(line,heading?secondary:fg,heading?16:13);
+                    if(blocks.Length>=6 && (block==blocks[^1]||block==blocks[^2])){
+                        var info=new StackPanel{Orientation=Orientation.Horizontal};
+                        info.Children.Add(CreateProductIcon(block==blocks[^1]?"@security":"@diagnostic",bg,secondary));
+                        var textStack=new StackPanel();
+                        var title=block==blocks[^1]?new[]{"Read-only diagnostics","Diagnostica non invasiva","Diagnóstico de solo lectura","Diagnostic non invasif","Schreibgeschützte Diagnose"}[language]:new[]{"Independent VST3 detection","Rilevamento VST3 indipendenti","Detección de VST3 independientes","Détection des VST3 indépendants","Eigenständige VST3-Erkennung"}[language];
+                        var head=Label(title,secondary,14);head.FontWeight=FontWeights.SemiBold;textStack.Children.Add(head);
+                        textStack.Children.Add(label);
+                        var dock=new DockPanel();var glyph=info.Children[0];info.Children.Clear();DockPanel.SetDock(glyph,Dock.Left);dock.Children.Add(glyph);dock.Children.Add(textStack);section.Children.Add(dock);continue;
+                    }
                     if(heading)label.FontWeight=FontWeights.SemiBold;
                     label.Margin=new Thickness(0,3,0,heading?9:3);
                     section.Children.Add(label);
@@ -508,6 +517,7 @@ internal static class NeonDialog
         factory.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
         factory.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
         var content = new FrameworkElementFactory(typeof(ContentPresenter));
+        content.SetValue(FrameworkElement.MarginProperty, new TemplateBindingExtension(Button.PaddingProperty));
         content.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Center);
         content.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         factory.AppendChild(content);

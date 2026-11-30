@@ -1,3 +1,8 @@
+v0.8.47 TEST 3 - shared Neon UI refinements
+- Grouped responsive guide index; strengthened click particles; shared animated progress for individual and bulk operations and verified downloads. No fabricated intermediate percentages.
+- Improved tray buttons and checkbox, diagnostics footer and dynamic collection summary; original logo retained with restrained glow.
+- Candidate only; existing audio binaries unchanged; owner validation pending.
+
 v0.8.47 TEST 2 - HUB usability corrections
 - Distinct TRANSIENT X vector glyph; click-only WPF particle feedback; improved header logo and generated multiresolution Windows icon.
 - Notification area restore/exit, configurable minimize/close and remembered preference.

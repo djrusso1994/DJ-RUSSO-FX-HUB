@@ -11,7 +11,7 @@
 
 ![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Candidate v0.8.47](docs/badges/v0.8.47/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**Test candidate: v0.8.47 TEST 2 · 12/14 audio tools available (85.7%)**
+**Test candidate: v0.8.47 TEST 3 · 12/14 audio tools available (85.7%)**
 
 Latest public stable release: v0.8.46. Candidate pending owner validation.
 
@@ -48,6 +48,7 @@ DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updati
 - Independent installation/removal, bulk operations, diagnostics and individual verified download in five HUB languages.
 - Twelve of fourteen tools; existing audio binaries unchanged. Plugin tested in FL Studio by owner; HUB candidate validation pending.
 - Updated versioned vector badges and eleven-slide showcase.
+- TEST 3: grouped guide, stronger click particles, shared Neon progress rendering for bulk/single operations and downloads, dynamic collection footer and polished tray dialog. Interactive Windows validation pending.
 - TEST 2: distinct TRANSIENT X vector icon, click-only particle feedback, improved header and Windows icon, notification-area options, real bulk-operation progress and reordered five-language internal guide. Windows interaction testing pending.
 
 ## Individual downloads — no FX HUB required

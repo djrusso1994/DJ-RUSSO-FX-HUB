@@ -1,4 +1,4 @@
-<Window x:Class="DJRussoFXHub.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" Title="DJ RUSSO FX HUB" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True" SnapsToDevicePixels="True" Width="1500" Height="900" MinWidth="1050" MinHeight="680" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}" Icon="Assets/hub.ico" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize">
+<Window x:Class="DJRussoFXHub.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DJRussoFXHub" xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" Title="DJ RUSSO FX HUB" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" UseLayoutRounding="True" SnapsToDevicePixels="True" Width="1500" Height="900" MinWidth="1050" MinHeight="680" Background="{DynamicResource BgBrush}" Foreground="{DynamicResource FgBrush}" Icon="Assets/hub.ico" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize">
 <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="7" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
 <Window.Resources>
  <SolidColorBrush x:Key="BgBrush" Color="#090C19"/>
@@ -419,7 +419,7 @@
   </Border>
   <Grid Margin="26,0,16,0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-    <Border Width="142" Height="80" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
+    <Border Width="142" Height="76" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
      <Image x:Name="HeaderLogo" Source="Assets/hub.png" Stretch="Uniform"
             RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" UseLayoutRounding="True"/>
     </Border>
@@ -587,7 +587,7 @@
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0,0,0,12" BorderBrush="#3FEFFF" Background="#0C3846"/>
   <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="10"/>
-  <ProgressBar x:Name="PluginDownloadProgress" Height="5" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
+  <local:NeonProgressBar x:Name="PluginDownloadProgress" Height="12" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
   <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="9" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
   <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
    <Border Margin="0,12,0,0" Padding="9" CornerRadius="8" Background="{DynamicResource ChipSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">

@@ -133,7 +133,7 @@ public partial class MainWindow : Window
  private string ManagedPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","managed.json");
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en"; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} if(!File.Exists(PrefPath)){try{var initial=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"initial-language.txt")).Trim();if(initial is "en" or "it" or "es" or "fr" or "de"){lang=initial;SavePrefs();}}catch{}} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -334,7 +334,7 @@ public partial class MainWindow : Window
      SetNavIcon(UpdatesButton,T("updates"),"M17,8 A7,7 0 0 0 4,6 M17,3 V8 H12 M3,12 A7,7 0 0 0 16,14 M3,17 V12 H8"); SetNavIcon(DiagnosticsButton,T("diagnostics"),"M1,10 H5 L8,3 L12,17 L15,10 H19");SetNavIcon(BackupButton,T("backup"),"M3,2 H14 L17,5 V18 H3 Z M6,2 V8 H14 V2 M6,18 V12 H14 V18");SetNavIcon(OpenBackupFolderButton,new[]{"OPEN BACKUPS","APRI BACKUP","ABRIR COPIAS","OUVRIR SAUVEGARDES","BACKUPS ÖFFNEN"}[Index],"M2,5 H7 L9,7 H18 V9 M2,5 V17 H16 L19,9 H5 L2,17");OpenBackupFolderButton.ToolTip=new[]{"Open the most recent backup folder","Apri la cartella dell'ultimo backup","Abrir la carpeta de la última copia","Ouvrir le dossier de la dernière sauvegarde","Letzten Backup-Ordner öffnen"}[Index];SetNavIcon(FolderButton,T("folder"),"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9");SetNavIcon(ScanButton,T("scan"),"M8,2 A6,6 0 1 1 7.99,2 Z M12,12 L18,18");
      PluginUpdatesButton.Content=new[]{"PLUGIN UPDATES","AGGIORNAMENTI PLUGIN","ACTUALIZAR PLUGINS","MAJ PLUGINS","PLUGIN-UPDATES"}[Index];
       PluginUpdatesButton.ToolTip=new[]{"Check for plugin updates","Controlla aggiornamenti plugin","Buscar actualizaciones de plugins","Vérifier les mises à jour des plugins","Plugin-Updates prüfen"}[Index];
-      ShellSectionTitle.Text=BulkTitleLabels[Index];ShellSectionHint.Text=BulkHintLabels[Index];
+      ShellSectionTitle.Text=BulkTitleLabels[Index];ShellSectionHint.Text=CollectionFooter();
      ShellInstallButton.Content=BulkInstallLabels[Index]; ShellRemoveButton.Content=BulkRemoveLabels[Index];
      StatusText.Text=T("ready");
      ((ComboBoxItem)SettingsThemeBox.Items[0]).Content=T("neon");((ComboBoxItem)SettingsThemeBox.Items[1]).Content=T("dark");((ComboBoxItem)SettingsThemeBox.Items[2]).Content=T("light");
@@ -489,6 +489,7 @@ public partial class MainWindow : Window
   }catch(Exception ex){detail="METER X: "+ex.Message;return false;}
  }
  private void InstallShell_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   if(NeonDialog.Show(this,new[]{
      "Install available FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X? VST3 installation requires administrator approval. Close FL Studio first.",
      "Installare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X e METER X disponibili? I VST3 richiedono autorizzazione amministratore. Chiudi prima FL Studio.",
@@ -628,13 +629,14 @@ public partial class MainWindow : Window
   else messages.Add("TRANSIENT X: "+BulkStatus("conflict"));
   step("METER X");
   InstallMeterFile(out var meterDetail);messages.Add(meterDetail);
-  });}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
+  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("installed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("already"),StringComparison.Ordinal)));}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"install",successfulStatuses:new[]{BulkStatus("installed"),BulkStatus("already")});
   }finally{Refresh();}
  }
  private void RemoveShell_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   if(NeonDialog.Show(this,new[]{
      "Remove HUB-managed FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X? External files are untouched. Close FL Studio and METER X.",
      "Rimuovere FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X e METER X gestiti dall'HUB? I file esterni non saranno toccati. Chiudi FL Studio e METER X.",
@@ -723,7 +725,7 @@ public partial class MainWindow : Window
    try{File.Delete(MeterExePath);messages.Add("METER X: "+BulkStatus("removed"));}
    catch(Exception ex){messages.Add("METER X: "+ex.Message);}
   }else messages.Add("METER X: "+BulkStatus("notInstalled"));
-  });}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
+  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("removed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notManaged"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notInstalled"),StringComparison.Ordinal)));}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"remove",successfulStatuses:new[]{BulkStatus("removed")});
@@ -936,7 +938,7 @@ public partial class MainWindow : Window
     return File.Exists(path)||Directory.Exists(path);
   }).ToArray();
   var detectionHeading=new[]{"Standalone VST3 candidates (filename only)","Possibili VST3 indipendenti (solo nome file)","Posibles VST3 independientes (solo nombre)","VST3 indépendants possibles (nom uniquement)","Mögliche eigenständige VST3 (nur Dateiname)"}[Index];
-  var detectionList=foundStandalone.Length==0?"—":string.Join(", ",foundStandalone);
+  var detectionList=foundStandalone.Length==0?T2("No files detected","Nessun file rilevato","No se detectaron archivos","Aucun fichier détecté","Keine Dateien erkannt"):string.Join(", ",foundStandalone);
   // Consistent sentence-case statuses and aligned sections across all five UI languages.
   static string Readable(string value){
    if(string.IsNullOrWhiteSpace(value))return value;
@@ -972,7 +974,7 @@ public partial class MainWindow : Window
  private async void CheckUpdates_Click(object sender,RoutedEventArgs e){await CheckHubReleaseAsync(true);}
  private async System.Threading.Tasks.Task CheckHubReleaseAsync(bool interactive){
    const string releasesUrl="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases";
-   if(hubUpdateInProgress)return;
+   if(OperationBusy)return;
    try{
      using var metadataTimeout=new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
      using var response=await UpdateClient.GetAsync("https://api.github.com/repos/djrusso1994/DJ-RUSSO-FX-HUB/releases?per_page=30",metadataTimeout.Token);
@@ -1089,10 +1091,11 @@ public partial class MainWindow : Window
        if(!string.Equals(actual,sha256,StringComparison.OrdinalIgnoreCase))
          throw new InvalidDataException("Installer SHA-256 verification failed.");
        File.Move(partial,installer,true);
+       await CompleteNeonProgress(progressBar);
        progressStatus.Text=new[]{"Launching installer...","Avvio installazione...","Iniciando instalación...","Lancement de l’installation...","Installation wird gestartet..."}[Index];
        await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
        Process.Start(new ProcessStartInfo(installer){UseShellExecute=true,WorkingDirectory=updateDir});
-       Application.Current.Shutdown();
+       allowExit=true;Application.Current.Shutdown();
      }catch(OperationCanceledException){
        try{if(File.Exists(partial))File.Delete(partial);}catch{}
        StatusText.Text=new[]{"Download cancelled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen"}[Index];
@@ -1121,6 +1124,7 @@ public partial class MainWindow : Window
 
  private bool IsShellProduct(string id)=>id=="sidechain-x" || id=="reverse-fx" || id=="stutter-fx";
  private void ProductCard_Click(object sender,System.Windows.Input.MouseButtonEventArgs e){
+  if(OperationBusy)return;
   if(sender is FrameworkElement el && el.DataContext is PluginCard card){
    selectedProductId=card.Id;
    Refresh();
@@ -1183,11 +1187,11 @@ public partial class MainWindow : Window
  }
  private bool pluginDownloadInProgress;
  private async void PluginDownload_Click(object sender,RoutedEventArgs e){
-  if(pluginDownloadInProgress || hubUpdateInProgress)return;
+  if(OperationBusy)return;
   string id=IsShellProduct(selectedProductId)?"fx-shell":selectedProductId;
   pluginDownloadInProgress=true;
   PluginDownloadButton.IsEnabled=false;
-  PluginDownloadProgress.Value=0;
+  PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
   PluginDownloadProgress.Visibility=Visibility.Visible;
   PluginDownloadProgress.IsIndeterminate=true;
   using var timeout=new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(3));
@@ -1207,6 +1211,8 @@ public partial class MainWindow : Window
    PluginDownloadProgress.IsIndeterminate=false;
    var progress=new Progress<int>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p;}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
+   await CompleteNeonProgress(PluginDownloadProgress);
+   PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
   }catch(Exception ex){
    NeonDialog.Show(this,new[]{"Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: "}[Index]+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
@@ -1218,7 +1224,8 @@ public partial class MainWindow : Window
   }
  }
  private async void CheckPluginUpdates_Click(object sender,RoutedEventArgs e){
-   if(hubUpdateInProgress)return;
+   if(OperationBusy)return;
+   pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
    PluginUpdatesButton.IsEnabled=false;
    try{
      var id=selectedProductId;
@@ -1293,9 +1300,10 @@ public partial class MainWindow : Window
      NeonToast.Show(this,message);
    }catch(Exception ex){
      NeonDialog.Show(this,(new[]{"Plugin update check failed: ","Controllo aggiornamenti plugin non riuscito: ","Error al buscar actualizaciones: ","Échec de la recherche de mises à jour : ","Plugin-Update-Prüfung fehlgeschlagen: "}[Index])+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
-   }finally{PluginUpdatesButton.IsEnabled=true;}
+   }finally{pluginCheckBusy=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;PluginUpdatesButton.IsEnabled=true;}
  }
  private void SelectedProductInstall_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
   if(VstConflict(selectedProductId)){ResolveVstConflict();Refresh();return;}
   if(selectedProductId=="meter-x"){MeterImport_Click(sender,e);return;}
@@ -1309,79 +1317,98 @@ public partial class MainWindow : Window
   if(selectedProductId=="auto-master-x"){InstallSelectedAutoMaster();return;}
   if(selectedProductId=="transient-x"){InstallSelectedTransient();return;}
  }
- private void InstallSelectedReverb(){
+ private async void InstallSelectedReverb(){
   if(ReverbInstaller.GetState()!=ReverbInstaller.State.Missing || !ReverbInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install REVERB X v1.3? Close FL Studio.","Installare REVERB X v1.3? Chiudi FL Studio.","¿Instalar REVERB X v1.3? Cierra FL Studio.","Installer REVERB X v1.3 ? Fermez FL Studio.","REVERB X v1.3 installieren? FL Studio schließen."}[Index],"REVERB X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(ReverbInstaller.InstallArgument);
-  if(result==0){try{ReverbInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"REVERB X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(ReverbInstaller.InstallArgument);if(code==0)ReverbInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"REVERB X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"REVERB X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","REVERB X");
   Refresh();
  }
- private void InstallSelectedDelay(){
+ private async void InstallSelectedDelay(){
   if(DelayInstaller.GetState()!=DelayInstaller.State.Missing || !DelayInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install DELAY X v1.3? Close FL Studio.","Installare DELAY X v1.3? Chiudi FL Studio.","¿Instalar DELAY X v1.3? Cierra FL Studio.","Installer DELAY X v1.3 ? Fermez FL Studio.","DELAY X v1.3 installieren? FL Studio schließen."}[Index],"DELAY X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(DelayInstaller.InstallArgument);
-  if(result==0){try{DelayInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"DELAY X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(DelayInstaller.InstallArgument);if(code==0)DelayInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"DELAY X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"DELAY X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","DELAY X");
   Refresh();
  }
- private void InstallSelectedCompressor(){
+ private async void InstallSelectedCompressor(){
   if(CompressorInstaller.GetState()!=CompressorInstaller.State.Missing || !CompressorInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install COMPRESSOR X v2.2? Close FL Studio.","Installare COMPRESSOR X v2.2? Chiudi FL Studio.","¿Instalar COMPRESSOR X v2.2? Cierra FL Studio.","Installer COMPRESSOR X v2.2 ? Fermez FL Studio.","COMPRESSOR X v2.2 installieren? FL Studio schließen."}[Index],"COMPRESSOR X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(CompressorInstaller.InstallArgument);
-  if(result==0){try{CompressorInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"COMPRESSOR X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(CompressorInstaller.InstallArgument);if(code==0)CompressorInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"COMPRESSOR X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"COMPRESSOR X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","COMPRESSOR X");
   Refresh();
  }
- private void InstallSelectedEq(){
+ private async void InstallSelectedEq(){
   if(EqInstaller.GetState()!=EqInstaller.State.Missing || !EqInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install EQ X v1.1.1? Close FL Studio.","Installare EQ X v1.1.1? Chiudi FL Studio.","¿Instalar EQ X v1.1.1? Cierra FL Studio.","Installer EQ X v1.1.1 ? Fermez FL Studio.","EQ X v1.1.1 installieren? FL Studio schließen."}[Index],"EQ X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(EqInstaller.InstallArgument);
-  if(result==0){try{EqInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"EQ X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(EqInstaller.InstallArgument);if(code==0)EqInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"EQ X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"EQ X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","EQ X");
   Refresh();
  }
- private void InstallSelectedDrive(){
+ private async void InstallSelectedDrive(){
   if(DriveInstaller.GetState()!=DriveInstaller.State.Missing || !DriveInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install DRIVE X v1.3.3? Close FL Studio.","Installare DRIVE X v1.3.3? Chiudi FL Studio.","¿Instalar DRIVE X v1.3.3? Cierra FL Studio.","Installer DRIVE X v1.3.3 ? Fermez FL Studio.","DRIVE X v1.3.3 installieren? FL Studio schließen."}[Index],"DRIVE X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(DriveInstaller.InstallArgument);
-  if(result==0){try{DriveInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"DRIVE X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(DriveInstaller.InstallArgument);if(code==0)DriveInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"DRIVE X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"DRIVE X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","DRIVE X");
   Refresh();
  }
- private void InstallSelectedStereo(){
+ private async void InstallSelectedStereo(){
   if(StereoInstaller.GetState()!=StereoInstaller.State.Missing || !StereoInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install STEREO X v1.2.0? Close FL Studio.","Installare STEREO X v1.2.0? Chiudi FL Studio.","¿Instalar STEREO X v1.2.0? Cierra FL Studio.","Installer STEREO X v1.2.0 ? Fermez FL Studio.","STEREO X v1.2.0 installieren? FL Studio schließen."}[Index],"STEREO X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(StereoInstaller.InstallArgument);
-  if(result==0){try{StereoInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"STEREO X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(StereoInstaller.InstallArgument);if(code==0)StereoInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"STEREO X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"STEREO X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","STEREO X");
   Refresh();
  }
- private void InstallSelectedAutoMaster(){
+ private async void InstallSelectedAutoMaster(){
   if(AutoMasterInstaller.GetState()!=AutoMasterInstaller.State.Missing || !AutoMasterInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install AUTO MASTER X v1.4.0? Close FL Studio.","Installare AUTO MASTER X v1.4.0? Chiudi FL Studio.","¿Instalar AUTO MASTER X v1.4.0? Cierra FL Studio.","Installer AUTO MASTER X v1.4.0 ? Fermez FL Studio.","AUTO MASTER X v1.4.0 installieren? FL Studio schließen."}[Index],"AUTO MASTER X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(AutoMasterInstaller.InstallArgument);
-  if(result==0){try{AutoMasterInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"AUTO MASTER X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(AutoMasterInstaller.InstallArgument);if(code==0)AutoMasterInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"AUTO MASTER X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"AUTO MASTER X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","AUTO MASTER X");
   Refresh();
  }
- private void InstallSelectedTransient(){
+ private async void InstallSelectedTransient(){
   if(TransientInstaller.GetState()!=TransientInstaller.State.Missing || !TransientInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install TRANSIENT X v1.2.2? Close FL Studio.","Installare TRANSIENT X v1.2.2? Chiudi FL Studio.","¿Instalar TRANSIENT X v1.2.2? Cierra FL Studio.","Installer TRANSIENT X v1.2.2 ? Fermez FL Studio.","TRANSIENT X v1.2.2 installieren? FL Studio schließen."}[Index],"TRANSIENT X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(TransientInstaller.InstallArgument);
-  if(result==0){try{TransientInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"TRANSIENT X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(TransientInstaller.InstallArgument);if(code==0)TransientInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"TRANSIENT X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"TRANSIENT X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","TRANSIENT X");
   Refresh();
  }
- private void InstallSelectedShell(){
+ private async void InstallSelectedShell(){
   if(ShellInstaller.GetState()!=ShellInstaller.State.Missing || !ShellInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install FX SHELL including Sidechain X, Reverse FX and Stutter FX? Close FL Studio.","Installare FX SHELL con Sidechain X, Reverse FX e Stutter FX? Chiudi FL Studio.","¿Instalar FX SHELL con Sidechain X, Reverse FX y Stutter FX? Cierra FL Studio.","Installer FX SHELL avec Sidechain X, Reverse FX et Stutter FX ? Fermez FL Studio.","FX SHELL mit Sidechain X, Reverse FX und Stutter FX installieren? FL Studio schließen."}[Index],"FX SHELL",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(ShellInstaller.InstallArgument);
-  if(result==0){try{ShellInstaller.SaveReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"FX SHELL");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(ShellInstaller.InstallArgument);if(code==0)ShellInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"FX SHELL",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")","FX SHELL");
   Refresh();
  }
- private void SelectedProductRemove_Click(object sender,RoutedEventArgs e){
+ private async void SelectedProductRemove_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   if(selectedProductId=="meter-x"){MeterRemove_Click(sender,e);return;}
   if(selectedProductId=="reverb-x"){RemoveSelectedReverb();return;}
   if(selectedProductId=="delay-x"){RemoveSelectedDelay();return;}
@@ -1393,72 +1420,90 @@ public partial class MainWindow : Window
   if(selectedProductId=="transient-x"){RemoveSelectedTransient();return;}
   if(!IsShellProduct(selectedProductId) || ShellInstaller.GetState()!=ShellInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove FX SHELL? This removes Sidechain X, Reverse FX and Stutter FX. Close FL Studio.","Rimuovere FX SHELL? Verranno rimossi Sidechain X, Reverse FX e Stutter FX. Chiudi FL Studio.","¿Eliminar FX SHELL? Se eliminan los tres efectos. Cierra FL Studio.","Supprimer FX SHELL ? Les trois effets seront supprimés. Fermez FL Studio.","FX SHELL entfernen? Alle drei Effekte werden entfernt. FL Studio schließen."}[Index],"FX SHELL",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(ShellInstaller.RemoveArgument);
-  if(result==0){try{ShellInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"FX SHELL");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(ShellInstaller.RemoveArgument);if(code==0)ShellInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"FX SHELL",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")","FX SHELL");
   Refresh();
  }
- private void RemoveSelectedReverb(){
+ private async void RemoveSelectedReverb(){
   if(ReverbInstaller.GetState()!=ReverbInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed REVERB X? Close FL Studio.","Rimuovere REVERB X installato dall\'HUB? Chiudi FL Studio.","¿Eliminar REVERB X gestionado por el HUB? Cierra FL Studio.","Supprimer REVERB X géré par le HUB ? Fermez FL Studio.","HUB-verwaltetes REVERB X entfernen? FL Studio schließen."}[Index],"REVERB X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(ReverbInstaller.RemoveArgument);
-  if(result==0){try{ReverbInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"REVERB X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(ReverbInstaller.RemoveArgument);if(code==0)ReverbInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"REVERB X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"REVERB X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","REVERB X");
   Refresh();
  }
- private void RemoveSelectedDelay(){
+ private async void RemoveSelectedDelay(){
   if(DelayInstaller.GetState()!=DelayInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed DELAY X? Close FL Studio.","Rimuovere DELAY X installato dall’HUB? Chiudi FL Studio.","¿Eliminar DELAY X gestionado por el HUB? Cierra FL Studio.","Supprimer DELAY X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes DELAY X entfernen? FL Studio schließen."}[Index],"DELAY X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(DelayInstaller.RemoveArgument);
-  if(result==0){try{DelayInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"DELAY X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(DelayInstaller.RemoveArgument);if(code==0)DelayInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"DELAY X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"DELAY X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","DELAY X");
   Refresh();
  }
- private void RemoveSelectedCompressor(){
+ private async void RemoveSelectedCompressor(){
   if(CompressorInstaller.GetState()!=CompressorInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed COMPRESSOR X? Close FL Studio.","Rimuovere COMPRESSOR X installato dall’HUB? Chiudi FL Studio.","¿Eliminar COMPRESSOR X gestionado por el HUB? Cierra FL Studio.","Supprimer COMPRESSOR X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes COMPRESSOR X entfernen? FL Studio schließen."}[Index],"COMPRESSOR X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(CompressorInstaller.RemoveArgument);
-  if(result==0){try{CompressorInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"COMPRESSOR X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(CompressorInstaller.RemoveArgument);if(code==0)CompressorInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"COMPRESSOR X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"COMPRESSOR X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","COMPRESSOR X");
   Refresh();
  }
- private void RemoveSelectedEq(){
+ private async void RemoveSelectedEq(){
   if(EqInstaller.GetState()!=EqInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed EQ X? Close FL Studio.","Rimuovere EQ X installato dall’HUB? Chiudi FL Studio.","¿Eliminar EQ X gestionado por el HUB? Cierra FL Studio.","Supprimer EQ X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes EQ X entfernen? FL Studio schließen."}[Index],"EQ X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(EqInstaller.RemoveArgument);
-  if(result==0){try{EqInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"EQ X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(EqInstaller.RemoveArgument);if(code==0)EqInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"EQ X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"EQ X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","EQ X");
   Refresh();
  }
- private void RemoveSelectedDrive(){
+ private async void RemoveSelectedDrive(){
   if(DriveInstaller.GetState()!=DriveInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed DRIVE X? Close FL Studio.","Rimuovere DRIVE X installato dall’HUB? Chiudi FL Studio.","¿Eliminar DRIVE X gestionado por el HUB? Cierra FL Studio.","Supprimer DRIVE X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes DRIVE X entfernen? FL Studio schließen."}[Index],"DRIVE X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(DriveInstaller.RemoveArgument);
-  if(result==0){try{DriveInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"DRIVE X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(DriveInstaller.RemoveArgument);if(code==0)DriveInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"DRIVE X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"DRIVE X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","DRIVE X");
   Refresh();
  }
- private void RemoveSelectedStereo(){
+ private async void RemoveSelectedStereo(){
   if(StereoInstaller.GetState()!=StereoInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed STEREO X? Close FL Studio.","Rimuovere STEREO X installato dall’HUB? Chiudi FL Studio.","¿Eliminar STEREO X gestionado por el HUB? Cierra FL Studio.","Supprimer STEREO X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes STEREO X entfernen? FL Studio schließen."}[Index],"STEREO X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(StereoInstaller.RemoveArgument);
-  if(result==0){try{StereoInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"STEREO X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(StereoInstaller.RemoveArgument);if(code==0)StereoInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"STEREO X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"STEREO X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","STEREO X");
   Refresh();
  }
- private void RemoveSelectedAutoMaster(){
+ private async void RemoveSelectedAutoMaster(){
   if(AutoMasterInstaller.GetState()!=AutoMasterInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed AUTO MASTER X? Close FL Studio.","Rimuovere AUTO MASTER X installato dall’HUB? Chiudi FL Studio.","¿Eliminar AUTO MASTER X gestionado por el HUB? Cierra FL Studio.","Supprimer AUTO MASTER X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes AUTO MASTER X entfernen? FL Studio schließen."}[Index],"AUTO MASTER X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(AutoMasterInstaller.RemoveArgument);
-  if(result==0){try{AutoMasterInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"AUTO MASTER X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(AutoMasterInstaller.RemoveArgument);if(code==0)AutoMasterInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"AUTO MASTER X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"AUTO MASTER X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","AUTO MASTER X");
   Refresh();
  }
- private void RemoveSelectedTransient(){
+ private async void RemoveSelectedTransient(){
   if(TransientInstaller.GetState()!=TransientInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove HUB-managed TRANSIENT X? Close FL Studio.","Rimuovere TRANSIENT X installato dall’HUB? Chiudi FL Studio.","¿Eliminar TRANSIENT X gestionado por el HUB? Cierra FL Studio.","Supprimer TRANSIENT X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes TRANSIENT X entfernen? FL Studio schließen."}[Index],"TRANSIENT X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
-  int result=RunElevated(TransientInstaller.RemoveArgument);
-  if(result==0){try{TransientInstaller.DeleteReceipt();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"TRANSIENT X");}}
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(TransientInstaller.RemoveArgument);if(code==0)TransientInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"TRANSIENT X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
   else NeonDialog.Show(this,"TRANSIENT X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","TRANSIENT X");
   Refresh();
  }
@@ -1466,9 +1511,11 @@ public partial class MainWindow : Window
   if(selectedProductId=="meter-x")MeterLaunch_Click(sender,e);
  }
  private void UpdateMeterUi(){ /* METER X controls live inside its existing card. */ }
- private void MeterImport_Click(object sender,RoutedEventArgs e){
+ private async void MeterImport_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   if(File.Exists(MeterExePath)){NeonToast.Show(this,new[]{"METER X is already installed.","METER X è già installato.","METER X ya está instalado.","METER X est déjà installé.","METER X ist bereits installiert."}[Index]);return;}
-  InstallMeterFile(out var detail);
+  string detail="";var outcome=await RunSingleProgress(()=>InstallMeterFile(out detail)?0:6);
+  if(outcome.Error!=null)detail=outcome.Error.Message;
   Refresh();
   NeonDialog.Show(this,detail,"METER X",MessageBoxButton.OK,MessageBoxImage.Information,operation:"install",successfulStatuses:new[]{BulkStatus("installed"),BulkStatus("already")});
  }
@@ -1476,11 +1523,14 @@ public partial class MainWindow : Window
   try{if(File.Exists(MeterExePath))Process.Start(new ProcessStartInfo{FileName=MeterExePath,WorkingDirectory=Path.GetDirectoryName(MeterExePath)!,UseShellExecute=true});}
   catch(Exception ex){NeonDialog.Show(this,ex.Message,"METER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
- private void MeterRemove_Click(object sender,RoutedEventArgs e){
+ private async void MeterRemove_Click(object sender,RoutedEventArgs e){
+  if(OperationBusy)return;
   if(!File.Exists(MeterExePath))return;
   var msg=new[]{"Remove only the HUB-imported METER X copy?","Rimuovere solo la copia di METER X importata nell'HUB?","¿Eliminar solo la copia de METER X importada por el HUB?","Supprimer uniquement la copie de METER X importée par le HUB ?","Nur die vom HUB importierte METER X-Kopie entfernen?"}[Index];
   if(NeonDialog.Show(this,msg,"METER X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"remove")!=MessageBoxResult.Yes)return;
-  try{File.Delete(MeterExePath);Refresh();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"METER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  var outcome=await RunSingleProgress(()=>{File.Delete(MeterExePath);return 0;});
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"METER X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  Refresh();
  }
 
  private void CloseScan_Click(object sender,RoutedEventArgs e) => SetAuxiliaryPanel(AuxiliaryPanel.None);
@@ -2070,8 +2120,21 @@ public partial class MainWindow : Window
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
   var lines=GuideTexts[Index].Split('\n');
   var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";
-  header.Text=T("guide")+" · v"+version;
-  var indexPanel=new WrapPanel{Margin=new Thickness(0,0,0,12)};
+  header.Text=T("guide")+" · v"+version+Test2BuildSuffix;
+  var indexPanel=new StackPanel{Margin=new Thickness(0,0,0,12)};
+  var guideGroups=new System.Windows.Controls.Primitives.UniformGrid[4];
+  var categoryTitles=new[]{
+   new[]{"GENERAL INFORMATION","INFORMAZIONI GENERALI","INFORMACIÓN GENERAL","INFORMATIONS GÉNÉRALES","ALLGEMEINE INFORMATIONEN"},
+   new[]{"PLUGINS AND SOFTWARE","PLUGIN E SOFTWARE","PLUGINS Y SOFTWARE","PLUGINS ET LOGICIELS","PLUGINS UND SOFTWARE"},
+   new[]{"MANAGEMENT AND SECURITY","GESTIONE E SICUREZZA","GESTIÓN Y SEGURIDAD","GESTION ET SÉCURITÉ","VERWALTUNG UND SICHERHEIT"},
+   new[]{"SUPPORT","ASSISTENZA","ASISTENCIA","ASSISTANCE","SUPPORT"}};
+  for(int category=0;category<4;category++){
+   indexPanel.Children.Add(new TextBlock{Text=categoryTitles[category][Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=12,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,5)});
+   var groupGrid=new System.Windows.Controls.Primitives.UniformGrid{Columns=category==1?3:2,Margin=new Thickness(0,0,0,6)};
+   guideGroups[category]=groupGrid;indexPanel.Children.Add(groupGrid);
+   int captured=category;
+   groupGrid.SizeChanged+=(_,_)=>{int cols=groupGrid.ActualWidth<420?1:captured==1&&groupGrid.ActualWidth>=570?3:2;if(groupGrid.Columns!=cols)groupGrid.Columns=cols;};
+  }
   guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=17,FontWeight=FontWeights.Bold,Margin=new Thickness(0,0,0,8)});
   guideBody.Children.Add(indexPanel);
   var sectionLinks=new Dictionary<string,FrameworkElement>();
@@ -2138,13 +2201,21 @@ public partial class MainWindow : Window
     if(!sectionLinks.ContainsKey(line)){
      sectionLinks.Add(line,card);
      var jump=new Button{FontSize=11,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
-     var jumpContent=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(7,4,7,4)};
+     jump.MinHeight=42; jump.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+     var jumpContent=new Grid{Margin=new Thickness(7,4,7,4)};
+     jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
+     jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
      jumpContent.Children.Add(NeonDialog.CreateProductIcon(iconName,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush")));
-     jumpContent.Children.Add(new TextBlock{Text=line,FontSize=11,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center});
+     var jumpLabel=new TextBlock{Text=line,FontSize=11,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
+     Grid.SetColumn(jumpLabel,1);jumpContent.Children.Add(jumpLabel);
      jump.Content=jumpContent;
      jump.MouseEnter+=(_,_)=>jump.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(57,216,237),BlurRadius=9,ShadowDepth=0,Opacity=0.6};
-     jump.MouseLeave+=(_,_)=>jump.Effect=null;
-     jump.Click+=(_,_)=>NavigateGuideSection(card);indexPanel.Children.Add(jump);
+     jump.MouseLeave+=(_,_)=>jump.Effect=null; AddTest3Bounce(jump);
+     jump.Click+=(_,_)=>NavigateGuideSection(card);
+     int category=iconName is "@info" or "@package" or "@monitor"?0:
+      iconName is "@update" or "@download" or "@security" or "@diagnostic" or "@settings"?2:
+      iconName is "@tools" or "@support" or "@credits"?3:1;
+     guideGroups[category].Children.Add(jump);
     }
    }else guideBody.Children.Add(paragraph);
   }
@@ -2337,7 +2408,7 @@ public partial class MainWindow : Window
        From=-0.5,To=0.5,Duration=new Duration(TimeSpan.FromSeconds(1.7)),
        AutoReverse=true,RepeatBehavior=System.Windows.Media.Animation.RepeatBehavior.Forever
       });
-     var progressBar=new System.Windows.Controls.ProgressBar{
+     var progressBar=new NeonProgressBar{
       Height=16,Minimum=0,Maximum=100,IsIndeterminate=true,
       Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(24,26,55)),
       BorderBrush=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(111,79,202)),

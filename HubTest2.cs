@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_TEST2
+#if HUB_TEST3
+        " TEST 3";
+#elif HUB_TEST2
         " TEST 2";
 #else
         "";
@@ -96,21 +98,26 @@ public partial class MainWindow
     }
     private void RestoreFromTray(){Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();if(trayIcon!=null)trayIcon.Visible=false;}
     private void Test2Closing(object? sender,CancelEventArgs e){
-        if(bulkBusy){e.Cancel=true;return;}
+        if(OperationBusy&&!allowExit){e.Cancel=true;return;}
         if(allowExit || trayIcon==null || closePreference==2)return;
         int choice=closePreference;
         if(choice==0){
-            var dlg=Test2Window(T2("Close FX HUB","Chiudi FX HUB","Cerrar FX HUB","Fermer FX HUB","FX HUB schließen"),440);
+            var dlg=Test2Window(T2("Close FX HUB","Chiudi FX HUB","Cerrar FX HUB","Fermer FX HUB","FX HUB schließen"),560);
             var stack=new StackPanel{Margin=new Thickness(22)};
             stack.Children.Add(Test2Text(T2("Keep FX HUB in the notification area or exit?","Mantieni FX HUB nella system tray o esci completamente?","¿Mantener FX HUB en la bandeja o salir?","Garder FX HUB dans la zone de notification ou quitter ?","FX HUB im Infobereich behalten oder beenden?"),17,true));
             var remember=new CheckBox{Content=T2("Remember my choice","Ricorda la mia scelta","Recordar mi elección","Mémoriser mon choix","Auswahl merken"),Margin=new Thickness(0,15,0,10),Foreground=(Brush)FindResource("FgBrush")};
+            StyleRememberCheck(remember);
             stack.Children.Add(remember);
-            var buttons=new WrapPanel();
-            void Add(string label,int selected){var b=Test2Button(label);b.Click+=(_,_)=>{choice=selected;dlg.Close();};buttons.Children.Add(b);}
+            var buttons=new UniformGrid{Columns=3};
+            void Add(string label,int selected){
+                var b=TrayActionButton(label,selected);
+                b.Click+=async (_,_)=>{if(!buttons.IsEnabled)return;buttons.IsEnabled=false;choice=selected;await FadeClose(dlg);};
+                buttons.Children.Add(b);
+            }
             Add(T2("Keep in tray","Riduci nella tray","Mantener en bandeja","Garder en notification","Im Infobereich behalten"),1);
             Add(T2("Exit","Esci","Salir","Quitter","Beenden"),2);
             Add(T2("Cancel","Annulla","Cancelar","Annuler","Abbrechen"),0);
-            stack.Children.Add(buttons);dlg.Content=Test2Frame(stack);dlg.ShowDialog();
+            stack.Children.Add(buttons);dlg.Content=Test2Frame(stack);FadeOpen(dlg);dlg.ShowDialog();
             if(choice!=0 && remember.IsChecked==true){closePreference=choice;SaveTrayPreference();RefreshTrayPreferences();}
         }
         if(choice==2)return;
@@ -121,7 +128,7 @@ public partial class MainWindow
     private TextBlock Test2Text(string text,double size,bool heading=false)=>new TextBlock{Text=text,FontSize=size,TextWrapping=TextWrapping.Wrap,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush")};
     private Button Test2Button(string label)=>new Button{Content=label,Style=(Style)FindResource("WindowControlButton"),MinHeight=36,Padding=new Thickness(11,5,11,5),Margin=new Thickness(0,5,8,0),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
     // Ten physical packages, twelve tools. No simulated progress.
-    private void RunBulkProgress(bool removal,Action<Action<string>> operation){
+    private void RunBulkProgress(bool removal,Action<Action<string>> operation,Func<bool> allSuccessful){
         if(bulkBusy)throw new InvalidOperationException("Bulk operation already running.");
         bulkBusy=true;
         try{
@@ -130,7 +137,7 @@ public partial class MainWindow
             var stack=new StackPanel{Margin=new Thickness(24)};
             stack.Children.Add(Test2Text(title,19,true));
             var percent=Test2Text("0%",36,true);percent.Margin=new Thickness(0,12,0,8);percent.TextAlignment=TextAlignment.Center;stack.Children.Add(percent);
-            var bar=new ProgressBar{Minimum=0,Maximum=10,Value=0,Height=12,Margin=new Thickness(0,0,0,16),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
+            var bar=new NeonProgressBar{Minimum=0,Maximum=10,Value=0,Height=12,Margin=new Thickness(0,0,0,16),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
             stack.Children.Add(bar);
             void UpdateBar(double value){
                 double from=bar.Value;
@@ -157,7 +164,7 @@ public partial class MainWindow
                     })));
                     UpdateBar(10);percent.Text="100%";count.Text="10 / 10";
                     current.Text=T2("Processing complete","Elaborazione completata","Procesamiento completo","Traitement terminé","Bearbeitung abgeschlossen");
-                    await Task.Delay(350);
+                    if(allSuccessful())await CompleteNeonProgress(bar);else await Task.Delay(350);
                 }catch(Exception ex){failure=ex;}
                 finally{finished=true;dlg.Close();}
             };
@@ -206,23 +213,28 @@ internal static class ClickParticles
             layer.Add(burst);handled.Add(e,marker);burst.Start();
         }catch{}
     }
+    internal static void Completion(FrameworkElement target){
+        var layer=AdornerLayer.GetAdornerLayer(target);
+        if(layer==null)return;
+        try{var burst=new Burst(target,layer,new Point(target.ActualWidth*.5,target.ActualHeight*.5),Color.FromRgb(65,235,150),Color.FromRgb(174,255,218));layer.Add(burst);burst.Start();}catch{}
+    }
     private sealed class Burst:Adorner{
         private readonly AdornerLayer layer;private readonly Point origin;
-        private readonly (double angle,double speed,double radius,Color color)[] particles=new (double,double,double,Color)[14];
+        private readonly (double angle,double speed,double radius,Color color)[] particles=new (double,double,double,Color)[20];
         private readonly Stopwatch clock=new();
         private readonly DispatcherTimer timer=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(16)};
         public Burst(UIElement adorned,AdornerLayer layer,Point origin,Color a,Color b):base(adorned){
             this.layer=layer;this.origin=origin;IsHitTestVisible=false;
-            for(int i=0;i<particles.Length;i++)particles[i]=(i*Math.PI*2/particles.Length+Random.Shared.NextDouble()*.35,18+Random.Shared.NextDouble()*35,1.3+Random.Shared.NextDouble()*1.8,i%3==0?b:a);
-            timer.Tick+=(_,_)=>{if(clock.ElapsedMilliseconds>=600 || !IsVisible){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
+            for(int i=0;i<particles.Length;i++)particles[i]=(i*Math.PI*2/particles.Length+Random.Shared.NextDouble()*.35,24+Random.Shared.NextDouble()*53,1.5+Random.Shared.NextDouble()*2.2,i%3==0?b:a);
+            timer.Tick+=(_,_)=>{if(clock.ElapsedMilliseconds>=850 || !IsVisible){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
         }
         public void Start(){clock.Start();timer.Start();InvalidateVisual();}
         protected override void OnRender(DrawingContext dc){
-            double t=Math.Clamp(clock.Elapsed.TotalMilliseconds/600.0,0,1),distance=1-Math.Pow(1-t,2);
+            double t=Math.Clamp(clock.Elapsed.TotalMilliseconds/850.0,0,1),distance=1-Math.Pow(1-t,2);
             foreach(var p in particles){
                 var point=new Point(origin.X+Math.Cos(p.angle)*p.speed*distance,origin.Y+Math.Sin(p.angle)*p.speed*distance);
                 double opacity=(1-t)*(1-t),size=p.radius*(1-.55*t);
-                dc.DrawEllipse(new SolidColorBrush(p.color){Opacity=opacity*.18},null,point,size*2.7,size*2.7);
+                dc.DrawEllipse(new SolidColorBrush(p.color){Opacity=opacity*.32},null,point,size*3.2,size*3.2);
                 dc.DrawEllipse(new SolidColorBrush(p.color){Opacity=opacity},null,point,size,size);
             }
         }
