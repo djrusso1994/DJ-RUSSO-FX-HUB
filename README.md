@@ -7,13 +7,13 @@
 
 **Manage DJ RUSSO audio tools in one place.**
 
-[**Download latest stable version**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.46) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+[**Download latest stable version**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.47) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![Candidate v0.8.47](docs/badges/v0.8.47/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.47](docs/badges/v0.8.47/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**Test candidate: v0.8.47 TEST 4 · 12/14 audio tools available (85.7%)**
+**Official stable release: v0.8.47 · 12/14 audio tools available (85.7%)**
 
-Latest public stable release: v0.8.46. Candidate pending owner validation.
+**Glass 2.1 Smooth · NEW TRANSIENT X v1.2.2**
 
 ![Suite development: 12 of 14 tools — 85.7%](docs/badges/v0.8.47/suite-progress.svg)
 
@@ -35,26 +35,27 @@ DJ RUSSO FX HUB is a Windows x64 application for installing, managing and updati
 
 ## Download and install
 
-[**Download FX HUB v0.8.46 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.46/DJ_RUSSO_FX_HUB_Setup_v0.8.46.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+[**Download FX HUB v0.8.47 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.47/DJ_RUSSO_FX_HUB_Setup_v0.8.47.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
 1. Download and run the official Setup EXE. Choose English, Italian, Spanish, French or German.
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.47 — test candidate
+## What's new in v0.8.47
 
-- **TRANSIENT X v1.2.2:** multiband transient shaping, 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform.
-- Independent installation/removal, bulk operations, diagnostics and individual verified download in five HUB languages.
-- Twelve of fourteen tools; existing audio binaries unchanged. Plugin tested in FL Studio by owner; HUB candidate validation pending.
-- Updated versioned vector badges and eleven-slide showcase.
-- TEST 4: shared perimeter-hover sparks, rounded card rendering, native window caption, unified typography, localized tooltips and grouped settings with adjustable Neon Glass and a shared slider style. Existing progress rendering and audio binaries unchanged; interactive validation pending.
-- TEST 3: grouped guide, stronger click particles, shared Neon progress rendering for bulk/single operations and downloads, dynamic collection footer and polished tray dialog. Interactive Windows validation pending.
-- TEST 2: distinct TRANSIENT X vector icon, click-only particle feedback, improved header and Windows icon, notification-area options, real bulk-operation progress and reordered five-language internal guide. Windows interaction testing pending.
+- **NEW — TRANSIENT X v1.2.2:** advanced multiband transient shaper with 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform. Independent installation, removal, detection, diagnostics and verified individual download.
+- **Glass 2.1 Smooth:** layered Neon Ghost surfaces, restrained top highlights, smoother mouse-following reflections and elastic glass motion inside stable outlines. Eco, Balanced and Ultra Liquid Glass profiles with vector icons, adjustable intensity and adaptive rendering.
+- **Five social mini players:** Spotify, YouTube, Beatport, TikTok and Apple Music; unified chrome, red vector close buttons, compact mode, movable and remembered positions, magnetic edge snapping, native Windows 11 rounding and optional Acrylic. YouTube Music remains an external link. Embedded playback depends on provider and WebView2 availability.
+- **Responsive interface:** unified typography, refined vector controls, theme-aware menus, scrollable settings with improved spacing, grouped guide, dedicated VST detection viewport, localized tooltips and smooth panel transitions.
+- **Installation and downloads:** shared animated progress based on real operations, measured download speed and estimated remaining time for known-size packages, SHA-256 checks, non-blocking glass notifications and safe conflict handling.
+- **Performance and audio:** live CPU/RAM and HUB process usage in Settings, smoother chip-player waveform from its stored audio envelope, reduced background graphics activity and configurable notification-area behavior.
+- **Five languages and three themes:** English by default on fresh installation; existing language preference retained on in-place updates. Neon Ghost, Dark Professional and Light Modern.
+- **12 of 14 audio tools available (85.7%):** eleven VST effects in nine VST3 packages plus METER X standalone. Existing audio binaries unchanged. Developer confirmed the final candidate on Windows; TRANSIENT X tested in FL Studio. Other hosts and third-party embeds are not fully validated.
 
 ## Individual downloads — no FX HUB required
 
-Prefer to download just one tool? These official Windows x64 binaries are the same payloads included in FX HUB v0.8.47 candidate. All previously included binaries are unchanged from v0.8.46.
+Prefer to download just one tool? These official Windows x64 binaries are the same payloads included in FX HUB v0.8.47. All previously included binaries are unchanged from v0.8.46.
 
 | Tool | Version | Format | Download |
 |---|---|---|---|
@@ -79,7 +80,7 @@ FX SHELL is a single shared VST3 module containing three effects; do not split o
 
 [![FX HUB dashboard](screenshots/hub-dashboard.png)](screenshots/hub-dashboard.png)
 
-These real interface captures depict HUB v0.8.43.
+These real interface captures depict HUB v0.8.43 and are retained as an interface reference. The v0.8.47 release introduces the Glass 2.1 changes described above.
 
 | Bulk installation | Settings and security |
 |:---:|:---:|
@@ -155,7 +156,9 @@ The FX HUB itself is a **Windows application, not a VST3 plugin**. FX SHELL, REV
 - Guided HUB updates from official GitHub releases and verified individual plugin downloads.
 - Local diagnostics, backups, VST3 folder access and an interactive user guide.
 - Five interface languages and three visual themes: Neon Ghost, Dark Professional and Light Modern.
-- Original startup music (Wave Pt. II), optional playback and mini chip player.
+- Original startup music (Wave Pt. II), optional playback and mini chip player with a smoothed waveform.
+- Adjustable Glass 2.1 Smooth, Eco / Balanced / Ultra Liquid Glass graphics profiles and adaptive rendering.
+- Five movable social mini players with compact mode and browser fallback when embedding is unavailable.
 
 ## Compatibility and security
 

@@ -228,11 +228,15 @@ jobs:
             echo "Release $TAG already exists; leaving it unchanged."
             exit 0
           fi
+          # Use the consolidated version section of CHANGELOG.txt as release notes.
+          awk 'NR==1 {next} /^v[0-9]+\.[0-9]+\.[0-9]+ / {exit} {print}' CHANGELOG.txt > release-notes.md
+          test -s release-notes.md
+          printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.46...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
           EXTRA_ARGS=()
           EXTRA_ARGS+=(--latest)
           gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "DJ RUSSO FX HUB $TAG - Neon Ghost" \
-            --generate-notes \
+            --notes-file release-notes.md \
             "${EXTRA_ARGS[@]}"

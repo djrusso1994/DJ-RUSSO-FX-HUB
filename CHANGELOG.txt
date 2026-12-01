@@ -1,93 +1,14 @@
-v0.8.47 TEST 11 - Glass 2.1 final visual refinement
-- Restore visible mouse-following liquid skin motion inside the fixed control outline; frame-rate-independent eased follow at 30/60 Hz only while moving, with a broader moving reflection and stronger rim at normal intensity. Recover hover after inactivity/profile changes; stop motion when settled/unloaded. Do not alter native social-window corners, layout or text. Eco still disables the effect.
-- Softer ambient gradients, controlled translucency and a subtle top highlight within card/header backgrounds; opaque, readable dropdowns and unchanged text contrast in all themes.
-- Stable Liquid Glass outline, slower 800 ms tracking, 460 ms fade-in and 780 ms fade-out; no direction flip at center, restrained double rim, no redundant card bounce and reduced card border/glow weight.
-- Refined social glass gradient and profile-aware Acrylic tint; native DWM rounding, media controls, red close buttons and scrollbar spacing unchanged.
-- Preserve bundled TRANSIENT X v1.2.2 and all existing VST payloads; TEST 11 artifact only, public release awaits approval. Static gradient-based glass in the HUB is not true optical refraction; native Acrylic remains available on supported Windows 11 popups.
-- Compilation and Windows visual validation pending.
-
-v0.8.47 TEST 10 - Graphics selector icons and mini player close controls
-- Settings only: reserve a 12 DIP gutter between cards and the vertical scrollbar, with a small top/bottom inset. Preserve scrollbar theme and behavior.
-- All five mini players use a red vector close glyph, coordinated red-tinted border and restrained hover glow; light theme contrast and Eco profile respected. Compact button unchanged.
-- Add theme-aware vector leaf, gauge and sparkle icons to Eco, Balanced and Ultra Liquid Glass in the graphics-quality selector (selected item and dropdown); keep localization and saved preferences.
-- Includes TEST 9 native corner correction and all earlier refinements. Test-only build label and artifact advanced to TEST 10; public version and VST payloads unchanged.
-- Compilation and Windows visual validation pending.
-
-v0.8.47 TEST 9 - Visual polish and adaptive rendering
-- TEST 9 corner regression fix: remove manually shaped Win32 region and WPF outer clip/rim; standard Windows 11 DWM rounding owns the silhouette with a full rectangular client fill, native themed border and optional Acrylic. Older/unsupported systems may use a clean rectangular fallback. Keep media, compact mode and animations unchanged. Visual verification pending.
-- Animated compact/expand; saved manual positions per social platform, monitor-edge magnetic snap and work-area clamping.
-- Liquid Glass slower motion (650 ms) with restrained corner deformation; stable card geometry and logo-only subtle parallax; transitions between dashboard, scan, settings and diagnostics.
-- Mini Waveform interpolated heights and amplitude-linked opacity from existing envelope, smooth return to idle; reduced refresh rate in Eco and after 15 seconds of inactivity.
-- Adaptive graphics suspend continuous header glow while inactive, preserve audio/downloads; themed animated tooltips.
-- Windows compilation and visual/playback testing pending; TEST 8 preserved at commit 69400c4c3edd88b7fb387c417907b9dc26224efe.
-
-v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
-- Includes all TEST 7 changes below, with the softer full-surface Liquid Glass effect.
-- Product filter icons redesigned as consistent rounded WPF vector outlines on a shared 24-unit canvas, displayed at 20 DIP; retain semantic theme colors and uniform 14 DIP Segoe UI labels.
-- Test-only build label and artifact updated to TEST 8; public release unchanged.
-- Feedback fixes: bounded dedicated dashboard row for scan/settings; no dashboard compression, larger rescan action.
-- Six exclusive social popups, animated entry/exit, restrained glass chrome and shared themed Beatport/Apple Music track selector.
-- YouTube and TikTok use mapped local HTTPS embed documents; YouTube Music uses the official YouTube player for topic uploads, with original Music link retained. Apple Music embeds verified releases. Playback subject to provider restrictions.
-- Slower Liquid Glass: 450 ms tracking, 350 ms fade-in, 550 ms fade-out.
-- Optional native Windows 11 desktop Acrylic behind the popup chrome (90% tint); opaque themed fallback on unsupported systems. Keep embedded media opaque.
-- Remove YouTube Music embedded hover player after user testing; retain its existing external artist link on click. Other five players unchanged.
-- Social popups follow their source icon when the HUB moves/resizes; drag the header to place a popup manually until it is closed. Remove positioning event handlers on close.
-- TEST 8 refinements: animated, non-overlapping glass notifications; measured package transfer speed and estimated remaining time for known-size downloads; progress reaches 100% after integrity verification for individual packages.
-- Product cards use subtle hover scaling and search/filter crossfade; existing layout and click targets retained.
-- Persisted Eco / Balanced / Ultra Liquid Glass graphics profiles, translated settings, reduced particle count in Balanced, no hover effects in Eco; minimized progress redraw suppression.
-- Five social players gain a compact header mode retaining the existing WebView instance and playback session; actual background playback depends on provider behavior.
-- Successful single operations now display a non-modal glass toast; Eco skips completion particles and continuous header glow, with immediate profile switching.
-- Windows compilation and visual/playback validation pending.
-
-v0.8.47 TEST 7 - Typography and Glass refinement
-- Unified UI font resource and readable security/VirusTotal typography.
-- Refined muted Glass, thinner sliders and larger performance rings.
-- HUB process usage moved into behavior settings.
-- English on fresh installation, independent of installer language; preserve user language on in-place updates and reset it after uninstall/reinstall.
-- Responsive settings viewport with automatic vertical scrolling, fixed heading and adaptive meter sizing.
-- Official Spotify artist embed on social icon hover, lazy-loaded via WebView2, with browser fallback and explicit close.
-- Pause Neon Chip Player when the embedded Spotify player emits audio; retain track position and require manual resume.
-- Cursor-following Liquid Glass reflection on navigation, social buttons, product cards, actions and dropdowns; adaptive theme colors, smooth fade and no continuous rendering timer.
-- Liquid Glass hover refinement: curved caustic ribbons, moving meniscus, counter-shaded depth and eased cursor tracking instead of a circular spotlight.
-- Replace moving caustic lines with full-surface Liquid Glass skin, eased asymmetric corners and directional rim depth; preserve fixed text and hit targets.
-- Typography audit: Segoe UI and consistent rendering across windows, dialogs and generated controls; normalize body/action text to 14 DIP, section headings to 16–20 DIP, preserve compact metadata and branding.
-- Restyle Spotify popup chrome with vector mark, themed close control, green external-link action and fade-in; retain original official artist embed.
-- Soften Liquid Glass hover after video feedback: lower reflection opacity, thinner rim, smaller deformation and slower easing.
-- Add official YouTube uploads playlist embed from @MrDjrusso, matching social player chrome, hover delay, external fallback and mutually exclusive internal media audio.
-- Extend social hover windows to YouTube Music (public artist web view), Beatport (four curated official track embeds), TikTok (official creator embed). Shared audio exclusivity and original profile links; lazy WebView2, localized chrome and external fallback.
-- Responsive VST detection panel: fixed heading and rescan action, scrollable results and installation paths, adaptive single/two-column cards and viewport-aware height.
-- Windows visual validation pending.
-
-v0.8.47 TEST 6 - Glass, typography and settings performance meters
-- Responsive full-width settings cards, aligned dropdowns and slider percentages.
-- Stronger layered Neon Glass and consistent UI typography, preserving opaque dialogs.
-- Live system CPU/RAM and HUB process usage; sampling only while settings are visible.
-- Windows build and visual validation pending.
-
-v0.8.47 TEST 5 - Neon Ghost Refinement
-- Diffuse ambient glass, opaque dialogs, compact responsive settings, particle intensity, window and product preferences, popup fades.
-- Manual visual validation pending.
-
-v0.8.47 TEST 4 - visual and window refinements
-- Shared full-element hover sparks replace click bursts; completion feedback retained. Rounded glow, consistent font, single-line navigation, themed tooltips.
-- Adjustable Neon Glass background (0–100), shared slider styling, grouped settings and native caption dragging.
-- Existing progress bars and plugin binaries unchanged. Manual Windows interaction checks pending.
-
-v0.8.47 TEST 3 - shared Neon UI refinements
-- Grouped responsive guide index; strengthened click particles; shared animated progress for individual and bulk operations and verified downloads. No fabricated intermediate percentages.
-- Improved tray buttons and checkbox, diagnostics footer and dynamic collection summary; original logo retained with restrained glow.
-- Candidate only; existing audio binaries unchanged; owner validation pending.
-
-v0.8.47 TEST 2 - HUB usability corrections
-- Distinct TRANSIENT X vector glyph; click-only WPF particle feedback; improved header logo and generated multiresolution Windows icon.
-- Notification area restore/exit, configurable minimize/close and remembered preference.
-- Bulk progress counts ten physical packages (twelve tools), preserves final outcome report; reordered internal guide with TRANSIENT X and tray instructions in five languages.
-- Candidate only; existing audio binaries unchanged; owner validation pending.
-
-v0.8.47 - TRANSIENT X integration (test candidate, 30 November 2026)
-- TRANSIENT X v1.2.2: dedicated VST3 install/remove, bulk actions, detection, diagnostics, individual download and five-language HUB UI.
-- 12/14 tools (85.7%); previous binaries unchanged. Three real screenshots, eleven-frame suite showcase and versioned badges.
-- Owner tested plugin in FL Studio; HUB candidate testing and release approval pending.
+v0.8.47 - TRANSIENT X and Glass 2.1 Smooth (approved stable release, 1 December 2026)
+- **NEW — TRANSIENT X v1.2.2:** advanced multiband transient shaper with 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform. Independent installation, removal, detection, diagnostics and verified individual download.
+- **Glass 2.1 Smooth:** layered Neon Ghost surfaces, restrained top highlights, smoother mouse-following reflections and elastic glass motion inside stable outlines. Eco, Balanced and Ultra Liquid Glass profiles with vector icons, adjustable intensity and adaptive rendering.
+- **Five social mini players:** Spotify, YouTube, Beatport, TikTok and Apple Music; unified chrome, red vector close buttons, compact mode, movable and remembered positions, magnetic edge snapping, native Windows 11 rounding and optional Acrylic. YouTube Music remains an external link. Embedded playback depends on provider and WebView2 availability.
+- **Responsive interface:** unified typography, refined vector controls, theme-aware menus, scrollable settings with improved spacing, grouped guide, dedicated VST detection viewport, localized tooltips and smooth panel transitions.
+- **Installation and downloads:** shared animated progress based on real operations, measured download speed and estimated remaining time for known-size packages, SHA-256 checks, non-blocking glass notifications and safe conflict handling.
+- **Performance and audio:** live CPU/RAM and HUB process usage in Settings, smoother chip-player waveform from its stored audio envelope, reduced background graphics activity and configurable notification-area behavior.
+- **Five languages and three themes:** English by default on fresh installation; existing language preference retained on in-place updates. Neon Ghost, Dark Professional and Light Modern.
+- **12 of 14 audio tools available (85.7%):** eleven VST effects in nine VST3 packages plus METER X standalone. Existing audio binaries unchanged. Developer confirmed the final candidate on Windows; TRANSIENT X tested in FL Studio. Other hosts and third-party embeds are not fully validated.
+- Windows 11 native rounding remains independent of the WPF glass reflection; unsupported systems may use opaque fallback. The main HUB glass uses gradients, not optical background refraction. Actual graphics frame rate depends on the system.
+- Final approved test source: f05f0c1d7ca3eb44ffe95f6bd0cc24e3cccc4669. Production build excludes the test suffix. Previous detailed development entries are preserved in Git history.
 
 v0.8.46 - AUTO MASTER X integration (approved for stable release, 28 November 2026)
 - AUTO MASTER X v1.4.0: independent verified VST3 installation/removal, diagnostics, individual download and localized guide.
