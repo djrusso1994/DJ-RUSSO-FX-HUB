@@ -110,7 +110,8 @@ public partial class MainWindow
             dc.Pop();
             if(clock.IsRunning&&hub.GraphicsProfile>0){
                 int count=hub.GraphicsProfile==2?12:6;
-                var first=new SolidColorBrush(a){Opacity=.8*(1-t)},second=new SolidColorBrush(b){Opacity=.8*(1-t)};
+                var first=new SolidColorBrush(a){Opacity=.8*(1-t)};
+                var second=new SolidColorBrush(b){Opacity=.8*(1-t)};
                 for(int i=0;i<count;i++){
                     double angle=2*Math.PI*i/count+t*.7;
                     var point=new Point(58+Math.Cos(angle)*(38+12*t),36+Math.Sin(angle)*(23+12*t));
