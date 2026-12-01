@@ -1,6 +1,6 @@
 #define MyAppName "DJ RUSSO FX HUB"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.8.47"
+  #define MyAppVersion "0.8.48"
 #endif
 #define MyAppExeName "DJRussoFXHub.exe"
 

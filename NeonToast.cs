@@ -137,7 +137,7 @@ internal static class NeonToast
         };
         bool animate=(owner as MainWindow)?.GraphicsProfile!=0;
         if(animate)border.Opacity=0;else slide.Y=0;
-        window.Show();
+        GlassModal.Attach(window,false);window.Show();
         if(animate){border.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(320)));slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,TimeSpan.FromMilliseconds(320)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});}
         timer.Start();
     }

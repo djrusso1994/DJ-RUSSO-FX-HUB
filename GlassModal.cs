@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Input;
+
+namespace DJRussoFXHub;
+
+// Live WPF owner blur. Never snapshot, block the dispatcher or pause audio.
+// Ref-counted scopes keep the correct background blurred for nested dialogs.
+internal static class GlassModal
+{
+    private sealed class State
+    {
+        public UIElement Root=null!;
+        public Effect? Previous;
+        public BlurEffect Blur=null!;
+        public int Count;
+        public int Generation;
+    }
+    private sealed class Lease:IDisposable
+    {
+        private Action? release;
+        public Lease(Action? release){this.release=release;}
+        public void Dispose(){var action=release;release=null;action?.Invoke();}
+    }
+    private static readonly Dictionary<Window,State> states=new();
+    private static readonly List<Window> modals=new();
+    private static MainWindow? Hub=>Application.Current?.MainWindow as MainWindow;
+    public static Window? CurrentOwner(Window? owner)
+    {
+        if(owner==null)return null;
+        for(int i=modals.Count-1;i>=0;i--)
+        {
+            var candidate=modals[i];
+            if(!candidate.IsVisible)continue;
+            for(Window? p=candidate;p!=null;p=p.Owner)
+                if(ReferenceEquals(p,owner))return candidate;
+        }
+        return owner;
+    }
+    public static IDisposable Blur(Window? owner)
+    {
+        if(owner==null||!owner.IsLoaded||!owner.IsVisible||owner.WindowState==WindowState.Minimized||owner.Content is not UIElement root||Hub?.GraphicsProfile==0)
+            return new Lease(null);
+        if(!states.TryGetValue(owner,out var state))
+        {
+            state=new State{Root=root,Previous=root.Effect,Blur=new BlurEffect{Radius=0,RenderingBias=RenderingBias.Performance,KernelType=KernelType.Gaussian}};
+            states[owner]=state;
+            root.SetCurrentValue(UIElement.EffectProperty,state.Blur);
+        }
+        state.Count++;state.Generation++;
+        double radius=Hub?.GraphicsProfile==2?10:7;
+        state.Blur.BeginAnimation(BlurEffect.RadiusProperty,new DoubleAnimation(radius,TimeSpan.FromMilliseconds(240)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}});
+        return new Lease(()=>{
+            if(--state.Count>0)return;
+            int generation=++state.Generation;
+            void Restore(){
+                if(state.Count!=0||state.Generation!=generation)return;
+                state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
+                if(ReferenceEquals(state.Root.Effect,state.Blur))state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
+                states.Remove(owner);
+            }
+            if(!owner.IsVisible||owner.WindowState==WindowState.Minimized){Restore();return;}
+            var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(230)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}};
+            fade.Completed+=(_,_)=>Restore();
+            state.Blur.BeginAnimation(BlurEffect.RadiusProperty,fade);
+        });
+    }
+    public static void Fit(Window dialog,Window owner)
+    {
+        var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;
+        var work=System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
+        var dpi=VisualTreeHelper.GetDpi(owner);
+        double w=Math.Max(280,work.Width/dpi.DpiScaleX-36),h=Math.Max(220,work.Height/dpi.DpiScaleY-36);
+        dialog.MinWidth=Math.Min(dialog.MinWidth,w);dialog.MinHeight=Math.Min(dialog.MinHeight,h);
+        dialog.MaxWidth=Math.Min(dialog.MaxWidth,w);dialog.MaxHeight=Math.Min(dialog.MaxHeight,h);
+        if(double.IsFinite(dialog.Width))dialog.Width=Math.Min(dialog.Width,w);
+        if(double.IsFinite(dialog.Height))dialog.Height=Math.Min(dialog.Height,h);
+    }
+    public static void FadeIn(Window dialog)
+    {
+        if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
+        content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+    }
+    public static bool? ShowDialog(Window dialog,bool animate=true)
+    {
+        var owner=CurrentOwner(dialog.Owner);
+        if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
+        using var blur=Blur(owner);
+        modals.Add(dialog);
+        RoutedEventHandler opened=(_,_)=>{if(animate)FadeIn(dialog);};
+        dialog.Loaded+=opened;
+        try{return dialog.ShowDialog();}
+        finally{dialog.Loaded-=opened;modals.Remove(dialog);}
+    }
+    public static void Attach(Window dialog,bool animate=true)
+    {
+        // For existing modeless progress and informational toasts.
+        var lease=Blur(CurrentOwner(dialog.Owner));
+        dialog.Closed+=(_,_)=>lease.Dispose();
+        if(animate)dialog.Loaded+=(_,_)=>FadeIn(dialog);
+    }
+    public static void StyleClose(Button button,Window owner)
+    {
+        bool light=owner.TryFindResource("BgBrush") is SolidColorBrush bg&&bg.Color.R>150;
+        var color=light?Color.FromRgb(180,32,55):Color.FromRgb(255,87,111);
+        var ink=new SolidColorBrush(color);
+        var surface=new SolidColorBrush(Color.FromArgb(30,color.R,color.G,color.B));
+        var stroke=new SolidColorBrush(Color.FromArgb(155,color.R,color.G,color.B));
+        var glyph=new System.Windows.Shapes.Path{Data=Geometry.Parse("M3,3 L15,15 M15,3 L3,15"),Width=16,Height=16,Stretch=Stretch.Uniform,Stroke=ink,StrokeThickness=2.2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,IsHitTestVisible=false};
+        button.Content=glyph;button.Width=42;button.Height=34;button.Foreground=ink;button.Background=surface;button.BorderBrush=stroke;button.BorderThickness=new Thickness(1);
+        var frame=new FrameworkElementFactory(typeof(Border));frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(10));
+        foreach(var pair in new[]{(Border.BackgroundProperty,Control.BackgroundProperty),(Border.BorderBrushProperty,Control.BorderBrushProperty),(Border.BorderThicknessProperty,Control.BorderThicknessProperty)})
+            frame.SetValue(pair.Item1,new TemplateBindingExtension(pair.Item2));
+        var presenter=new FrameworkElementFactory(typeof(ContentPresenter));presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);presenter.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);frame.AppendChild(presenter);
+        button.Template=new ControlTemplate(typeof(Button)){VisualTree=frame};
+        button.MouseEnter+=(_,_)=>{button.BorderBrush=ink;button.Background=new SolidColorBrush(Color.FromArgb(55,color.R,color.G,color.B));};
+        button.MouseLeave+=(_,_)=>{button.BorderBrush=stroke;button.Background=surface;};
+    }
+}

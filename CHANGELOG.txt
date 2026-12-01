@@ -1,3 +1,9 @@
+v0.8.48 TEST 1 - Live Glass modal interface
+- Settings and VST detection now open in centered, resizable owned windows using their existing responsive content, fixed headings and scrolling. Keep dashboard visible behind them; no duplicate controls or altered installation logic.
+- Shared live WPF blur for Guide, diagnostics, confirmations, bulk/single progress, summaries, update dialogs, toasts, native file picker owner and close/tray choice. Nested dialogs blur their actual parent, restore previous effect on close; Eco skips blur. No screenshots or intentional animation/audio suspension.
+- Run VST detection hashing and diagnostic report creation on worker tasks, keeping UI dispatcher available. Single operations have their own progress window; retain existing result logic and real progress.
+- Media hover players remain modeless and unchanged; Windows UAC/OS chrome is not controlled by the HUB. Actual blur performance and window behavior require Windows testing. Public v0.8.47 unchanged.
+
 v0.8.47 - TRANSIENT X and Glass 2.1 Smooth (approved stable release, 1 December 2026)
 - **NEW — TRANSIENT X v1.2.2:** advanced multiband transient shaper with 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform. Independent installation, removal, detection, diagnostics and verified individual download.
 - **Glass 2.1 Smooth:** layered Neon Ghost surfaces, restrained top highlights, smoother mouse-following reflections and elastic glass motion inside stable outlines. Eco, Balanced and Ultra Liquid Glass profiles with vector icons, adjustable intensity and adaptive rendering.

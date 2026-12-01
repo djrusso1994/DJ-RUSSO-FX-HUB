@@ -11,7 +11,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, release/v0.8.47-transient-x]
+    branches: [main, release/v0.8.48-glass-modal]
     paths:
       - '**/*.cs'
       - '**/*.xaml'
@@ -63,7 +63,7 @@ jobs:
           $project = Get-ChildItem -Path . -Recurse -Filter DJRussoFXHub.csproj | Select-Object -First 1
           if (-not $project) { throw "DJRussoFXHub.csproj not found. Upload the project source files first." }
           $testFlags = @()
-          if ("${{ github.ref }}" -eq "refs/heads/release/v0.8.47-transient-x" -and "${{ inputs.publish_release }}" -ne "true") { $testFlags += "-p:DefineConstants=HUB_TEST11" }
+          if ("${{ github.ref }}" -eq "refs/heads/release/v0.8.48-glass-modal" -and "${{ inputs.publish_release }}" -ne "true") { $testFlags += "-p:DefineConstants=HUB_048_TEST1" }
           dotnet publish $project.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true @testFlags -o "$env:GITHUB_WORKSPACE/publish"
           if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
 
@@ -150,13 +150,13 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer\\DJ_RUSSO_FX_HUB.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
-          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.47.exe")) { throw "Installer output missing." }
+          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe")) { throw "Installer output missing." }
 
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && 'DJ_RUSSO_FX_HUB_Setup_v0.8.47' || 'DJ_RUSSO_FX_HUB_Setup_v0.8.47_TEST11' }}
-          path: installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.47.exe
+          name: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && 'DJ_RUSSO_FX_HUB_Setup_v0.8.48' || 'DJ_RUSSO_FX_HUB_Setup_v0.8.48_TEST1' }}
+          path: installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe
           if-no-files-found: error
 
       - name: Create ZIP
@@ -231,7 +231,7 @@ jobs:
           # Use the consolidated version section of CHANGELOG.txt as release notes.
           awk 'NR==1 {next} /^v[0-9]+\.[0-9]+\.[0-9]+ / {exit} {print}' CHANGELOG.txt > release-notes.md
           test -s release-notes.md
-          printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.46...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
+          printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.47...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
           EXTRA_ARGS=()
           EXTRA_ARGS+=(--latest)
           gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" \

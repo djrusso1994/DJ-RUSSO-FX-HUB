@@ -135,7 +135,7 @@ public partial class MainWindow : Window
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string languageInstallId="";
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();InitializeTest4();InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();InitializeTest4();InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -775,7 +775,7 @@ public partial class MainWindow : Window
     InitialDirectory=Directory.Exists(destination)?destination:Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
     Multiselect=false
    };
-   if(picker.ShowDialog(this)!=true)return;
+   using(var glass=GlassModal.Blur(GlassModal.CurrentOwner(this))){if(picker.ShowDialog(GlassModal.CurrentOwner(this)??this)!=true)return;}
    var selected=picker.FolderName;
    if(!Directory.Exists(selected))throw new DirectoryNotFoundException(selected);
    var dir=Path.Combine(selected,"DJ_RUSSO_FX_HUB_Backup_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff"));
@@ -838,7 +838,12 @@ public partial class MainWindow : Window
   return "1.2.6";
  }
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
- private void Diagnostics_Click(object sender,RoutedEventArgs e){
+ private async void Diagnostics_Click(object sender,RoutedEventArgs e){
+  if(!DiagnosticsButton.IsEnabled||OperationBusy)return;
+  DiagnosticsButton.IsEnabled=false;
+  using var glass=GlassModal.Blur(this);
+  try{
+  var result=await System.Threading.Tasks.Task.Run(()=>{
   // Display only localized text; the underlying tests remain read-only and unchanged.
   var vst=VstDir;
   var flPaths=new[]{"2024","2025","2026"}.Select(y=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Image-Line","FL Studio "+y));
@@ -961,11 +966,15 @@ public partial class MainWindow : Window
   var installedHeading=new[]{"Installed components","Componenti installati","Componentes instalados","Composants installés","Installierte Komponenten"}[Index];
   var packageGroup=new[]{"Package integrity","Integrità dei pacchetti","Integridad de paquetes","Intégrité des paquets","Paketintegrität"}[Index];
   var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\nREVERB X {VersionDisplay("reverb-x")}: {Readable(localizedReverbState)}\nDELAY X {VersionDisplay("delay-x")}: {Readable(localizedDelayState)}\nCOMPRESSOR X {VersionDisplay("compressor-x")}: {Readable(localizedCompressorState)}\nEQ X {VersionDisplay("eq-x")}: {Readable(localizedEqState)}\nDRIVE X {VersionDisplay("drive-x")}: {Readable(localizedDriveState)}\nSTEREO X {VersionDisplay("stereo-x")}: {Readable(localizedStereoState)}\nAUTO MASTER X {VersionDisplay("auto-master-x")}: {Readable(localizedAutoMasterState)}\nTRANSIENT X {VersionDisplay("transient-x")}: {Readable(localizedTransientState)}\nMETER X {VersionDisplay("meter-x")}: {Readable(meterStatus)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{reverbHeading}: {Readable(reverbPackageStatus)}\n{delayHeading}: {Readable(delayPackageStatus)}\n{compressorHeading}: {Readable(compressorPackageStatus)}\n{eqHeading}: {Readable(eqPackageStatus)}\n{driveHeading}: {Readable(drivePackageStatus)}\n{stereoHeading}: {Readable(stereoPackageStatus)}\n{autoMasterHeading}: {Readable(autoMasterPackageStatus)}\n{transientHeading}: {Readable(transientPackageStatus)}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
-  NeonDialog.ShowDiagnostics(this,report,"DJ RUSSO • "+T("diagTitle"),
-   new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
-   new[]{"diagShellMissing","diagMeterMissing","diagShellUnknown"}.Select(k=>Readable(T(k))).ToArray(),
-   new[]{"diagShellConflict","diagShellModified","diagFlMissing"}.Select(k=>Readable(T(k))).ToArray(),
-   new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
+  return (report,caption:"DJ RUSSO • "+T("diagTitle"),
+   good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
+   neutral:new[]{"diagShellMissing","diagMeterMissing","diagShellUnknown"}.Select(k=>Readable(T(k))).ToArray(),
+   warning:new[]{"diagShellConflict","diagShellModified","diagFlMissing"}.Select(k=>Readable(T(k))).ToArray(),
+   bad:new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
+  });
+  NeonDialog.ShowDiagnostics(this,result.report,result.caption,result.good,result.neutral,result.warning,result.bad);
+  }catch(Exception ex){NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
+  finally{DiagnosticsButton.IsEnabled=true;}
  }
  private static readonly System.Net.Http.HttpClient UpdateClient = CreateUpdateClient();
  private static System.Net.Http.HttpClient CreateUpdateClient(){
@@ -1049,7 +1058,7 @@ public partial class MainWindow : Window
      using var downloadCancel=new System.Threading.CancellationTokenSource();
      var (progressWindow,progressStatus,progressBar,progressDetails,cancelButton)=CreateUpdateProgressDialog(
        ()=>downloadCancel.Cancel(),()=>downloadCancel.IsCancellationRequested);
-     progressWindow.Show();
+     GlassModal.Attach(progressWindow);progressWindow.Show();
      try{
        StatusText.Text=new[]{"Downloading update...","Download aggiornamento in corso...","Descargando actualización...","Téléchargement de la mise à jour...","Update wird heruntergeladen..."}[Index];
        using(var download=await UpdateClient.GetAsync(assetUri,System.Net.Http.HttpCompletionOption.ResponseHeadersRead,downloadCancel.Token)){
@@ -1210,7 +1219,7 @@ public partial class MainWindow : Window
     InitialDirectory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads"),
     Title=new[]{"Save verified package","Salva pacchetto verificato","Guardar paquete verificado","Enregistrer le paquet vérifié","Geprüftes Paket speichern"}[Index]+" — v"+package.Version
    };
-   if(dialog.ShowDialog(this)!=true)return;
+   using(var glass=GlassModal.Blur(GlassModal.CurrentOwner(this))){if(dialog.ShowDialog(GlassModal.CurrentOwner(this)??this)!=true)return;}
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
@@ -1673,11 +1682,11 @@ public partial class MainWindow : Window
      grid.SizeChanged+=(_,e)=>Fit(e.NewSize.Width);
      grid.Loaded+=(_,_)=>Fit(grid.ActualWidth);
  }
- private void Scan_Click(object sender,RoutedEventArgs e)
+ private async void Scan_Click(object sender,RoutedEventArgs e)
  {
-     // Sidebar click toggles the view; the repeat button always rescans.
-     if(ReferenceEquals(sender,ScanButton) && auxiliaryPanel==AuxiliaryPanel.Scan){SetAuxiliaryPanel(AuxiliaryPanel.None);return;}
-     SetAuxiliaryPanel(AuxiliaryPanel.Scan);
+     if(ReferenceEquals(sender,ScanButton)){ShowAuxiliaryWindow(AuxiliaryPanel.Scan);return;}
+     if(auxiliaryPanel!=AuxiliaryPanel.Scan||scanInProgress)return;
+     scanInProgress=true;ScanRepeatButton.IsEnabled=false;
      ScanResultsHeading.Text=new[]{"Detecting VST3 and METER X…","Rilevamento VST3 e METER X in corso…","Detectando VST3 y METER X…","Détection des VST3 et de METER X…","VST3 und METER X werden erkannt…"}[Index];
      ScanResultsDetails.Text="";
      ScanResultsDetails.Visibility=Visibility.Collapsed;
@@ -1687,9 +1696,10 @@ public partial class MainWindow : Window
      ScanPathsExpander.Header=new[]{"Installation paths","Percorsi di installazione","Rutas de instalación","Chemins d’installation","Installationspfade"}[Index];
      ScanRepeatButton.Content=new[]{"Scan again","Ripeti rilevamento","Repetir detección","Relancer la détection","Erneut erkennen"}[Index];
      ScanResultsPath.Text="";
-     ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
      try
      {
+         var detection=await System.Threading.Tasks.Task.Run(()=>{
+     ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
          var state=ShellInstaller.GetState();
          bool verified=state is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
          var released=plugins.Where(p=>p.id!="meter-x" && !string.Equals(p.status,"Planned",StringComparison.OrdinalIgnoreCase))
@@ -1718,6 +1728,9 @@ public partial class MainWindow : Window
          // METER X is a standalone EXE, not a VST3. Count it separately and
          // report its own installation state without implying a DAW scan.
          bool meterInstalled=File.Exists(MeterExePath);
+             return (state,released,found,meterInstalled);
+         });
+         var (state,released,found,meterInstalled)=detection;
          int count=found.Count;
          int total=released.Count;
          string headline=Index switch {
@@ -1796,6 +1809,7 @@ public partial class MainWindow : Window
          ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+MeterExePath;
          NeonDialog.Show(this,ex.ToString(),"DJ RUSSO FX HUB — SCAN ERROR",MessageBoxButton.OK,MessageBoxImage.Error);
      }
+     finally{scanInProgress=false;ScanRepeatButton.IsEnabled=true;}
  }
 
 
@@ -2366,7 +2380,7 @@ public partial class MainWindow : Window
    CornerRadius=new CornerRadius(8),Child=guideOverlay
   };
   layout.Children.Add(content);root.Children.Add(layout);frame.Child=root;dialog.Content=frame;
-  dialog.ShowDialog();
+  GlassModal.ShowDialog(dialog);
  }
 
  // No upload and no API key: look up the SHA-256 digest published by GitHub for this release's installer.
@@ -2493,21 +2507,54 @@ public partial class MainWindow : Window
  // Single view state: at most one auxiliary panel and one selected navigation button.
  private enum AuxiliaryPanel { None, Settings, Scan }
  private AuxiliaryPanel auxiliaryPanel=AuxiliaryPanel.None;
+ private Window? auxiliaryWindow;
+ private bool scanInProgress;
  private void SetAuxiliaryPanel(AuxiliaryPanel panel)
  {
-  bool changed=auxiliaryPanel!=panel;
-  auxiliaryPanel=panel;
-   ProductDashboard.Visibility=panel==AuxiliaryPanel.None?Visibility.Visible:Visibility.Collapsed;
-  SettingsPanel.Visibility=panel==AuxiliaryPanel.Settings?Visibility.Visible:Visibility.Collapsed;
-  SettingsPanel.BeginAnimation(UIElement.OpacityProperty,null);
-  ScanResultsPanel.Visibility=panel==AuxiliaryPanel.Scan?Visibility.Visible:Visibility.Collapsed;
-  SettingsButton.Tag=panel==AuxiliaryPanel.Settings?"Selected":null;
-  ScanButton.Tag=panel==AuxiliaryPanel.Scan?"Selected":null;
-  if(changed&&GraphicsMotionActive&&GraphicsProfile!=0){UIElement view=panel==AuxiliaryPanel.Settings?SettingsPanel:panel==AuxiliaryPanel.Scan?ScanResultsPanel:ProductDashboard;view.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.3,1,TimeSpan.FromMilliseconds(320)){EasingFunction=new System.Windows.Media.Animation.SineEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut},FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});}
+     if(panel==AuxiliaryPanel.None){auxiliaryWindow?.Close();return;}
+     ShowAuxiliaryWindow(panel);
  }
- private void Settings_Click(object sender,RoutedEventArgs e)
+ private void ShowAuxiliaryWindow(AuxiliaryPanel panel)
  {
-  SetAuxiliaryPanel(auxiliaryPanel==AuxiliaryPanel.Settings?AuxiliaryPanel.None:AuxiliaryPanel.Settings);
+     if(auxiliaryWindow!=null||panel==AuxiliaryPanel.None)return;
+     var content=panel==AuxiliaryPanel.Settings?SettingsPanel:ScanResultsPanel;
+     if(content.Parent is not Panel original)return;
+     int originalIndex=original.Children.IndexOf(content);
+     var oldMargin=content.Margin;
+     original.Children.Remove(content);
+     var caption=panel==AuxiliaryPanel.Settings?T("settings"):T2("Detect VST","Rileva VST","Detectar VST","Détecter VST","VST erkennen");
+     var dialog=new Window{Owner=this,Title="DJ RUSSO FX HUB • "+caption,Width=panel==AuxiliaryPanel.Settings?980:880,Height=panel==AuxiliaryPanel.Settings?740:680,MinWidth=520,MinHeight=350,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.CanResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};
+     dialog.Resources.MergedDictionaries.Add(Resources);
+     System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(7),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
+     content.Margin=new Thickness(2);content.MaxHeight=double.PositiveInfinity;content.CornerRadius=new CornerRadius(12);content.BorderThickness=new Thickness(1.5);
+     content.SetResourceReference(Border.BackgroundProperty,"BgBrush");
+     content.SetResourceReference(Border.BorderBrushProperty,"AccentBrush");
+     content.Visibility=Visibility.Visible;
+     content.BeginAnimation(UIElement.OpacityProperty,null);
+     dialog.Content=content;auxiliaryWindow=dialog;auxiliaryPanel=panel;
+     ProductDashboard.Visibility=Visibility.Visible;
+     SettingsButton.Tag=panel==AuxiliaryPanel.Settings?"Selected":null;
+     ScanButton.Tag=panel==AuxiliaryPanel.Scan?"Selected":null;
+     var close=panel==AuxiliaryPanel.Settings?CloseSettingsButton:CloseScanButton;
+     close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
+     GlassModal.StyleClose(close,this);
+     var heading=panel==AuxiliaryPanel.Settings?SettingsPanelHeading:ScanResultsHeading;
+     if(heading.Parent is Grid titleBar){
+         titleBar.Background=Brushes.Transparent;
+         System.Windows.Input.MouseButtonEventHandler drag=(_,e)=>{if(!close.IsMouseOver&&e.ChangedButton==System.Windows.Input.MouseButton.Left)try{dialog.DragMove();}catch(InvalidOperationException){}};
+         titleBar.MouseLeftButtonDown+=drag;
+         dialog.Closed+=(_,_)=>titleBar.MouseLeftButtonDown-=drag;
+     }
+     dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){dialog.Close();e.Handled=true;}};
+     dialog.Closing+=(_,e)=>{if(panel==AuxiliaryPanel.Scan&&scanInProgress)e.Cancel=true;};
+     if(panel==AuxiliaryPanel.Scan)dialog.Loaded+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>{if(dialog.IsVisible)Scan_Click(ScanRepeatButton,new RoutedEventArgs());}));
+     try{GlassModal.ShowDialog(dialog);}
+     finally{
+         content.Visibility=Visibility.Collapsed;dialog.Content=null;
+         content.Margin=oldMargin;original.Children.Insert(Math.Min(originalIndex,original.Children.Count),content);
+         auxiliaryWindow=null;auxiliaryPanel=AuxiliaryPanel.None;SettingsButton.Tag=null;ScanButton.Tag=null;
+     }
  }
+ private void Settings_Click(object sender,RoutedEventArgs e)=>ShowAuxiliaryWindow(AuxiliaryPanel.Settings);
 
 }

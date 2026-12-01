@@ -21,6 +21,7 @@ internal static class NeonDialog
     public static MessageBoxResult Show(Window? owner, string message, string caption = "",
         MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null)
     {
+        owner=GlassModal.CurrentOwner(owner);
         Brush Resource(string name, Brush fallback)
             => owner?.TryFindResource(name) as Brush ?? fallback;
 
@@ -32,7 +33,7 @@ internal static class NeonDialog
         var accent = Resource("AccentBrush", new SolidColorBrush(Color.FromRgb(163, 106, 255)));
         var cyan = Resource("SecondaryBrush", new SolidColorBrush(Color.FromRgb(125, 239, 255)));
 
-        int lang=owner is MainWindow window?window.DialogLanguageIndex:0;
+        int lang=(Application.Current?.MainWindow as MainWindow)?.DialogLanguageIndex??0;
         bool removal=operation=="remove";
         bool confirmation=operation!=null && buttons==MessageBoxButton.YesNo;
         bool summary=operation!=null && buttons==MessageBoxButton.OK;
@@ -106,7 +107,8 @@ internal static class NeonDialog
         header.Children.Add(title);
         var close = MakeButton("✕", surface, fg, accent);
         close.Width = 40; close.Height = 34; close.Margin = new Thickness(0, 0, 10, 0);
-        close.ToolTip = "Close / Chiudi";
+        close.ToolTip = new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[lang];
+        GlassModal.StyleClose(close,owner??dialog);
         close.Click += (_, _) => dialog.Close();
         Grid.SetColumn(close, 1);
         header.Children.Add(close);
@@ -312,7 +314,7 @@ internal static class NeonDialog
         root.Children.Add(footer);
         outer.Child = root;
         dialog.Content = outer;
-        dialog.ShowDialog();
+        GlassModal.ShowDialog(dialog);
         return result;
     }
 
@@ -373,13 +375,14 @@ internal static class NeonDialog
             cardSurface=new SolidColorBrush(Color.FromRgb(Blend(p.Color.R,baseBrush.Color.R),Blend(p.Color.G,baseBrush.Color.G),Blend(p.Color.B,baseBrush.Color.B)));
         }
         var dialog=new Window {
-            Owner=owner, Title=caption, Width=780, MaxWidth=Math.Max(320,owner.ActualWidth-24),
+            Owner=owner, Title=caption, Width=780, MinWidth=520, MinHeight=350, MaxWidth=Math.Max(520,owner.ActualWidth-24),
             MaxHeight=Math.Max(300,Math.Min(880,SystemParameters.WorkArea.Height-48)),
             SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner,
             WindowStyle=WindowStyle.None, AllowsTransparency=true, Background=Brushes.Transparent,
-            ResizeMode=ResizeMode.NoResize, ShowInTaskbar=false, Foreground=fg,
+            ResizeMode=ResizeMode.CanResize, ShowInTaskbar=false, Foreground=fg,
             FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"), UseLayoutRounding=true, SnapsToDevicePixels=true
         };
+        System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(7),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
         var root=new DockPanel();
         var title=new TextBlock {Text=caption,FontSize=20,FontWeight=FontWeights.SemiBold,
             Foreground=secondary,Margin=new Thickness(12,0,0,0),TextWrapping=TextWrapping.Wrap};
@@ -495,7 +498,7 @@ internal static class NeonDialog
         dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12)};
         if(owner is MainWindow motion && motion.GraphicsMotionActive && motion.GraphicsProfile!=0){dialog.Loaded+=(_,_)=>root.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(320)){EasingFunction=new System.Windows.Media.Animation.SineEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut},FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});}
-        dialog.ShowDialog();
+        GlassModal.ShowDialog(dialog);
     }
 
     private static Button MakeButton(string label, Brush background, Brush foreground, Brush border)

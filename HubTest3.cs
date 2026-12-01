@@ -76,17 +76,30 @@ public partial class MainWindow
         singleBusy=true;
         var root=Content as UIElement;
         bool previous=root?.IsEnabled??true;
+        using var glass=GlassModal.Blur(this);
+        Window? progressDialog=null;
+        bool finished=false;
         try{
-            PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
-            PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
-            InlineProgressStatus.Text=T2("Processing…","Operazione in corso…","Procesando…","Traitement en cours…","Bearbeitung läuft…");
+            var title=T2("Processing…","Operazione in corso…","Procesando…","Traitement en cours…","Bearbeitung läuft…");
+            progressDialog=Test2Window(title,470);
+            var stack=new StackPanel{Margin=new Thickness(24)};
+            var status=Test2Text(title,18,true);stack.Children.Add(status);
+            var bar=new NeonProgressBar{Minimum=0,Maximum=100,Value=0,Height=14,IsIndeterminate=true,Margin=new Thickness(0,16,0,8),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
+            stack.Children.Add(bar);progressDialog.Content=Test2Frame(stack);
+            progressDialog.Closing+=(_,e)=>{if(!finished)e.Cancel=true;};
+            progressDialog.Loaded+=(_,_)=>GlassModal.FadeIn(progressDialog);
+            // Operation remains asynchronous while the owner renders behind the popup.
+            progressDialog.Show();
             if(root!=null)root.IsEnabled=false;
             await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Render);
             int code=await Task.Run(work);
-            if(code==0){InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);NeonToast.Show(this,T2("Operation completed successfully","Operazione completata","Operación completada","Opération terminée","Vorgang abgeschlossen"));}
+            try{if(code==0){status.Text="100%";await CompleteNeonProgress(bar);}}
+            finally{finished=true;progressDialog.Close();progressDialog=null;}
+            if(code==0)NeonToast.Show(this,T2("Operation completed successfully","Operazione completata","Operación completada","Opération terminée","Vorgang abgeschlossen"));
             return (code,null);
         }catch(Exception ex){return (8,ex);}
         finally{
+            finished=true;if(progressDialog!=null)progressDialog.Close();
             PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;
             if(root!=null)root.IsEnabled=previous;singleBusy=false;
         }
