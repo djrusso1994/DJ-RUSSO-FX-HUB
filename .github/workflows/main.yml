@@ -63,7 +63,7 @@ jobs:
           $project = Get-ChildItem -Path . -Recurse -Filter DJRussoFXHub.csproj | Select-Object -First 1
           if (-not $project) { throw "DJRussoFXHub.csproj not found. Upload the project source files first." }
           $testFlags = @()
-          if ("${{ github.ref }}" -eq "refs/heads/release/v0.8.48-glass-modal" -and "${{ inputs.publish_release }}" -ne "true") { $testFlags += "-p:DefineConstants=HUB_048_TEST9" }
+          if ("${{ github.ref }}" -eq "refs/heads/release/v0.8.48-glass-modal" -and "${{ inputs.publish_release }}" -ne "true") { $testFlags += "-p:DefineConstants=HUB_048_TEST10" }
           dotnet publish $project.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true @testFlags -o "$env:GITHUB_WORKSPACE/publish"
           if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
 
@@ -180,7 +180,7 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && 'DJ_RUSSO_FX_HUB_Setup_v0.8.48' || 'DJ_RUSSO_FX_HUB_Setup_v0.8.48_TEST9' }}
+          name: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && 'DJ_RUSSO_FX_HUB_Setup_v0.8.48' || 'DJ_RUSSO_FX_HUB_Setup_v0.8.48_TEST10' }}
           path: installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe
           if-no-files-found: error
 

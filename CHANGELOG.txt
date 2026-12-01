@@ -1,4 +1,8 @@
-v0.8.48 TEST 9 - Rendering efficiency without quality downgrade
+v0.8.48 TEST 10 - Restore TEST 8 rendering baseline
+- TEST 9 was reported substantially less fluid on the GEEKOM in Ultra. Reject it as a release candidate. Restore the exact TEST 8 particle rendering, timer priorities, logo parallax, dialog reveal and blur code; no new opacity layers or frame-rate changes.
+- Isolate one small optimization: Liquid Glass pointer messages no longer request a redundant redraw when appearance is unchanged; the existing animated FlowPoint already invalidates rendering. All geometry, timing, particle counts, theme, audio and VST payloads remain unchanged. Compare with TEST 8 on Windows; improvement is not yet verified.
+
+v0.8.48 TEST 9 - Rendering efficiency experiment (rejected; user reported regression)
 - Coalesce Liquid Glass pointer updates into the existing motion frames; remove redundant render invalidations, preserving the existing easing, intensity and geometry.
 - Coalesce logo parallax pointer events at the existing Ultra 16 ms / Balanced 33 ms cadence, with the original 420 ms easing and travel. Stop pending work on leave/unload.
 - Reuse frozen particle pens and brushes, preserve the particle count, trajectories, colors and lifetime per burst; prevent overlapping duplicate bursts on the same control and let input take priority over decorative particle ticks.

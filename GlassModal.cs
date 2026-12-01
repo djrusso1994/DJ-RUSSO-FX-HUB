@@ -126,9 +126,7 @@ internal static class GlassModal
     public static void FadeIn(Window dialog)
     {
         if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
-        var reveal=new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop};
-        Timeline.SetDesiredFrameRate(reveal,FrameBudget);
-        content.BeginAnimation(UIElement.OpacityProperty,reveal);
+        content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
     }
     internal static bool IsTopModal(Window dialog)=>modals.Count>0&&ReferenceEquals(modals[modals.Count-1],dialog);
     public static bool? ShowDialog(Window dialog,bool animate=true,bool canClose=true)

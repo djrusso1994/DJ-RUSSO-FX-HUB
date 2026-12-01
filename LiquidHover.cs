@@ -97,7 +97,7 @@ public static class LiquidHover
             lastFrame=now;
             var current=(Point)GetValue(FlowPointProperty);
             var delta=target-current;
-            if(delta.Length<.0015){if(current!=target)SetValue(FlowPointProperty,target);motion.Stop();return;}
+            if(delta.Length<.0015){SetValue(FlowPointProperty,target);motion.Stop();return;}
             // Frame-rate-independent viscous follow; ~800 ms to settle.
             SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
         }
@@ -122,8 +122,8 @@ public static class LiquidHover
                 lastFrame=Environment.TickCount64;
                 motion.Start();
             }
-            // FlowPoint already invalidates rendering on each scheduled motion frame.
-            // Raw mouse messages only replace the target; never redraw twice per frame.
+            // FlowPoint already has AffectsRender; raw mouse events only set
+            // the next target. Keep the TEST 8 cadence and drawing unchanged.
             if(appearanceChanged)InvalidateVisual();
         }
         private Color Tone(Color color,double alpha)

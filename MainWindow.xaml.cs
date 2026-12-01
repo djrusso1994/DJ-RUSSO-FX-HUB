@@ -1569,23 +1569,8 @@ public partial class MainWindow : Window
    if(sender is not Image logo||logo.Tag is bool)return;logo.Tag=true;
    var scale=new ScaleTransform(1,1);var move=new TranslateTransform();var group=new TransformGroup();group.Children.Add(scale);group.Children.Add(move);logo.RenderTransformOrigin=new Point(.5,.5);logo.RenderTransform=group;
    void Animate(double x,double y,double z){var time=TimeSpan.FromMilliseconds(420);var ease=new SineEase{EasingMode=EasingMode.EaseOut};move.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(x,time){EasingFunction=ease});move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(y,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(z,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(z,time){EasingFunction=ease});}
-   // Coalesce high-rate pointer messages into one animation update per frame.
-   var motion=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Input);
-   double x=0,y=0,z=1,lastX=0,lastY=0,lastZ=1;
-   motion.Tick+=(_,_)=>{
-     motion.Stop();
-     if(!logo.IsLoaded||!logo.IsVisible||!logo.IsMouseOver||!GraphicsMotionActive||GraphicsProfile==0)return;
-     if(Math.Abs(x-lastX)<.01&&Math.Abs(y-lastY)<.01&&z==lastZ)return;
-     lastX=x;lastY=y;lastZ=z;Animate(x,y,z);
-   };
-   logo.MouseMove+=(_,args)=>{
-     if(!GraphicsMotionActive||GraphicsProfile==0||logo.ActualWidth<=0||logo.ActualHeight<=0)return;
-     var pt=args.GetPosition(logo);double factor=GraphicsProfile==2?3:1.5;
-     x=(pt.X/logo.ActualWidth-.5)*factor;y=(pt.Y/logo.ActualHeight-.5)*factor;z=GraphicsProfile==2?1.035:1.018;
-     if(!motion.IsEnabled){motion.Interval=TimeSpan.FromMilliseconds(GraphicsProfile==2?16:33);motion.Start();}
-   };
-   logo.MouseLeave+=(_,_)=>{motion.Stop();lastX=lastY=0;lastZ=1;Animate(0,0,1);};
-   logo.Unloaded+=(_,_)=>{motion.Stop();move.BeginAnimation(TranslateTransform.XProperty,null);move.BeginAnimation(TranslateTransform.YProperty,null);scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);lastX=lastY=0;lastZ=1;};
+   logo.MouseMove+=(_,args)=>{if(!GraphicsMotionActive||GraphicsProfile==0||logo.ActualWidth<=0||logo.ActualHeight<=0)return;var pt=args.GetPosition(logo);double factor=GraphicsProfile==2?3:1.5;Animate((pt.X/logo.ActualWidth-.5)*factor,(pt.Y/logo.ActualHeight-.5)*factor,GraphicsProfile==2?1.035:1.018);};
+   logo.MouseLeave+=(_,_)=>Animate(0,0,1);
  }
  private void UpdateMiniWave(){
   if(waveSurface==null)return;
