@@ -22,25 +22,25 @@ public partial class MainWindow
                 TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,Margin=new Thickness(0,4,0,4)};
             t.SetResourceReference(TextBlock.ForegroundProperty,brush);return t;
         }
-        supportHeart=new SupportHeart(this){Width=116,Height=78,HorizontalAlignment=HorizontalAlignment.Center,IsHitTestVisible=false};
+        supportHeart=new SupportHeart(this){Width=270,Height=128,HorizontalAlignment=HorizontalAlignment.Center,IsHitTestVisible=false};
         stack.Children.Add(supportHeart);
-        supportTitle=Text(19,true,"AccentBrush");stack.Children.Add(supportTitle);
+        supportTitle=Text(22,true,"AccentBrush");stack.Children.Add(supportTitle);
         supportTagline=Text(13,true,"SecondaryBrush");stack.Children.Add(supportTagline);
         supportDescription=Text(14);supportDescription.MaxWidth=590;stack.Children.Add(supportDescription);
         var button=Test2Button("");
-        button.Margin=new Thickness(0,12,0,8);button.Padding=new Thickness(15,9,15,9);
-        button.HorizontalAlignment=HorizontalAlignment.Center;button.MaxWidth=380;
+        button.Margin=new Thickness(0,16,0,10);button.Padding=new Thickness(20,12,20,12);button.MinHeight=52;
+        button.HorizontalAlignment=HorizontalAlignment.Stretch;button.MaxWidth=380;
         button.SetResourceReference(Control.ForegroundProperty,"FgBrush");
         button.SetResourceReference(Control.BackgroundProperty,"CardFillBrush");
         button.SetResourceReference(Control.BorderBrushProperty,"AccentBrush");
         var content=new DockPanel{LastChildFill=true};
-        var patreon=new System.Windows.Shapes.Path{Data=Geometry.Parse("M22,8 C22,12 18,13 15,15 C12,17 12,23 7,23 C2,23 -1,16 1,11 C3,5 7,1 13,1 C18,1 22,3 22,8 Z"),Width=22,Height=22,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center};
+        var patreon=new System.Windows.Shapes.Path{Data=Geometry.Parse("M22,8 C22,12 18,13 15,15 C12,17 12,23 7,23 C2,23 -1,16 1,11 C3,5 7,1 13,1 C18,1 22,3 22,8 Z"),Width=25,Height=25,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center};
         patreon.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,"FgBrush");
         DockPanel.SetDock(patreon,Dock.Left);content.Children.Add(patreon);
         var external=new System.Windows.Shapes.Path{Data=Geometry.Parse("M10,2 H17 V9 M17,2 L8,11 M14,10 V16 H2 V4 H8"),Width=15,Height=15,Stretch=Stretch.Uniform,StrokeThickness=1.6,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round,Margin=new Thickness(10,0,0,0),VerticalAlignment=VerticalAlignment.Center};
         external.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"SecondaryBrush");
         DockPanel.SetDock(external,Dock.Right);content.Children.Add(external);
-        supportAction=Text(14,true);supportAction.Margin=new Thickness(0);supportAction.VerticalAlignment=VerticalAlignment.Center;
+        supportAction=Text(16,true);supportAction.Margin=new Thickness(0);supportAction.VerticalAlignment=VerticalAlignment.Center;
         content.Children.Add(supportAction);button.Content=content;supportButton=button;
         button.Click+=(_,_)=>{
             try{Process.Start(new ProcessStartInfo(PatreonUrl){UseShellExecute=true});}
@@ -49,7 +49,7 @@ public partial class MainWindow
         stack.Children.Add(button);
         supportNote=Text(12);supportNote.MaxWidth=580;stack.Children.Add(supportNote);
         supportThanks=Text(13,true,"SecondaryBrush");supportThanks.Margin=new Thickness(0,10,0,2);stack.Children.Add(supportThanks);
-        var frame=Test6SettingsCard(stack);frame.Margin=new Thickness(0,14,0,0);
+        var frame=new Border{Child=stack,CornerRadius=new CornerRadius(12),Padding=new Thickness(12,6,12,10),Margin=new Thickness(0)};
         // Brief, optional animation on hover only. No idle animation or network activity.
         frame.MouseEnter+=(_,_)=>supportHeart?.Play();
         frame.IsVisibleChanged+=(_,_)=>{if(!frame.IsVisible)supportHeart?.Stop();};
@@ -59,7 +59,7 @@ public partial class MainWindow
     private void RefreshSupportLabels()
     {
         if(supportTitle==null)return;
-        supportTitle.Text=T2("Support the project","Sostieni il progetto","Apoya el proyecto","Soutenez le projet","Unterstütze das Projekt");
+        supportTitle.Text="SUPPORT DJ RUSSO";
         supportTagline!.Text=T2("Free plugins. Unlimited creativity.","Plugin gratuiti. Creatività senza limiti.","Plugins gratuitos. Creatividad sin límites.","Plugins gratuits. Créativité sans limites.","Kostenlose Plugins. Grenzenlose Kreativität.");
         supportDescription!.Text=T2("If you enjoy DJ RUSSO FX HUB, you can support the development of new plugins and future updates on Patreon.","Se apprezzi DJ RUSSO FX HUB, puoi sostenere lo sviluppo di nuovi plugin e futuri aggiornamenti su Patreon.","Si disfrutas de DJ RUSSO FX HUB, puedes apoyar el desarrollo de nuevos plugins y futuras actualizaciones en Patreon.","Si vous appréciez DJ RUSSO FX HUB, vous pouvez soutenir le développement de nouveaux plugins et de futures mises à jour sur Patreon.","Wenn dir DJ RUSSO FX HUB gefällt, kannst du die Entwicklung neuer Plugins und künftiger Updates auf Patreon unterstützen.");
         supportAction!.Text=T2("Support on Patreon","Sostieni su Patreon","Apoya en Patreon","Soutenir sur Patreon","Auf Patreon unterstützen");
@@ -96,10 +96,20 @@ public partial class MainWindow
             var accent=hub.TryFindResource("AccentBrush") as SolidColorBrush;
             var secondary=hub.TryFindResource("SecondaryBrush") as SolidColorBrush;
             Color a=accent?.Color??Color.FromRgb(180,120,255),b=secondary?.Color??Color.FromRgb(92,230,255);
+            double scale=Math.Min(ActualWidth/116,ActualHeight/78);if(scale<=0)return;
+            dc.PushTransform(new TranslateTransform((ActualWidth-116*scale)/2,(ActualHeight-78*scale)/2));
+            dc.PushTransform(new ScaleTransform(scale,scale));
             var gradient=new LinearGradientBrush(b,a,0);
             var outline=new Pen(gradient,2.1){LineJoin=PenLineJoin.Round,StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
             double t=clock.IsRunning?Math.Clamp(clock.Elapsed.TotalMilliseconds/1250,0,1):0;
             double pulse=clock.IsRunning?Math.Sin(t*Math.PI):0;
+            if(hub.GraphicsProfile>0){
+                var glow=new RadialGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(52,a.R,a.G,a.B),0),new GradientStop(Color.FromArgb(0,a.R,a.G,a.B),1)});
+                dc.DrawEllipse(glow,null,new Point(58,36),56,37);
+                var orbit=new Pen(new SolidColorBrush(b){Opacity=.22},.65){DashStyle=DashStyles.Dot};
+                dc.DrawEllipse(null,orbit,new Point(58,36),53,32);
+                dc.DrawEllipse(null,new Pen(new SolidColorBrush(a){Opacity=.13},.6),new Point(58,36),56,36);
+            }
             dc.PushTransform(new ScaleTransform(1+.045*pulse,1+.045*pulse,58,36));
             if(hub.GraphicsProfile>0){
                 var halo=new SolidColorBrush(a){Opacity=.08+.07*pulse};
@@ -108,17 +118,19 @@ public partial class MainWindow
             dc.DrawGeometry(new SolidColorBrush(a){Opacity=.10},outline,Heart);
             dc.DrawGeometry(null,outline,Wave);
             dc.Pop();
-            if(clock.IsRunning&&hub.GraphicsProfile>0){
-                int count=hub.GraphicsProfile==2?12:6;
-                var first=new SolidColorBrush(a){Opacity=.8*(1-t)};
-                var second=new SolidColorBrush(b){Opacity=.8*(1-t)};
+            if(hub.GraphicsProfile>0){
+                int count=hub.GraphicsProfile==2?22:12;
+                double alpha=clock.IsRunning?.45+.35*pulse:.40;
+                var first=new SolidColorBrush(a){Opacity=alpha};
+                var second=new SolidColorBrush(b){Opacity=alpha};
                 for(int i=0;i<count;i++){
                     double angle=2*Math.PI*i/count+t*.7;
-                    var point=new Point(58+Math.Cos(angle)*(38+12*t),36+Math.Sin(angle)*(23+12*t));
-                    double radius=i%3==0?1.8:1.1;
+                    var point=new Point(58+Math.Cos(angle)*(42+9*t),36+Math.Sin(angle)*(25+6*t));
+                    double radius=i%3==0?1.15:.65;
                     dc.DrawEllipse(i%2==0?first:second,null,point,radius,radius);
                 }
             }
+            dc.Pop();dc.Pop();
         }
     }
 }

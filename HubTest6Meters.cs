@@ -63,9 +63,9 @@ public partial class MainWindow
         var t=new TextBlock{FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
         t.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");return t;
     }
-    private void InitializeTest6Meters(StackPanel settings,int index,StackPanel right){
+    private StackPanel CreateTest6Meters(){
         var body=new StackPanel();
-        usageTitle=UsageText(18,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(usageTitle);
+        usageTitle=UsageText(18,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,10,0,4)};
         body.Children.Add(grid);
         grid.SizeChanged+=(_,e)=>{int cols=e.NewSize.Width<380?1:2;if(grid.Columns!=cols)grid.Columns=cols;};
@@ -80,20 +80,19 @@ public partial class MainWindow
         }
         grid.Children.Add(Make(false,out var cr,out var cl,out var cv,out _));cpuRing=cr;usageCpu=cl;usageCpuValue=cv;
         grid.Children.Add(Make(true,out var rr,out var rl,out var rv,out var rd));ramRing=rr;usageRam=rl;usageRamValue=rv;usageRamDetail=rd;
-        usageHub=UsageText(14,true);usageHub.Margin=new Thickness(4,8,4,3);right.Children.Add(usageHub);
-        usageHubValue=UsageText(14);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";right.Children.Add(usageHubValue);
-        var frame=Test6SettingsCard(body);frame.Margin=new Thickness(0,14,0,0);settings.Children.Insert(index,frame);
+        usageHub=UsageText(14,true);usageHub.Margin=new Thickness(4,8,4,3);body.Children.Add(usageHub);
+        usageHubValue=UsageText(14);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";body.Children.Add(usageHubValue);
         usageTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
         usageTimer.Tick+=(_,_)=>ReadTest6Usage();
         void Sync(){
-            if(SettingsPanel.IsVisible&&IsVisible&&WindowState!=WindowState.Minimized){
+            if(body.IsVisible&&SettingsPanel.IsVisible&&IsVisible&&WindowState!=WindowState.Minimized){
                 if(!usageTimer.IsEnabled){usageBaseline=false;usageProcess??=Process.GetCurrentProcess();ReadTest6Usage();usageTimer.Start();}
             }else{usageTimer.Stop();usageBaseline=false;}
         }
-        SettingsPanel.IsVisibleChanged+=(_,_)=>Sync();IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();
+        body.IsVisibleChanged+=(_,_)=>Sync();SettingsPanel.IsVisibleChanged+=(_,_)=>Sync();IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();
         SettingsThemeBox.SelectionChanged+=(_,_)=>{cpuRing?.InvalidateVisual();ramRing?.InvalidateVisual();};
         Closed+=(_,_)=>{usageTimer.Stop();usageProcess?.Dispose();usageProcess=null;};
-        RefreshTest6MeterLabels();Sync();
+        RefreshTest6MeterLabels();Sync();return body;
     }
     private void RefreshTest6MeterLabels(){
         if(usageTitle==null)return;

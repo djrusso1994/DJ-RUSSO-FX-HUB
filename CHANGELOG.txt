@@ -1,3 +1,9 @@
+v0.8.48 TEST 7 - Unified Guide and Settings navigation
+- Share the Guide and Settings vector navigation buttons, section jump/highlight, scrollbar and floating return-to-contents control in one reusable component. Preserve Guide content and links. Settings now has a localized index and five collapsible sections, all initially closed; clicking an index entry opens and navigates to its section. Keep existing controls, bindings and handlers.
+- Move HUB usage into the Performance section; stop sampling when the section is hidden or the Settings window closes. Eco skips decorative navigation animations; Balanced and Ultra use bounded animations.
+- Refine Patreon artwork with a larger vector heart, themed orbit, glow and particles, and a larger button. No continuous animation or network activity. Preserve the voluntary external Patreon link and free plugins.
+- Test branch only; preserve TEST 6 tooltip correction, all VST binaries and stable release. Windows visual/interaction tests pending.
+
 v0.8.48 TEST 6 - Voluntary Patreon support and hover-only profile help
 - Add a localized Support the Project card at the bottom of the scrollable Settings dialog. The Patreon button opens the owner-supplied https://patreon.com/DjRusso in the default browser. No payment processing, sign-in, tracking parameters, background requests, or plugin restrictions in FX HUB. All tools remain free. Vector heart and optional short hover particles adapt to graphics profiles; no idle animation, Eco is static.
 - Graphics profile information icon now uses hover-only tooltip behavior with the existing 250 ms delay and closes when the pointer leaves; remove manual click-to-open behavior. Keep the existing translations and profile descriptions.

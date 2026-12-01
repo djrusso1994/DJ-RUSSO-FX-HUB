@@ -136,50 +136,36 @@ public partial class MainWindow{
             // Reparent existing controls without replacing bindings or handlers.
             var tray=minimizeCheck?.Parent as StackPanel;
             var language=settings.Children.OfType<WrapPanel>().FirstOrDefault();
-            var columns=new Grid{Margin=new Thickness(0,4,0,0)};
-            columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-            columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-            columns.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
-            columns.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
             var left=new StackPanel();var right=new StackPanel();
             void Move(UIElement? item,StackPanel dest){if(item==null)return;settings.Children.Remove(item);dest.Children.Add(item);}
-            Move(appearanceHeading,left);
+            settings.Children.Remove(appearanceHeading);settings.Children.Remove(behaviorHeading);
             if(language!=null){
-                settings.Children.Remove(language);
-                language.Children.Clear();
+                settings.Children.Remove(language);language.Children.Clear();
                 foreach(var label in new[]{SettingsHint,ThemeHint}){label.Margin=new Thickness(0,8,0,5);label.FontWeight=FontWeights.SemiBold;}
                 foreach(var combo in new[]{SettingsLanguageBox,SettingsThemeBox}){combo.Width=double.NaN;combo.HorizontalAlignment=HorizontalAlignment.Stretch;combo.MinHeight=40;}
                 left.Children.Add(SettingsHint);left.Children.Add(SettingsLanguageBox);left.Children.Add(ThemeHint);left.Children.Add(SettingsThemeBox);
             }
-            Move(row,left);Move(behaviorHeading,right);Move(StartupMusicCheck,right);Move(tray,right);
-            StartupMusicCheck.HorizontalAlignment=HorizontalAlignment.Stretch;
-            StartupMusicCheck.Margin=new Thickness(0,12,0,12);
+            Move(row,left);Move(StartupMusicCheck,right);Move(tray,right);
+            StartupMusicCheck.HorizontalAlignment=HorizontalAlignment.Stretch;StartupMusicCheck.Margin=new Thickness(0,12,0,12);
             if(minimizeCheck!=null){minimizeCheck.HorizontalAlignment=HorizontalAlignment.Stretch;minimizeCheck.Margin=new Thickness(0,0,0,12);}
-            if(tray!=null)tray.Margin=new Thickness(0,0,0,0);
+            if(tray!=null)tray.Margin=new Thickness(0);
             if(closeModeBox!=null){closeModeBox.Width=double.NaN;closeModeBox.HorizontalAlignment=HorizontalAlignment.Stretch;closeModeBox.MinHeight=40;}
-            var leftCard=Test6SettingsCard(left);var rightCard=Test6SettingsCard(right);
-            columns.Children.Add(leftCard);columns.Children.Add(rightCard);
-            void Balance(double width){
-                bool narrow=width<700;
-                columns.ColumnDefinitions[1].Width=narrow?new GridLength(0):new GridLength(1,GridUnitType.Star);
-                Grid.SetColumn(rightCard,narrow?0:1);Grid.SetRow(rightCard,narrow?1:0);
-                leftCard.Margin=narrow?new Thickness(0,0,0,12):new Thickness(0,0,7,0);
-                rightCard.Margin=narrow?new Thickness(0):new Thickness(7,0,0,0);
-            }
-            columns.SizeChanged+=(_,e)=>Balance(e.NewSize.Width);Balance(SettingsPanel.ActualWidth);
-            settings.Children.Insert(1,columns);
-            InitializeTest6Meters(settings,2,right);
-            settings.Children.Add(CreateSupportCard());
+            var security=(StackPanel)SecurityHeading.Parent;
+            var securityFrame=(Border)security.Parent;
+            security.Children.Remove(SecurityHeading);securityFrame.Child=null;settings.Children.Remove(securityFrame);
+            var meters=CreateTest6Meters();
+            var support=CreateSupportCard();support.Margin=new Thickness(0);
+            var indexPanel=BuildSettingsSections(settings,left,right,meters,security,support);
             // Keep the heading visible; constrain the body to the actual content viewport.
             var header=settings.Children[0];
             settings.Children.RemoveAt(0);
             SettingsPanel.Child=null;
             // Keep a dedicated gutter between settings cards and the vertical scroll rail.
             var contentMargin=settings.Margin;
-            settings.Margin=new Thickness(contentMargin.Left,contentMargin.Top,contentMargin.Right+12,contentMargin.Bottom+6);
+            settings.Margin=new Thickness(contentMargin.Left+4,contentMargin.Top+4,contentMargin.Right+64,contentMargin.Bottom+10);
             var scroll=new ScrollViewer{Content=settings,Margin=new Thickness(0,8,2,4),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,CanContentScroll=false,PanningMode=PanningMode.VerticalOnly};
             var layout=new DockPanel{LastChildFill=true};
-            DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(scroll);
+            DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(settingsNavigation!.Attach(scroll,indexPanel));
             SettingsPanel.Child=layout;
             void FitSettings(){
                 if(SettingsPanel.Parent is StackPanel host && host.Parent is Grid viewport && viewport.ActualHeight>0){
@@ -217,7 +203,7 @@ public partial class MainWindow{
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
         if(graphicsProfileLabel!=null&&graphicsProfileBox!=null){graphicsProfileLabel.Text=T2("Graphics quality","Qualità grafica","Calidad gráfica","Qualité graphique","Grafikqualität");((ComboBoxItem)graphicsProfileBox.Items[0]).Content=T2("Eco","Eco","Eco","Éco","Eco");((ComboBoxItem)graphicsProfileBox.Items[1]).Content=T2("Balanced","Bilanciato","Equilibrado","Équilibré","Ausgewogen");((ComboBoxItem)graphicsProfileBox.Items[2]).Content="Ultra Liquid Glass";}
-        RefreshGraphicsProfileHelp();RefreshSupportLabels();UpdateGlassValue();RefreshTest6MeterLabels();
+        RefreshGraphicsProfileHelp();RefreshSupportLabels();UpdateGlassValue();RefreshTest6MeterLabels();RefreshSettingsSections();
     }
     private Brush OpaquePanelBrush(){
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);

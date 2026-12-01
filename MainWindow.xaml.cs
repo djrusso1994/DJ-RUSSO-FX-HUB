@@ -2194,32 +2194,7 @@ public partial class MainWindow : Window
   guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
   guideBody.Children.Add(indexPanel);
   var sectionLinks=new Dictionary<string,FrameworkElement>();
-  ScrollViewer? guideNavigationScroll=null;
-  Border? activeGuideSection=null;
-  void NavigateGuideSection(Border target){
-   if(guideNavigationScroll is null)return;
-   var sc=guideNavigationScroll;
-   if(activeGuideSection!=null){
-    activeGuideSection.RenderTransform.BeginAnimation(TranslateTransform.YProperty,null);
-    activeGuideSection.RenderTransform=new TranslateTransform();
-    activeGuideSection.Effect=null;
-    activeGuideSection.BorderThickness=new Thickness(0);
-   }
-   activeGuideSection=target;
-   sc.UpdateLayout();
-   var y=target.TransformToAncestor(guideBody).Transform(new Point(0,0)).Y+guideBody.Margin.Top;
-   sc.ScrollToVerticalOffset(Math.Max(0,y-14));
-   var shift=new TranslateTransform();target.RenderTransform=shift;
-   target.BorderBrush=(Brush)FindResource("SecondaryBrush");target.BorderThickness=new Thickness(1);
-   target.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(57,216,237),BlurRadius=14,ShadowDepth=0,Opacity=0.8};
-   var bounce=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
-   foreach(var frame in new[]{(0,0d),(120,-6d),(240,0d),(360,-3d),(480,0d)})
-    bounce.KeyFrames.Add(new System.Windows.Media.Animation.EasingDoubleKeyFrame(frame.Item2,System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(frame.Item1))));
-   shift.BeginAnimation(TranslateTransform.YProperty,bounce);
-   var clear=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(1800)};
-   clear.Tick+=(_,_)=>{clear.Stop();if(ReferenceEquals(activeGuideSection,target)&&ReferenceEquals(target.RenderTransform,shift)){target.Effect=null;target.BorderThickness=new Thickness(0);activeGuideSection=null;}};
-   clear.Start();
-  }
+  var navigation=new SectionNavigation(this,guideBody);
   for(int i=0;i<lines.Length;i++){
    var line=lines[i].Trim();
    if(string.IsNullOrWhiteSpace(line))continue;
@@ -2250,24 +2225,14 @@ public partial class MainWindow : Window
    if(heading && i>0){
     var group=new StackPanel{Orientation=Orientation.Horizontal};
     string iconName=line switch {"ABOUT"=>"@info","INFORMAZIONI"=>"@info","INFORMACIÓN"=>"@info","INFORMATIONS"=>"@info","INFORMATIONEN"=>"@info","INSTALLATION AND REMOVAL"=>"@package","INSTALLAZIONE E RIMOZIONE"=>"@package","INSTALACIÓN Y ELIMINACIÓN"=>"@package","INSTALLATION ET SUPPRESSION"=>"@package","INSTALLATION UND ENTFERNUNG"=>"@package","FX HUB UPDATES"=>"@update","AGGIORNAMENTI FX HUB"=>"@update","ACTUALIZACIONES FX HUB"=>"@update","MISES À JOUR FX HUB"=>"@update","PLUGIN UPDATES"=>"@download","AGGIORNAMENTI PLUGIN"=>"@download","ACTUALIZACIONES PLUGIN"=>"@download","MISES À JOUR PLUGINS"=>"@download","PLUGIN-UPDATES"=>"@download","SECURITY AND SHA-256"=>"@security","SICUREZZA E SHA-256"=>"@security","SEGURIDAD Y SHA-256"=>"@security","SÉCURITÉ ET SHA-256"=>"@security","SICHERHEIT UND SHA-256"=>"@security","COMPATIBILITY AND REQUIREMENTS"=>"@monitor","COMPATIBILITÀ E REQUISITI"=>"@monitor","COMPATIBILIDAD Y REQUISITOS"=>"@monitor","COMPATIBILITÉ ET CONFIGURATION"=>"@monitor","KOMPATIBILITÄT UND ANFORDERUNGEN"=>"@monitor","DETECTION AND DIAGNOSTICS"=>"@diagnostic","RILEVAMENTO E DIAGNOSTICA"=>"@diagnostic","DETECCIÓN Y DIAGNÓSTICO"=>"@diagnostic","DÉTECTION ET DIAGNOSTIC"=>"@diagnostic","ERKENNUNG UND DIAGNOSE"=>"@diagnostic","UPDATES AND SETTINGS"=>"@settings","AGGIORNAMENTI E IMPOSTAZIONI"=>"@settings","ACTUALIZACIONES Y AJUSTES"=>"@settings","MISES À JOUR ET PARAMÈTRES"=>"@settings","UPDATES UND EINSTELLUNGEN"=>"@settings","TROUBLESHOOTING"=>"@tools","RISOLUZIONE DEI PROBLEMI"=>"@tools","SOLUCIÓN DE PROBLEMAS"=>"@tools","DÉPANNAGE"=>"@tools","FEHLERBEHEBUNG"=>"@tools","SUPPORT"=>"@support","SUPPORTO"=>"@support","SOPORTE"=>"@support","ASSISTANCE"=>"@support","CREDITS"=>"@credits","CREDITI"=>"@credits","CRÉDITOS"=>"@credits","CRÉDITS"=>"@credits","MITWIRKENDE"=>"@credits",_=>line};
-    group.Children.Add(NeonDialog.CreateProductIcon(iconName,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush")));
+    group.Children.Add(SectionIcon(iconName));
     paragraph.Margin=new Thickness(0,0,0,0);paragraph.VerticalAlignment=VerticalAlignment.Center;group.Children.Add(paragraph);
     var card=new Border{Child=group,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
     guideBody.Children.Add(card);
     if(!sectionLinks.ContainsKey(line)){
      sectionLinks.Add(line,card);
-     var jump=new Button{FontSize=14,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
-     jump.MinHeight=42; jump.HorizontalContentAlignment=HorizontalAlignment.Stretch;
-     var jumpContent=new Grid{Margin=new Thickness(7,4,7,4)};
-     jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-     jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
-     jumpContent.Children.Add(NeonDialog.CreateProductIcon(iconName,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush")));
-     var jumpLabel=new TextBlock{Text=line,FontSize=14,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
-     Grid.SetColumn(jumpLabel,1);jumpContent.Children.Add(jumpLabel);
-     jump.Content=jumpContent;
-     jump.MouseEnter+=(_,_)=>jump.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(57,216,237),BlurRadius=9,ShadowDepth=0,Opacity=0.6};
-     jump.MouseLeave+=(_,_)=>jump.Effect=null; AddTest3Bounce(jump);
-     jump.Click+=(_,_)=>NavigateGuideSection(card);
+     var jump=SectionNavigationButton(line,iconName,out _);
+     jump.Click+=(_,_)=>navigation.Navigate(card);
      int category=iconName is "@info" or "@package" or "@monitor"?0:
       iconName is "@update" or "@download" or "@security" or "@diagnostic" or "@settings"?2:
       iconName is "@tools" or "@support" or "@credits"?3:1;
@@ -2282,93 +2247,9 @@ public partial class MainWindow : Window
    HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
    Content=guideBody,Margin=new Thickness(0,0,5,0)
   };
-  guideNavigationScroll=guideScroll;
   guideScroll.SizeChanged+=(_,_)=>bottomSpace.Height=Math.Max(0,guideScroll.ViewportHeight-85);
-  guideScroll.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=(Style)FindResource("NeonGuideScrollBar");
-  guideScroll.Resources["ScrollRailBrush"]=FindResource("ScrollRailBrush");
-  guideScroll.Resources["ScrollThumbBrush"]=FindResource("ScrollThumbBrush");
-  // Floating return-to-index control. Keep the existing section navigation and guide content intact.
-  var guideOverlay=new Grid();
-  guideOverlay.Children.Add(guideScroll);
   guideBody.Margin=new Thickness(20,18,64,20);
-  var returnLabel=new[]{"Back to contents","Torna all'indice","Volver al índice","Retour au sommaire","Zurück zum Inhaltsverzeichnis"}[Index];
-  var returnBrush=(Brush)FindResource("SecondaryBrush");
-  var returnButton=new Button{
-   Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,
-   Margin=new Thickness(0,0,29,18),Background=(Brush)FindResource("CardFillBrush"),
-   Foreground=returnBrush,BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
-   ToolTip=returnLabel,Cursor=Cursors.Hand,Visibility=Visibility.Collapsed,Opacity=0,IsHitTestVisible=false,
-   RenderTransformOrigin=new Point(0.5,0.5),RenderTransform=new TranslateTransform()
-  };
-  System.Windows.Automation.AutomationProperties.SetName(returnButton,returnLabel);
-  // A vector chevron is crisp at any DPI and does not depend on a font glyph.
-  returnButton.Content=new System.Windows.Shapes.Path{
-   Data=Geometry.Parse("M 2,12 L 10,4 L 18,12"),Width=20,Height=16,Stretch=Stretch.Uniform,
-   Stroke=returnBrush,StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
-   StrokeLineJoin=PenLineJoin.Round
-  };
-  var returnFrame=new FrameworkElementFactory(typeof(Border));
-  returnFrame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Button.BackgroundProperty));
-  returnFrame.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Button.BorderBrushProperty));
-  returnFrame.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Button.BorderThicknessProperty));
-  returnFrame.SetValue(Border.CornerRadiusProperty,new CornerRadius(10));
-  var returnPresenter=new FrameworkElementFactory(typeof(ContentPresenter));
-  returnPresenter.SetValue(ContentPresenter.HorizontalAlignmentProperty,HorizontalAlignment.Center);
-  returnPresenter.SetValue(ContentPresenter.VerticalAlignmentProperty,VerticalAlignment.Center);
-  returnFrame.AppendChild(returnPresenter);
-  returnButton.Template=new ControlTemplate(typeof(Button)){VisualTree=returnFrame};
-  guideOverlay.Children.Add(returnButton);
-  bool returnVisible=false;
-  void RefreshReturnButton(){
-   if(!indexPanel.IsLoaded)return;
-   double indexEnd=indexPanel.TransformToAncestor(guideBody).Transform(new Point(0,0)).Y
-    +indexPanel.ActualHeight+guideBody.Margin.Top;
-   bool show=guideScroll.ScrollableHeight>0 && guideScroll.VerticalOffset>indexEnd;
-   if(show==returnVisible)return;
-   returnVisible=show;
-   returnButton.IsHitTestVisible=show;
-   returnButton.IsTabStop=show;
-   if(show)returnButton.Visibility=Visibility.Visible;
-   var fade=new System.Windows.Media.Animation.DoubleAnimation{
-    To=show?1d:0d,Duration=new Duration(TimeSpan.FromMilliseconds(160))
-   };
-   fade.Completed+=(_,_)=>{if(!returnVisible)returnButton.Visibility=Visibility.Collapsed;};
-   returnButton.BeginAnimation(UIElement.OpacityProperty,fade);
-  }
-  guideScroll.ScrollChanged+=(_,_)=>RefreshReturnButton();
-  guideScroll.Loaded+=(_,_)=>RefreshReturnButton();
-  returnButton.MouseEnter+=(_,_)=>{
-   returnButton.BorderBrush=returnBrush;
-   returnButton.Effect=new System.Windows.Media.Effects.DropShadowEffect{
-    Color=returnBrush is SolidColorBrush solid?solid.Color:Color.FromRgb(57,216,237),
-    BlurRadius=12,ShadowDepth=0,Opacity=0.65
-   };
-   var bounce=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames();
-   foreach(var key in new[]{(0,0d),(110,-3d),(240,0d)})
-    bounce.KeyFrames.Add(new System.Windows.Media.Animation.EasingDoubleKeyFrame(key.Item2,System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(key.Item1))));
-   returnButton.RenderTransform.BeginAnimation(TranslateTransform.YProperty,bounce);
-  };
-  returnButton.MouseLeave+=(_,_)=>{
-   returnButton.RenderTransform.BeginAnimation(TranslateTransform.YProperty,null);
-   returnButton.BorderBrush=(Brush)FindResource("AccentBrush");
-   returnButton.Effect=null;
-  };
-  var returnTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromMilliseconds(16)};
-  var returnClock=new Stopwatch();
-  double startOffset=0;
-  returnTimer.Tick+=(_,_)=>{
-   double progress=Math.Min(1,returnClock.Elapsed.TotalMilliseconds/350d);
-   guideScroll.ScrollToVerticalOffset(startOffset*Math.Pow(1-progress,3));
-   if(progress>=1){returnTimer.Stop();returnClock.Stop();guideScroll.ScrollToTop();}
-  };
-  void CancelReturn(){returnTimer.Stop();returnClock.Stop();}
-  guideScroll.PreviewMouseWheel+=(_,_)=>CancelReturn();
-  guideScroll.PreviewMouseDown+=(_,_)=>CancelReturn();
-  guideScroll.PreviewKeyDown+=(_,_)=>CancelReturn();
-  returnButton.Click+=(_,_)=>{
-   CancelReturn();startOffset=guideScroll.VerticalOffset;guideScroll.Focus();returnClock.Restart();returnTimer.Start();
-  };
-  dialog.Closed+=(_,_)=>CancelReturn();
+  var guideOverlay=navigation.Attach(guideScroll,indexPanel);
   var content=new Border{
    Background=(Brush)FindResource("PanelBrush"),
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),

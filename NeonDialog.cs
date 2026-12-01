@@ -328,6 +328,7 @@ internal static class NeonDialog
             Product("@diagnostic")?"M1,10 H5 L8,3 L12,17 L15,10 H19":
             Product("@settings")?"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z":
             Product("@tools")?"M3,17 L12,8 M11,3 Q15,1 18,4 L14,8 L12,8 M3,17 L5,19":
+            Product("@heart")?"M10,18 C5,14 1,11 1,6 C1,1 7,1 10,5 C13,1 19,1 19,6 C19,11 15,14 10,18 Z M2,9 H6 L8,6 L11,12 L13,9 H18":
             Product("@support")?"M3,10 A7,7 0 0 1 17,10 M3,10 V15 H6 V10 Z M17,10 V15 H14 V10 Z M17,15 Q17,18 10,18":
             Product("@credits")?"M10,2 A4,4 0 1 1 9.99,2 Z M3,18 Q3,10 10,10 Q17,10 17,18 Z":
             Product("SIDECHAIN X")?"M2,10 H5 L7,16 L10,4 L13,10 H18":
