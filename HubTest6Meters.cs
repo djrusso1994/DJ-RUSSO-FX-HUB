@@ -68,9 +68,11 @@ public partial class MainWindow
         usageTitle=UsageText(18,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(usageTitle);
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,10,0,4)};
         body.Children.Add(grid);
+        grid.SizeChanged+=(_,e)=>{int cols=e.NewSize.Width<380?1:2;if(grid.Columns!=cols)grid.Columns=cols;};
         Border Make(bool ram,out HubUsageRing ring,out TextBlock label,out TextBlock value,out TextBlock detail){
             var stack=new StackPanel{HorizontalAlignment=HorizontalAlignment.Stretch};label=UsageText(14,true);label.TextAlignment=TextAlignment.Center;stack.Children.Add(label);
             var circle=new Grid{Width=136,Height=136,Margin=new Thickness(0,6,0,4),HorizontalAlignment=HorizontalAlignment.Center};
+            stack.SizeChanged+=(_,e)=>{double size=Math.Clamp(e.NewSize.Width-8,72,136);if(Math.Abs(circle.Width-size)>1){circle.Width=size;circle.Height=size;}};
             ring=new HubUsageRing{Memory=ram};circle.Children.Add(ring);
             value=UsageText(28,true);value.Text="—";value.HorizontalAlignment=HorizontalAlignment.Center;value.VerticalAlignment=VerticalAlignment.Center;circle.Children.Add(value);stack.Children.Add(circle);
             detail=UsageText(12);detail.TextAlignment=TextAlignment.Center;stack.Children.Add(detail);

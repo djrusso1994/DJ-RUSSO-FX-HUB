@@ -123,7 +123,7 @@ public partial class MainWindow{
             var leftCard=Test6SettingsCard(left);var rightCard=Test6SettingsCard(right);
             columns.Children.Add(leftCard);columns.Children.Add(rightCard);
             void Balance(double width){
-                bool narrow=width<620;
+                bool narrow=width<700;
                 columns.ColumnDefinitions[1].Width=narrow?new GridLength(0):new GridLength(1,GridUnitType.Star);
                 Grid.SetColumn(rightCard,narrow?0:1);Grid.SetRow(rightCard,narrow?1:0);
                 leftCard.Margin=narrow?new Thickness(0,0,0,12):new Thickness(0,0,7,0);
@@ -132,6 +132,31 @@ public partial class MainWindow{
             columns.SizeChanged+=(_,e)=>Balance(e.NewSize.Width);Balance(SettingsPanel.ActualWidth);
             settings.Children.Insert(1,columns);
             InitializeTest6Meters(settings,2,right);
+            // Keep the heading visible; constrain the body to the actual content viewport.
+            var header=settings.Children[0];
+            settings.Children.RemoveAt(0);
+            SettingsPanel.Child=null;
+            var scroll=new ScrollViewer{Content=settings,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,CanContentScroll=false,PanningMode=PanningMode.VerticalOnly};
+            var layout=new DockPanel{LastChildFill=true};
+            DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(scroll);
+            SettingsPanel.Child=layout;
+            void FitSettings(){
+                if(SettingsPanel.Parent is StackPanel host && host.Parent is Grid viewport && viewport.ActualHeight>0){
+                    double other=0;
+                    foreach(UIElement child in host.Children)
+                        if(child!=SettingsPanel && child.Visibility!=Visibility.Collapsed)other+=child.DesiredSize.Height;
+                    double footer=0;
+                    foreach(UIElement child in viewport.Children)
+                        if(Grid.GetRow(child)==2 && child.Visibility!=Visibility.Collapsed)footer+=child.DesiredSize.Height;
+                    SettingsPanel.MaxHeight=Math.Max(100,viewport.ActualHeight-other-footer-SettingsPanel.Margin.Top-SettingsPanel.Margin.Bottom-8);
+                }
+            }
+            SizeChanged+=(_,_)=>FitSettings();
+            SettingsPanel.IsVisibleChanged+=(_,_)=>Dispatcher.BeginInvoke(new Action(FitSettings));
+            Loaded+=(_,_)=>FitSettings();
+            if(SettingsPanel.Parent is StackPanel hostPanel && hostPanel.Parent is Grid contentViewport)
+                contentViewport.SizeChanged+=(_,_)=>FitSettings();
+
         }
         SettingsThemeBox.SelectionChanged+=(_,_)=>{RefreshTest4Labels();ApplyGlass();};
         Closed+=(_,_)=>SaveGlass();
