@@ -1,4 +1,7 @@
 using System.Linq;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows.Media.Animation;
 using System;
 using System.IO;
 using System.Windows;
@@ -75,34 +78,60 @@ public partial class MainWindow{
             appearanceHeading=Heading();appearanceHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
             behaviorHeading=Heading();behaviorHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
             settings.Children.Insert(1,appearanceHeading);
-            var row=new StackPanel{Margin=new Thickness(0,10,0,2),MaxWidth=480,HorizontalAlignment=HorizontalAlignment.Left};
+            var row=new StackPanel{Margin=new Thickness(0,14,0,0)};
             var labels=new DockPanel();glassValue=new TextBlock{FontWeight=FontWeights.Bold,TextAlignment=TextAlignment.Right};glassValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(glassValue,Dock.Right);labels.Children.Add(glassValue);
             glassLabel=new TextBlock{FontWeight=FontWeights.SemiBold};labels.Children.Add(glassLabel);row.Children.Add(labels);
-            glassSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=glassIntensity,Width=280,HorizontalAlignment=HorizontalAlignment.Left,Style=(Style)FindResource("NeonSliderStyle")};
+            glassSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=glassIntensity,HorizontalAlignment=HorizontalAlignment.Stretch,Style=(Style)FindResource("NeonSliderStyle")};
             glassSlider.ValueChanged+=(_,_)=>{glassIntensity=glassSlider.Value;UpdateGlassValue();ApplyGlass();};
             glassSlider.PreviewMouseLeftButtonUp+=(_,_)=>SaveGlass();glassSlider.LostMouseCapture+=(_,_)=>SaveGlass();glassSlider.LostKeyboardFocus+=(_,_)=>SaveGlass();
             row.Children.Add(glassSlider);
-            glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;SaveGlass();};row.Children.Add(glassReset);
-            particleLabel=new TextBlock{FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,8,0,0)};row.Children.Add(particleLabel);
-            particleSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=ClickParticles.Intensity,Width=280,HorizontalAlignment=HorizontalAlignment.Left,Style=(Style)FindResource("NeonSliderStyle")};row.Children.Add(particleSlider);
-            particleValue=new TextBlock{Text=Math.Round(ClickParticles.Intensity)+"%"};row.Children.Add(particleValue);
+            glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};
+            var particleLabels=new DockPanel{Margin=new Thickness(0,12,0,0)};
+            particleValue=new TextBlock{FontWeight=FontWeights.Bold,TextAlignment=TextAlignment.Right,Text=Math.Round(ClickParticles.Intensity)+"%"};particleValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(particleValue,Dock.Right);particleLabels.Children.Add(particleValue);
+            particleLabel=new TextBlock{FontWeight=FontWeights.SemiBold};particleLabels.Children.Add(particleLabel);row.Children.Add(particleLabels);
+            particleSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=ClickParticles.Intensity,HorizontalAlignment=HorizontalAlignment.Stretch,Style=(Style)FindResource("NeonSliderStyle")};row.Children.Add(particleSlider);
+            glassReset.Margin=new Thickness(0,12,0,0);row.Children.Add(glassReset);
             particleSlider.ValueChanged+=(_,_)=>{ClickParticles.Intensity=particleSlider.Value;particleValue.Text=Math.Round(particleSlider.Value)+"%";};
-            particleSlider.LostMouseCapture+=(_,_)=>SaveVisual();
+            particleSlider.LostMouseCapture+=(_,_)=>SaveVisual();particleSlider.LostKeyboardFocus+=(_,_)=>SaveVisual();
             int musicIndex=settings.Children.IndexOf(StartupMusicCheck);
             settings.Children.Insert(musicIndex,row);settings.Children.Insert(musicIndex+1,behaviorHeading);
             if(closeModeBox?.Parent is StackPanel trayPanel){closeBehaviorLabel=new TextBlock{Margin=new Thickness(0,7,0,5),FontWeight=FontWeights.SemiBold};trayPanel.Children.Insert(trayPanel.Children.IndexOf(closeModeBox),closeBehaviorLabel);}
             // Reparent existing controls without replacing bindings or handlers.
             var tray=minimizeCheck?.Parent as StackPanel;
             var language=settings.Children.OfType<WrapPanel>().FirstOrDefault();
-            var columns=new WrapPanel{Margin=new Thickness(0,0,0,4)};
-            var left=new StackPanel{Width=300,Margin=new Thickness(0,0,16,0)};
-            var right=new StackPanel{Width=300};
+            var columns=new Grid{Margin=new Thickness(0,4,0,0)};
+            columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+            columns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
+            columns.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+            columns.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+            var left=new StackPanel();var right=new StackPanel();
             void Move(UIElement? item,StackPanel dest){if(item==null)return;settings.Children.Remove(item);dest.Children.Add(item);}
-            Move(appearanceHeading,left);Move(language,left);Move(row,left);
-            Move(behaviorHeading,right);Move(StartupMusicCheck,right);Move(tray,right);
-            StartupMusicCheck.HorizontalAlignment=HorizontalAlignment.Left;
-            if(minimizeCheck!=null)minimizeCheck.HorizontalAlignment=HorizontalAlignment.Left;
-            columns.Children.Add(left);columns.Children.Add(right);settings.Children.Insert(1,columns);
+            Move(appearanceHeading,left);
+            if(language!=null){
+                settings.Children.Remove(language);
+                language.Children.Clear();
+                foreach(var label in new[]{SettingsHint,ThemeHint}){label.Margin=new Thickness(0,8,0,5);label.FontWeight=FontWeights.SemiBold;}
+                foreach(var combo in new[]{SettingsLanguageBox,SettingsThemeBox}){combo.Width=double.NaN;combo.HorizontalAlignment=HorizontalAlignment.Stretch;combo.MinHeight=40;}
+                left.Children.Add(SettingsHint);left.Children.Add(SettingsLanguageBox);left.Children.Add(ThemeHint);left.Children.Add(SettingsThemeBox);
+            }
+            Move(row,left);Move(behaviorHeading,right);Move(StartupMusicCheck,right);Move(tray,right);
+            StartupMusicCheck.HorizontalAlignment=HorizontalAlignment.Stretch;
+            StartupMusicCheck.Margin=new Thickness(0,12,0,12);
+            if(minimizeCheck!=null){minimizeCheck.HorizontalAlignment=HorizontalAlignment.Stretch;minimizeCheck.Margin=new Thickness(0,0,0,12);}
+            if(tray!=null)tray.Margin=new Thickness(0,0,0,0);
+            if(closeModeBox!=null){closeModeBox.Width=double.NaN;closeModeBox.HorizontalAlignment=HorizontalAlignment.Stretch;closeModeBox.MinHeight=40;}
+            var leftCard=Test6SettingsCard(left);var rightCard=Test6SettingsCard(right);
+            columns.Children.Add(leftCard);columns.Children.Add(rightCard);
+            void Balance(double width){
+                bool narrow=width<620;
+                columns.ColumnDefinitions[1].Width=narrow?new GridLength(0):new GridLength(1,GridUnitType.Star);
+                Grid.SetColumn(rightCard,narrow?0:1);Grid.SetRow(rightCard,narrow?1:0);
+                leftCard.Margin=narrow?new Thickness(0,0,0,12):new Thickness(0,0,7,0);
+                rightCard.Margin=narrow?new Thickness(0):new Thickness(7,0,0,0);
+            }
+            columns.SizeChanged+=(_,e)=>Balance(e.NewSize.Width);Balance(SettingsPanel.ActualWidth);
+            settings.Children.Insert(1,columns);
+            InitializeTest6Meters(settings,2);
         }
         SettingsThemeBox.SelectionChanged+=(_,_)=>{RefreshTest4Labels();ApplyGlass();};
         Closed+=(_,_)=>SaveGlass();
@@ -117,10 +146,10 @@ public partial class MainWindow{
         glassLabel.Text=T2("Glass background intensity","Intensità sfondo Glass","Intensidad del fondo Glass","Intensité du fond Glass","Glass-Hintergrundintensität");
         if(closeBehaviorLabel!=null)closeBehaviorLabel.Text=T2("On closing","Comportamento alla chiusura","Al cerrar","À la fermeture","Beim Schließen");
         glassReset!.Content=T2("Reset default","Ripristina predefinito","Restablecer valor","Rétablir par défaut","Standard wiederherstellen");
-        glassSlider!.IsEnabled=theme=="neon";glassReset.IsEnabled=theme=="neon";
+        glassSlider!.IsEnabled=theme=="neon";glassReset.IsEnabled=true;
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
-        UpdateGlassValue();
+        UpdateGlassValue();RefreshTest6MeterLabels();
     }
     private Brush OpaquePanelBrush(){
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);
@@ -129,26 +158,30 @@ public partial class MainWindow{
     private void ApplyGlass(){
         if(GlassRoot==null)return;
         var neon=theme=="neon";double level=neon?glassIntensity/100:0;
-        if(neon){
-            Resources["PanelBrush"]=new SolidColorBrush(Color.FromArgb((byte)(255-35*level),21,26,48));
-            Resources["SidebarBrush"]=new SolidColorBrush(Color.FromArgb((byte)(255-58*level),16,17,39));
-            Resources["CardFillBrush"]=new LinearGradientBrush(new GradientStopCollection{
-                new GradientStop(Color.FromArgb((byte)(255-40*level),20,21,45),0),
-                new GradientStop(Color.FromArgb((byte)(255-45*level),17,19,41),.6),
-                new GradientStop(Color.FromArgb((byte)(255-60*level),26,12,45),1)},new Point(0,0),new Point(1,1));
-            Resources["HeaderFillBrush"]=new LinearGradientBrush(new GradientStopCollection{
-                new GradientStop(Color.FromArgb((byte)(255-52*level),8,11,30),0),new GradientStop(Color.FromArgb((byte)(255-52*level),22,17,43),.55),new GradientStop(Color.FromArgb((byte)(255-52*level),8,11,30),1)},new Point(0,0),new Point(1,0));
-        }
+        if(!neon){GlassRoot.Background=null;return;}
+        byte Alpha(double amount)=>(byte)Math.Clamp(255-amount*level,0,255);
+        LinearGradientBrush Glass(Color a,Color b,Color c)=>new LinearGradientBrush(new GradientStopCollection{
+            new GradientStop(a,0),new GradientStop(b,.48),new GradientStop(c,1)},new Point(0,0),new Point(1,1));
+        Resources["PanelBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(76),17,23,43));
+        Resources["SidebarBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(85),12,16,34));
+        Resources["LogoPlateBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(72),13,20,44));
+        Resources["CardFillBrush"]=Glass(Color.FromArgb(Alpha(64),(byte)(20+18*level),(byte)(21+20*level),(byte)(45+22*level)),Color.FromArgb(Alpha(89),17,19,41),Color.FromArgb(Alpha(65),(byte)(26+15*level),12,45));
+        Resources["HeaderFillBrush"]=Glass(Color.FromArgb(Alpha(75),8,11,30),Color.FromArgb(Alpha(90),30,23,55),Color.FromArgb(Alpha(75),8,11,30));
+        Resources["ComboSurfaceBrush"]=new SolidColorBrush(Color.FromRgb((byte)(23+8*level),(byte)(27+8*level),(byte)(53+12*level)));
+        Resources["CardStrokeBrush"]=new SolidColorBrush(Color.FromRgb((byte)(120+18*level),(byte)(100+25*level),(byte)(221+13*level)));
         if(level<=0){GlassRoot.Background=null;return;}
         var group=new DrawingGroup();
-        group.Children.Add(new GeometryDrawing(new SolidColorBrush(Color.FromRgb(9,12,25)),null,new RectangleGeometry(new Rect(0,0,1000,600))));
-        void Ambient(double x,double y,double rx,double ry,Color color){
-            var fill=new RadialGradientBrush(color,Color.FromArgb(0,color.R,color.G,color.B)){Opacity=level*.40};
+        group.Children.Add(new GeometryDrawing(new SolidColorBrush(Color.FromRgb(8,11,25)),null,new RectangleGeometry(new Rect(0,0,1000,600))));
+        void Ambient(double x,double y,double rx,double ry,Color color,double strength){
+            var fill=new RadialGradientBrush(new GradientStopCollection{new GradientStop(color,0),new GradientStop(Color.FromArgb(110,color.R,color.G,color.B),.42),new GradientStop(Color.FromArgb(0,color.R,color.G,color.B),1)}){Opacity=level*strength};
             group.Children.Add(new GeometryDrawing(fill,null,new EllipseGeometry(new Point(x,y),rx,ry)));
         }
-        Ambient(170,110,620,430,Color.FromRgb(28,125,155));
-        Ambient(810,450,620,450,Color.FromRgb(105,55,168));
-        Ambient(560,30,480,300,Color.FromRgb(73,52,124));
+        Ambient(170,165,480,370,Color.FromRgb(30,181,212),.83);
+        Ambient(780,490,520,380,Color.FromRgb(157,66,235),.82);
+        Ambient(850,60,370,270,Color.FromRgb(64,92,230),.64);
+        Ambient(430,320,460,100,Color.FromRgb(118,210,239),.36);
+        var sheen=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Color.FromArgb(0,180,220,255),.34),new GradientStop(Color.FromArgb(75,180,220,255),.47),new GradientStop(Color.FromArgb(0,180,220,255),.61),new GradientStop(Colors.Transparent,1)},new Point(0,0),new Point(1,1)){Opacity=level};
+        group.Children.Add(new GeometryDrawing(sheen,null,new RectangleGeometry(new Rect(0,0,1000,600))));
         group.Freeze();
         GlassRoot.Background=new DrawingBrush(group){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,1000,600),Stretch=Stretch.Fill};
     }

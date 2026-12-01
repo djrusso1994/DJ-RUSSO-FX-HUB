@@ -16,6 +16,7 @@ internal static class NeonToast
         if (!owner.IsLoaded || !owner.IsVisible) return;
         Brush From(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
         var surface = From("PanelBrush", new SolidColorBrush(Color.FromRgb(21, 26, 48)));
+        if(surface is SolidColorBrush solid){var c=solid.Color;c.A=255;surface=new SolidColorBrush(c);}
         var foreground = From("FgBrush", Brushes.White);
         var stroke = warning
             ? (Brush)new SolidColorBrush(Color.FromRgb(255, 183, 95))

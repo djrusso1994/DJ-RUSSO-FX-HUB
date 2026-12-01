@@ -1,0 +1,123 @@
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+
+namespace DJRussoFXHub;
+
+public sealed class HubUsageRing : FrameworkElement
+{
+    public static readonly DependencyProperty ValueProperty=DependencyProperty.Register(nameof(Value),typeof(double),typeof(HubUsageRing),new FrameworkPropertyMetadata(0d,FrameworkPropertyMetadataOptions.AffectsRender));
+    public double Value {get=>(double)GetValue(ValueProperty);set=>SetValue(ValueProperty,value);}
+    public bool Memory {get;set;}
+    protected override void OnRender(DrawingContext dc){
+        base.OnRender(dc);
+        double r=Math.Min(ActualWidth,ActualHeight)/2-8;if(r<=0)return;
+        var c=new Point(ActualWidth/2,ActualHeight/2);
+        var rail=TryFindResource("ScrollRailBrush") as Brush??Brushes.DimGray;
+        var accent=TryFindResource(Memory?"AccentBrush":"SecondaryBrush") as Brush??Brushes.Cyan;
+        dc.DrawEllipse(null,new Pen(rail,7),c,r,r);
+        double v=Math.Clamp(Value,0,100);
+        if(v>=99.99){dc.DrawEllipse(null,new Pen(accent,7),c,r,r);return;}
+        if(v<=0)return;
+        double angle=(v/100)*Math.PI*2-Math.PI/2;
+        var geometry=new StreamGeometry();
+        using(var g=geometry.Open()){g.BeginFigure(new Point(c.X,c.Y-r),false,false);g.ArcTo(new Point(c.X+r*Math.Cos(angle),c.Y+r*Math.Sin(angle)),new Size(r,r),0,v>50,SweepDirection.Clockwise,true,false);}
+        geometry.Freeze();
+        var pen=new Pen(accent,7){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+        dc.DrawGeometry(null,pen,geometry);
+    }
+    public void ShowValue(double value){
+        double target=Math.Clamp(value,0,100);
+        BeginAnimation(ValueProperty,new DoubleAnimation(Value,target,TimeSpan.FromMilliseconds(280)){FillBehavior=FillBehavior.Stop});
+        Value=target;
+    }
+}
+
+public partial class MainWindow
+{
+    private TextBlock? usageTitle,usageCpu,usageRam,usageHub,usageCpuValue,usageRamValue,usageHubValue,usageRamDetail;
+    private HubUsageRing? cpuRing,ramRing;
+    private DispatcherTimer? usageTimer;
+    private Process? usageProcess;
+    private ulong prevIdle,prevKernel,prevUser;
+    private TimeSpan prevProcessCpu;
+    private long prevStamp;
+    private bool usageBaseline;
+
+    [StructLayout(LayoutKind.Sequential)] private struct UsageFileTime{public uint Low,High;public ulong Ticks=>((ulong)High<<32)|Low;}
+    [DllImport("kernel32.dll",SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GetSystemTimes(out UsageFileTime idle,out UsageFileTime kernel,out UsageFileTime user);
+    [StructLayout(LayoutKind.Sequential)] private struct UsageMemory{public uint Length,Load;public ulong Total,Available,TotalPage,AvailablePage,TotalVirtual,AvailableVirtual,ExtendedVirtual;}
+    [DllImport("kernel32.dll",SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GlobalMemoryStatusEx(ref UsageMemory memory);
+
+    private Border Test6SettingsCard(UIElement child){
+        var b=new Border{Child=child,CornerRadius=new CornerRadius(12),Padding=new Thickness(16),BorderThickness=new Thickness(1)};
+        b.SetResourceReference(Border.BackgroundProperty,"CardFillBrush");b.SetResourceReference(Border.BorderBrushProperty,"CardStrokeBrush");return b;
+    }
+    private TextBlock UsageText(double size, bool bold=false){
+        var t=new TextBlock{FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
+        t.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");return t;
+    }
+    private void InitializeTest6Meters(StackPanel settings,int index){
+        var body=new StackPanel();
+        usageTitle=UsageText(16,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(usageTitle);
+        var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,10,0,4)};
+        body.Children.Add(grid);
+        Border Make(bool ram,out HubUsageRing ring,out TextBlock label,out TextBlock value,out TextBlock detail){
+            var stack=new StackPanel{HorizontalAlignment=HorizontalAlignment.Stretch};label=UsageText(13,true);label.TextAlignment=TextAlignment.Center;stack.Children.Add(label);
+            var circle=new Grid{Width=96,Height=96,Margin=new Thickness(0,6,0,4),HorizontalAlignment=HorizontalAlignment.Center};
+            ring=new HubUsageRing{Memory=ram};circle.Children.Add(ring);
+            value=UsageText(21,true);value.Text="—";value.HorizontalAlignment=HorizontalAlignment.Center;value.VerticalAlignment=VerticalAlignment.Center;circle.Children.Add(value);stack.Children.Add(circle);
+            detail=UsageText(12);detail.TextAlignment=TextAlignment.Center;stack.Children.Add(detail);
+            var card=Test6SettingsCard(stack);card.Margin=new Thickness(4);return card;
+        }
+        grid.Children.Add(Make(false,out var cr,out var cl,out var cv,out _));cpuRing=cr;usageCpu=cl;usageCpuValue=cv;
+        grid.Children.Add(Make(true,out var rr,out var rl,out var rv,out var rd));ramRing=rr;usageRam=rl;usageRamValue=rv;usageRamDetail=rd;
+        usageHub=UsageText(13,true);usageHub.Margin=new Thickness(4,8,4,3);body.Children.Add(usageHub);
+        usageHubValue=UsageText(13);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";body.Children.Add(usageHubValue);
+        var frame=Test6SettingsCard(body);frame.Margin=new Thickness(0,14,0,0);settings.Children.Insert(index,frame);
+        usageTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
+        usageTimer.Tick+=(_,_)=>ReadTest6Usage();
+        void Sync(){
+            if(SettingsPanel.IsVisible&&IsVisible&&WindowState!=WindowState.Minimized){
+                if(!usageTimer.IsEnabled){usageBaseline=false;usageProcess??=Process.GetCurrentProcess();ReadTest6Usage();usageTimer.Start();}
+            }else{usageTimer.Stop();usageBaseline=false;}
+        }
+        SettingsPanel.IsVisibleChanged+=(_,_)=>Sync();IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();
+        SettingsThemeBox.SelectionChanged+=(_,_)=>{cpuRing?.InvalidateVisual();ramRing?.InvalidateVisual();};
+        Closed+=(_,_)=>{usageTimer.Stop();usageProcess?.Dispose();usageProcess=null;};
+        RefreshTest6MeterLabels();Sync();
+    }
+    private void RefreshTest6MeterLabels(){
+        if(usageTitle==null)return;
+        usageTitle.Text=T2("Performance monitor","Monitoraggio prestazioni","Monitor de rendimiento","Suivi des performances","Leistungsmonitor");
+        usageCpu!.Text=T2("System CPU","CPU di sistema","CPU del sistema","CPU système","System-CPU");
+        usageRam!.Text=T2("System RAM","RAM di sistema","RAM del sistema","RAM système","System-RAM");
+        usageHub!.Text=T2("DJ RUSSO FX HUB usage","Consumo DJ RUSSO FX HUB","Uso de DJ RUSSO FX HUB","Utilisation de DJ RUSSO FX HUB","DJ RUSSO FX HUB Nutzung");
+    }
+    private void ReadTest6Usage(){
+        try{
+            var memory=new UsageMemory{Length=(uint)Marshal.SizeOf<UsageMemory>()};
+            if(GlobalMemoryStatusEx(ref memory)&&memory.Total>0&&memory.Available<=memory.Total){
+                double used=memory.Total-memory.Available,percent=100*used/memory.Total;
+                ramRing!.ShowValue(percent);usageRamValue!.Text=$"{percent:F0}%";usageRamDetail!.Text=$"{used/1073741824d:F1} / {memory.Total/1073741824d:F1} GB";
+            }
+            if(usageProcess==null||!GetSystemTimes(out var idle,out var kernel,out var user))return;
+            usageProcess.Refresh();var proc=usageProcess.TotalProcessorTime;long stamp=Stopwatch.GetTimestamp();
+            if(usageBaseline&&kernel.Ticks>=prevKernel&&user.Ticks>=prevUser&&idle.Ticks>=prevIdle){
+                double total=(kernel.Ticks-prevKernel)+(user.Ticks-prevUser),elapsed=(stamp-prevStamp)/(double)Stopwatch.Frequency;
+                if(total>0&&elapsed>0){
+                    double cpu=Math.Clamp(100*(total-(idle.Ticks-prevIdle))/total,0,100);
+                    double hub=Math.Clamp(100*(proc-prevProcessCpu).TotalSeconds/elapsed/Environment.ProcessorCount,0,100);
+                    cpuRing!.ShowValue(cpu);usageCpuValue!.Text=$"{cpu:F0}%";
+                    usageHubValue!.Text=$"CPU {hub:F1}%   •   RAM {usageProcess.WorkingSet64/1048576d:F0} MB";
+                }
+            }
+            prevIdle=idle.Ticks;prevKernel=kernel.Ticks;prevUser=user.Ticks;prevProcessCpu=proc;prevStamp=stamp;usageBaseline=true;
+        }catch{usageCpuValue!.Text="—";usageHubValue!.Text="—";usageBaseline=false;}
+    }
+}
