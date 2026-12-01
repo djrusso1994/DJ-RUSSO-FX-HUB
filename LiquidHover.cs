@@ -97,7 +97,7 @@ public static class LiquidHover
             lastFrame=now;
             var current=(Point)GetValue(FlowPointProperty);
             var delta=target-current;
-            if(delta.Length<.0015){SetValue(FlowPointProperty,target);motion.Stop();return;}
+            if(delta.Length<.0015){if(current!=target)SetValue(FlowPointProperty,target);motion.Stop();return;}
             // Frame-rate-independent viscous follow; ~800 ms to settle.
             SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
         }
@@ -112,15 +112,19 @@ public static class LiquidHover
             double w=Math.Max(1,AdornedElement.RenderSize.Width),h=Math.Max(1,AdornedElement.RenderSize.Height);
             target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
             // Keep the normal 25% setting visibly liquid, without making text hazy.
-            strength=Math.Sqrt(Math.Clamp(intensity,0,1));light=lightTheme;
-            tint=((AdornedElement as FrameworkElement)?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color ?? Color.FromRgb(117,212,239);
+            double nextStrength=Math.Sqrt(Math.Clamp(intensity,0,1));
+            var nextTint=((AdornedElement as FrameworkElement)?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color ?? Color.FromRgb(117,212,239);
+            bool appearanceChanged=strength!=nextStrength||light!=lightTheme||tint!=nextTint;
+            strength=nextStrength;light=lightTheme;tint=nextTint;
             if(!motion.IsEnabled&& (target-(Point)GetValue(FlowPointProperty)).Length>=.0015){
                 var hub=Application.Current?.MainWindow as MainWindow;
                 motion.Interval=TimeSpan.FromMilliseconds(hub?.GraphicsProfile==2?16:33);
                 lastFrame=Environment.TickCount64;
                 motion.Start();
             }
-            InvalidateVisual();
+            // FlowPoint already invalidates rendering on each scheduled motion frame.
+            // Raw mouse messages only replace the target; never redraw twice per frame.
+            if(appearanceChanged)InvalidateVisual();
         }
         private Color Tone(Color color,double alpha)
             =>Color.FromArgb((byte)Math.Clamp(alpha*strength*.65,0,255),color.R,color.G,color.B);

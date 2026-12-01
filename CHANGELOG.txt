@@ -1,3 +1,9 @@
+v0.8.48 TEST 9 - Rendering efficiency without quality downgrade
+- Coalesce Liquid Glass pointer updates into the existing motion frames; remove redundant render invalidations, preserving the existing easing, intensity and geometry.
+- Coalesce logo parallax pointer events at the existing Ultra 16 ms / Balanced 33 ms cadence, with the original 420 ms easing and travel. Stop pending work on leave/unload.
+- Reuse frozen particle pens and brushes, preserve the particle count, trajectories, colors and lifetime per burst; prevent overlapping duplicate bursts on the same control and let input take priority over decorative particle ticks.
+- Apply the existing WPF rendering-tier frame budget to the dialog reveal as well as the live Gaussian blur; preserve blur radius, timing, waveform, music and graphics profile selection. No VST, theme or installer changes. Actual frame-time improvement requires Windows testing on the GEEKOM.
+
 v0.8.48 TEST 8 - Installer runtime correction and shared navigation polish
 - Pass valid single-character date/time separators to Inno Setup GetDateTimeString instead of empty strings in the fresh-install identity writer, addressing the reported post-install Type Mismatch. Preserve the existing identity format and update behavior.
 - Add Windows CI smoke tests for fresh installation and in-place update before artifact upload. Restore the valid workflow structure after the first TEST 8 workflow edit failed validation; require a valid identity, successful exit, no script errors and preservation of the identity on update.

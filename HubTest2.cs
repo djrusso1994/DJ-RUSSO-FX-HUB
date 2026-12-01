@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_048_TEST8
+#if HUB_048_TEST9
+        " TEST 9";
+#elif HUB_048_TEST8
         " TEST 8";
 #elif HUB_048_TEST7
         " TEST 7";
@@ -210,7 +212,7 @@ internal static class ClickParticles
     private static bool registered;
     private static readonly ConditionalWeakTable<FrameworkElement,HoverStamp> stamps=new();
     internal static double Intensity=100;
-    private sealed class HoverStamp{public long Last; }
+    private sealed class HoverStamp{public long Last;public bool Active; }
     public static void Register(){
         if(registered)return;registered=true;
         var handler=new MouseEventHandler(OnEnter);
@@ -227,32 +229,43 @@ internal static class ClickParticles
         if(Application.Current.MainWindow is MainWindow hub && (!hub.GraphicsMotionActive||hub.GraphicsProfile==0))return;
         if(Intensity<=0 || Window.GetWindow(el)?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
-        if(now-stamp.Last<350)return;stamp.Last=now;
+        // A single burst per element is sufficient; avoid stacking identical
+        // bursts when dragging sliders or crossing the same border repeatedly.
+        if(stamp.Active||now-stamp.Last<350)return;stamp.Last=now;
         var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
         try{
             var owner=Window.GetWindow(el)??Application.Current.MainWindow;
             var a=(owner?.TryFindResource("SecondaryBrush") as SolidColorBrush)?.Color??Color.FromRgb(125,239,255);
             var b=(owner?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Color.FromRgb(163,106,255);
-            var sparkle=new PerimeterSpark(el,layer,a,b);layer.Add(sparkle);sparkle.Start();
-        }catch{}
+            var sparkle=new PerimeterSpark(el,layer,a,b,()=>stamp.Active=false);
+            layer.Add(sparkle);stamp.Active=true;sparkle.Start();
+        }catch{stamp.Active=false;}
     }
     private sealed class PerimeterSpark:Adorner{
         private readonly AdornerLayer layer;
-        private readonly (Point start,Vector direction,double radius,Color color,double life)[] dots;
+        private readonly (Point start,Vector direction,double radius,Pen halo,Pen core,double life)[] dots;
         private readonly Stopwatch clock=new();
-        private readonly DispatcherTimer timer=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(33)};
-        public PerimeterSpark(FrameworkElement el,AdornerLayer layer,Color a,Color b):base(el){
+        private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(33)};
+        public PerimeterSpark(FrameworkElement el,AdornerLayer layer,Color a,Color b,Action finished):base(el){
             this.layer=layer;IsHitTestVisible=false;
             double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Max(1,(int)(Math.Clamp((int)((w+h)/6),16,76)*Intensity/100*(Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==2?1:.6)));
-            dots=new (Point,Vector,double,Color,double)[n];
+            dots=new (Point,Vector,double,Pen,Pen,double)[n];
             for(int i=0;i<n;i++){
                 double u=Random.Shared.NextDouble(),v=Random.Shared.NextDouble(),speed=10+v*27;
                 var point=(i%4) switch{0=>new Point(u*w,0),1=>new Point(w,u*h),2=>new Point(u*w,h),_=>new Point(0,u*h)};
                 var direction=(i%4) switch{0=>new Vector((v-.5)*24,-speed),1=>new Vector(speed,(v-.5)*24),2=>new Vector((v-.5)*24,speed),_=>new Vector(-speed,(v-.5)*24)};
                 if(i%3==0){point=new Point(u*w,v*h);direction=new Vector((u-.5)*25,(v-.5)*25);}
-                dots[i]=(point,direction,.8+v*1.6,i%4==0?Colors.White:i%3==0?b:a,.65+u*.58);
+                double radius=.8+v*1.6;
+                var brush=new SolidColorBrush(i%4==0?Colors.White:i%3==0?b:a);brush.Freeze();
+                var halo=new Pen(brush,radius*4);halo.Freeze();
+                var core=new Pen(brush,radius);core.Freeze();
+                dots[i]=(point,direction,radius,halo,core,.65+u*.58);
             }
-            timer.Tick+=(_,_)=>{if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible||Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
+            timer.Tick+=(_,_)=>{
+                if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible||Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){
+                    timer.Stop();try{layer.Remove(this);}finally{finished();}
+                }else InvalidateVisual();
+            };
         }
         public void Start(){clock.Start();timer.Start();InvalidateVisual();}
         protected override void OnRender(DrawingContext dc){
@@ -260,9 +273,9 @@ internal static class ClickParticles
             foreach(var p in dots){
                 double alpha=Math.Max(0,1-t/p.life);if(alpha<=0)continue;
                 Point q=p.start+p.direction*t;Point tail=q-p.direction*.15;
-                dc.DrawLine(new Pen(new SolidColorBrush(p.color){Opacity=alpha*.16},p.radius*4),tail,q);
-                dc.DrawLine(new Pen(new SolidColorBrush(p.color){Opacity=alpha*.9},p.radius),tail,q);
-                dc.DrawEllipse(new SolidColorBrush(Colors.White){Opacity=alpha*.8},null,q,p.radius*.5,p.radius*.5);
+                dc.PushOpacity(alpha*.16);dc.DrawLine(p.halo,tail,q);dc.Pop();
+                dc.PushOpacity(alpha*.9);dc.DrawLine(p.core,tail,q);dc.Pop();
+                dc.PushOpacity(alpha*.8);dc.DrawEllipse(Brushes.White,null,q,p.radius*.5,p.radius*.5);dc.Pop();
             }
         }
     }
