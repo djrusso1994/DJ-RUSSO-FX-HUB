@@ -25,12 +25,8 @@ public sealed class RoundedProductBorder:Border{
         }
         base.OnRender(dc);
     }
-    public RoundedProductBorder(){
-        var scale=new ScaleTransform(1,1);RenderTransformOrigin=new Point(.5,.5);RenderTransform=scale;
-        void Move(bool entered){InvalidateVisual();if(Application.Current.MainWindow is not MainWindow hub||hub.GraphicsProfile==0||!hub.GraphicsActive){scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);return;}double target=entered?(hub.GraphicsProfile==2?1.016:1.009):1;var easing=new QuadraticEase{EasingMode=EasingMode.EaseOut};scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});}
-        MouseEnter+=(_,_)=>Move(true);MouseLeave+=(_,_)=>Move(false);
-        Unloaded+=(_,_)=>{scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);};
-    }
+    public RoundedProductBorder(){MouseEnter+=(_,_)=>InvalidateVisual();MouseLeave+=(_,_)=>InvalidateVisual();}
+
 }
 public sealed class ParticleSlider:Slider{
     public ParticleSlider(){PreviewMouseMove+=(_,e)=>{if(e.LeftButton==MouseButtonState.Pressed && IsMouseCaptureWithin)ClickParticles.Hover(this);};}
@@ -40,7 +36,19 @@ public partial class MainWindow{
     internal int GraphicsProfile {get;private set;}=1;
     private event Action? GraphicsProfileChanged;
     internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized;
-    internal double LiquidHoverIntensity=>GraphicsActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
+    private bool graphicsIdle;
+    internal bool GraphicsMotionActive=>GraphicsActive&&!graphicsIdle;
+    private void InitializeAdaptiveGraphics(){
+        long last=Environment.TickCount64;
+        var idleTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(2)};
+        void SetIdle(bool value){if(graphicsIdle==value)return;graphicsIdle=value;GraphicsProfileChanged?.Invoke();}
+        void Activity(){last=Environment.TickCount64;SetIdle(false);}
+        PreviewMouseMove+=(_,_)=>Activity();PreviewMouseDown+=(_,_)=>Activity();PreviewKeyDown+=(_,_)=>Activity();
+        idleTimer.Tick+=(_,_)=>SetIdle(Environment.TickCount64-last>=15000);
+        void Sync(){if(GraphicsActive){Activity();idleTimer.Start();}else{idleTimer.Stop();SetIdle(true);}}
+        IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();Closed+=(_,_)=>idleTimer.Stop();Sync();
+    }
+    internal double LiquidHoverIntensity=>GraphicsMotionActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
     private ComboBox? graphicsProfileBox;
     private TextBlock? graphicsProfileLabel;
     private string GraphicsProfilePath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"graphics-profile.txt");
@@ -85,8 +93,10 @@ public partial class MainWindow{
             tip.FontFamily=hub.FontFamily;tip.FontWeight=FontWeights.Normal;tip.FontSize=14;
             tip.Background=hub.OpaquePanelBrush();tip.Foreground=(Brush)hub.FindResource("FgBrush");tip.BorderBrush=(Brush)hub.FindResource("AccentBrush");tip.BorderThickness=new Thickness(1);tip.Padding=new Thickness(10,6,10,6);
             if(tip.Content is string s && s=="Music volume")tip.Content=hub.T2("Music volume","Volume musica","Volumen de música","Volume de la musique","Musiklautstärke");
-            var frame=new FrameworkElementFactory(typeof(Border));frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(8));frame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));frame.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Control.BorderBrushProperty));frame.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Control.BorderThicknessProperty));frame.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Control.PaddingProperty));frame.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
+            var frame=new FrameworkElementFactory(typeof(Border));frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(12));frame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));frame.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Control.BorderBrushProperty));frame.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Control.BorderThicknessProperty));frame.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Control.PaddingProperty));frame.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
             tip.Template=new ControlTemplate(typeof(ToolTip)){VisualTree=frame};
+            tip.BeginAnimation(UIElement.OpacityProperty,null);
+            if(hub.GraphicsMotionActive&&hub.GraphicsProfile!=0)tip.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(240)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
         }),true);
         if(SettingsPanel.Child is StackPanel settings){
             TextBlock Heading()=>new TextBlock{FontFamily=FontFamily,FontWeight=FontWeights.SemiBold,FontSize=16,Margin=new Thickness(0,10,0,7)};
@@ -180,7 +190,7 @@ public partial class MainWindow{
         }
         SettingsThemeBox.SelectionChanged+=(_,_)=>{RefreshTest4Labels();ApplyGlass();};
         Closed+=(_,_)=>SaveGlass();
-        RefreshTest4Labels();ApplyGlass();
+        RefreshTest4Labels();ApplyGlass();InitializeAdaptiveGraphics();
     }
     private void SaveGlass(){try{Directory.CreateDirectory(Path.GetDirectoryName(GlassPath)!);File.WriteAllText(GlassPath,glassIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch{}}
     private void UpdateGlassValue(){if(glassValue!=null)glassValue.Text=Math.Round(glassIntensity)+"%";}

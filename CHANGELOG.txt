@@ -1,3 +1,11 @@
+v0.8.47 TEST 9 - Visual polish and adaptive rendering
+- TEST 9 only: native DPI-scaled rounded region and matching 16 DIP WPF frame for social popups, including compact mode; embedded content retains its existing native rectangle within the frame.
+- Animated compact/expand; saved manual positions per social platform, monitor-edge magnetic snap and work-area clamping.
+- Liquid Glass slower motion (650 ms) with restrained corner deformation; stable card geometry and logo-only subtle parallax; transitions between dashboard, scan, settings and diagnostics.
+- Mini Waveform interpolated heights and amplitude-linked opacity from existing envelope, smooth return to idle; reduced refresh rate in Eco and after 15 seconds of inactivity.
+- Adaptive graphics suspend continuous header glow while inactive, preserve audio/downloads; themed animated tooltips.
+- Windows compilation and visual/playback testing pending; TEST 8 preserved at commit 69400c4c3edd88b7fb387c417907b9dc26224efe.
+
 v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
 - Includes all TEST 7 changes below, with the softer full-surface Liquid Glass effect.
 - Product filter icons redesigned as consistent rounded WPF vector outlines on a shared 24-unit canvas, displayed at 20 DIP; retain semantic theme colors and uniform 14 DIP Segoe UI labels.

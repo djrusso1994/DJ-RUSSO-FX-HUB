@@ -117,7 +117,7 @@ public partial class MainWindow
         void Sync(){
             glow.Color=(TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Colors.MediumPurple;
             glow.BeginAnimation(DropShadowEffect.OpacityProperty,null);
-            if(IsVisible&&WindowState!=WindowState.Minimized&&GraphicsProfile!=0)
+            if(GraphicsMotionActive&&GraphicsProfile!=0)
                 glow.BeginAnimation(DropShadowEffect.OpacityProperty,new DoubleAnimation(.10,.30,TimeSpan.FromSeconds(2.2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
         }
         IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();GraphicsProfileChanged+=Sync;Sync();

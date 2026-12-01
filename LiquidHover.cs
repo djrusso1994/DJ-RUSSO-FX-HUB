@@ -92,8 +92,9 @@ public static class LiquidHover
             else
             {
                 var current=(Point)GetValue(FlowPointProperty);
-                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(450))
-                {EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+                if((target-current).Length<.004)return;
+                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(650))
+                {EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
             }
             InvalidateVisual();
         }
@@ -117,10 +118,10 @@ public static class LiquidHover
             }
             shape.Freeze();return shape;
         }
-        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(350)),HandoffBehavior.SnapshotAndReplace);
+        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(420)),HandoffBehavior.SnapshotAndReplace);
         public void FadeOut(Action completed)
         {
-            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(550));
+            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(700));
             animation.Completed+=(_,_)=>completed();
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }
@@ -149,13 +150,13 @@ public static class LiquidHover
             double nx=point.X*2-1,ny=point.Y*2-1;
             // The entire glass skin flexes; no moving spot, ribbon or internal line.
             // Keep the original hit target and typography fixed, and clip to the control.
-            double inset=1.1;
-            var glass=new Rect(inset+Math.Max(0,nx)*1.5,inset+Math.Max(0,ny)*1.2,
-                Math.Max(0,w-2*inset-Math.Abs(nx)*1.5),Math.Max(0,h-2*inset-Math.Abs(ny)*1.2));
+            double inset=1.6;
+            var glass=new Rect(inset+Math.Max(0,nx)*.6,inset+Math.Max(0,ny)*.6,
+                Math.Max(0,w-2*inset-Math.Abs(nx)*.6),Math.Max(0,h-2*inset-Math.Abs(ny)*.6));
             if(glass.Width<2||glass.Height<2)return;
             double maxRadius=Math.Min(glass.Width,glass.Height)*.48;
             double corner(double delta)=>Math.Clamp(radius+delta,Math.Min(2,maxRadius),maxRadius);
-            var shape=Surface(glass,corner(-nx*1.5-ny*1),corner(nx*1.5-ny*1),corner(nx*1.5+ny*1),corner(-nx*1.5+ny*1));
+            var shape=Surface(glass,corner(-nx*.4-ny*.3),corner(nx*.4-ny*.3),corner(nx*.4+ny*.3),corner(-nx*.4+ny*.3));
             var highlight=light?Colors.White:Color.FromRgb(228,239,255);
             var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
             var from=new Point(.5+nx*.45,.5+ny*.45);
@@ -181,7 +182,7 @@ public static class LiquidHover
             if(glass.Width>6&&glass.Height>6)
             {
                 var inside=glass;inside.Inflate(-1.6,-1.6);
-                dc.DrawGeometry(null,new Pen(inner,.8),Surface(inside,Math.Max(0,corner(-nx*1.5-ny*1)-1.6),Math.Max(0,corner(nx*1.5-ny*1)-1.6),Math.Max(0,corner(nx*1.5+ny*1)-1.6),Math.Max(0,corner(-nx*1.5+ny*1)-1.6)));
+                dc.DrawGeometry(null,new Pen(inner,.8),Surface(inside,Math.Max(0,corner(-nx*.4-ny*.3)-1.6),Math.Max(0,corner(nx*.4-ny*.3)-1.6),Math.Max(0,corner(nx*.4+ny*.3)-1.6),Math.Max(0,corner(-nx*.4+ny*.3)-1.6)));
             }
             dc.Pop();dc.Pop();
         }

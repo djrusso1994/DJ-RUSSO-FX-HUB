@@ -494,6 +494,7 @@ internal static class NeonDialog
         root.Children.Add(scroll);
         dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12)};
+        if(owner is MainWindow motion && motion.GraphicsMotionActive && motion.GraphicsProfile!=0){dialog.Loaded+=(_,_)=>root.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(320)){EasingFunction=new System.Windows.Media.Animation.SineEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut},FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});}
         dialog.ShowDialog();
     }
 

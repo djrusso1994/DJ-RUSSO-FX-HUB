@@ -1556,6 +1556,13 @@ public partial class MainWindow : Window
    MiniWaveCanvas.Children.Add(bar);waveBars.Add(bar);
   }
  }
+ private void Test9LogoLoaded(object sender,RoutedEventArgs e){
+   if(sender is not Image logo||logo.Tag is bool)return;logo.Tag=true;
+   var scale=new ScaleTransform(1,1);var move=new TranslateTransform();var group=new TransformGroup();group.Children.Add(scale);group.Children.Add(move);logo.RenderTransformOrigin=new Point(.5,.5);logo.RenderTransform=group;
+   void Animate(double x,double y,double z){var time=TimeSpan.FromMilliseconds(420);var ease=new SineEase{EasingMode=EasingMode.EaseOut};move.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(x,time){EasingFunction=ease});move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(y,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(z,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(z,time){EasingFunction=ease});}
+   logo.MouseMove+=(_,args)=>{if(!GraphicsMotionActive||GraphicsProfile==0||logo.ActualWidth<=0||logo.ActualHeight<=0)return;var pt=args.GetPosition(logo);double factor=GraphicsProfile==2?3:1.5;Animate((pt.X/logo.ActualWidth-.5)*factor,(pt.Y/logo.ActualHeight-.5)*factor,GraphicsProfile==2?1.035:1.018);};
+   logo.MouseLeave+=(_,_)=>Animate(0,0,1);
+ }
  private void UpdateMiniWave(){
   if(waveBars.Count==0)return;
   var pos=chipPlayer.Position.TotalSeconds;
@@ -1563,8 +1570,10 @@ public partial class MainWindow : Window
   for(int i=0;i<waveBars.Count;i++){
    int sample=center+(i-waveBars.Count/2)*2;
    double amp=(!chipPaused && !chipMuted && sample>=0 && sample<waveEnvelope.Length)?waveEnvelope[sample]:0.035;
-   double h=Math.Max(2,Math.Min(44,amp*42));
-   waveBars[i].Height=h;System.Windows.Controls.Canvas.SetTop(waveBars[i],(48-h)/2);
+   double target=Math.Max(2,Math.Min(44,amp*42));
+   double h=waveBars[i].Height+(target-waveBars[i].Height)*(GraphicsProfile==0?.7:.32);
+   if(Math.Abs(target-h)<.12)h=target;
+   waveBars[i].Height=h;waveBars[i].Opacity=GraphicsProfile==0?1:.5+.5*Math.Clamp(h/22,0,1);System.Windows.Controls.Canvas.SetTop(waveBars[i],(48-h)/2);
   }
  }
  private void LoadWaveEnvelope(){
@@ -1603,7 +1612,7 @@ public partial class MainWindow : Window
  private void SetChipPlaying(bool playing){ChipPauseIcon.Visibility=playing?Visibility.Visible:Visibility.Collapsed;ChipResumeIcon.Visibility=playing?Visibility.Collapsed:Visibility.Visible;}
  private void InitChipPlayer()
  {
-   waveTimer.Tick+=(_,_)=>{if(WindowState!=WindowState.Minimized && IsVisible && !chipPaused)UpdateMiniWave();};
+   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if(!chipPaused||waveBars.Any(b=>b.Height>2.12))UpdateMiniWave();};
    StateChanged+=(_,_)=>{if(WindowState==WindowState.Minimized)waveTimer.Stop();else if(IsVisible)waveTimer.Start();};
    IsVisibleChanged+=(_,_)=>{if(IsVisible && WindowState!=WindowState.Minimized)waveTimer.Start();else waveTimer.Stop();};
    waveTimer.Start();BuildMiniWave();
@@ -2485,13 +2494,15 @@ public partial class MainWindow : Window
  private AuxiliaryPanel auxiliaryPanel=AuxiliaryPanel.None;
  private void SetAuxiliaryPanel(AuxiliaryPanel panel)
  {
+  bool changed=auxiliaryPanel!=panel;
   auxiliaryPanel=panel;
    ProductDashboard.Visibility=panel==AuxiliaryPanel.None?Visibility.Visible:Visibility.Collapsed;
   SettingsPanel.Visibility=panel==AuxiliaryPanel.Settings?Visibility.Visible:Visibility.Collapsed;
-  if(SettingsPanel.IsVisible)SettingsPanel.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(160)));
+  SettingsPanel.BeginAnimation(UIElement.OpacityProperty,null);
   ScanResultsPanel.Visibility=panel==AuxiliaryPanel.Scan?Visibility.Visible:Visibility.Collapsed;
   SettingsButton.Tag=panel==AuxiliaryPanel.Settings?"Selected":null;
   ScanButton.Tag=panel==AuxiliaryPanel.Scan?"Selected":null;
+  if(changed&&GraphicsMotionActive&&GraphicsProfile!=0){UIElement view=panel==AuxiliaryPanel.Settings?SettingsPanel:panel==AuxiliaryPanel.Scan?ScanResultsPanel:ProductDashboard;view.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.3,1,TimeSpan.FromMilliseconds(320)){EasingFunction=new System.Windows.Media.Animation.SineEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut},FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});}
  }
  private void Settings_Click(object sender,RoutedEventArgs e)
  {

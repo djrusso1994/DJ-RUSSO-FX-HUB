@@ -37,6 +37,7 @@ public partial class MainWindow
     }
     private void InitializeSpotifyHover()
     {
+        LoadSocialPositions();
         AttachSocialHover(SpotifySocialButton,SocialKind.Spotify);
         AttachSocialHover(YouTubeSocialButton,SocialKind.YouTube);
         AttachSocialHover(BeatportSocialButton,SocialKind.Beatport);
@@ -100,6 +101,36 @@ public partial class MainWindow
     private static extern int SocialDwmAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     [System.Runtime.InteropServices.DllImport("dwmapi.dll",EntryPoint="DwmExtendFrameIntoClientArea")]
     private static extern int SocialDwmExtend(IntPtr hwnd,ref SocialGlassMargins margins);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left,int top,int right,int bottom,int width,int height);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hwnd,IntPtr region,bool redraw);
+    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr handle);
+    private const double SocialRadius=16;
+    private void ClipSocialWindow(Window player,Border frame)
+    {
+        if(player.ActualWidth<=0||player.ActualHeight<=0)return;
+        var dpi=VisualTreeHelper.GetDpi(player);
+        double radius=Math.Min(SocialRadius,Math.Min(frame.ActualWidth,frame.ActualHeight)/2);
+        frame.Clip=new RectangleGeometry(new Rect(0,0,Math.Max(0,frame.ActualWidth),Math.Max(0,frame.ActualHeight)),radius,radius);
+        try{
+            var hwnd=new System.Windows.Interop.WindowInteropHelper(player).Handle;
+            if(hwnd==IntPtr.Zero)return;
+            int w=(int)Math.Ceiling(player.ActualWidth*dpi.DpiScaleX),h=(int)Math.Ceiling(player.ActualHeight*dpi.DpiScaleY);
+            var region=CreateRoundRectRgn(0,0,w+1,h+1,(int)Math.Round(2*SocialRadius*dpi.DpiScaleX),(int)Math.Round(2*SocialRadius*dpi.DpiScaleY));
+            if(region!=IntPtr.Zero&&SetWindowRgn(hwnd,region,true)==0)DeleteObject(region);
+        }catch{}
+    }
+    private string SocialPositionsPath=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"social-positions.json");
+    private readonly System.Collections.Generic.Dictionary<string,double[]> socialPositions=new();
+    private void LoadSocialPositions(){
+        try{var saved=System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string,double[]>>(File.ReadAllText(SocialPositionsPath));if(saved!=null)foreach(var p in saved)if(p.Value is {Length:2}&&double.IsFinite(p.Value[0])&&double.IsFinite(p.Value[1]))socialPositions[p.Key]=p.Value;}catch{}
+    }
+    private void StoreSocialPosition(SocialKind kind,Window player){
+        socialPositions[kind.ToString()]=new[]{player.Left,player.Top};
+        try{Directory.CreateDirectory(System.IO.Path.GetDirectoryName(SocialPositionsPath)!);File.WriteAllText(SocialPositionsPath,System.Text.Json.JsonSerializer.Serialize(socialPositions));}catch{}
+    }
     private void EnableSocialAcrylic(Window player,LinearGradientBrush glass)
     {
         if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22621)||SystemParameters.HighContrast)return;
@@ -108,7 +139,7 @@ public partial class MainWindow
             var handle=new System.Windows.Interop.WindowInteropHelper(player).Handle;
             var source=System.Windows.Interop.HwndSource.FromHwnd(handle);
             if(source?.CompositionTarget==null)return;
-            int dark=theme=="light"?0:1,backdrop=3,rounded=2;
+            int dark=theme=="light"?0:1,backdrop=3,rounded=1; // Explicit DPI-scaled window region is the single native corner mask.
             SocialDwmAttribute(handle,20,ref dark,sizeof(int));
             SocialDwmAttribute(handle,33,ref rounded,sizeof(int));
             if(SocialDwmAttribute(handle,38,ref backdrop,sizeof(int))!=0)return;
@@ -154,7 +185,9 @@ public partial class MainWindow
         glass.GradientStops.Add(new GradientStop(Blend(brandColor,.12),0));
         glass.GradientStops.Add(new GradientStop(panelColor,.48));
         glass.GradientStops.Add(new GradientStop(Blend((accent as SolidColorBrush)?.Color??brandColor,.12),1));
-        frame.Background=glass;frame.CornerRadius=new CornerRadius(14);
+        frame.Background=glass;frame.CornerRadius=new CornerRadius(SocialRadius);
+        frame.SizeChanged+=(_,_)=>ClipSocialWindow(player,frame);
+        player.DpiChanged+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>ClipSocialWindow(player,frame)));
         frame.Child=dock;player.Content=new System.Windows.Documents.AdornerDecorator{Child=frame};
         LiquidHover.SetEnabled(frame,true);
         var heading = new DockPanel { Margin = new Thickness(0,0,0,10) };
@@ -216,14 +249,36 @@ public partial class MainWindow
             await System.Threading.Tasks.Task.Delay(205);
             if(!closed)player.Close();
         };
-        bool manuallyPlaced=false, placementQueued=false, compact=false;
+        bool manuallyPlaced=false, placementQueued=false, compact=false, resizingCompact=false;
+        void FitManual(bool snap){
+            var dpi=VisualTreeHelper.GetDpi(player);
+            var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)((player.Left+player.Width/2)*dpi.DpiScaleX),(int)((player.Top+player.Height/2)*dpi.DpiScaleY))).WorkingArea;
+            double l=area.Left/dpi.DpiScaleX,t=area.Top/dpi.DpiScaleY,r=area.Right/dpi.DpiScaleX,b=area.Bottom/dpi.DpiScaleY;
+            double x=Math.Clamp(player.Left,l,Math.Max(l,r-player.Width)),y=Math.Clamp(player.Top,t,Math.Max(t,b-player.Height));
+            if(snap){const double gap=18;if(Math.Abs(x-l)<gap)x=l;else if(Math.Abs(x+player.Width-r)<gap)x=Math.Max(l,r-player.Width);if(Math.Abs(y-t)<gap)y=t;else if(Math.Abs(y+player.Height-b)<gap)y=Math.Max(t,b-player.Height);}
+            player.Left=x;player.Top=y;
+        }
         double fullHeight=desiredHeight;
-        compactButton.Click+=(_,_)=>{
-            if(closed||hiding)return;
-            compact=!compact;
-            if(compact){fullHeight=player.Height;host.Visibility=Visibility.Collapsed;open.Visibility=Visibility.Collapsed;if(trackPicker!=null)trackPicker.Visibility=Visibility.Collapsed;heading.Margin=new Thickness(0);player.Height=66;compactButton.Content="+";}
-            else{host.Visibility=Visibility.Visible;open.Visibility=Visibility.Visible;if(trackPicker!=null)trackPicker.Visibility=Visibility.Visible;heading.Margin=new Thickness(0,0,0,10);player.Height=fullHeight;compactButton.Content="−";}
-            SchedulePosition();
+        compactButton.Click+=async (_,_)=>{
+            if(closed||hiding||resizingCompact)return;
+            resizingCompact=true;compactButton.IsEnabled=false;
+            try{
+                compact=!compact;
+                if(compact){fullHeight=player.Height;host.Visibility=Visibility.Collapsed;open.Visibility=Visibility.Collapsed;if(trackPicker!=null)trackPicker.Visibility=Visibility.Collapsed;heading.Margin=new Thickness(0);compactButton.Content="+";}
+                double target=compact?66:fullHeight;
+                var area=System.Windows.Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(player).Handle).WorkingArea;
+                var scale=VisualTreeHelper.GetDpi(player);
+                target=Math.Min(target,Math.Max(66,area.Height/scale.DpiScaleY-16));
+                if(GraphicsProfile!=0&&GraphicsActive){
+                    double current=player.Height;player.Height=target;
+                    player.BeginAnimation(Window.HeightProperty,new DoubleAnimation(current,target,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseInOut},FillBehavior=FillBehavior.Stop});
+                    await System.Threading.Tasks.Task.Delay(290);
+                }else player.Height=target;
+                if(closed||hiding)return;
+                player.BeginAnimation(Window.HeightProperty,null);player.Height=target;
+                if(!compact){host.Visibility=Visibility.Visible;open.Visibility=Visibility.Visible;if(trackPicker!=null)trackPicker.Visibility=Visibility.Visible;heading.Margin=new Thickness(0,0,0,10);compactButton.Content="−";}
+                if(manuallyPlaced)FitManual(false);else SchedulePosition();
+            }finally{resizingCompact=false;if(!closed)compactButton.IsEnabled=true;}
         };
         double monitorTop=0;
         // Anchor to the social button until the user drags the header.
@@ -244,7 +299,7 @@ public partial class MainWindow
         }
         void SchedulePosition()
         {
-            if(closed||hiding||manuallyPlaced||placementQueued)return;
+            if(closed||hiding||manuallyPlaced||placementQueued||resizingCompact)return;
             placementQueued=true;
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
                 placementQueued=false;
@@ -269,7 +324,7 @@ public partial class MainWindow
             player.Top=currentTop;
             manuallyPlaced=true;
             e.Handled=true;
-            try{player.DragMove();}catch(InvalidOperationException){}
+            try{player.DragMove();if(!closed){FitManual(true);StoreSocialPosition(kind,player);}}catch(InvalidOperationException){}
         };
         player.Closed += (_, _) =>
         {
@@ -278,12 +333,17 @@ public partial class MainWindow
             try { browser?.Dispose(); } catch { }
         };
         PositionPlayer();
+        if(socialPositions.TryGetValue(kind.ToString(),out var remembered)){player.Left=remembered[0];player.Top=remembered[1];manuallyPlaced=true;}
         double finalTop=player.Top;
         frame.Opacity=1;
         player.SourceInitialized+=(_,_)=>EnableSocialAcrylic(player,glass);
         player.Show();
+        if(manuallyPlaced){FitManual(false);finalTop=player.Top;monitorTop=player.Top-8;}
+        ClipSocialWindow(player,frame);
+        if(GraphicsProfile!=0&&GraphicsActive){
         frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(280)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});
         player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(monitorTop,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+        }
         try
         {
             browser = new WebView2 { Visibility = Visibility.Hidden };
