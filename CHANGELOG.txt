@@ -1,3 +1,7 @@
+v0.8.48 TEST 3 - Adaptive graphics for older PCs
+- Lower default live-cache pixel budgets, respect WPF hardware rendering tier, use fixed blur radius in Balanced or on weaker hardware and keep Ultra's eased blur on supported hardware. Monitor dispatcher responsiveness only during active blur; reduce quality after repeated stalls, without changing saved preferences. Runtime-only fallback uses live low-resolution smoothing without the blur shader on software rendering or sustained dispatcher delays (visual approximation, not identical optical blur).
+- Keep audio and background animation running; reduce only blurred waveform redraw frequency to 10–15 Hz. Faster lightweight popup fade on weaker hardware. No plugin binaries or processing changed. Actual visual quality and performance on older Windows PCs require user testing.
+
 v0.8.48 TEST 2 - Live Glass performance refinement
 - Use a lower-cost Box kernel and resolution-bounded live BitmapCache on the blurred owner only. WPF continues to invalidate the cache for animated content; foreground windows are not downsampled. Restore original cache/effect on final close, owner shutdown or Eco selection.
 - Defer the initial blur surface allocation to a background dispatcher turn after opening layout; shorter eased blur/reveal and popup fade; avoid restarting identical blur transitions for nested dialogs. Keep reference-counted scopes and real audio/operation progress.

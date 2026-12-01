@@ -27,6 +27,12 @@ internal static class GlassModal
         public double TargetRadius=-1;
         public DispatcherOperation? Pending;
         public EventHandler? Closed;
+        public DispatcherTimer? Monitor;
+        public long LastSample;
+        public int SlowSamples;
+        public int QualityStep;
+        public bool SoftOnly;
+        public int LastProfile=-1;
     }
     private sealed class Lease:IDisposable
     {
@@ -37,6 +43,11 @@ internal static class GlassModal
     private static readonly Dictionary<Window,State> states=new();
     private static readonly List<Window> modals=new();
     private static MainWindow? Hub=>Application.Current?.MainWindow as MainWindow;
+    private static int Tier=>RenderCapability.Tier>>16;
+    private static int AdaptiveStep;
+    // Runtime-only safety budget; do not overwrite a user's saved graphics profile.
+    internal static bool IsBackgroundBlurred(Window owner)=>states.TryGetValue(owner,out var state)&&state.Count>0&&state.Applied;
+    internal static int BackgroundFrameInterval(Window owner)=>IsBackgroundBlurred(owner)?(Tier<2||AdaptiveStep>0?100:67):0;
     public static Window? CurrentOwner(Window? owner)
     {
         if(owner==null)return null;
@@ -57,7 +68,7 @@ internal static class GlassModal
         {
             // RenderingBias.Performance + Box filter avoids the more expensive
             // Gaussian kernel on a large, continuously changing surface.
-            state=new State{Root=root,Previous=root.Effect,PreviousCache=root.CacheMode,
+            state=new State{Root=root,Previous=root.Effect,PreviousCache=root.CacheMode,QualityStep=AdaptiveStep,
                 Blur=new BlurEffect{Radius=0,RenderingBias=RenderingBias.Performance,KernelType=KernelType.Box}};
             states[owner]=state;
             state.Closed=(_,_)=>Remove(owner,state);
@@ -70,7 +81,8 @@ internal static class GlassModal
             if(--state.Count>0)return;
             int generation=++state.Generation;
             state.Pending?.Abort();state.Pending=null;
-            if(!state.Applied||!owner.IsVisible||owner.WindowState==WindowState.Minimized||Hub?.GraphicsProfile==0){Remove(owner,state);return;}
+            StopMonitor(state);
+            if(!state.Applied||!owner.IsVisible||owner.WindowState==WindowState.Minimized||Hub?.GraphicsProfile==0||state.SoftOnly||Tier<2||state.QualityStep>0){Remove(owner,state);return;}
             // Keep the existing live cache until the short reveal has completed.
             var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(145)){
                 EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}};
@@ -79,16 +91,20 @@ internal static class GlassModal
             state.Blur.BeginAnimation(BlurEffect.RadiusProperty,fade,HandoffBehavior.SnapshotAndReplace);
         });
     }
-    private static double CacheScale(Window owner)
+    private static double CacheScale(Window owner,State state)
     {
         var dpi=VisualTreeHelper.GetDpi(owner);
         double width=Math.Max(1,owner.ActualWidth*dpi.DpiScaleX),height=Math.Max(1,owner.ActualHeight*dpi.DpiScaleY);
         bool ultra=Hub?.GraphicsProfile==2;
         // A live render cache, not a frozen screenshot. WPF invalidates it
         // whenever an animated child changes. Limit the backing pixel budget.
-        double maxPixels=ultra?1_450_000:900_000;
-        if((RenderCapability.Tier>>16)==0)maxPixels=450_000;
-        return Math.Clamp(Math.Sqrt(maxPixels/(width*height)),.22,1);
+        double maxPixels=ultra?1_100_000:600_000;
+        if(Tier==1)maxPixels=Math.Min(maxPixels,350_000);
+        if(Tier==0)maxPixels=Math.Min(maxPixels,180_000);
+        maxPixels/=Math.Pow(1.75,state.QualityStep);
+        // Software rendering uses inexpensive live downsampling instead of a full-window pixel shader.
+        if(state.SoftOnly)maxPixels=Math.Min(maxPixels,90_000);
+        return Math.Clamp(Math.Sqrt(maxPixels/(width*height)),.09,1);
     }
     private static void QueueApply(Window owner,State state)
     {
@@ -101,13 +117,36 @@ internal static class GlassModal
                 UpdateRadius(owner,state);
         }));
     }
+    private static void StopMonitor(State state)
+    {
+        state.Monitor?.Stop();state.Monitor=null;state.SlowSamples=0;
+    }
+    private static void StartMonitor(Window owner,State state)
+    {
+        if(state.Monitor!=null||state.Count==0||state.SoftOnly||Hub?.GraphicsProfile==0)return;
+        state.LastSample=Environment.TickCount64;
+        var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(180)};
+        state.Monitor=timer;
+        timer.Tick+=(_,_)=>{
+            long now=Environment.TickCount64,elapsed=now-state.LastSample;state.LastSample=now;
+            if(state.Count==0||!owner.IsVisible||owner.WindowState==WindowState.Minimized){StopMonitor(state);return;}
+            // Measure UI dispatcher responsiveness, not GPU FPS. Ignore isolated stalls.
+            if(elapsed>300)state.SlowSamples++;else state.SlowSamples=0;
+            if(state.SlowSamples<2)return;
+            state.SlowSamples=0;
+            if(state.QualityStep<2){state.QualityStep++;AdaptiveStep=Math.Max(AdaptiveStep,state.QualityStep);UpdateRadius(owner,state);}
+            else StopMonitor(state);
+        };
+        timer.Start();
+    }
     private static void RestoreSurface(State state)
     {
+        StopMonitor(state);
         state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
         if(ReferenceEquals(state.Root.Effect,state.Blur))state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
         if(state.LiveCache!=null&&ReferenceEquals(state.Root.CacheMode,state.LiveCache))
             state.Root.SetCurrentValue(UIElement.CacheModeProperty,state.PreviousCache);
-        state.LiveCache=null;state.Applied=false;state.TargetRadius=-1;
+        state.LiveCache=null;state.Applied=false;state.TargetRadius=-1;state.SoftOnly=false;
     }
     private static void Remove(Window owner,State state)
     {
@@ -118,23 +157,48 @@ internal static class GlassModal
     }
     private static void UpdateRadius(Window owner,State state)
     {
-        if(Hub?.GraphicsProfile==0){if(state.Applied)RestoreSurface(state);return;}
-        double scale=CacheScale(owner);
-        double radius=Hub?.GraphicsProfile==2?10:7;
+        int profile=Hub?.GraphicsProfile??1;
+        if(profile==0){if(state.Applied)RestoreSurface(state);state.LastProfile=profile;return;}
+        if(state.LastProfile!=profile){state.LastProfile=profile;state.QualityStep=AdaptiveStep;}
+        // Tier 0 or repeated UI stalls: live low-resolution smoothing, no expensive shader.
+        bool softOnly=Tier==0||state.QualityStep>=2;
+        bool modeChanged=state.SoftOnly!=softOnly;
+        state.SoftOnly=softOnly;
+        double scale=CacheScale(owner,state);
+        double radius=profile==2?10:7;
+        if(Tier==1)radius=Math.Min(radius,5);
+        if(state.QualityStep>0)radius=Math.Max(3,radius-3*state.QualityStep);
         if(!state.Applied)
         {
             state.LiveCache=new BitmapCache(scale){EnableClearType=false,SnapsToDevicePixels=false};
             state.Root.SetCurrentValue(UIElement.CacheModeProperty,state.LiveCache);
-            state.Blur.Radius=0;
-            state.Root.SetCurrentValue(UIElement.EffectProperty,state.Blur);
             state.Applied=true;
         }
-        else if(state.LiveCache!=null&&Math.Abs(state.LiveCache.RenderAtScale-scale)>.1)
+        else if(state.LiveCache!=null&&Math.Abs(state.LiveCache.RenderAtScale-scale)>.04)
             state.LiveCache.RenderAtScale=scale;
-        if(state.TargetRadius==radius)return; // Nested leases must not restart the same animation.
-        state.TargetRadius=radius;
-        state.Blur.BeginAnimation(BlurEffect.RadiusProperty,new DoubleAnimation(radius,TimeSpan.FromMilliseconds(150)){
-            EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+        if(softOnly)
+        {
+            state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
+            if(ReferenceEquals(state.Root.Effect,state.Blur))state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
+            state.TargetRadius=-1;
+            StopMonitor(state);
+            return;
+        }
+        bool newEffect=!ReferenceEquals(state.Root.Effect,state.Blur);
+        if(newEffect){state.Blur.Radius=0;state.Root.SetCurrentValue(UIElement.EffectProperty,state.Blur);}
+        if(modeChanged||newEffect||state.TargetRadius!=radius)
+        {
+            state.TargetRadius=radius;
+            if(Tier<2||state.QualityStep>0||profile==1)
+            {
+                // A fixed small kernel avoids reprocessing a different radius on every animation frame.
+                state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
+                state.Blur.Radius=radius;
+            }
+            else state.Blur.BeginAnimation(BlurEffect.RadiusProperty,new DoubleAnimation(radius,TimeSpan.FromMilliseconds(150)){
+                EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+        }
+        StartMonitor(owner,state);
     }
     public static void RefreshProfile()
     {
@@ -154,7 +218,9 @@ internal static class GlassModal
     public static void FadeIn(Window dialog)
     {
         if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
-        content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.45,1,TimeSpan.FromMilliseconds(170)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+        double start=Tier<2||AdaptiveStep>0?.78:.45;
+        int duration=Tier<2||AdaptiveStep>0?110:170;
+        content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(start,1,TimeSpan.FromMilliseconds(duration)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
     }
     public static bool? ShowDialog(Window dialog,bool animate=true)
     {
