@@ -108,13 +108,14 @@ public partial class MainWindow
             string label=hub.T2("Back to contents","Torna all'indice","Volver al índice","Retour au sommaire","Zurück zum Inhaltsverzeichnis");
             up.ToolTip=label;System.Windows.Automation.AutomationProperties.SetName(up,label);
         }
-        public Grid Attach(ScrollViewer viewer,FrameworkElement index)
+        public void ResetToTop(){Cancel();ClearHighlight();scroll?.ScrollToTop();}
+        public Grid Attach(ScrollViewer viewer,FrameworkElement index,bool bottom=false)
         {
             scroll=viewer;
             viewer.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=(Style)hub.FindResource("NeonGuideScrollBar");
             var overlay=new Grid();overlay.Children.Add(viewer);
-            var button=new Button{Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,
-                Margin=new Thickness(0,18,29,0),BorderThickness=new Thickness(1),Cursor=Cursors.Hand,Visibility=Visibility.Collapsed,
+            var button=new Button{Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=bottom?VerticalAlignment.Bottom:VerticalAlignment.Top,
+                Margin=bottom?new Thickness(0,0,23,12):new Thickness(0,18,29,0),BorderThickness=new Thickness(1),Cursor=Cursors.Hand,Visibility=Visibility.Collapsed,
                 Opacity=0,IsHitTestVisible=false,IsTabStop=false,RenderTransformOrigin=new Point(.5,.5),RenderTransform=new TranslateTransform()};
             up=button;RefreshLabel();
             button.SetResourceReference(Control.BackgroundProperty,"CardFillBrush");
@@ -134,19 +135,20 @@ public partial class MainWindow
             void Refresh(){
                 if(!index.IsLoaded||!viewer.IsLoaded)return;
                 double end=index.TransformToAncestor(body).Transform(new Point(0,0)).Y+index.ActualHeight+body.Margin.Top;
-                bool show=viewer.ScrollableHeight>0&&viewer.VerticalOffset>Math.Min(end,Math.Max(24,viewer.ScrollableHeight/2));
+                bool show=viewer.ScrollableHeight>0&&viewer.VerticalOffset>(bottom?Math.Min(40,viewer.ScrollableHeight/2):Math.Min(end,Math.Max(24,viewer.ScrollableHeight/2)));
                 if(show==shown)return;shown=show;button.IsHitTestVisible=show;button.IsTabStop=show;
                 double from=button.Opacity;button.BeginAnimation(UIElement.OpacityProperty,null);
                 if(show)button.Visibility=Visibility.Visible;
-                button.Opacity=show?1:0;
+                button.Opacity=show?(bottom ? .72 : 1):0;
                 if(hub.GraphicsProfile==0){if(!show)button.Visibility=Visibility.Collapsed;return;}
-                var fade=new DoubleAnimation(from,show?1:0,TimeSpan.FromMilliseconds(160)){FillBehavior=FillBehavior.Stop};
+                var fade=new DoubleAnimation(from,show?(bottom ? .72 : 1):0,TimeSpan.FromMilliseconds(160)){FillBehavior=FillBehavior.Stop};
                 fade.Completed+=(_,_)=>{if(!shown)button.Visibility=Visibility.Collapsed;};
                 button.BeginAnimation(UIElement.OpacityProperty,fade);
             }
             viewer.ScrollChanged+=(_,_)=>Refresh();viewer.Loaded+=(_,_)=>Refresh();
             button.MouseEnter+=(_,_)=>{
                 button.SetResourceReference(Control.BorderBrushProperty,"SecondaryBrush");
+                if(bottom){button.BeginAnimation(UIElement.OpacityProperty,null);button.Opacity=1;}
                 if(hub.GraphicsProfile==0)return;
                 var ink=(hub.TryFindResource("SecondaryBrush") as SolidColorBrush)?.Color??Colors.Cyan;
                 button.Effect=new DropShadowEffect{Color=ink,BlurRadius=12,ShadowDepth=0,Opacity=.65};
@@ -155,7 +157,7 @@ public partial class MainWindow
                     bounce.KeyFrames.Add(new EasingDoubleKeyFrame(key.Item2,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(key.Item1))));
                 button.RenderTransform.BeginAnimation(TranslateTransform.YProperty,bounce);
             };
-            button.MouseLeave+=(_,_)=>{button.RenderTransform.BeginAnimation(TranslateTransform.YProperty,null);button.SetResourceReference(Control.BorderBrushProperty,"AccentBrush");button.Effect=null;};
+            button.MouseLeave+=(_,_)=>{button.RenderTransform.BeginAnimation(TranslateTransform.YProperty,null);button.SetResourceReference(Control.BorderBrushProperty,"AccentBrush");button.Effect=null;if(bottom&&shown){button.BeginAnimation(UIElement.OpacityProperty,null);button.Opacity=.72;}};
             viewer.PreviewMouseWheel+=(_,_)=>Cancel();viewer.PreviewMouseDown+=(_,_)=>Cancel();viewer.PreviewKeyDown+=(_,_)=>Cancel();
             button.Click+=(_,_)=>{
                 Cancel();start=viewer.VerticalOffset;viewer.Focus();

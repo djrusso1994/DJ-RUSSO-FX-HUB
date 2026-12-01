@@ -31,6 +31,8 @@ internal static class GlassModal
     }
     private static readonly Dictionary<Window,State> states=new();
     private static readonly List<Window> modals=new();
+    internal static event Action<Window>? OwnerBlurChanged;
+    internal static bool IsBlurred(Window owner)=>states.TryGetValue(owner,out var state)&&state.Count>0;
     private static MainWindow? Hub=>Application.Current?.MainWindow as MainWindow;
     public static Window? CurrentOwner(Window? owner)
     {
@@ -61,6 +63,7 @@ internal static class GlassModal
         if(state.Closed!=null)owner.Closed-=state.Closed;
         state.Count=0;
         if(states.TryGetValue(owner,out var active)&&ReferenceEquals(active,state))states.Remove(owner);
+        OwnerBlurChanged?.Invoke(owner);
     }
     public static IDisposable Blur(Window? owner)
     {
@@ -77,6 +80,7 @@ internal static class GlassModal
         state.Count++;
         if(reopening){state.Generation++;state.TargetRadius=-1;}
         UpdateRadius(state);
+        if(reopening)OwnerBlurChanged?.Invoke(owner);
         return new Lease(()=>{
             if(state.Count<=0||--state.Count>0)return;
             int generation=++state.Generation;

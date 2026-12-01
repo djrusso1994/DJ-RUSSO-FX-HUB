@@ -12,6 +12,8 @@ public partial class MainWindow
 {
     private SectionNavigation? settingsNavigation;
     private readonly List<Action> settingsSectionLabels=new();
+    private readonly List<Action> settingsSectionResets=new();
+    private void ResetSettingsSections(){foreach(var reset in settingsSectionResets)reset();settingsNavigation?.ResetToTop();}
     private StackPanel BuildSettingsSections(StackPanel settings,UIElement appearance,UIElement behavior,UIElement meters,UIElement security,UIElement support)
     {
         settingsNavigation=new SectionNavigation(this,settings);
@@ -59,6 +61,7 @@ public partial class MainWindow
                 }
                 panel.IsHitTestVisible=value;
             }
+            settingsSectionResets.Add(()=>{expanded=false;turn.BeginAnimation(RotateTransform.AngleProperty,null);turn.Angle=0;panel.BeginAnimation(UIElement.OpacityProperty,null);panel.Visibility=Visibility.Collapsed;panel.Opacity=1;panel.IsHitTestVisible=false;UpdateLabel();});
             header.Click+=(_,_)=>SetExpanded(!expanded);
             var jump=SectionNavigationButton(name(),icon,out var jumpText);
             jump.Click+=(_,_)=>{SetExpanded(true);settingsNavigation.Navigate(card);};

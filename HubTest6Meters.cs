@@ -41,6 +41,12 @@ public sealed class HubUsageRing : FrameworkElement
 
 public partial class MainWindow
 {
+    private TextBlock? usageRender;
+    private long renderCount,renderStart;
+    private TimeSpan lastRender=TimeSpan.MinValue;
+    private bool renderSubscribed;
+    private void CountRender(object? sender,EventArgs e){if(e is RenderingEventArgs frame&&frame.RenderingTime!=lastRender){lastRender=frame.RenderingTime;renderCount++;}}
+    private void TrackRender(bool active){if(active==renderSubscribed)return;renderSubscribed=active;if(active){renderCount=0;renderStart=Stopwatch.GetTimestamp();lastRender=TimeSpan.MinValue;CompositionTarget.Rendering+=CountRender;}else{CompositionTarget.Rendering-=CountRender;}}
     private TextBlock? usageTitle,usageCpu,usageRam,usageHub,usageCpuValue,usageRamValue,usageHubValue,usageRamDetail;
     private HubUsageRing? cpuRing,ramRing;
     private DispatcherTimer? usageTimer;
@@ -82,16 +88,17 @@ public partial class MainWindow
         grid.Children.Add(Make(true,out var rr,out var rl,out var rv,out var rd));ramRing=rr;usageRam=rl;usageRamValue=rv;usageRamDetail=rd;
         usageHub=UsageText(14,true);usageHub.Margin=new Thickness(4,8,4,3);body.Children.Add(usageHub);
         usageHubValue=UsageText(14);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";body.Children.Add(usageHubValue);
+        usageRender=UsageText(13);usageRender.Margin=new Thickness(4,8,4,0);body.Children.Add(usageRender);
         usageTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
-        usageTimer.Tick+=(_,_)=>ReadTest6Usage();
+        usageTimer.Tick+=(_,_)=>{ReadTest6Usage();long now=Stopwatch.GetTimestamp();double seconds=(now-renderStart)/(double)Stopwatch.Frequency;double fps=seconds>0?renderCount/seconds:0;usageRender!.Text=T2("WPF frame cadence (estimate)","Cadenza fotogrammi WPF (stima)","Cadencia WPF (estimada)","Cadence WPF (estimation)","WPF-Bildrate (Schätzung)")+$": {fps:F0} FPS • "+(fps>0?$"{1000/fps:F1} ms":"—")+$" • WPF GPU Tier {RenderCapability.Tier>>16}";renderCount=0;renderStart=now;};
         void Sync(){
             if(body.IsVisible&&SettingsPanel.IsVisible&&IsVisible&&WindowState!=WindowState.Minimized){
-                if(!usageTimer.IsEnabled){usageBaseline=false;usageProcess??=Process.GetCurrentProcess();ReadTest6Usage();usageTimer.Start();}
-            }else{usageTimer.Stop();usageBaseline=false;}
+                if(!usageTimer.IsEnabled){TrackRender(true);usageBaseline=false;usageProcess??=Process.GetCurrentProcess();ReadTest6Usage();usageTimer.Start();}
+            }else{usageTimer.Stop();TrackRender(false);usageBaseline=false;}
         }
         body.IsVisibleChanged+=(_,_)=>Sync();SettingsPanel.IsVisibleChanged+=(_,_)=>Sync();IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();
         SettingsThemeBox.SelectionChanged+=(_,_)=>{cpuRing?.InvalidateVisual();ramRing?.InvalidateVisual();};
-        Closed+=(_,_)=>{usageTimer.Stop();usageProcess?.Dispose();usageProcess=null;};
+        Closed+=(_,_)=>{usageTimer.Stop();TrackRender(false);usageProcess?.Dispose();usageProcess=null;};
         RefreshTest6MeterLabels();Sync();return body;
     }
     private void RefreshTest6MeterLabels(){

@@ -1,3 +1,9 @@
+v0.8.48 TEST 11 - Guide, fixed auxiliary windows and focused render diagnostics
+- Return-to-top overlay at bottom-right of Guide with translucent idle state and no dedicated content gutter. Settings sections reset immediately on close/open without changing preferences. Only Settings, Diagnostics and Detect VST windows are non-draggable and non-resizable; other window behavior unchanged.
+- Expand the existing five-language guide with practical starting points and safe troubleshooting. Extend shared Segoe UI typography to additional controls. Windows visual review still required.
+- Pause only the decorative header pulse while the HUB is blurred; keep live Gaussian blur, Ultra settings, audio and waveform. Add estimated WPF render cadence and frame interval plus WPF GPU tier while Performance is visible; not actual GPU utilization or GPU execution time. No demonstrated performance gain yet.
+- CI records installer SHA-256 and Authenticode status; these are not malware scans. Chrome warning and antivirus result still require exact-file testing. No plugin binaries changed; test branch only.
+
 v0.8.48 TEST 10 - Restore TEST 8 rendering baseline
 - TEST 9 was reported substantially less fluid on the GEEKOM in Ultra. Reject it as a release candidate. Restore the exact TEST 8 particle rendering, timer priorities, logo parallax, dialog reveal and blur code; no new opacity layers or frame-rate changes.
 - Isolate one small optimization: Liquid Glass pointer messages no longer request a redundant redraw when appearance is unchanged; the existing animated FlowPoint already invalidates rendering. All geometry, timing, particle counts, theme, audio and VST payloads remain unchanged. Compare with TEST 8 on Windows; improvement is not yet verified.

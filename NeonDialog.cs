@@ -376,7 +376,7 @@ internal static class NeonDialog
             MaxHeight=Math.Max(300,Math.Min(880,SystemParameters.WorkArea.Height-48)),
             SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner,
             WindowStyle=WindowStyle.None, AllowsTransparency=true, Background=Brushes.Transparent,
-            ResizeMode=ResizeMode.CanResize, ShowInTaskbar=false, Foreground=fg,
+            ResizeMode=ResizeMode.NoResize, ShowInTaskbar=false, Foreground=fg,
             FontFamily=(System.Windows.Application.Current?.TryFindResource("HubUiFont") as FontFamily ?? new FontFamily("Segoe UI")), UseLayoutRounding=true, SnapsToDevicePixels=true
         };
         System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(7),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
@@ -392,7 +392,7 @@ internal static class NeonDialog
         var chrome=new DockPanel{LastChildFill=true,Margin=new Thickness(0,0,0,3)};
         var x=MakeButton("",panel,fg,accent);x.Margin=new Thickness(0,10,14,0);x.VerticalAlignment=VerticalAlignment.Top;
         x.ToolTip=new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[language];GlassModal.StyleClose(x,owner);x.Click+=(_,_)=>dialog.Close();DockPanel.SetDock(x,Dock.Right);chrome.Children.Add(x);
-        header.Background=Brushes.Transparent;header.MouseLeftButtonDown+=(_,_)=>{try{dialog.DragMove();}catch(InvalidOperationException){}};
+        header.Background=Brushes.Transparent; // Diagnostics is centered and non-draggable.
         chrome.Children.Add(header);DockPanel.SetDock(chrome,Dock.Top);root.Children.Add(chrome);
         dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==System.Windows.Input.Key.Escape){dialog.Close();e.Handled=true;}};
         var close=MakeButton(new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[language],panel,fg,accent);

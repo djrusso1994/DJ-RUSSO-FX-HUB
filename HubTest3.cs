@@ -130,14 +130,15 @@ public partial class MainWindow
         void Sync(){
             glow.Color=(TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Colors.MediumPurple;
             glow.BeginAnimation(DropShadowEffect.OpacityProperty,null);
-            if(GraphicsMotionActive&&GraphicsProfile!=0){
+            if(GraphicsMotionActive&&GraphicsProfile!=0&&!GlassModal.IsBlurred(this)){
                 var pulse=new DoubleAnimation(.10,.30,TimeSpan.FromSeconds(2.2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever};
                 // Slow decorative pulse needs fewer updates than interactive motion.
                 Timeline.SetDesiredFrameRate(pulse,GraphicsProfile==2?30:20);
                 glow.BeginAnimation(DropShadowEffect.OpacityProperty,pulse);
             }
         }
-        IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();GraphicsProfileChanged+=Sync;Sync();
+        IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();GraphicsProfileChanged+=Sync;GlassModal.OwnerBlurChanged+=OnBlurChanged;Closed+=(_,_)=>GlassModal.OwnerBlurChanged-=OnBlurChanged;Sync();
+        void OnBlurChanged(Window owner){if(ReferenceEquals(owner,this))Sync();}
     }
     private static void AddTest3Bounce(Button b){
         var shift=new TranslateTransform();b.RenderTransform=shift;

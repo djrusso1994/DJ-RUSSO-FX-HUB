@@ -2112,7 +2112,7 @@ public partial class MainWindow : Window
  {
   var dialog=new Window {
    Title=T("guide")+" — "+this.Title,
-   Owner=this,Width=780,Height=610,MinWidth=520,MinHeight=350,
+   Owner=this,Width=780,Height=610,MinWidth=520,MinHeight=350,FontFamily=FontFamily,
    WindowStartupLocation=WindowStartupLocation.CenterOwner,
    WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.CanResize,
    AllowsTransparency=true,
@@ -2174,7 +2174,7 @@ public partial class MainWindow : Window
    Foreground=(Brush)FindResource("SecondaryBrush"),Margin=new Thickness(0,0,0,12)};
   DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
-  var lines=GuideTexts[Index].Split('\n');
+  var lines=ExpandedGuideLines(GuideTexts[Index],Index);
   var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";
   header.Text=T("guide")+" · v"+version+Test2BuildSuffix;
   var indexPanel=new StackPanel{Margin=new Thickness(0,0,0,12)};
@@ -2248,8 +2248,8 @@ public partial class MainWindow : Window
    Content=guideBody,Margin=new Thickness(0,0,5,0)
   };
   guideScroll.SizeChanged+=(_,_)=>bottomSpace.Height=Math.Max(0,guideScroll.ViewportHeight-85);
-  guideBody.Margin=new Thickness(20,18,64,20);
-  var guideOverlay=navigation.Attach(guideScroll,indexPanel);
+  guideBody.Margin=new Thickness(20,18,14,20);
+  var guideOverlay=navigation.Attach(guideScroll,indexPanel,bottom:true);
   var content=new Border{
    Background=(Brush)FindResource("PanelBrush"),
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
@@ -2393,15 +2393,16 @@ public partial class MainWindow : Window
  private void ShowAuxiliaryWindow(AuxiliaryPanel panel)
  {
      if(auxiliaryWindow!=null||panel==AuxiliaryPanel.None)return;
+     if(panel==AuxiliaryPanel.Settings)ResetSettingsSections();
      var content=panel==AuxiliaryPanel.Settings?SettingsPanel:ScanResultsPanel;
      if(content.Parent is not Panel original)return;
      int originalIndex=original.Children.IndexOf(content);
      var oldMargin=content.Margin;
      original.Children.Remove(content);
      var caption=panel==AuxiliaryPanel.Settings?T("settings"):T2("Detect VST","Rileva VST","Detectar VST","Détecter VST","VST erkennen");
-     var dialog=new Window{Owner=this,Title="DJ RUSSO FX HUB • "+caption,Width=panel==AuxiliaryPanel.Settings?980:880,Height=panel==AuxiliaryPanel.Settings?740:680,MinWidth=520,MinHeight=350,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.CanResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};
+     var dialog=new Window{Owner=this,Title="DJ RUSSO FX HUB • "+caption,Width=panel==AuxiliaryPanel.Settings?980:880,Height=panel==AuxiliaryPanel.Settings?740:680,MinWidth=520,MinHeight=350,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};
      dialog.Resources.MergedDictionaries.Add(Resources);
-     System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(7),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
+     System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(0),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
      content.Margin=new Thickness(2);content.MaxHeight=double.PositiveInfinity;content.CornerRadius=new CornerRadius(12);content.BorderThickness=new Thickness(1.5);
      content.SetResourceReference(Border.BackgroundProperty,"BgBrush");
      content.SetResourceReference(Border.BorderBrushProperty,"AccentBrush");
@@ -2417,15 +2418,14 @@ public partial class MainWindow : Window
      var heading=panel==AuxiliaryPanel.Settings?SettingsPanelHeading:ScanResultsHeading;
      if(heading.Parent is Grid titleBar){
          titleBar.Background=Brushes.Transparent;
-         System.Windows.Input.MouseButtonEventHandler drag=(_,e)=>{if(!close.IsMouseOver&&e.ChangedButton==System.Windows.Input.MouseButton.Left)try{dialog.DragMove();}catch(InvalidOperationException){}};
-         titleBar.MouseLeftButtonDown+=drag;
-         dialog.Closed+=(_,_)=>titleBar.MouseLeftButtonDown-=drag;
+         // The Settings and Detect VST windows are intentionally fixed to their owner.
      }
      dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){dialog.Close();e.Handled=true;}};
      dialog.Closing+=(_,e)=>{if(panel==AuxiliaryPanel.Scan&&scanInProgress)e.Cancel=true;};
      if(panel==AuxiliaryPanel.Scan)dialog.Loaded+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>{if(dialog.IsVisible)Scan_Click(ScanRepeatButton,new RoutedEventArgs());}));
      try{GlassModal.ShowDialog(dialog);}
      finally{
+         if(panel==AuxiliaryPanel.Settings)ResetSettingsSections();
          content.Visibility=Visibility.Collapsed;dialog.Content=null;
          content.Margin=oldMargin;original.Children.Insert(Math.Min(originalIndex,original.Children.Count),content);
          auxiliaryWindow=null;auxiliaryPanel=AuxiliaryPanel.None;SettingsButton.Tag=null;ScanButton.Tag=null;
