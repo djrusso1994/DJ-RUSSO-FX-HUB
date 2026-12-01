@@ -22,7 +22,7 @@ public partial class MainWindow
                 TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,Margin=new Thickness(0,4,0,4)};
             t.SetResourceReference(TextBlock.ForegroundProperty,brush);return t;
         }
-        supportHeart=new SupportHeart(this){Width=270,Height=128,HorizontalAlignment=HorizontalAlignment.Center,IsHitTestVisible=false};
+        supportHeart=new SupportHeart(this){Width=270,Height=160,HorizontalAlignment=HorizontalAlignment.Center,IsHitTestVisible=false};
         stack.Children.Add(supportHeart);
         supportTitle=Text(22,true,"AccentBrush");stack.Children.Add(supportTitle);
         supportTagline=Text(13,true,"SecondaryBrush");stack.Children.Add(supportTagline);
@@ -74,8 +74,8 @@ public partial class MainWindow
         private readonly MainWindow hub;
         private readonly DispatcherTimer timer=new(DispatcherPriority.Render);
         private readonly Stopwatch clock=new();
-        private static readonly Geometry Heart=Frozen("M58,64 C43,53 23,40 23,25 C23,8 44,4 58,21 C72,4 93,8 93,25 C93,40 73,53 58,64 Z");
-        private static readonly Geometry Wave=Frozen("M15,34 H42 L48,23 L57,46 L66,26 L72,34 H101");
+        private static readonly Geometry Heart=Frozen("M58,94 C48,85 22,65 22,43 C22,22 44,15 58,34 C72,15 94,22 94,43 C94,65 68,85 58,94 Z");
+        private static readonly Geometry Wave=Frozen("M14,53 H41 L48,39 L57,69 L67,44 L74,53 H102");
         private static Geometry Frozen(string path){var g=Geometry.Parse(path);g.Freeze();return g;}
         public SupportHeart(MainWindow hub)
         {
@@ -96,27 +96,28 @@ public partial class MainWindow
             var accent=hub.TryFindResource("AccentBrush") as SolidColorBrush;
             var secondary=hub.TryFindResource("SecondaryBrush") as SolidColorBrush;
             Color a=accent?.Color??Color.FromRgb(180,120,255),b=secondary?.Color??Color.FromRgb(92,230,255);
-            double scale=Math.Min(ActualWidth/116,ActualHeight/78);if(scale<=0)return;
-            dc.PushTransform(new TranslateTransform((ActualWidth-116*scale)/2,(ActualHeight-78*scale)/2));
+            double scale=Math.Min(ActualWidth/116,ActualHeight/116);if(scale<=0)return;
+            dc.PushTransform(new TranslateTransform((ActualWidth-116*scale)/2,(ActualHeight-116*scale)/2));
             dc.PushTransform(new ScaleTransform(scale,scale));
             var gradient=new LinearGradientBrush(b,a,0);
-            var outline=new Pen(gradient,2.1){LineJoin=PenLineJoin.Round,StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+            var outline=new Pen(gradient,2.0){LineJoin=PenLineJoin.Round,StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+            var wavePen=new Pen(gradient,1.55){LineJoin=PenLineJoin.Round,StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
             double t=clock.IsRunning?Math.Clamp(clock.Elapsed.TotalMilliseconds/1250,0,1):0;
             double pulse=clock.IsRunning?Math.Sin(t*Math.PI):0;
             if(hub.GraphicsProfile>0){
-                var glow=new RadialGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(52,a.R,a.G,a.B),0),new GradientStop(Color.FromArgb(0,a.R,a.G,a.B),1)});
-                dc.DrawEllipse(glow,null,new Point(58,36),56,37);
-                var orbit=new Pen(new SolidColorBrush(b){Opacity=.22},.65){DashStyle=DashStyles.Dot};
-                dc.DrawEllipse(null,orbit,new Point(58,36),53,32);
-                dc.DrawEllipse(null,new Pen(new SolidColorBrush(a){Opacity=.13},.6),new Point(58,36),56,36);
+                var glow=new RadialGradientBrush(new GradientStopCollection{new GradientStop(Color.FromArgb(40,a.R,a.G,a.B),0),new GradientStop(Color.FromArgb(18,a.R,a.G,a.B),.55),new GradientStop(Color.FromArgb(0,a.R,a.G,a.B),1)});
+                dc.DrawEllipse(glow,null,new Point(58,58),57,57);
+                var orbit=new Pen(new SolidColorBrush(b){Opacity=.18},.55){DashStyle=DashStyles.Dot};
+                dc.DrawEllipse(null,orbit,new Point(58,58),49,49);
+                dc.DrawEllipse(null,new Pen(new SolidColorBrush(a){Opacity=.11},.55),new Point(58,58),55,55);
             }
-            dc.PushTransform(new ScaleTransform(1+.045*pulse,1+.045*pulse,58,36));
+            dc.PushTransform(new ScaleTransform(1+.045*pulse,1+.045*pulse,58,58));
             if(hub.GraphicsProfile>0){
-                var halo=new SolidColorBrush(a){Opacity=.08+.07*pulse};
+                var halo=new SolidColorBrush(a){Opacity=.055+.06*pulse};
                 dc.DrawGeometry(null,new Pen(halo,7),Heart);
             }
             dc.DrawGeometry(new SolidColorBrush(a){Opacity=.10},outline,Heart);
-            dc.DrawGeometry(null,outline,Wave);
+            dc.DrawGeometry(null,wavePen,Wave);
             dc.Pop();
             if(hub.GraphicsProfile>0){
                 int count=hub.GraphicsProfile==2?22:12;
@@ -125,7 +126,8 @@ public partial class MainWindow
                 var second=new SolidColorBrush(b){Opacity=alpha};
                 for(int i=0;i<count;i++){
                     double angle=2*Math.PI*i/count+t*.7;
-                    var point=new Point(58+Math.Cos(angle)*(42+9*t),36+Math.Sin(angle)*(25+6*t));
+                    double orbitRadius=43+(i%3)*3+5*t;
+                    var point=new Point(58+Math.Cos(angle)*orbitRadius,58+Math.Sin(angle)*orbitRadius);
                     double radius=i%3==0?1.15:.65;
                     dc.DrawEllipse(i%2==0?first:second,null,point,radius,radius);
                 }

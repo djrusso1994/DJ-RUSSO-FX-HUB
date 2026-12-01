@@ -113,8 +113,8 @@ public partial class MainWindow
             scroll=viewer;
             viewer.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=(Style)hub.FindResource("NeonGuideScrollBar");
             var overlay=new Grid();overlay.Children.Add(viewer);
-            var button=new Button{Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Bottom,
-                Margin=new Thickness(0,0,29,18),BorderThickness=new Thickness(1),Cursor=Cursors.Hand,Visibility=Visibility.Collapsed,
+            var button=new Button{Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Top,
+                Margin=new Thickness(0,18,29,0),BorderThickness=new Thickness(1),Cursor=Cursors.Hand,Visibility=Visibility.Collapsed,
                 Opacity=0,IsHitTestVisible=false,IsTabStop=false,RenderTransformOrigin=new Point(.5,.5),RenderTransform=new TranslateTransform()};
             up=button;RefreshLabel();
             button.SetResourceReference(Control.BackgroundProperty,"CardFillBrush");

@@ -157,107 +157,24 @@ jobs:
         timeout-minutes: 8
         run: |
           $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe").Path
-          $dest = Join-Path $env:RUNNER_TEMP "FXHub-Installer-Smoke"
+          $dest = Join-Path $env:RUNNER_TEMP ("FXHub-Installer-Smoke-" + [Guid]::NewGuid().ToString("N"))
           $identity = Join-Path $dest "language-install-id.txt"
           foreach ($phase in @("fresh","update")) {
             $log = Join-Path $env:RUNNER_TEMP "fxhub-setup-$phase.log"
-            $p = Start-Process -FilePath $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LANG=italian',"/DIR=`"$dest`"","/LOG=`"$log`"") -PassThru -Wait
-            if (Test-Path $log) { Get-Content $log -Tail 35 }
+            $arguments = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/LANG=italian',('/DIR="' + $dest + '"'),('/LOG="' + $log + '"'))
+            $p = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru -Wait
+            if (Test-Path $log) {
+              Get-Content $log -Tail 35
+              if (Select-String -LiteralPath $log -Pattern 'Runtime error|Type Mismatch|Could not write FX HUB language install identity' -Quiet) { throw "Installer script error during $phase" }
+            } else { throw "Installer log missing after $phase" }
             if ($p.ExitCode -ne 0) { throw "Installer $phase failed: $($p.ExitCode)" }
-            if (-not (Test-Path $identity)) { throw "Installer identity missing after $phase" }
-            $value = (Get-Content $identity -Raw).Trim()
-            if ($value -notmatch '^\d{14}
-        uses: actions/upload-artifact@v6
-        with:
-          name: ${{ (github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)) && 'DJ_RUSSO_FX_HUB_Setup_v0.8.48' || 'DJ_RUSSO_FX_HUB_Setup_v0.8.48_TEST8' }}
-          path: installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe
-          if-no-files-found: error
-
-      - name: Create ZIP
-        shell: pwsh
-        run: |
-          Compress-Archive -Path publish/* -DestinationPath DJ_RUSSO_FX_HUB_Windows_x64.zip -Force
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: DJ_RUSSO_FX_HUB_Windows_x64
-          path: DJ_RUSSO_FX_HUB_Windows_x64.zip
-
-  release:
-    name: Publish approved public release
-    needs: build
-    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true) }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      actions: read
-    steps:
-      - name: Checkout release source
-        uses: actions/checkout@v5
-
-      - name: Determine version
-        id: version
-        shell: bash
-        run: |
-          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' DJRussoFXHub.csproj | head -n 1)
-          test -n "$VERSION" || { echo "Project version missing"; exit 1; }
-          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Validate manual release approval
-        id: policy
-        shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.value }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          echo "Publishing approved stable release from main or manual dispatch, for v$VERSION"
-
-      - name: Download tested installer
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.value }}
-          RUN_ID: ${{ github.run_id }}
-        run: |
-          mkdir -p release-assets
-          gh run download "$RUN_ID" \
-            --repo "$GITHUB_REPOSITORY" \
-            --name "DJ_RUSSO_FX_HUB_Setup_v$VERSION" \
-            --dir release-assets
-
-      - name: Verify installer before publishing
-        shell: bash
-        run: |
-          test -s "release-assets/DJ_RUSSO_FX_HUB_Setup_v${{ steps.version.outputs.value }}.exe"
-
-      - name: Publish new GitHub Release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          TAG="v$VERSION"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; leaving it unchanged."
-            exit 0
-          fi
-          # Use the consolidated version section of CHANGELOG.txt as release notes.
-          awk 'NR==1 {next} /^v[0-9]+\.[0-9]+\.[0-9]+ / {exit} {print}' CHANGELOG.txt > release-notes.md
-          test -s release-notes.md
-          printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.47...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
-          EXTRA_ARGS=()
-          EXTRA_ARGS+=(--latest)
-          gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "DJ RUSSO FX HUB $TAG - Neon Ghost" \
-            --notes-file release-notes.md \
-            "${EXTRA_ARGS[@]}"
-) { throw "Invalid install identity: $value" }
+            if (-not (Test-Path -LiteralPath $identity -PathType Leaf)) { throw "Installer identity missing after $phase" }
+            $value = (Get-Content -LiteralPath $identity -Raw).Trim()
+            if ($value -notmatch '^[0-9]{14}$') { throw "Invalid install identity: $value" }
             if ($phase -eq "fresh") { $original = $value; Start-Sleep -Seconds 2 }
             elseif ($value -ne $original) { throw "Update unexpectedly reset install identity" }
-            if (-not (Test-Path (Join-Path $dest "DJRussoFXHub.exe"))) { throw "Installed executable missing" }
+            if (-not (Test-Path -LiteralPath (Join-Path $dest "DJRussoFXHub.exe") -PathType Leaf)) { throw "Installed executable missing" }
+            Write-Host "Installer $phase smoke test passed."
           }
 
       - name: Upload installer artifact

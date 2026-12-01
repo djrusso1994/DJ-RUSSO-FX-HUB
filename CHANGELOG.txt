@@ -1,6 +1,8 @@
-v0.8.48 TEST 8 - Installer runtime correction
+v0.8.48 TEST 8 - Installer runtime correction and shared navigation polish
 - Pass valid single-character date/time separators to Inno Setup GetDateTimeString instead of empty strings in the fresh-install identity writer, addressing the reported post-install Type Mismatch. Preserve the existing identity format and update behavior.
-- Add Windows CI smoke tests for fresh installation and in-place update before artifact upload. No UI or plugin changes from TEST 7.
+- Add Windows CI smoke tests for fresh installation and in-place update before artifact upload. Restore the valid workflow structure after the first TEST 8 workflow edit failed validation; require a valid identity, successful exit, no script errors and preservation of the identity on update.
+- Move the shared Guide/Settings return-to-contents button to the top-right of the scroll viewport, beneath the title area; retain its existing visibility, fade and scroll animation.
+- Refine the Patreon vector heart on a square drawing area with taller lobes, circular orbits, softer glow, thinner heartbeat and better distributed particles. Preserve the existing 1.25-second hover animation, graphics profiles, Patreon link and all other controls. No plugin changes; test branch only.
 
 v0.8.48 TEST 7 - Unified Guide and Settings navigation
 - Share the Guide and Settings vector navigation buttons, section jump/highlight, scrollbar and floating return-to-contents control in one reusable component. Preserve Guide content and links. Settings now has a localized index and five collapsible sections, all initially closed; clicking an index entry opens and navigates to its section. Keep existing controls, bindings and handlers.
