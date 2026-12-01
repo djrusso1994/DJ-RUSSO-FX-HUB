@@ -1,4 +1,5 @@
 v0.8.47 TEST 9 - Visual polish and adaptive rendering
+- All five mini players use a red vector close glyph, coordinated red-tinted border and restrained hover glow; light theme contrast and Eco profile respected. Compact button unchanged.
 - Add theme-aware vector leaf, gauge and sparkle icons to Eco, Balanced and Ultra Liquid Glass in the graphics-quality selector (selected item and dropdown); keep localization and saved preferences.
 - TEST 9 corner regression fix: remove manually shaped Win32 region and WPF outer clip/rim; standard Windows 11 DWM rounding owns the silhouette with a full rectangular client fill, native themed border and optional Acrylic. Older/unsupported systems may use a clean rectangular fallback. Keep media, compact mode and animations unchanged. Visual verification pending.
 - Animated compact/expand; saved manual positions per social platform, monitor-edge magnetic snap and work-area clamping.

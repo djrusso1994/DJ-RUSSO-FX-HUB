@@ -175,7 +175,15 @@ public partial class MainWindow
         // Do not paint a second, independently rounded hover rim around the native window.
         var heading = new DockPanel { Margin = new Thickness(0,0,0,10) };
         DockPanel.SetDock(heading, Dock.Top); dock.Children.Add(heading);
-        var close = SpotifyChromeButton("×",fg,OpaquePanelBrush(),accent); close.FontSize=22;close.Width=36;close.Height=34;close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
+        var closeColor=theme=="light"?Color.FromRgb(180,32,55):Color.FromRgb(255,87,111);
+        var closeInk=new SolidColorBrush(closeColor);
+        var closeStroke=new SolidColorBrush(Color.FromArgb(155,closeColor.R,closeColor.G,closeColor.B));
+        var closeFill=new SolidColorBrush(Color.FromArgb(28,closeColor.R,closeColor.G,closeColor.B));
+        var closeGlyph=new System.Windows.Shapes.Path{Data=Geometry.Parse("M 3,3 L 15,15 M 15,3 L 3,15"),Stroke=closeInk,StrokeThickness=2.4,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=16,Height=16,Stretch=Stretch.Uniform,IsHitTestVisible=false};
+        var close = SpotifyChromeButton(closeGlyph,closeInk,closeFill,closeStroke);close.Width=36;close.Height=34;close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
+        System.Windows.Automation.AutomationProperties.SetName(close,(string)close.ToolTip);
+        close.MouseEnter+=(_,_)=>{close.Background=new SolidColorBrush(Color.FromArgb(60,closeColor.R,closeColor.G,closeColor.B));if(GraphicsProfile!=0&&GraphicsMotionActive)closeGlyph.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=closeColor,BlurRadius=8,ShadowDepth=0,Opacity=.48};};
+        close.MouseLeave+=(_,_)=>{close.Background=closeFill;closeGlyph.Effect=null;};
         close.Click += async (_, _) => {if(closeSocial.TryGetValue(kind,out var hide))await hide();}; DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
         var compactButton=SpotifyChromeButton("−",fg,OpaquePanelBrush(),accent);compactButton.Width=36;compactButton.Height=34;compactButton.FontSize=22;compactButton.Margin=new Thickness(0,0,6,0);compactButton.ToolTip=T2("Compact player","Player compatto","Reproductor compacto","Lecteur compact","Kompakter Player");DockPanel.SetDock(compactButton,Dock.Right);heading.Children.Add(compactButton);
         var brand=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
