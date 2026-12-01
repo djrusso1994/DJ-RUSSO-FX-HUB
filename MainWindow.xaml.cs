@@ -1643,33 +1643,19 @@ public partial class MainWindow : Window
  private void InitializeScanViewport()
  {
      if(ScanResultsPanel.Parent is not StackPanel host || host.Parent is not Grid viewport)return;
-     bool pending=false;
-     void Fit()
+     foreach(var panel in new[]{ScanResultsPanel,SettingsPanel})
      {
-         pending=false;
-         if(!ScanResultsPanel.IsVisible || viewport.ActualHeight<=0)return;
-         double other=0,footer=0;
-         foreach(UIElement child in host.Children)
-             if(child!=ScanResultsPanel && child.Visibility!=Visibility.Collapsed)other+=child.DesiredSize.Height;
-         foreach(UIElement child in viewport.Children)
-             if(Grid.GetRow(child)==2 && child.Visibility!=Visibility.Collapsed)footer+=child.DesiredSize.Height;
-         double available=Math.Max(0,viewport.ActualHeight-other-footer-ScanResultsPanel.Margin.Top-ScanResultsPanel.Margin.Bottom-8);
-         if(double.IsInfinity(ScanResultsPanel.MaxHeight)||Math.Abs(ScanResultsPanel.MaxHeight-available)>.5)
-             ScanResultsPanel.MaxHeight=available;
+         host.Children.Remove(panel);
+         panel.MaxHeight=double.PositiveInfinity;
+         panel.Margin=new Thickness(0,0,0,8);
+         Grid.SetRow(panel,1);
+         viewport.Children.Add(panel);
      }
-     void Schedule()
-     {
-         if(pending)return;
-         pending=true;
-         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(Fit));
-     }
-     Loaded+=(_,_)=>Schedule();
-     viewport.SizeChanged+=(_,_)=>Schedule();
-     ScanResultsPanel.IsVisibleChanged+=(_,_)=>Schedule();
-     SourceText.SizeChanged+=(_,_)=>Schedule();
-     StatusText.SizeChanged+=(_,_)=>Schedule();
-     foreach(UIElement child in viewport.Children)
-         if(Grid.GetRow(child)==2 && child is FrameworkElement element)element.SizeChanged+=(_,_)=>Schedule();
+     ScanRepeatButton.Style=(Style)FindResource("NeonActionButton");
+     ScanRepeatButton.MinHeight=40;ScanRepeatButton.MinWidth=150;
+     ScanRepeatButton.SetResourceReference(Control.ForegroundProperty,"FgBrush");
+     ScanRepeatButton.SetResourceReference(Control.BackgroundProperty,"CardFillBrush");
+     ScanRepeatButton.SetResourceReference(Control.BorderBrushProperty,"AccentBrush");
  }
  private static void FitScanColumns(System.Windows.Controls.Primitives.UniformGrid grid,double threshold)
  {
@@ -2500,6 +2486,7 @@ public partial class MainWindow : Window
  private void SetAuxiliaryPanel(AuxiliaryPanel panel)
  {
   auxiliaryPanel=panel;
+   ProductDashboard.Visibility=panel==AuxiliaryPanel.None?Visibility.Visible:Visibility.Collapsed;
   SettingsPanel.Visibility=panel==AuxiliaryPanel.Settings?Visibility.Visible:Visibility.Collapsed;
   if(SettingsPanel.IsVisible)SettingsPanel.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(160)));
   ScanResultsPanel.Visibility=panel==AuxiliaryPanel.Scan?Visibility.Visible:Visibility.Collapsed;

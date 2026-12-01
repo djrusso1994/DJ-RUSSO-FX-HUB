@@ -92,8 +92,8 @@ public static class LiquidHover
             else
             {
                 var current=(Point)GetValue(FlowPointProperty);
-                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(260))
-                {EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(450))
+                {EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
             }
             InvalidateVisual();
         }
@@ -117,10 +117,10 @@ public static class LiquidHover
             }
             shape.Freeze();return shape;
         }
-        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(180)),HandoffBehavior.SnapshotAndReplace);
+        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(350)),HandoffBehavior.SnapshotAndReplace);
         public void FadeOut(Action completed)
         {
-            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(380));
+            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(550));
             animation.Completed+=(_,_)=>completed();
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }

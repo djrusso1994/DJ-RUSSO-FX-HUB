@@ -483,7 +483,7 @@
  <Path Data="M 14,25 C 24,20 41,21 51,26" Stroke="#071B13" StrokeThickness="5.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
  <Path Data="M 16,35 C 26,31 40,32 49,37" Stroke="#071B13" StrokeThickness="4.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
  <Path Data="M 19,44 C 28,41 39,43 46,46" Stroke="#071B13" StrokeThickness="3.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/></Canvas></Viewbox></Button>
-      <Button Style="{StaticResource SocialNeonButton}" Click="Social_Click" Tag="https://music.apple.com/it/artist/dj-russo/883878819" ToolTip="Apple Music"><Viewbox Width="44" Height="44" Stretch="Uniform" SnapsToDevicePixels="True"><Canvas Width="64" Height="64"><Path Data="M 24,15 L 51,8 51,40 C 51,46 47,49 42,50 C 35,52 29,50 28,46 C 27,41 32,37 40,36 L 44,36 44,19 30,23 30,48 C 30,53 26,56 20,57 C 14,58 9,56 9,51 C 9,46 15,42 22,42 L 24,42 Z" Fill="#FA526C"/></Canvas></Viewbox></Button>
+      <Button x:Name="AppleMusicSocialButton" Style="{StaticResource SocialNeonButton}" Click="Social_Click" Tag="https://music.apple.com/it/artist/dj-russo/883878819" ToolTip="Apple Music"><Viewbox Width="44" Height="44" Stretch="Uniform" SnapsToDevicePixels="True"><Canvas Width="64" Height="64"><Path Data="M 24,15 L 51,8 51,40 C 51,46 47,49 42,50 C 35,52 29,50 28,46 C 27,41 32,37 40,36 L 44,36 44,19 30,23 30,48 C 30,53 26,56 20,57 C 14,58 9,56 9,51 C 9,46 15,42 22,42 L 24,42 Z" Fill="#FA526C"/></Canvas></Viewbox></Button>
       <Button x:Name="BeatportSocialButton" Style="{StaticResource SocialNeonButton}" Click="Social_Click" Tag="https://www.beatport.com/artist/dj-russo/413396" ToolTip="Beatport"><Viewbox Width="44" Height="44" Stretch="Uniform" SnapsToDevicePixels="True"><Canvas Width="64" Height="64"><Path Data="M 9,44 C 2,30 11,11 29,8 C 45,5 59,18 58,36" Stroke="#A8E00F" StrokeThickness="6" StrokeStartLineCap="Round" Fill="Transparent"/>
  <Path Data="M 18,46 C 13,36 18,23 29,20 C 40,17 50,25 50,37" Stroke="#A8E00F" StrokeThickness="5.8" StrokeStartLineCap="Round" Fill="Transparent"/>
  <Path Data="M 27,45 C 24,40 27,33 32,32 C 38,31 41,36 40,41" Stroke="#A8E00F" StrokeThickness="5.8" StrokeStartLineCap="Round" Fill="Transparent"/></Canvas></Viewbox></Button>
@@ -561,7 +561,7 @@
    <TextBlock x:Name="SourceText" Foreground="{DynamicResource InfoBrush}" Margin="0,0,0,3"/>
    <TextBlock x:Name="StatusText" Foreground="{DynamicResource InfoBrush}" Margin="0,0,0,7" TextWrapping="Wrap"/>
   </StackPanel>
-  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="DetailColumn" Width="310"/></Grid.ColumnDefinitions>
+  <Grid x:Name="ProductDashboard" Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="DetailColumn" Width="310"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="13" Margin="0,0,12,10" Padding="15">
     <DockPanel>
      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">

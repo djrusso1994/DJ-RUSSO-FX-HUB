@@ -19,7 +19,10 @@ public partial class MainWindow
     private const string YouTubeChannelUrl = "https://www.youtube.com/channel/UC1y_SO9kqFkQrTOY0KWahGA";
     private const string YouTubeEmbedUrl = "https://www.youtube.com/embed/videoseries?list=UU1y_SO9kqFkQrTOY0KWahGA&autoplay=0&playsinline=1";
     private const string YouTubeReferrer = "https://github.com/djrusso1994/DJ-RUSSO-FX-HUB";
-    private enum SocialKind { Spotify, YouTube, YouTubeMusic, Beatport, TikTok }
+    private enum SocialKind { Spotify, YouTube, YouTubeMusic, Beatport, TikTok, AppleMusic }
+    private const string SocialHost="djrussofxhub.example";
+    private readonly System.Collections.Generic.Dictionary<SocialKind,Func<System.Threading.Tasks.Task>> closeSocial=new();
+    private bool switchingSocial,closingSocial;
     private readonly System.Collections.Generic.Dictionary<SocialKind,Window> socialPlayers=new();
     private readonly System.Collections.Generic.HashSet<SocialKind> playingSocial=new();
     private bool ExternalAudioPlaying=>playingSocial.Count>0;
@@ -39,22 +42,35 @@ public partial class MainWindow
         AttachSocialHover(YouTubeMusicSocialButton,SocialKind.YouTubeMusic);
         AttachSocialHover(BeatportSocialButton,SocialKind.Beatport);
         AttachSocialHover(TikTokSocialButton,SocialKind.TikTok);
+        AttachSocialHover(AppleMusicSocialButton,SocialKind.AppleMusic);
+        Closing+=(_,_)=>closingSocial=true;
     }
     private void AttachSocialHover(Button button,SocialKind kind)
     {
         bool Exists()=>socialPlayers.ContainsKey(kind);
         var hover=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(550)};
-        hover.Tick+=(_,_)=>{hover.Stop();if(button.IsMouseOver&&IsVisible&&WindowState!=WindowState.Minimized&&!Exists())OpenSocialPlayer(kind,button);};
+        hover.Tick+=async (_,_)=>{hover.Stop();if(button.IsMouseOver&&IsVisible&&WindowState!=WindowState.Minimized&&!Exists())await SwitchSocialPlayer(kind,button);};
         button.MouseEnter+=(_,_)=>{if(!Exists())hover.Start();};
         button.MouseLeave+=(_,_)=>hover.Stop();
         button.PreviewMouseLeftButtonDown+=(_,_)=>hover.Stop();
         Closed+=(_,_)=>{hover.Stop();if(socialPlayers.TryGetValue(kind,out var window))window.Close();};
     }
+    private async System.Threading.Tasks.Task SwitchSocialPlayer(SocialKind kind,Button button)
+    {
+        if(switchingSocial||closingSocial)return;
+        switchingSocial=true;
+        try
+        {
+            foreach(var close in new System.Collections.Generic.List<Func<System.Threading.Tasks.Task>>(closeSocial.Values))await close();
+            if(!closingSocial&&button.IsMouseOver&&IsVisible&&WindowState!=WindowState.Minimized)OpenSocialPlayer(kind,button);
+        }
+        finally{switchingSocial=false;}
+    }
     private static bool IsSocialUrl(string url,SocialKind kind)
     {
         if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!=Uri.UriSchemeHttps)return false;
         string host=uri.Host;
-        string domain=kind switch{SocialKind.Spotify=>"spotify.com",SocialKind.Beatport=>"beatport.com",SocialKind.TikTok=>"tiktok.com",_=>"youtube.com"};
+        string domain=kind switch{SocialKind.Spotify=>"spotify.com",SocialKind.Beatport=>"beatport.com",SocialKind.TikTok=>"tiktok.com",SocialKind.AppleMusic=>"apple.com",_=>"youtube.com"};
         return host.Equals(domain,StringComparison.OrdinalIgnoreCase)||host.EndsWith("."+domain,StringComparison.OrdinalIgnoreCase)||((kind==SocialKind.YouTube||kind==SocialKind.YouTubeMusic)&&host.Equals("youtu.be",StringComparison.OrdinalIgnoreCase));
     }
     private static void OpenSocialBrowser(string url,SocialKind kind)
@@ -82,11 +98,11 @@ public partial class MainWindow
     private async void OpenSocialPlayer(SocialKind kind,Button anchorButton)
     {
         if(socialPlayers.ContainsKey(kind))return;
-        bool youtube=kind==SocialKind.YouTube, music=kind==SocialKind.YouTubeMusic, beatport=kind==SocialKind.Beatport, tiktok=kind==SocialKind.TikTok;
-        string name=kind switch{SocialKind.YouTube=>"YouTube",SocialKind.YouTubeMusic=>"YouTube Music",SocialKind.Beatport=>"Beatport",SocialKind.TikTok=>"TikTok",_=>"Spotify"};
+        bool youtube=kind==SocialKind.YouTube, music=kind==SocialKind.YouTubeMusic, beatport=kind==SocialKind.Beatport, tiktok=kind==SocialKind.TikTok, apple=kind==SocialKind.AppleMusic;
+        string name=kind switch{SocialKind.YouTube=>"YouTube",SocialKind.YouTubeMusic=>"YouTube Music",SocialKind.Beatport=>"Beatport",SocialKind.TikTok=>"TikTok",SocialKind.AppleMusic=>"Apple Music",_=>"Spotify"};
         string channel=youtube?YouTubeChannelUrl:anchorButton.Tag?.ToString()??SpotifyArtistUrl;
-        double desiredWidth=youtube?560:music?660:beatport?480:tiktok?520:420;
-        double desiredHeight=youtube?425:music?590:beatport?310:tiktok?520:490;
+        double desiredWidth=youtube||music?560:beatport?590:tiktok?520:apple?510:420;
+        double desiredHeight=youtube||music?425:beatport?385:tiktok?520:apple?440:490;
         var player = new Window
         {
             Owner = this, Title = name+" — DJ RUSSO", ShowInTaskbar = false, ShowActivated = false,
@@ -96,21 +112,31 @@ public partial class MainWindow
             Background = OpaquePanelBrush()
         };
         socialPlayers[kind]=player;
+        player.Resources.MergedDictionaries.Add(Resources);
         var frame = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = OpaquePanelBrush() };
         frame.BorderBrush = (Brush)FindResource("AccentBrush");
         var dock = new DockPanel { LastChildFill = true };
-        var brandColor=kind switch{SocialKind.YouTube or SocialKind.YouTubeMusic=>Color.FromRgb(255,66,79),SocialKind.Beatport=>Color.FromRgb(151,207,16),SocialKind.TikTok=>Color.FromRgb(37,190,185),_=>Color.FromRgb(30,215,96)};
+        var brandColor=kind switch{SocialKind.YouTube or SocialKind.YouTubeMusic=>Color.FromRgb(255,66,79),SocialKind.Beatport=>Color.FromRgb(151,207,16),SocialKind.TikTok=>Color.FromRgb(37,190,185),SocialKind.AppleMusic=>Color.FromRgb(250,82,108),_=>Color.FromRgb(30,215,96)};
         var green=new SolidColorBrush(brandColor);
         var fg=(Brush)FindResource("FgBrush");
         var accent=(Brush)FindResource("AccentBrush");
-        frame.Child = dock; player.Content = frame;
+        var panelColor=(OpaquePanelBrush() as SolidColorBrush)?.Color??Color.FromRgb(25,28,47);
+        var glass=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,1)};
+        Color Blend(Color c,double k)=>Color.FromRgb((byte)(panelColor.R*(1-k)+c.R*k),(byte)(panelColor.G*(1-k)+c.G*k),(byte)(panelColor.B*(1-k)+c.B*k));
+        glass.GradientStops.Add(new GradientStop(Blend(brandColor,.12),0));
+        glass.GradientStops.Add(new GradientStop(panelColor,.48));
+        glass.GradientStops.Add(new GradientStop(Blend((accent as SolidColorBrush)?.Color??brandColor,.12),1));
+        frame.Background=glass;frame.CornerRadius=new CornerRadius(14);
+        frame.Child=dock;player.Content=new System.Windows.Documents.AdornerDecorator{Child=frame};
+        LiquidHover.SetEnabled(frame,true);
         var heading = new DockPanel { Margin = new Thickness(0,0,0,10) };
         DockPanel.SetDock(heading, Dock.Top); dock.Children.Add(heading);
         var close = SpotifyChromeButton("×",fg,OpaquePanelBrush(),accent); close.FontSize=22;close.Width=36;close.Height=34;close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
-        close.Click += (_, _) => player.Close(); DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
+        close.Click += async (_, _) => {if(closeSocial.TryGetValue(kind,out var hide))await hide();}; DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
         var brand=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
         var logo=new Canvas{Width=28,Height=28,Margin=new Thickness(0,0,10,0)};
         if(youtube||music){var rect=new Rectangle{Width=28,Height=20,RadiusX=6,RadiusY=6,Fill=green};Canvas.SetTop(rect,4);logo.Children.Add(rect);logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 11,9 L 21,14 L 11,19 Z"),Fill=Brushes.White});}
+        else if(apple){logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 10,6 L 24,3 V 19 C 24,24 16,26 15,21 C 14,17 19,16 21,17 V 8 L 13,10 V 23 C 13,28 5,29 4,24 C 3,20 7,18 10,19 Z"),Fill=green});}
         else if(beatport||tiktok)
         {
             var icon=new Viewbox{Width=28,Height=28,Stretch=Stretch.Uniform};
@@ -134,10 +160,15 @@ public partial class MainWindow
         DockPanel.SetDock(open, Dock.Bottom); dock.Children.Add(open);
         ComboBox? trackPicker=null;
         string[] beatportIds={"20663141","18993413","17221724","16172658"};
-        if(beatport)
+        if(beatport||apple)
         {
             trackPicker=new ComboBox{FontFamily=FontFamily,FontSize=14,MinHeight=34,Margin=new Thickness(0,0,0,9),Foreground=fg,Background=OpaquePanelBrush()};
-            foreach(string title in new[]{"Gen Z","Live","In Voice (Vocal Mix)","Never (feat. E.m.m.a)"})trackPicker.Items.Add(title);
+            trackPicker.Style=(Style)FindResource(typeof(ComboBox));
+            trackPicker.ItemContainerStyle=(Style)FindResource(typeof(ComboBoxItem));
+            trackPicker.SetResourceReference(Control.BackgroundProperty,"ComboSurfaceBrush");
+            trackPicker.SetResourceReference(Control.ForegroundProperty,"ComboTextBrush");
+            trackPicker.BorderBrush=green;
+            foreach(string title in apple?new[]{"Party No Stop","Mine","Alone With You (DJ Línnik3r Remix)"}:new[]{"Gen Z","Live","In Voice (Vocal Mix)","Never (feat. E.m.m.a)"})trackPicker.Items.Add(title);
             trackPicker.SelectedIndex=0;
             DockPanel.SetDock(trackPicker,Dock.Top);dock.Children.Add(trackPicker);
         }
@@ -145,10 +176,20 @@ public partial class MainWindow
         var status = new TextBlock { Text = T2("Loading "+name+"…","Caricamento "+name+"…","Cargando "+name+"…","Chargement de "+name+"…",name+" wird geladen…"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center, Margin = new Thickness(10), Foreground = (Brush)FindResource("FgBrush") };
         host.Children.Add(status);
         WebView2? browser = null;
-        bool closed = false;
+        bool closed = false, hiding=false;
+        closeSocial[kind]=async ()=>{
+            if(closed)return;if(hiding){while(!closed)await System.Threading.Tasks.Task.Delay(25);return;}hiding=true;
+            try{if(browser?.CoreWebView2!=null)browser.CoreWebView2.IsMuted=true;}catch{}
+            if(browser!=null)browser.Visibility=Visibility.Hidden;
+            SetSocialAudioPlaying(kind,false);
+            frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,TimeSpan.FromMilliseconds(200)));
+            player.BeginAnimation(Window.TopProperty,new DoubleAnimation(player.Top,player.Top+6,TimeSpan.FromMilliseconds(200)));
+            await System.Threading.Tasks.Task.Delay(205);
+            if(!closed)player.Close();
+        };
         player.Closed += (_, _) =>
         {
-            closed=true;socialPlayers.Remove(kind);SetSocialAudioPlaying(kind,false);
+            closed=true;closeSocial.Remove(kind);socialPlayers.Remove(kind);SetSocialAudioPlaying(kind,false);
             try { browser?.Dispose(); } catch { }
         };
         // Work in device-independent units and clamp to the monitor's work area.
@@ -161,26 +202,29 @@ public partial class MainWindow
         player.Height = Math.Min(desiredHeight, Math.Max(1,bottom-top-16));
         player.Left = Math.Clamp(anchor.X/dpi.DpiScaleX+8,left,Math.Max(left,right-player.Width));
         player.Top = Math.Clamp(anchor.Y/dpi.DpiScaleY-12,top,Math.Max(top,bottom-player.Height));
-        if(socialPlayers.Count>1)player.Top=Math.Clamp(player.Top+40,top,Math.Max(top,bottom-player.Height));
+        double finalTop=player.Top;
+        frame.Opacity=1;
         player.Show();
-        frame.Opacity=0;frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(220)));
+        frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(280)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});
+        player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(top,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
         try
         {
             browser = new WebView2 { Visibility = Visibility.Hidden };
             host.Children.Add(browser);
             var folder = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!, "SpotifyWebView");
             var environment = await CoreWebView2Environment.CreateAsync(null, folder);
-            if (closed) return;
+            if (closed||hiding) return;
             await browser.EnsureCoreWebView2Async(environment);
-            if (closed) return;
+            if (closed||hiding) return;
             var core = browser.CoreWebView2;
-            core.IsDocumentPlayingAudioChanged += (_, _) => { if (!closed) SetSocialAudioPlaying(kind,core.IsDocumentPlayingAudio); };
+            core.IsDocumentPlayingAudioChanged += (_, _) => { if (!closed&&!hiding) SetSocialAudioPlaying(kind,core.IsDocumentPlayingAudio); };
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.NavigationStarting += (_, e) =>
             {
-                if(tiktok&&e.Uri=="about:blank")return;
+                if(e.Uri.StartsWith("https://"+SocialHost+"/",StringComparison.OrdinalIgnoreCase))return;
+                if(apple&&e.Uri.StartsWith("https://embed.music.apple.com/",StringComparison.OrdinalIgnoreCase))return;
                 if(youtube&&e.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))return;
                 if(kind==SocialKind.Spotify&&e.Uri.StartsWith("https://open.spotify.com/embed/",StringComparison.OrdinalIgnoreCase))return;
                 if(beatport&&e.Uri.StartsWith("https://embed.beatport.com/",StringComparison.OrdinalIgnoreCase))return;
@@ -191,37 +235,50 @@ public partial class MainWindow
             core.PermissionRequested += (_, e) => { e.State = CoreWebView2PermissionState.Deny; };
             core.NavigationCompleted += (_, e) =>
             {
-                if (closed) return;
+                if (closed||hiding) return;
                 if (e.IsSuccess) { status.Visibility = Visibility.Collapsed; browser.Visibility = Visibility.Visible; }
                 else { browser.Visibility = Visibility.Hidden; status.Visibility = Visibility.Visible; status.Text = T2(name+" unavailable. Open it in your browser.",name+" non disponibile. Aprilo nel browser.",name+" no disponible. Ábrelo en el navegador.",name+" indisponible. Ouvrez-le dans le navigateur.",name+" nicht verfügbar. Im Browser öffnen."); }
             };
-            if(youtube)
+            void NavigateLocal(string html)
             {
-                // Identify the desktop app to the official embedded player, including the HTTP Referer.
-                var request=environment.CreateWebResourceRequest(YouTubeEmbedUrl,"GET",null,"Referer: "+YouTubeReferrer+"\r\n");
-                core.NavigateWithWebResourceRequest(request);
+                string local=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"SocialEmbedPages");
+                Directory.CreateDirectory(local);
+                string file=kind.ToString()+".html";
+                File.WriteAllText(System.IO.Path.Combine(local,file),html);
+                core.SetVirtualHostNameToFolderMapping(SocialHost,local,CoreWebView2HostResourceAccessKind.DenyCors);
+                core.Navigate("https://"+SocialHost+"/"+file);
             }
-            else if(music)core.Navigate(channel);
-            else if(beatport)
+            if(youtube||music)
             {
+                string playlist=youtube?"UU1y_SO9kqFkQrTOY0KWahGA":"UUMMi6ewU--I82Nbdj1Z94kw";
+                if(music)labels.Children.Add(new TextBlock{Text=T2("YouTube music videos","Video musicali via YouTube","Vídeos musicales de YouTube","Clips via YouTube","Musikvideos über YouTube"),FontSize=12,Foreground=fg});
+                string origin="https://"+SocialHost;
+                core.AddWebResourceRequestedFilter("https://www.youtube.com/embed/*",CoreWebView2WebResourceContext.Document);
+                core.WebResourceRequested+=(_,e)=>{if(e.Request.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))e.Request.Headers.SetHeader("Referer",origin+"/");};
+                NavigateLocal("<!doctype html><html><head><meta charset='utf-8'><meta name='referrer' content='strict-origin-when-cross-origin'><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#111;overflow:hidden}</style></head><body><iframe title='DJ Russo YouTube' referrerpolicy='strict-origin-when-cross-origin' allow='encrypted-media; picture-in-picture; fullscreen' allowfullscreen src='https://www.youtube.com/embed/videoseries?list="+playlist+"&amp;autoplay=0&amp;playsinline=1&amp;origin="+Uri.EscapeDataString(origin)+"'></iframe></body></html>");
+            }
+            else if(beatport||apple)
+            {
+                string[] appleIds={"1864553602","1828915070","6785644995"};
+                if(beatport)browser.ZoomFactor=.85;
                 void SelectTrack()
                 {
-                    if(closed||trackPicker==null||trackPicker.SelectedIndex<0)return;
-                    core.Navigate("https://embed.beatport.com/?id="+beatportIds[trackPicker.SelectedIndex]+"&type=track");
+                    if(closed||hiding||trackPicker==null||trackPicker.SelectedIndex<0)return;
+                    int i=trackPicker.SelectedIndex;
+                    core.Navigate(apple?"https://embed.music.apple.com/us/album/"+appleIds[i]:"https://embed.beatport.com/?id="+beatportIds[i]+"&type=track");
                 }
                 trackPicker!.SelectionChanged+=(_,_)=>SelectTrack();
                 SelectTrack();
             }
             else if(tiktok)
             {
-                // Official creator embed. The profile component links to individual videos.
-                core.NavigateToString("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><style>body{margin:0;background:#171b28;display:flex;justify-content:center}blockquote{margin:0;width:100%}</style></head><body><blockquote class='tiktok-embed' cite='https://www.tiktok.com/@djrusso_' data-unique-id='djrusso_' data-embed-type='creator' style='max-width:720px;min-width:288px;'><section><a target='_blank' href='https://www.tiktok.com/@djrusso_'>@djrusso_</a></section></blockquote><script async src='https://www.tiktok.com/embed.js'></script></body></html>");
+                NavigateLocal("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><meta name='referrer' content='strict-origin-when-cross-origin'><style>body{margin:0;background:#171b28;display:flex;justify-content:center}blockquote{margin:0;width:100%}</style></head><body><blockquote class='tiktok-embed' cite='https://www.tiktok.com/@djrusso_' data-unique-id='djrusso_' data-embed-type='creator' style='max-width:720px;min-width:288px;'><section><a target='_blank' href='https://www.tiktok.com/@djrusso_'>@djrusso_</a></section></blockquote><script async src='https://www.tiktok.com/embed.js'></script></body></html>");
             }
             else core.Navigate(SpotifyEmbedUrl);
         }
         catch
         {
-            if (closed) return;
+            if (closed||hiding) return;
             SetSocialAudioPlaying(kind,false);
             if (browser != null) { host.Children.Remove(browser); try { browser.Dispose(); } catch { } browser = null; }
             status.Text = T2(name+" player unavailable. Open it in your browser.","Player "+name+" non disponibile. Aprilo nel browser.","Reproductor "+name+" no disponible. Ábrelo en el navegador.","Lecteur "+name+" indisponible. Ouvrez-le dans le navigateur.",name+"-Player nicht verfügbar. Im Browser öffnen.");
