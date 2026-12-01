@@ -1,0 +1,17 @@
+# Visual Studio and .NET local output
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+/publish/
+/installer-output/
+/release-assets/
+# Private signing material
+*.pfx
+*.p12
+*.pvk
+*.snk
+# Python tooling caches
+__pycache__/
+*.pyc
