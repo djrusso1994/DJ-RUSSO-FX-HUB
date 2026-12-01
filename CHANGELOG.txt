@@ -11,6 +11,7 @@ v0.8.47 TEST 7 - Typography and Glass refinement
 - Replace moving caustic lines with full-surface Liquid Glass skin, eased asymmetric corners and directional rim depth; preserve fixed text and hit targets.
 - Typography audit: Segoe UI and consistent rendering across windows, dialogs and generated controls; normalize body/action text to 14 DIP, section headings to 16–20 DIP, preserve compact metadata and branding.
 - Restyle Spotify popup chrome with vector mark, themed close control, green external-link action and fade-in; retain original official artist embed.
+- Soften Liquid Glass hover after video feedback: lower reflection opacity, thinner rim, smaller deformation and slower easing.
 - Windows visual validation pending.
 
 v0.8.47 TEST 6 - Glass, typography and settings performance meters

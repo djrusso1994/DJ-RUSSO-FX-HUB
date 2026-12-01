@@ -92,13 +92,13 @@ public static class LiquidHover
             else
             {
                 var current=(Point)GetValue(FlowPointProperty);
-                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(180))
+                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(260))
                 {EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
             }
             InvalidateVisual();
         }
         private Color Tone(Color color,double alpha)
-            =>Color.FromArgb((byte)Math.Clamp(alpha*Math.Sqrt(strength),0,255),color.R,color.G,color.B);
+            =>Color.FromArgb((byte)Math.Clamp(alpha*strength*.65,0,255),color.R,color.G,color.B);
         private static StreamGeometry Surface(Rect r,double tl,double tr,double br,double bl)
         {
             double l=r.Left,t=r.Top,rr=r.Right,bb=r.Bottom;
@@ -120,7 +120,7 @@ public static class LiquidHover
         public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(180)),HandoffBehavior.SnapshotAndReplace);
         public void FadeOut(Action completed)
         {
-            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(300));
+            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(380));
             animation.Completed+=(_,_)=>completed();
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }
@@ -155,18 +155,18 @@ public static class LiquidHover
             if(glass.Width<2||glass.Height<2)return;
             double maxRadius=Math.Min(glass.Width,glass.Height)*.48;
             double corner(double delta)=>Math.Clamp(radius+delta,Math.Min(2,maxRadius),maxRadius);
-            var shape=Surface(glass,corner(-nx*3-ny*2),corner(nx*3-ny*2),corner(nx*3+ny*2),corner(-nx*3+ny*2));
+            var shape=Surface(glass,corner(-nx*1.5-ny*1),corner(nx*1.5-ny*1),corner(nx*1.5+ny*1),corner(-nx*1.5+ny*1));
             var highlight=light?Colors.White:Color.FromRgb(228,239,255);
             var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
             var from=new Point(.5+nx*.45,.5+ny*.45);
             var to=new Point(.5-nx*.45,.5-ny*.45);
             if(Math.Abs(nx)+Math.Abs(ny)<.04){from=new Point(0,0);to=new Point(1,1);}
             var skin=new LinearGradientBrush{StartPoint=from,EndPoint=to};
-            skin.GradientStops.Add(new GradientStop(Tone(highlight,light?42:36),0));
+            skin.GradientStops.Add(new GradientStop(Tone(highlight,light?22:16),0));
             skin.GradientStops.Add(new GradientStop(Tone(tint,light?7:9),.48));
             skin.GradientStops.Add(new GradientStop(Tone(shadow,light?20:26),1));
             var rim=new LinearGradientBrush{StartPoint=from,EndPoint=to};
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?185:165),0));
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?125:105),0));
             rim.GradientStops.Add(new GradientStop(Tone(highlight,32),.34));
             rim.GradientStops.Add(new GradientStop(Tone(shadow,75),.7));
             rim.GradientStops.Add(new GradientStop(Tone(highlight,105),1));
@@ -177,11 +177,11 @@ public static class LiquidHover
             inner.GradientStops.Add(new GradientStop(Tone(shadow,70),1));
             dc.PushClip(new RectangleGeometry(visible));
             dc.PushClip(new RectangleGeometry(bounds,radius,radius));
-            dc.DrawGeometry(skin,new Pen(rim,1.5),shape);
+            dc.DrawGeometry(skin,new Pen(rim,1.1),shape);
             if(glass.Width>6&&glass.Height>6)
             {
                 var inside=glass;inside.Inflate(-1.6,-1.6);
-                dc.DrawGeometry(null,new Pen(inner,1.15),Surface(inside,Math.Max(0,corner(-nx*3-ny*2)-1.6),Math.Max(0,corner(nx*3-ny*2)-1.6),Math.Max(0,corner(nx*3+ny*2)-1.6),Math.Max(0,corner(-nx*3+ny*2)-1.6)));
+                dc.DrawGeometry(null,new Pen(inner,.8),Surface(inside,Math.Max(0,corner(-nx*1.5-ny*1)-1.6),Math.Max(0,corner(nx*1.5-ny*1)-1.6),Math.Max(0,corner(nx*1.5+ny*1)-1.6),Math.Max(0,corner(-nx*1.5+ny*1)-1.6)));
             }
             dc.Pop();dc.Pop();
         }
