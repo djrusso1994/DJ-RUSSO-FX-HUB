@@ -165,7 +165,7 @@ public static class LiquidHover
             var sheen=new LinearGradientBrush(Tone(highlight,light?42:36),Tone(tint,light?12:20),new Point(0,0),new Point(1,1));
             var band=new LinearGradientBrush(Tone(highlight,light?72:62),Tone(tint,light?18:24),new Point(0,0),new Point(.8,1));
             var depth=new LinearGradientBrush(Tone(shadow,light?46:65),Tone(shadow,0),new Point(0,0),new Point(0,1));
-            var edge=new LinearGradientBrush(new Point(0,0),new Point(1,0));
+            var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,0)};
             edge.GradientStops.Add(new GradientStop(Tone(highlight,0),0));
             edge.GradientStops.Add(new GradientStop(Tone(highlight,150),Math.Clamp(point.X,.05,.95)));
             edge.GradientStops.Add(new GradientStop(Tone(tint,0),1));
