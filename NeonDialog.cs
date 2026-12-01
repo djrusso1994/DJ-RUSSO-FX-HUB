@@ -68,7 +68,7 @@ internal static class NeonDialog
             ShowInTaskbar = false,
             Background = Brushes.Transparent,
             Foreground = fg,
-            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
+            FontFamily = (System.Windows.Application.Current?.TryFindResource("HubUiFont") as FontFamily ?? new FontFamily("Segoe UI")),
             UseLayoutRounding = true,
             SnapsToDevicePixels = true
         };
@@ -376,7 +376,7 @@ internal static class NeonDialog
             SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner,
             WindowStyle=WindowStyle.None, AllowsTransparency=true, Background=Brushes.Transparent,
             ResizeMode=ResizeMode.CanResize, ShowInTaskbar=false, Foreground=fg,
-            FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"), UseLayoutRounding=true, SnapsToDevicePixels=true
+            FontFamily=(System.Windows.Application.Current?.TryFindResource("HubUiFont") as FontFamily ?? new FontFamily("Segoe UI")), UseLayoutRounding=true, SnapsToDevicePixels=true
         };
         System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(7),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
         var root=new DockPanel();
@@ -511,7 +511,7 @@ internal static class NeonDialog
             BorderThickness = new Thickness(1.5),
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
-            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
+            FontFamily = (System.Windows.Application.Current?.TryFindResource("HubUiFont") as FontFamily ?? new FontFamily("Segoe UI")),
             Cursor = Cursors.Hand,
             Padding = new Thickness(12, 6, 12, 6)
         };
