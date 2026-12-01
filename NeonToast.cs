@@ -34,7 +34,7 @@ internal static class NeonToast
             SizeToContent = SizeToContent.Height,
             Topmost = false,
             WindowStartupLocation = WindowStartupLocation.Manual,
-            FontFamily = new FontFamily("Segoe UI"),
+            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
             UseLayoutRounding = true,
             IsHitTestVisible = false
         };

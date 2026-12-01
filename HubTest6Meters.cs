@@ -29,6 +29,7 @@ public sealed class HubUsageRing : FrameworkElement
         using(var g=geometry.Open()){g.BeginFigure(new Point(c.X,c.Y-r),false,false);g.ArcTo(new Point(c.X+r*Math.Cos(angle),c.Y+r*Math.Sin(angle)),new Size(r,r),0,v>50,SweepDirection.Clockwise,true,false);}
         geometry.Freeze();
         var pen=new Pen(accent,7){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+        dc.DrawGeometry(null,new Pen(accent.Clone(),11){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round,Brush= new SolidColorBrush((accent as SolidColorBrush)?.Color ?? Colors.Cyan){Opacity=.12}},geometry);
         dc.DrawGeometry(null,pen,geometry);
     }
     public void ShowValue(double value){
@@ -55,30 +56,30 @@ public partial class MainWindow
     [DllImport("kernel32.dll",SetLastError=true)] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GlobalMemoryStatusEx(ref UsageMemory memory);
 
     private Border Test6SettingsCard(UIElement child){
-        var b=new Border{Child=child,CornerRadius=new CornerRadius(12),Padding=new Thickness(16),BorderThickness=new Thickness(1)};
+        var b=new Border{Child=child,CornerRadius=new CornerRadius(16),Padding=new Thickness(16),BorderThickness=new Thickness(1)};
         b.SetResourceReference(Border.BackgroundProperty,"CardFillBrush");b.SetResourceReference(Border.BorderBrushProperty,"CardStrokeBrush");return b;
     }
     private TextBlock UsageText(double size, bool bold=false){
         var t=new TextBlock{FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
         t.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");return t;
     }
-    private void InitializeTest6Meters(StackPanel settings,int index){
+    private void InitializeTest6Meters(StackPanel settings,int index,StackPanel right){
         var body=new StackPanel();
-        usageTitle=UsageText(16,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(usageTitle);
+        usageTitle=UsageText(18,true);usageTitle.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(usageTitle);
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,10,0,4)};
         body.Children.Add(grid);
         Border Make(bool ram,out HubUsageRing ring,out TextBlock label,out TextBlock value,out TextBlock detail){
-            var stack=new StackPanel{HorizontalAlignment=HorizontalAlignment.Stretch};label=UsageText(13,true);label.TextAlignment=TextAlignment.Center;stack.Children.Add(label);
-            var circle=new Grid{Width=96,Height=96,Margin=new Thickness(0,6,0,4),HorizontalAlignment=HorizontalAlignment.Center};
+            var stack=new StackPanel{HorizontalAlignment=HorizontalAlignment.Stretch};label=UsageText(14,true);label.TextAlignment=TextAlignment.Center;stack.Children.Add(label);
+            var circle=new Grid{Width=136,Height=136,Margin=new Thickness(0,6,0,4),HorizontalAlignment=HorizontalAlignment.Center};
             ring=new HubUsageRing{Memory=ram};circle.Children.Add(ring);
-            value=UsageText(21,true);value.Text="—";value.HorizontalAlignment=HorizontalAlignment.Center;value.VerticalAlignment=VerticalAlignment.Center;circle.Children.Add(value);stack.Children.Add(circle);
+            value=UsageText(28,true);value.Text="—";value.HorizontalAlignment=HorizontalAlignment.Center;value.VerticalAlignment=VerticalAlignment.Center;circle.Children.Add(value);stack.Children.Add(circle);
             detail=UsageText(12);detail.TextAlignment=TextAlignment.Center;stack.Children.Add(detail);
             var card=Test6SettingsCard(stack);card.Margin=new Thickness(4);return card;
         }
         grid.Children.Add(Make(false,out var cr,out var cl,out var cv,out _));cpuRing=cr;usageCpu=cl;usageCpuValue=cv;
         grid.Children.Add(Make(true,out var rr,out var rl,out var rv,out var rd));ramRing=rr;usageRam=rl;usageRamValue=rv;usageRamDetail=rd;
-        usageHub=UsageText(13,true);usageHub.Margin=new Thickness(4,8,4,3);body.Children.Add(usageHub);
-        usageHubValue=UsageText(13);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";body.Children.Add(usageHubValue);
+        usageHub=UsageText(14,true);usageHub.Margin=new Thickness(4,8,4,3);right.Children.Add(usageHub);
+        usageHubValue=UsageText(14);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";right.Children.Add(usageHubValue);
         var frame=Test6SettingsCard(body);frame.Margin=new Thickness(0,14,0,0);settings.Children.Insert(index,frame);
         usageTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
         usageTimer.Tick+=(_,_)=>ReadTest6Usage();

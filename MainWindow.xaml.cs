@@ -21,7 +21,7 @@ public partial class MainWindow : Window
   grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
   var glyph=new System.Windows.Shapes.Path{Data=Geometry.Parse(geometry),Width=17,Height=17,Stretch=Stretch.Uniform,StrokeThickness=1.5,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,8,0)};
   glyph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,"SecondaryBrush");
-  var text=new TextBlock{Text=label,TextWrapping=TextWrapping.NoWrap,TextAlignment=TextAlignment.Center,FontFamily=button.FontFamily,FontSize=13,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center};
+  var text=new TextBlock{Text=label,TextWrapping=TextWrapping.NoWrap,TextAlignment=TextAlignment.Center,FontFamily=button.FontFamily,FontSize=14,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center};
   text.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");
   grid.Children.Add(glyph);var fit=new Viewbox{Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly,Child=text};Grid.SetColumn(fit,1);grid.Children.Add(fit);
   button.HorizontalContentAlignment=HorizontalAlignment.Stretch;button.Content=grid;
@@ -1769,7 +1769,7 @@ public partial class MainWindow : Window
   var amber=new SolidColorBrush(light?Color.FromRgb(140,83,0):Color.FromRgb(255,205,91));
   var metrics=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,0,0,6)};
   void Metric(string value,string label){
-   var stack=new StackPanel();stack.Children.Add(new TextBlock{Text=value,FontSize=24,FontWeight=FontWeights.Bold,Foreground=cyan});stack.Children.Add(new TextBlock{Text=label,Foreground=fg,TextWrapping=TextWrapping.Wrap});
+   var stack=new StackPanel();stack.Children.Add(new TextBlock{Text=value,FontSize=24,FontWeight=FontWeights.SemiBold,Foreground=cyan});stack.Children.Add(new TextBlock{Text=label,Foreground=fg,TextWrapping=TextWrapping.Wrap});
    metrics.Children.Add(new Border{Child=stack,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(10),Margin=new Thickness(3)});
   }
   Metric(count+" / "+total,new[]{"VST effects detected","Effetti VST rilevati","Efectos VST detectados","Effets VST détectés","Erkannte VST-Effekte"}[Index]);
@@ -2096,12 +2096,12 @@ public partial class MainWindow : Window
   var titleBar=new Grid {Height=48,Background=(Brush)FindResource("SidebarBrush")};
   titleBar.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
   titleBar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
-  var title=new TextBlock {Text="DJ RUSSO FX HUB  •  "+T("guide"),FontSize=13,
-   FontWeight=FontWeights.Bold,Foreground=(Brush)FindResource("SecondaryBrush"),
+  var title=new TextBlock {Text="DJ RUSSO FX HUB  •  "+T("guide"),FontSize=14,
+   FontWeight=FontWeights.SemiBold,Foreground=(Brush)FindResource("SecondaryBrush"),
    VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(18,0,8,0)};
   titleBar.Children.Add(title);
   var close=new Button {Content="✕",Width=42,Height=34,Margin=new Thickness(0,0,9,0),
-   FontSize=16,FontWeight=FontWeights.Bold,Cursor=System.Windows.Input.Cursors.Hand,
+   FontSize=16,FontWeight=FontWeights.SemiBold,Cursor=System.Windows.Input.Cursors.Hand,
    Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("PanelBrush"),
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
    VerticalAlignment=VerticalAlignment.Center,
@@ -2120,7 +2120,7 @@ public partial class MainWindow : Window
   };
   DockPanel.SetDock(titleBar,Dock.Top);root.Children.Add(titleBar);
   var layout=new DockPanel {Margin=new Thickness(18)};
-  var header=new TextBlock {Text=T("guide"),FontSize=21,FontWeight=FontWeights.Bold,
+  var header=new TextBlock {Text=T("guide"),FontSize=21,FontWeight=FontWeights.SemiBold,
    Foreground=(Brush)FindResource("SecondaryBrush"),Margin=new Thickness(0,0,0,12)};
   DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
@@ -2141,7 +2141,7 @@ public partial class MainWindow : Window
    int captured=category;
    groupGrid.SizeChanged+=(_,_)=>{int cols=groupGrid.ActualWidth<420?1:captured==1&&groupGrid.ActualWidth>=570?3:2;if(groupGrid.Columns!=cols)groupGrid.Columns=cols;};
   }
-  guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=17,FontWeight=FontWeights.Bold,Margin=new Thickness(0,0,0,8)});
+  guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
   guideBody.Children.Add(indexPanel);
   var sectionLinks=new Dictionary<string,FrameworkElement>();
   ScrollViewer? guideNavigationScroll=null;
@@ -2191,7 +2191,7 @@ public partial class MainWindow : Window
    bool heading=i==0 || (line.Any(char.IsLetter) && line==line.ToUpperInvariant() && !line.StartsWith("https://",StringComparison.OrdinalIgnoreCase));
    var paragraph=new TextBlock{
     Text=line,TextWrapping=TextWrapping.Wrap,
-    FontFamily=new FontFamily("Segoe UI"),FontSize=i==0?19:heading?15:14,
+    FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=i==0?19:heading?15:14,
     FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,
     Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush"),
     LineHeight=22,LineStackingStrategy=LineStackingStrategy.BlockLineHeight,
@@ -2206,13 +2206,13 @@ public partial class MainWindow : Window
     guideBody.Children.Add(card);
     if(!sectionLinks.ContainsKey(line)){
      sectionLinks.Add(line,card);
-     var jump=new Button{FontSize=11,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
+     var jump=new Button{FontSize=12,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
      jump.MinHeight=42; jump.HorizontalContentAlignment=HorizontalAlignment.Stretch;
      var jumpContent=new Grid{Margin=new Thickness(7,4,7,4)};
      jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
      jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
      jumpContent.Children.Add(NeonDialog.CreateProductIcon(iconName,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush")));
-     var jumpLabel=new TextBlock{Text=line,FontSize=11,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
+     var jumpLabel=new TextBlock{Text=line,FontSize=12,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
      Grid.SetColumn(jumpLabel,1);jumpContent.Children.Add(jumpLabel);
      jump.Content=jumpContent;
      jump.MouseEnter+=(_,_)=>jump.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(57,216,237),BlurRadius=9,ShadowDepth=0,Opacity=0.6};
@@ -2397,8 +2397,8 @@ public partial class MainWindow : Window
      progressTitleBar.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount==1)try{progressWindow.DragMove();}catch(InvalidOperationException){}};
      progressStack.Children.Add(progressTitleBar);
      var progressLayout=new StackPanel{Margin=new Thickness(24,18,24,24)};
-     var progressHeading=new TextBlock{Text=new[]{"UPDATING DJ RUSSO FX HUB","AGGIORNAMENTO IN CORSO","ACTUALIZANDO DJ RUSSO FX HUB","MISE À JOUR DE DJ RUSSO FX HUB","DJ RUSSO FX HUB WIRD AKTUALISIERT"}[Index],FontSize=19,FontWeight=FontWeights.Bold,Foreground=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(103,231,242))};
-     var progressStatus=new TextBlock{Text=new[]{"Connecting to GitHub...","Connessione a GitHub...","Conectando con GitHub...","Connexion à GitHub...","Verbindung mit GitHub..."}[Index],Margin=new Thickness(0,17,0,9),FontSize=13};
+     var progressHeading=new TextBlock{Text=new[]{"UPDATING DJ RUSSO FX HUB","AGGIORNAMENTO IN CORSO","ACTUALIZANDO DJ RUSSO FX HUB","MISE À JOUR DE DJ RUSSO FX HUB","DJ RUSSO FX HUB WIRD AKTUALISIERT"}[Index],FontSize=19,FontWeight=FontWeights.SemiBold,Foreground=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(103,231,242))};
+     var progressStatus=new TextBlock{Text=new[]{"Connecting to GitHub...","Connessione a GitHub...","Conectando con GitHub...","Connexion à GitHub...","Verbindung mit GitHub..."}[Index],Margin=new Thickness(0,17,0,9),FontSize=14};
      var progressBrush=new System.Windows.Media.LinearGradientBrush{
        StartPoint=new Point(0,0.5),EndPoint=new Point(1,0.5),
        GradientStops=new System.Windows.Media.GradientStopCollection{

@@ -37,9 +37,9 @@
  <Setter Property="Height" Value="28"/><Setter Property="IsMoveToPointEnabled" Value="True"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
   <Grid Background="Transparent" Margin="4,0">
-   <Border Height="6" CornerRadius="3" Background="{DynamicResource ScrollRailBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center"/>
+   <Border Height="4" CornerRadius="2" Background="{DynamicResource ScrollRailBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" VerticalAlignment="Center"/>
    <Track x:Name="PART_Track" VerticalAlignment="Center">
-    <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="7" CornerRadius="3.5" VerticalAlignment="Center"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#26DDEA" Offset="0"/><GradientStop Color="#9665FF" Offset=".55"/><GradientStop Color="#ED78E8" Offset="1"/></LinearGradientBrush></Border.Background><Border.Effect><DropShadowEffect Color="#A86EFF" BlurRadius="8" ShadowDepth="0" Opacity=".55"/></Border.Effect></Border></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+    <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="5" CornerRadius="2.5" VerticalAlignment="Center"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#26DDEA" Offset="0"/><GradientStop Color="#9665FF" Offset=".55"/><GradientStop Color="#ED78E8" Offset="1"/></LinearGradientBrush></Border.Background><Border.Effect><DropShadowEffect Color="#A86EFF" BlurRadius="8" ShadowDepth="0" Opacity=".55"/></Border.Effect></Border></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
     <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
     <Track.Thumb><Thumb Width="14" Height="22"><Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Ellipse Width="12" Height="12" Fill="{DynamicResource FgBrush}" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="2"><Ellipse.Effect><DropShadowEffect Color="#62F5FF" ShadowDepth="0" BlurRadius="9" Opacity=".8"/></Ellipse.Effect></Ellipse></Grid></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
    </Track>
@@ -48,7 +48,7 @@
 </Style>
  <Style x:Key="NavNeonButton" TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Height" Value="49"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
-  <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5F6FF"/>
+  <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5F6FF"/>
   <Setter Property="Padding" Value="6,6"/><Setter Property="Margin" Value="0,0,0,8"/>
 
   <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}"/>
@@ -99,7 +99,7 @@
  <Style x:Key="SocialNeonButton" TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Height" Value="64"/><Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="7,5"/>
   <Setter Property="Background" Value="{DynamicResource SocialButtonBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource SocialBorderBrush}"/><Setter Property="BorderThickness" Value="1.3"/>
-  <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="10"/><Setter Property="FontWeight" Value="SemiBold"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="15" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
     <Border.RenderTransform><TranslateTransform Y="0"/></Border.RenderTransform>
@@ -152,7 +152,7 @@
    </EventTrigger>
   </Style.Triggers>
  </Style>
- <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/><Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/></Style>
+ <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/><Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/></Style>
 
  <!-- WPF native ComboBox behavior retained; only the visible shell and popup are themed. -->
  <SolidColorBrush x:Key="ComboSurfaceBrush" Color="#171B35"/>
@@ -240,7 +240,7 @@
   <Setter Property="Padding" Value="10,6"/>
   <Setter Property="MinHeight" Value="34"/>
   
-  <Setter Property="FontSize" Value="13"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="FontWeight" Value="SemiBold"/>
   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
   <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -265,7 +265,7 @@
   <Setter Property="BorderBrush" Value="{DynamicResource ComboBorderBrush}"/>
   <Setter Property="BorderThickness" Value="1.5"/>
   
-  <Setter Property="FontSize" Value="13"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="FontWeight" Value="SemiBold"/>
   <Setter Property="MinHeight" Value="37"/>
   <Setter Property="MaxDropDownHeight" Value="230"/>
@@ -314,7 +314,7 @@
  </Style>
  <!-- Lightweight global micro-bounce for clickable HUB buttons.
       Explicit SocialNeonButton keeps its original stronger animation. -->
- <Style TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+ <Style TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/>
   <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
   <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
   <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -445,8 +445,8 @@
    </StackPanel>
    <TextBlock x:Name="Subtitle" Visibility="Collapsed"/>
    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-    <TextBlock Text="NEON GHOST  •  " Foreground="{DynamicResource SecondaryBrush}" FontWeight="Bold" FontSize="11" VerticalAlignment="Center"/>
-    <TextBlock x:Name="HubVersionText" Foreground="{DynamicResource NeonCyanBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" Margin="0,0,18,0"/>
+    <TextBlock Text="NEON GHOST  •  " Foreground="{DynamicResource SecondaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+    <TextBlock x:Name="HubVersionText" Foreground="{DynamicResource NeonCyanBrush}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" Margin="0,0,18,0"/>
     <Button x:Name="MinimizeWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x2013;" Click="MinimizeWindow_Click" Width="40" Height="32" FontSize="19" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Minimize" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
     <Button x:Name="MaximizeWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x25A1;" Click="MaximizeWindow_Click" Width="40" Height="32" FontSize="17" Foreground="#FFFFFF" Background="#202843" BorderBrush="#4D6488" BorderThickness="1" Margin="0,0,6,0" ToolTip="Maximize / Restore" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
     <Button x:Name="CloseWindowButton" shell:WindowChrome.IsHitTestVisibleInChrome="True" Content="&#x00D7;" Click="CloseWindow_Click" Width="40" Height="32" FontSize="23" Foreground="#FFFFFF" Background="#512039" BorderBrush="#C04B78" BorderThickness="1" ToolTip="Close" Cursor="Hand" Style="{StaticResource WindowControlButton}"/>
@@ -466,7 +466,7 @@
    <Button x:Name="GuideButton" Click="Guide_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
    <Border Height="1" Background="{DynamicResource NeonPinkBrush}" Opacity="0.6" Margin="0,17,0,17"/>
    <Border Margin="0,3,0,0" Padding="8" CornerRadius="13" Background="{DynamicResource SocialSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1.5">
-    <StackPanel><TextBlock Text="✦ FOLLOW DJ RUSSO" Foreground="{DynamicResource SocialLabelBrush}" FontWeight="ExtraBold" FontSize="11" Margin="3,3,0,9"/>
+    <StackPanel><TextBlock Text="✦ FOLLOW DJ RUSSO" Foreground="{DynamicResource SocialLabelBrush}" FontWeight="SemiBold" FontSize="12" Margin="3,3,0,9"/>
      <UniformGrid Columns="2">
       <Button Style="{StaticResource SocialNeonButton}" Click="Social_Click" Tag="https://www.youtube.com/user/MrDjrusso" ToolTip="YouTube"><Viewbox Width="44" Height="44" Stretch="Uniform" SnapsToDevicePixels="True"><Canvas Width="64" Height="64"><Rectangle Canvas.Left="4" Canvas.Top="13" Width="56" Height="38" RadiusX="12" RadiusY="12" Fill="#FF0033"/>
  <Path Data="M 27,22 L 44,32 27,42 Z" Fill="#FFFFFF"/></Canvas></Viewbox></Button>
@@ -491,7 +491,7 @@
      </UniformGrid></StackPanel>
    </Border>
    <Border Margin="0,10,0,0" Padding="8,7" CornerRadius="11" Background="{DynamicResource SocialSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">
-    <StackPanel><TextBlock Text="NEON MINI WAVEFORM" Foreground="{DynamicResource SocialLabelBrush}" FontWeight="Bold" FontSize="10" Margin="2,0,0,5"/>
+    <StackPanel><TextBlock Text="NEON MINI WAVEFORM" Foreground="{DynamicResource SocialLabelBrush}" FontWeight="SemiBold" FontSize="12" Margin="2,0,0,5"/>
      <Canvas x:Name="MiniWaveCanvas" Height="48" ClipToBounds="True" Background="{DynamicResource WaveSurfaceBrush}" SizeChanged="MiniWave_SizeChanged"/>
     </StackPanel>
    </Border>
@@ -508,11 +508,11 @@
   <StackPanel Grid.Row="0">
      <Border x:Name="ScanResultsPanel" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="14" Margin="0,0,0,12">
     <StackPanel>
-      <Grid><TextBlock x:Name="ScanResultsHeading" Margin="0,0,42,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource HeadingBrush}" TextWrapping="Wrap"/><Button x:Name="CloseScanButton" Width="44" Height="44" Padding="0" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" Click="CloseScan_Click" Background="#282143" BorderBrush="#A36AFF" BorderThickness="2"><Grid Width="30" Height="30"><Path Stroke="#FFFFFF" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Fill" Data="M 3,3 L 27,27 M 27,3 L 3,27"><Path.Effect><DropShadowEffect Color="#7DEFFF" BlurRadius="5" ShadowDepth="0" Opacity="0.9"/></Path.Effect></Path></Grid></Button></Grid>
+      <Grid><TextBlock x:Name="ScanResultsHeading" Margin="0,0,42,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}" TextWrapping="Wrap"/><Button x:Name="CloseScanButton" Width="44" Height="44" Padding="0" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" Click="CloseScan_Click" Background="#282143" BorderBrush="#A36AFF" BorderThickness="2"><Grid Width="30" Height="30"><Path Stroke="#FFFFFF" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Fill" Data="M 3,3 L 27,27 M 27,3 L 3,27"><Path.Effect><DropShadowEffect Color="#7DEFFF" BlurRadius="5" ShadowDepth="0" Opacity="0.9"/></Path.Effect></Path></Grid></Button></Grid>
       <TextBlock x:Name="ScanResultsDetails" Margin="0,7,0,0" FontSize="12" Foreground="{DynamicResource FgBrush}" TextWrapping="Wrap"/>
       <StackPanel x:Name="ScanVisualResults" Margin="0,8,0,0"/>
       <Expander x:Name="ScanPathsExpander" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryBrush}">
-        <TextBlock x:Name="ScanResultsPath" Margin="10,8,0,0" FontSize="11" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ScanResultsPath" Margin="10,8,0,0" FontSize="12" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap"/>
       </Expander>
       <Button x:Name="ScanRepeatButton" Click="Scan_Click" HorizontalAlignment="Right" Margin="0,8,0,0" Padding="12,5"/>
     </StackPanel>
@@ -520,7 +520,7 @@
 
      <Border x:Name="SettingsPanel" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
    <StackPanel>
-    <Grid Margin="0,0,0,8"><TextBlock x:Name="SettingsPanelHeading" Margin="0,0,42,0" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource HeadingBrush}" VerticalAlignment="Center"/><Button x:Name="CloseSettingsButton" Width="44" Height="44" Padding="0" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="CloseSettings_Click" Background="#282143" BorderBrush="#A36AFF" BorderThickness="2"><Grid Width="30" Height="30"><Path Stroke="#FFFFFF" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Fill" Data="M 3,3 L 27,27 M 27,3 L 3,27"><Path.Effect><DropShadowEffect Color="#7DEFFF" BlurRadius="5" ShadowDepth="0" Opacity="0.9"/></Path.Effect></Path></Grid></Button></Grid>
+    <Grid Margin="0,0,0,8"><TextBlock x:Name="SettingsPanelHeading" Margin="0,0,42,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}" VerticalAlignment="Center"/><Button x:Name="CloseSettingsButton" Width="44" Height="44" Padding="0" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Top" Click="CloseSettings_Click" Background="#282143" BorderBrush="#A36AFF" BorderThickness="2"><Grid Width="30" Height="30"><Path Stroke="#FFFFFF" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Fill" Data="M 3,3 L 27,27 M 27,3 L 3,27"><Path.Effect><DropShadowEffect Color="#7DEFFF" BlurRadius="5" ShadowDepth="0" Opacity="0.9"/></Path.Effect></Path></Grid></Button></Grid>
     <WrapPanel><TextBlock x:Name="SettingsHint" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/><ComboBox x:Name="SettingsLanguageBox" Width="172" SelectionChanged="SettingsLanguageBox_SelectionChanged">
       <ComboBoxItem Tag="en" Content="English" ContentTemplate="{StaticResource FlagEnglishTemplate}"/>
       <ComboBoxItem Tag="it" Content="Italiano" ContentTemplate="{StaticResource FlagItalianoTemplate}"/>
@@ -536,10 +536,10 @@
     <CheckBox x:Name="StartupMusicCheck" Content="Startup music · Wave Pt. II" Checked="StartupMusic_Changed" Unchecked="StartupMusic_Changed" Foreground="{DynamicResource FgBrush}" Margin="0,12,0,0"/>
     <Border Margin="0,12,0,0" Padding="12" CornerRadius="8" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource CardStrokeBrush}" BorderThickness="1">
      <StackPanel>
-      <TextBlock x:Name="SecurityHeading" Text="Security &amp; authenticity" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource SecondaryBrush}"/>
-      <TextBlock x:Name="SecurityExplanation" Text="Official GitHub releases. SHA-256 verifies file integrity, not malware safety. VirusTotal reports are independent and may not exist for every version." TextWrapping="Wrap" Margin="0,7,0,10" Foreground="{DynamicResource FgBrush}" FontSize="12"/>
+      <TextBlock x:Name="SecurityHeading" Text="Security &amp; authenticity" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource SecondaryBrush}"/>
+      <TextBlock x:Name="SecurityExplanation" Text="Official GitHub releases. SHA-256 verifies file integrity, not malware safety. VirusTotal reports are independent and may not exist for every version." TextWrapping="Wrap" Margin="0,7,0,10" Foreground="{DynamicResource FgBrush}" FontSize="14"/>
       <WrapPanel><Button x:Name="VirusTotalReportButton" Content="Apri VirusTotal (carica installer)" Click="VirusTotalReport_Click" HorizontalAlignment="Left" MinWidth="205" Height="38" Margin="0,0,8,8" Padding="12,5" Foreground="{DynamicResource FgBrush}" Background="{DynamicResource CardFillBrush}" BorderBrush="{DynamicResource NeonCyanBrush}" BorderThickness="1" Style="{StaticResource WindowControlButton}"/><Button x:Name="CopyInstallerHashButton" Content="Copy SHA-256" Click="CopyInstallerHash_Click" Margin="0,0,0,8" MinWidth="130" Padding="12,5" Height="38" IsEnabled="False" Foreground="{DynamicResource FgBrush}" Background="{DynamicResource CardFillBrush}" BorderBrush="{DynamicResource NeonCyanBrush}" Style="{StaticResource WindowControlButton}"/></WrapPanel>
-      <TextBlock x:Name="SecurityStatus" Text="" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="11"/>
+      <TextBlock x:Name="SecurityStatus" Text="" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryBrush}" FontSize="14"/>
      </StackPanel>
     </Border>
    </StackPanel>
@@ -552,7 +552,7 @@
    <Border Grid.Column="0" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="13" Margin="0,0,12,10" Padding="15">
     <DockPanel>
      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-       <TextBlock x:Name="DashboardText" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource HeadingBrush}" TextWrapping="Wrap" Margin="0,0,0,9"/>
+       <TextBlock x:Name="DashboardText" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}" TextWrapping="Wrap" Margin="0,0,0,9"/>
        <TextBlock x:Name="SearchCaption" Text="SEARCH PRODUCTS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="2,0,0,5"/><TextBox x:Name="ProductSearch" TextChanged="ProductSearch_Changed" ToolTip="Search products" MinHeight="39" Padding="10,8" Margin="0,0,0,10"/>
        <TextBlock x:Name="FilterCaption" Text="FILTER PRODUCTS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="2,0,0,5"/><ComboBox x:Name="ProductFilter" FontSize="14" FontWeight="SemiBold" SelectionChanged="ProductFilter_Changed" SelectedIndex="0" MinHeight="30"><ComboBoxItem Content="All products" ContentTemplate="{StaticResource FilterAllTemplate}"/><ComboBoxItem Content="Installed" ContentTemplate="{StaticResource FilterInstalledTemplate}"/><ComboBoxItem Content="Available" ContentTemplate="{StaticResource FilterAvailableTemplate}"/><ComboBoxItem Content="Coming soon" ContentTemplate="{StaticResource FilterSoonTemplate}"/></ComboBox>
       </StackPanel>
@@ -560,9 +560,9 @@
  <ItemsControl.ItemTemplate><DataTemplate><local:RoundedProductBorder Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseLeftButtonUp="ProductCard_Click" ToolTip="{Binding SelectTip}" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
   <Grid>
    <Image Source="{Binding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" HorizontalAlignment="Center" Height="{Binding LogoHeight}" MaxWidth="{Binding LogoMaxWidth}" VerticalAlignment="Center" UseLayoutRounding="True"/>
-   <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
+   <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
     <TextBlock.Style>
-      <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+      <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/>
         <Style.Triggers>
           <DataTrigger Binding="{Binding Id}" Value="vocal-remover-x">
             <Setter Property="FontSize" Value="10.5"/>
@@ -575,12 +575,12 @@
    <Border HorizontalAlignment="Right" VerticalAlignment="Top" Width="24" Height="24" CornerRadius="12"
            Background="{DynamicResource PanelBrush}" BorderBrush="{Binding BadgeBrush}" BorderThickness="2"
            ToolTip="{Binding BadgeTip}" Panel.ZIndex="10">
-     <TextBlock Text="{Binding BadgeSymbol}" Foreground="{Binding BadgeBrush}" FontSize="16"
-                FontWeight="Bold" TextAlignment="Center" VerticalAlignment="Center"/>
+     <TextBlock Text="{Binding BadgeSymbol}" Foreground="{Binding BadgeBrush}" FontSize="18"
+                FontWeight="SemiBold" TextAlignment="Center" VerticalAlignment="Center"/>
    </Border>
   </Grid>
-  <TextBlock Grid.Row="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,7,0,0" TextWrapping="Wrap"/>
-  <TextBlock Grid.Row="2" Text="{Binding Footer}" Foreground="{DynamicResource FgBrush}" FontSize="13" FontWeight="SemiBold" LineHeight="17" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,2" TextWrapping="Wrap" TextTrimming="None"/>
+  <TextBlock Grid.Row="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,7,0,0" TextWrapping="Wrap"/>
+  <TextBlock Grid.Row="2" Text="{Binding Footer}" Foreground="{DynamicResource FgBrush}" FontSize="14" FontWeight="SemiBold" LineHeight="17" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,2" TextWrapping="Wrap" TextTrimming="None"/>
 
 
  </Grid></local:RoundedProductBorder></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
@@ -589,26 +589,26 @@
    </Border>
    <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.7" CornerRadius="13" Margin="0,0,0,10" Padding="16">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0"><StackPanel Margin="0,0,10,0">
-  <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="Bold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
+  <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
   <Viewbox Height="54" MaxHeight="54" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" ClipToBounds="False">
-   <TextBlock x:Name="ProductPanelTitle" Text="METER X" FontSize="32" FontWeight="ExtraBold" FontStyle="Italic" TextAlignment="Center" Foreground="{DynamicResource HeadingBrush}"/>
+   <TextBlock x:Name="ProductPanelTitle" Text="METER X" FontSize="32" FontWeight="SemiBold" FontStyle="Italic" TextAlignment="Center" Foreground="{DynamicResource HeadingBrush}"/>
   </Viewbox>
-  <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
+  <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
   <Image x:Name="ProductPanelLogo" Source="Assets/meter-x.png" Height="132" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,0,0,9" RenderOptions.BitmapScalingMode="Fant"/>
   <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
   <Button x:Name="MeterPanelInstallButton" Content="INSTALL / INSTALLA" Style="{StaticResource NeonActionButton}" Click="SelectedProductInstall_Click" Margin="0,0,0,8" BorderBrush="#24E977" Background="#0D3729"/>
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0,0,0,12" BorderBrush="#3FEFFF" Background="#0C3846"/>
-  <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="10"/>
-  <TextBlock x:Name="InlineProgressStatus" Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" Foreground="{DynamicResource SecondaryBrush}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,0,3" />
+  <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="12"/>
+  <TextBlock x:Name="InlineProgressStatus" Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,0,3" />
   <local:NeonProgressBar x:Name="PluginDownloadProgress" Height="12" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
-  <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="9" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
-  <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+  <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="12" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
+  <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
    <Border Margin="0,12,0,0" Padding="9" CornerRadius="8" Background="{DynamicResource ChipSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">
    <Border.Effect><DropShadowEffect Color="#8B45FF" BlurRadius="17" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
    <StackPanel>
-    <TextBlock Text="✦ NEON CHIP PLAYER ✦" Foreground="{DynamicResource ChipTitleBrush}" HorizontalAlignment="Center" FontWeight="Bold" FontSize="11"/>
-    <TextBlock x:Name="ChipTrackLabel" Text="GHOST CHIP 01" Foreground="{DynamicResource ChipTrackBrush}" HorizontalAlignment="Center" FontSize="10" Margin="0,3,0,5"/>
+    <TextBlock Text="✦ NEON CHIP PLAYER ✦" Foreground="{DynamicResource ChipTitleBrush}" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="12"/>
+    <TextBlock x:Name="ChipTrackLabel" Text="GHOST CHIP 01" Foreground="{DynamicResource ChipTrackBrush}" HorizontalAlignment="Center" FontSize="12" Margin="0,3,0,5"/>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
      <Button x:Name="ChipPlayButton" Width="47" Height="36" Padding="0" Margin="0,0,5,0" Click="ChipPlay_Click" ToolTip="Play / Pause"><Grid Width="26" Height="26"><Path x:Name="ChipPauseIcon" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 4,2 L 10,2 10,22 4,22 Z M 14,2 L 20,2 20,22 14,22 Z"/><Path x:Name="ChipResumeIcon" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 4,2 L 22,12 4,22 Z" Visibility="Collapsed"/></Grid></Button>
      <Button x:Name="ChipNextButton" Width="47" Height="36" Padding="0" Margin="0,0,5,0" Click="ChipNext_Click" ToolTip="Next track"><Path Width="26" Height="26" Fill="{DynamicResource ChipIconBrush}" Stretch="Uniform" Data="M 1,3 L 11,12 1,21 Z M 11,3 L 21,12 11,21 Z M 22,3 L 25,3 25,21 22,21 Z"/></Button>
@@ -624,7 +624,7 @@
   <Border Grid.Row="2" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="12" Padding="17,16" Margin="0,5,0,0">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-     <TextBlock x:Name="ShellSectionTitle" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource HeadingBrush}"/>
+     <TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/>
      <TextBlock x:Name="ShellSectionHint" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
      <TextBlock x:Name="ShellSectionStatus" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
     </StackPanel>

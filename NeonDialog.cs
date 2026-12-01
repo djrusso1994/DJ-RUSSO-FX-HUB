@@ -67,7 +67,7 @@ internal static class NeonDialog
             ShowInTaskbar = false,
             Background = Brushes.Transparent,
             Foreground = fg,
-            FontFamily = new FontFamily("Segoe UI"),
+            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
             UseLayoutRounding = true,
             SnapsToDevicePixels = true
         };
@@ -206,7 +206,7 @@ internal static class NeonDialog
             foreach(var name in new[]{"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","METER X"}){
                 var productRow=new StackPanel{Orientation=Orientation.Horizontal};
                 productRow.Children.Add(CreateProductIcon(name,bg,cyan));
-                productRow.Children.Add(new TextBlock{Text=name,Foreground=fg,FontSize=13,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
+                productRow.Children.Add(new TextBlock{Text=name,Foreground=fg,FontSize=14,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
                 products.Children.Add(new Border{Child=productRow,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6)});
             }
             content.Children.Add(products);
@@ -378,7 +378,7 @@ internal static class NeonDialog
             SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner,
             WindowStyle=WindowStyle.None, AllowsTransparency=true, Background=Brushes.Transparent,
             ResizeMode=ResizeMode.NoResize, ShowInTaskbar=false, Foreground=fg,
-            FontFamily=new FontFamily("Segoe UI"), UseLayoutRounding=true, SnapsToDevicePixels=true
+            FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"), UseLayoutRounding=true, SnapsToDevicePixels=true
         };
         var root=new DockPanel();
         var title=new TextBlock {Text=caption,FontSize=23,FontWeight=FontWeights.SemiBold,
@@ -508,7 +508,7 @@ internal static class NeonDialog
             BorderThickness = new Thickness(1.5),
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
-            FontFamily = new FontFamily("Segoe UI"),
+            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
             Cursor = Cursors.Hand,
             Padding = new Thickness(12, 6, 12, 6)
         };
