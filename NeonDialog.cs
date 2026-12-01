@@ -286,11 +286,7 @@ internal static class NeonDialog
             footer.Children.Add(button);
         }
         var italian = false;
-        if (owner is MainWindow mw)
-        {
-            // Use currently selected interface language without changing any dialog messages.
-            italian = mw.DialogLanguageIndex == 1;
-        }
+        italian = lang==1;
         switch (buttons)
         {
             case MessageBoxButton.YesNo:
@@ -391,9 +387,13 @@ internal static class NeonDialog
             StrokeThickness=1.8,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,
             StrokeEndLineCap=PenLineCap.Round,Width=25,Height=25,Stretch=Stretch.Uniform,VerticalAlignment=VerticalAlignment.Center});
         header.Children.Add(title);
-        header.MouseLeftButtonDown+=(_,_)=>{try{dialog.DragMove();}catch(InvalidOperationException){}};
-        DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
-        int language=owner is MainWindow mw?mw.DialogLanguageIndex:0;
+        int language=(Application.Current?.MainWindow as MainWindow)?.DialogLanguageIndex??0;
+        var chrome=new DockPanel{LastChildFill=true,Margin=new Thickness(0,0,0,3)};
+        var x=MakeButton("",panel,fg,accent);x.Margin=new Thickness(0,10,14,0);x.VerticalAlignment=VerticalAlignment.Top;
+        x.ToolTip=new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[language];GlassModal.StyleClose(x,owner);x.Click+=(_,_)=>dialog.Close();DockPanel.SetDock(x,Dock.Right);chrome.Children.Add(x);
+        header.Background=Brushes.Transparent;header.MouseLeftButtonDown+=(_,_)=>{try{dialog.DragMove();}catch(InvalidOperationException){}};
+        chrome.Children.Add(header);DockPanel.SetDock(chrome,Dock.Top);root.Children.Add(chrome);
+        dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==System.Windows.Input.Key.Escape){dialog.Close();e.Handled=true;}};
         var close=MakeButton(new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[language],panel,fg,accent);
         close.Width=110;close.Height=40;close.IsDefault=true;close.IsCancel=true;
         close.HorizontalAlignment=HorizontalAlignment.Right;close.Margin=new Thickness(18,10,22,18);
@@ -496,8 +496,7 @@ internal static class NeonDialog
         }
         root.Children.Add(scroll);
         dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
-            BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12)};
-        if(owner is MainWindow motion && motion.GraphicsMotionActive && motion.GraphicsProfile!=0){dialog.Loaded+=(_,_)=>root.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(0,1,TimeSpan.FromMilliseconds(320)){EasingFunction=new System.Windows.Media.Animation.SineEase{EasingMode=System.Windows.Media.Animation.EasingMode.EaseOut},FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop});}
+            BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12),Margin=new Thickness(2)};
         GlassModal.ShowDialog(dialog);
     }
 

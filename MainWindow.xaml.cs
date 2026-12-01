@@ -841,6 +841,8 @@ public partial class MainWindow : Window
  private async void Diagnostics_Click(object sender,RoutedEventArgs e){
   if(!DiagnosticsButton.IsEnabled||OperationBusy)return;
   DiagnosticsButton.IsEnabled=false;
+  var diagnosticRoot=Content as UIElement;bool previousEnabled=diagnosticRoot?.IsEnabled??true;
+  if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=false;
   using var glass=GlassModal.Blur(this);
   try{
   var result=await System.Threading.Tasks.Task.Run(()=>{
@@ -972,14 +974,15 @@ public partial class MainWindow : Window
    warning:new[]{"diagShellConflict","diagShellModified","diagFlMissing"}.Select(k=>Readable(T(k))).ToArray(),
    bad:new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
   });
+  if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;
   NeonDialog.ShowDiagnostics(this,result.report,result.caption,result.good,result.neutral,result.warning,result.bad);
-  }catch(Exception ex){NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
-  finally{DiagnosticsButton.IsEnabled=true;}
+  }catch(Exception ex){if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
+  finally{if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;DiagnosticsButton.IsEnabled=true;}
  }
  private static readonly System.Net.Http.HttpClient UpdateClient = CreateUpdateClient();
  private static System.Net.Http.HttpClient CreateUpdateClient(){
    var c=new System.Net.Http.HttpClient{Timeout=TimeSpan.FromMinutes(5)};
-   c.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/0.8.47");
+   c.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/0.8.48");
    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
    return c;
  }
@@ -2161,6 +2164,10 @@ public partial class MainWindow : Window
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
    VerticalAlignment=VerticalAlignment.Center,
    Style=(Style)FindResource("WindowControlButton")};
+  GlassModal.StyleClose(close,this);
+  close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
+  dialog.Resources.MergedDictionaries.Add(Resources);
+  dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){dialog.Close();e.Handled=true;}};
   Grid.SetColumn(close,1);titleBar.Children.Add(close);
   close.Click+=(_,_)=>dialog.Close();
   titleBar.MouseLeftButtonDown+=(_,e)=>{

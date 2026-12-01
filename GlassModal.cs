@@ -20,6 +20,7 @@ internal static class GlassModal
         public BlurEffect Blur=null!;
         public int Count;
         public int Generation;
+        public double TargetRadius;
     }
     private sealed class Lease:IDisposable
     {
@@ -44,7 +45,7 @@ internal static class GlassModal
     }
     public static IDisposable Blur(Window? owner)
     {
-        if(owner==null||!owner.IsLoaded||!owner.IsVisible||owner.WindowState==WindowState.Minimized||owner.Content is not UIElement root||Hub?.GraphicsProfile==0)
+        if(owner==null||!owner.IsLoaded||!owner.IsVisible||owner.WindowState==WindowState.Minimized||owner.Content is not UIElement root)
             return new Lease(null);
         if(!states.TryGetValue(owner,out var state))
         {
@@ -53,8 +54,7 @@ internal static class GlassModal
             root.SetCurrentValue(UIElement.EffectProperty,state.Blur);
         }
         state.Count++;state.Generation++;
-        double radius=Hub?.GraphicsProfile==2?10:7;
-        state.Blur.BeginAnimation(BlurEffect.RadiusProperty,new DoubleAnimation(radius,TimeSpan.FromMilliseconds(240)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}});
+        UpdateRadius(state,true);
         return new Lease(()=>{
             if(--state.Count>0)return;
             int generation=++state.Generation;
@@ -70,6 +70,14 @@ internal static class GlassModal
             state.Blur.BeginAnimation(BlurEffect.RadiusProperty,fade);
         });
     }
+    private static void UpdateRadius(State state,bool force=false)
+    {
+        double radius=Hub?.GraphicsProfile==0?0:Hub?.GraphicsProfile==2?10:7;
+        if(!force&&state.TargetRadius==radius)return;
+        state.TargetRadius=radius;
+        state.Blur.BeginAnimation(BlurEffect.RadiusProperty,new DoubleAnimation(radius,TimeSpan.FromMilliseconds(240)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}});
+    }
+    public static void RefreshProfile(){foreach(var state in states.Values)if(state.Count>0)UpdateRadius(state);}
     public static void Fit(Window dialog,Window owner)
     {
         var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;
@@ -118,7 +126,10 @@ internal static class GlassModal
             frame.SetValue(pair.Item1,new TemplateBindingExtension(pair.Item2));
         var presenter=new FrameworkElementFactory(typeof(ContentPresenter));presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);presenter.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);frame.AppendChild(presenter);
         button.Template=new ControlTemplate(typeof(Button)){VisualTree=frame};
-        button.MouseEnter+=(_,_)=>{button.BorderBrush=ink;button.Background=new SolidColorBrush(Color.FromArgb(55,color.R,color.G,color.B));};
-        button.MouseLeave+=(_,_)=>{button.BorderBrush=stroke;button.Background=surface;};
+        if(button.Tag as string!="GlassModalClose"){
+            button.Tag="GlassModalClose";
+            button.MouseEnter+=(_,_)=>{if(button.Foreground is SolidColorBrush b){var c=b.Color;button.BorderBrush=b;button.Background=new SolidColorBrush(Color.FromArgb(55,c.R,c.G,c.B));}};
+            button.MouseLeave+=(_,_)=>{if(button.Foreground is SolidColorBrush b){var c=b.Color;button.BorderBrush=new SolidColorBrush(Color.FromArgb(155,c.R,c.G,c.B));button.Background=new SolidColorBrush(Color.FromArgb(30,c.R,c.G,c.B));}};
+        }
     }
 }

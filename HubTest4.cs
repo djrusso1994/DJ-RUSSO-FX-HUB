@@ -198,6 +198,7 @@ public partial class MainWindow{
         }
         SettingsThemeBox.SelectionChanged+=(_,_)=>{RefreshTest4Labels();ApplyGlass();};
         Closed+=(_,_)=>SaveGlass();
+        GraphicsProfileChanged+=GlassModal.RefreshProfile;
         RefreshTest4Labels();ApplyGlass();InitializeAdaptiveGraphics();
     }
     private void SaveGlass(){try{Directory.CreateDirectory(Path.GetDirectoryName(GlassPath)!);File.WriteAllText(GlassPath,glassIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch{}}
