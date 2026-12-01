@@ -215,27 +215,66 @@ public partial class MainWindow
             await System.Threading.Tasks.Task.Delay(205);
             if(!closed)player.Close();
         };
+        bool manuallyPlaced=false, placementQueued=false;
+        double monitorTop=0;
+        // Anchor to the social button until the user drags the header.
+        void PositionPlayer()
+        {
+            if(closed||hiding||manuallyPlaced||!IsVisible||!anchorButton.IsVisible||WindowState==WindowState.Minimized)return;
+            var anchor=anchorButton.PointToScreen(new Point(anchorButton.ActualWidth,0));
+            var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)anchor.X,(int)anchor.Y)).WorkingArea;
+            var dpi=VisualTreeHelper.GetDpi(this);
+            double left=area.Left/dpi.DpiScaleX,top=area.Top/dpi.DpiScaleY,right=area.Right/dpi.DpiScaleX,bottom=area.Bottom/dpi.DpiScaleY;
+            monitorTop=top;
+            player.Width=Math.Min(desiredWidth,Math.Max(1,right-left-16));
+            player.Height=Math.Min(desiredHeight,Math.Max(1,bottom-top-16));
+            double x=anchor.X/dpi.DpiScaleX+8;
+            player.BeginAnimation(Window.TopProperty,null);
+            player.Left=Math.Clamp(x,left,Math.Max(left,right-player.Width));
+            player.Top=Math.Clamp(anchor.Y/dpi.DpiScaleY-12,top,Math.Max(top,bottom-player.Height));
+        }
+        void SchedulePosition()
+        {
+            if(closed||hiding||manuallyPlaced||placementQueued)return;
+            placementQueued=true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
+                placementQueued=false;
+                PositionPlayer();
+            }));
+        }
+        SizeChangedEventHandler ownerSize=(_,_)=>SchedulePosition();
+        EventHandler ownerMoved=(_,_)=>SchedulePosition();
+        SizeChangedEventHandler anchorSize=(_,_)=>SchedulePosition();
+        SizeChanged+=ownerSize;
+        LocationChanged+=ownerMoved;
+        StateChanged+=ownerMoved;
+        anchorButton.SizeChanged+=anchorSize;
+        heading.Background=Brushes.Transparent;
+        heading.Cursor=System.Windows.Input.Cursors.SizeAll;
+        heading.MouseLeftButtonDown+=(_,e)=>{
+            if(closed||hiding||e.ChangedButton!=System.Windows.Input.MouseButton.Left)return;
+            // Do not steal input from the close button.
+            if(close.IsMouseOver)return;
+            double currentTop=player.Top;
+            player.BeginAnimation(Window.TopProperty,null);
+            player.Top=currentTop;
+            manuallyPlaced=true;
+            e.Handled=true;
+            try{player.DragMove();}catch(InvalidOperationException){}
+        };
         player.Closed += (_, _) =>
         {
             closed=true;closeSocial.Remove(kind);socialPlayers.Remove(kind);SetSocialAudioPlaying(kind,false);
+            SizeChanged-=ownerSize;LocationChanged-=ownerMoved;StateChanged-=ownerMoved;anchorButton.SizeChanged-=anchorSize;
             try { browser?.Dispose(); } catch { }
         };
-        // Work in device-independent units and clamp to the monitor's work area.
-        var anchor = anchorButton.PointToScreen(new Point(anchorButton.ActualWidth, 0));
-        var screen = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)anchor.X,(int)anchor.Y)).WorkingArea;
-        var dpi = VisualTreeHelper.GetDpi(this);
-        double left = screen.Left / dpi.DpiScaleX, top = screen.Top / dpi.DpiScaleY;
-        double right = screen.Right / dpi.DpiScaleX, bottom = screen.Bottom / dpi.DpiScaleY;
-        player.Width = Math.Min(desiredWidth, Math.Max(1,right-left-16));
-        player.Height = Math.Min(desiredHeight, Math.Max(1,bottom-top-16));
-        player.Left = Math.Clamp(anchor.X/dpi.DpiScaleX+8,left,Math.Max(left,right-player.Width));
-        player.Top = Math.Clamp(anchor.Y/dpi.DpiScaleY-12,top,Math.Max(top,bottom-player.Height));
+        PositionPlayer();
         double finalTop=player.Top;
         frame.Opacity=1;
         player.SourceInitialized+=(_,_)=>EnableSocialAcrylic(player,glass);
         player.Show();
         frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(280)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});
-        player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(top,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
+        player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(monitorTop,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
         try
         {
             browser = new WebView2 { Visibility = Visibility.Hidden };
