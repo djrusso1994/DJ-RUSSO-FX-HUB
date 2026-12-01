@@ -161,6 +161,7 @@ public partial class MainWindow
         DockPanel.SetDock(heading, Dock.Top); dock.Children.Add(heading);
         var close = SpotifyChromeButton("×",fg,OpaquePanelBrush(),accent); close.FontSize=22;close.Width=36;close.Height=34;close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
         close.Click += async (_, _) => {if(closeSocial.TryGetValue(kind,out var hide))await hide();}; DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
+        var compactButton=SpotifyChromeButton("−",fg,OpaquePanelBrush(),accent);compactButton.Width=36;compactButton.Height=34;compactButton.FontSize=22;compactButton.Margin=new Thickness(0,0,6,0);compactButton.ToolTip=T2("Compact player","Player compatto","Reproductor compacto","Lecteur compact","Kompakter Player");DockPanel.SetDock(compactButton,Dock.Right);heading.Children.Add(compactButton);
         var brand=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
         var logo=new Canvas{Width=28,Height=28,Margin=new Thickness(0,0,10,0)};
         if(youtube){var rect=new Rectangle{Width=28,Height=20,RadiusX=6,RadiusY=6,Fill=green};Canvas.SetTop(rect,4);logo.Children.Add(rect);logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 11,9 L 21,14 L 11,19 Z"),Fill=Brushes.White});}
@@ -215,7 +216,15 @@ public partial class MainWindow
             await System.Threading.Tasks.Task.Delay(205);
             if(!closed)player.Close();
         };
-        bool manuallyPlaced=false, placementQueued=false;
+        bool manuallyPlaced=false, placementQueued=false, compact=false;
+        double fullHeight=desiredHeight;
+        compactButton.Click+=(_,_)=>{
+            if(closed||hiding)return;
+            compact=!compact;
+            if(compact){fullHeight=player.Height;host.Visibility=Visibility.Collapsed;open.Visibility=Visibility.Collapsed;if(trackPicker!=null)trackPicker.Visibility=Visibility.Collapsed;heading.Margin=new Thickness(0);player.Height=66;compactButton.Content="+";}
+            else{host.Visibility=Visibility.Visible;open.Visibility=Visibility.Visible;if(trackPicker!=null)trackPicker.Visibility=Visibility.Visible;heading.Margin=new Thickness(0,0,0,10);player.Height=fullHeight;compactButton.Content="−";}
+            SchedulePosition();
+        };
         double monitorTop=0;
         // Anchor to the social button until the user drags the header.
         void PositionPlayer()
@@ -227,7 +236,7 @@ public partial class MainWindow
             double left=area.Left/dpi.DpiScaleX,top=area.Top/dpi.DpiScaleY,right=area.Right/dpi.DpiScaleX,bottom=area.Bottom/dpi.DpiScaleY;
             monitorTop=top;
             player.Width=Math.Min(desiredWidth,Math.Max(1,right-left-16));
-            player.Height=Math.Min(desiredHeight,Math.Max(1,bottom-top-16));
+            player.Height=Math.Min(compact?66:desiredHeight,Math.Max(1,bottom-top-16));
             double x=anchor.X/dpi.DpiScaleX+8;
             player.BeginAnimation(Window.TopProperty,null);
             player.Left=Math.Clamp(x,left,Math.Max(left,right-player.Width));
@@ -254,7 +263,7 @@ public partial class MainWindow
         heading.MouseLeftButtonDown+=(_,e)=>{
             if(closed||hiding||e.ChangedButton!=System.Windows.Input.MouseButton.Left)return;
             // Do not steal input from the close button.
-            if(close.IsMouseOver)return;
+            if(close.IsMouseOver||compactButton.IsMouseOver)return;
             double currentTop=player.Top;
             player.BeginAnimation(Window.TopProperty,null);
             player.Top=currentTop;

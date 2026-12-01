@@ -285,7 +285,7 @@ public partial class MainWindow : Window
  }
  // Debounce search so filesystem checks, SHA-256 validation and WPF cards are not rebuilt for each keystroke.
  private readonly System.Windows.Threading.DispatcherTimer searchDebounce=new(){Interval=TimeSpan.FromMilliseconds(250)};
- private void ApplySearchDebounce(object? sender,EventArgs e){searchDebounce.Stop();if(ready)Refresh();}
+ private void ApplySearchDebounce(object? sender,EventArgs e){searchDebounce.Stop();if(ready){Refresh();AnimateProductResults();}}
 
  private void Refresh()
  {
@@ -755,7 +755,7 @@ public partial class MainWindow : Window
      NeonDialog.Show(T(key),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
  }
  private void ProductSearch_Changed(object sender,System.Windows.Controls.TextChangedEventArgs e){if(ready){searchDebounce.Stop();searchDebounce.Start();}}
- private void ProductFilter_Changed(object sender,SelectionChangedEventArgs e){if(ready){searchDebounce.Stop();Refresh();}}
+ private void ProductFilter_Changed(object sender,SelectionChangedEventArgs e){if(ready){searchDebounce.Stop();Refresh();AnimateProductResults();}}
  private string BackupDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","Backups");
  private void Backup_Click(object sender,RoutedEventArgs e){
   // Preserve the existing snapshot contents. Only its destination is selected by the user.
@@ -1074,7 +1074,7 @@ public partial class MainWindow : Window
              var percent=Math.Min(100,received*100.0/total.Value);
              progressBar.Value=percent;
              progressStatus.Text=(new[]{"Downloading installer","Download installer","Descargando instalador","Téléchargement de l’installateur","Installationsprogramm wird heruntergeladen"}[Index])+" • "+percent.ToString("F0")+"%";
-             progressDetails.Text=$"{mb:F1} / {total.Value/1048576.0:F1} MB   •   {speed:F1} MB/s";
+             progressDetails.Text=$"{mb:F1} / {total.Value/1048576.0:F1} MB   •   {speed:F1} MB/s"+(speed>0?"   •   ~"+TimeSpan.FromSeconds(Math.Clamp((total.Value-received)/1048576d/speed,0,86400)).ToString(@"hh\:mm\:ss"):"");
            }else{
              progressStatus.Text=new[]{"Downloading installer...","Download installer...","Descargando instalador...","Téléchargement de l’installateur...","Installationsprogramm wird heruntergeladen..."}[Index];
              progressDetails.Text=$"{mb:F1} MB   •   {speed:F1} MB/s";
@@ -1213,9 +1213,9 @@ public partial class MainWindow : Window
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
-   var progress=new Progress<int>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p;InlineProgressStatus.Text=p+"%";}});
+   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?T2("~","~","~","~","~")+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
-   InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
+   PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
   }catch(Exception ex){

@@ -25,14 +25,25 @@ public sealed class RoundedProductBorder:Border{
         }
         base.OnRender(dc);
     }
-    public RoundedProductBorder(){MouseEnter+=(_,_)=>InvalidateVisual();MouseLeave+=(_,_)=>InvalidateVisual();}
+    public RoundedProductBorder(){
+        var scale=new ScaleTransform(1,1);RenderTransformOrigin=new Point(.5,.5);RenderTransform=scale;
+        void Move(bool entered){InvalidateVisual();if(Application.Current.MainWindow is not MainWindow hub||hub.GraphicsProfile==0||!hub.GraphicsActive)return;double target=entered?(hub.GraphicsProfile==2?1.016:1.009):1;var easing=new QuadraticEase{EasingMode=EasingMode.EaseOut};scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});}
+        MouseEnter+=(_,_)=>Move(true);MouseLeave+=(_,_)=>Move(false);
+        Unloaded+=(_,_)=>{scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);};
+    }
 }
 public sealed class ParticleSlider:Slider{
     public ParticleSlider(){PreviewMouseMove+=(_,e)=>{if(e.LeftButton==MouseButtonState.Pressed && IsMouseCaptureWithin)ClickParticles.Hover(this);};}
 }
 public partial class MainWindow{
     private double glassIntensity=25;
-    internal double LiquidHoverIntensity=>Math.Clamp(glassIntensity/100,0,1);
+    internal int GraphicsProfile {get;private set;}=1;
+    internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized;
+    internal double LiquidHoverIntensity=>GraphicsActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
+    private ComboBox? graphicsProfileBox;
+    private TextBlock? graphicsProfileLabel;
+    private string GraphicsProfilePath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"graphics-profile.txt");
+    private void AnimateProductResults(){if(!GraphicsActive||GraphicsProfile==0)return;PluginList.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.78,1,TimeSpan.FromMilliseconds(300)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});}
     internal bool LiquidHoverLightTheme=>theme=="light";
     private ParticleSlider? particleSlider;
     private TextBlock? particleLabel,particleValue;
@@ -42,6 +53,7 @@ public partial class MainWindow{
     private Button? glassReset;
     private string GlassPath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"glass-settings.txt");
     private void InitializeTest4(){
+        try{if(int.TryParse(File.ReadAllText(GraphicsProfilePath),out int profile))GraphicsProfile=Math.Clamp(profile,0,2);}catch{}
         try{if(double.TryParse(File.ReadAllText(GlassPath),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var g)&&double.IsFinite(g))glassIntensity=Math.Clamp(g,0,100);}catch{}
         FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont");
         try{
@@ -87,6 +99,11 @@ public partial class MainWindow{
             glassSlider.ValueChanged+=(_,_)=>{glassIntensity=glassSlider.Value;UpdateGlassValue();ApplyGlass();};
             glassSlider.PreviewMouseLeftButtonUp+=(_,_)=>SaveGlass();glassSlider.LostMouseCapture+=(_,_)=>SaveGlass();glassSlider.LostKeyboardFocus+=(_,_)=>SaveGlass();
             row.Children.Add(glassSlider);
+            graphicsProfileLabel=new TextBlock{FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,14,0,5)};row.Children.Add(graphicsProfileLabel);
+            graphicsProfileBox=new ComboBox{FontFamily=FontFamily,FontSize=14,MinHeight=34};
+            graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.SelectedIndex=GraphicsProfile;
+            graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
+            row.Children.Add(graphicsProfileBox);
             glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};
             var particleLabels=new DockPanel{Margin=new Thickness(0,12,0,0)};
             particleValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right,Text=Math.Round(ClickParticles.Intensity)+"%"};particleValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(particleValue,Dock.Right);particleLabels.Children.Add(particleValue);
@@ -176,6 +193,7 @@ public partial class MainWindow{
         glassSlider!.IsEnabled=theme=="neon";glassReset.IsEnabled=true;
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
+        if(graphicsProfileLabel!=null&&graphicsProfileBox!=null){graphicsProfileLabel.Text=T2("Graphics quality","Qualità grafica","Calidad gráfica","Qualité graphique","Grafikqualität");((ComboBoxItem)graphicsProfileBox.Items[0]).Content=T2("Eco","Eco","Eco","Éco","Eco");((ComboBoxItem)graphicsProfileBox.Items[1]).Content=T2("Balanced","Bilanciato","Equilibrado","Équilibré","Ausgewogen");((ComboBoxItem)graphicsProfileBox.Items[2]).Content="Ultra Liquid Glass";}
         UpdateGlassValue();RefreshTest6MeterLabels();
     }
     private Brush OpaquePanelBrush(){

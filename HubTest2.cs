@@ -202,6 +202,7 @@ internal static class ClickParticles
         Hover(el);
     }
     internal static void Hover(FrameworkElement el){
+        if(Application.Current.MainWindow is MainWindow hub && (!hub.GraphicsActive||hub.GraphicsProfile==0))return;
         if(Intensity<=0 || Window.GetWindow(el)?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
         if(now-stamp.Last<350)return;stamp.Last=now;
@@ -220,7 +221,7 @@ internal static class ClickParticles
         private readonly DispatcherTimer timer=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(33)};
         public PerimeterSpark(FrameworkElement el,AdornerLayer layer,Color a,Color b):base(el){
             this.layer=layer;IsHitTestVisible=false;
-            double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Max(1,(int)(Math.Clamp((int)((w+h)/6),16,76)*Intensity/100));
+            double w=el.ActualWidth,h=el.ActualHeight;int n=Math.Max(1,(int)(Math.Clamp((int)((w+h)/6),16,76)*Intensity/100*(Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==2?1:.6)));
             dots=new (Point,Vector,double,Color,double)[n];
             for(int i=0;i<n;i++){
                 double u=Random.Shared.NextDouble(),v=Random.Shared.NextDouble(),speed=10+v*27;

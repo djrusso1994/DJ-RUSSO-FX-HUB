@@ -9,6 +9,10 @@ v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
 - Optional native Windows 11 desktop Acrylic behind the popup chrome (90% tint); opaque themed fallback on unsupported systems. Keep embedded media opaque.
 - Remove YouTube Music embedded hover player after user testing; retain its existing external artist link on click. Other five players unchanged.
 - Social popups follow their source icon when the HUB moves/resizes; drag the header to place a popup manually until it is closed. Remove positioning event handlers on close.
+- TEST 8 refinements: animated, non-overlapping glass notifications; measured package transfer speed and estimated remaining time for known-size downloads; progress reaches 100% after integrity verification for individual packages.
+- Product cards use subtle hover scaling and search/filter crossfade; existing layout and click targets retained.
+- Persisted Eco / Balanced / Ultra Liquid Glass graphics profiles, translated settings, reduced particle count in Balanced, no hover effects in Eco; minimized progress redraw suppression.
+- Five social players gain a compact header mode retaining the existing WebView instance and playback session; actual background playback depends on provider behavior.
 - Windows compilation and visual/playback validation pending.
 
 v0.8.47 TEST 7 - Typography and Glass refinement

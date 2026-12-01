@@ -83,7 +83,8 @@ internal static class PluginDownload
         return local;
     }
 
-    internal static async Task DownloadAsync(Package package, string destination, IProgress<int> progress, CancellationToken token)
+    internal sealed record TransferProgress(int Percent,double MiBPerSecond,double? SecondsRemaining);
+    internal static async Task DownloadAsync(Package package, string destination, IProgress<TransferProgress> progress, CancellationToken token)
     {
         string path = Path.GetFullPath(destination);
         // No in-place updates; no overwrite of any existing file, even after a race.
@@ -107,7 +108,8 @@ internal static class PluginDownload
             using var source = await response.Content.ReadAsStreamAsync(token);
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             long total = 0;
-            int previous = -1;
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            long lastReport=-250;
             byte[] bytes = new byte[65536];
             await using (var target = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None, bytes.Length, true))
             {
@@ -119,7 +121,11 @@ internal static class PluginDownload
                     hash.AppendData(bytes, 0, n);
                     await target.WriteAsync(bytes.AsMemory(0,n), token);
                     int percent = (int)(total * 100 / package.Size);
-                    if (percent != previous) { progress.Report(percent); previous = percent; }
+                    if(clock.ElapsedMilliseconds-lastReport>=250 || total==package.Size){
+                        double rate=total/Math.Max(.1,clock.Elapsed.TotalSeconds);
+                        progress.Report(new TransferProgress(Math.Min(99,percent),rate/1048576d,rate>0?(package.Size-total)/rate:null));
+                        lastReport=clock.ElapsedMilliseconds;
+                    }
                 }
                 await target.FlushAsync(token);
             }

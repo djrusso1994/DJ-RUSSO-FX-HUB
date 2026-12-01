@@ -25,7 +25,7 @@ public sealed class NeonProgressBar : ProgressBar
         Loaded+=(_,_)=>UpdateActivity();
         Unloaded+=(_,_)=>{frames.Stop();clock.Stop();};
         IsVisibleChanged+=(_,_)=>UpdateActivity();
-        frames.Tick+=(_,_)=>{double target=Fraction;displayed+= (target-displayed)*.28;if(Math.Abs(target-displayed)<.002)displayed=target;InvalidateVisual();};
+        frames.Tick+=(_,_)=>{if(Window.GetWindow(this)?.WindowState==WindowState.Minimized||Application.Current.MainWindow?.WindowState==WindowState.Minimized)return;double target=Fraction;bool eco=Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==0;displayed+= (target-displayed)*(eco?1:.28);if(Math.Abs(target-displayed)<.002)displayed=target;InvalidateVisual();};
     }
     private double Fraction=>Maximum>Minimum?Math.Clamp((Value-Minimum)/(Maximum-Minimum),0,1):0;
     private void UpdateActivity(){
