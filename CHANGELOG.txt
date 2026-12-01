@@ -1,3 +1,8 @@
+v0.8.48 TEST 2 - Live Glass performance refinement
+- Use a lower-cost Box kernel and resolution-bounded live BitmapCache on the blurred owner only. WPF continues to invalidate the cache for animated content; foreground windows are not downsampled. Restore original cache/effect on final close, owner shutdown or Eco selection.
+- Defer the initial blur surface allocation to a background dispatcher turn after opening layout; shorter eased blur/reveal and popup fade; avoid restarting identical blur transitions for nested dialogs. Keep reference-counted scopes and real audio/operation progress.
+- No VST, installation, public release or other layout changes. Actual frame pacing and visual quality at 4K require Windows testing; the reduced cache pixel budget is a target, not a measured performance gain.
+
 v0.8.48 TEST 1 - Live Glass modal interface
 - Settings and VST detection now open in centered, resizable owned windows using their existing responsive content, fixed headings and scrolling. Keep dashboard visible behind them; no duplicate controls or altered installation logic.
 - Shared live WPF blur for Guide, diagnostics, confirmations, bulk/single progress, summaries, update dialogs, toasts, native file picker owner and close/tray choice. Nested dialogs blur their actual parent, restore previous effect on close; Eco skips blur. No screenshots or intentional animation/audio suspension.
