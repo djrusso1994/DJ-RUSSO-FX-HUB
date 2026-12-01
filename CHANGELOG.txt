@@ -1,5 +1,5 @@
 v0.8.47 TEST 9 - Visual polish and adaptive rendering
-- TEST 9 only: native DPI-scaled rounded region and matching 16 DIP WPF frame for social popups, including compact mode; embedded content retains its existing native rectangle within the frame.
+- TEST 9 corner regression fix: remove manually shaped Win32 region and WPF outer clip/rim; standard Windows 11 DWM rounding owns the silhouette with a full rectangular client fill, native themed border and optional Acrylic. Older/unsupported systems may use a clean rectangular fallback. Keep media, compact mode and animations unchanged. Visual verification pending.
 - Animated compact/expand; saved manual positions per social platform, monitor-edge magnetic snap and work-area clamping.
 - Liquid Glass slower motion (650 ms) with restrained corner deformation; stable card geometry and logo-only subtle parallax; transitions between dashboard, scan, settings and diagnostics.
 - Mini Waveform interpolated heights and amplitude-linked opacity from existing envelope, smooth return to idle; reduced refresh rate in Eco and after 15 seconds of inactivity.

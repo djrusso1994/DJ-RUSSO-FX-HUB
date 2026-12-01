@@ -93,6 +93,7 @@ public partial class MainWindow
         border.AppendChild(presenter);template.VisualTree=border;button.Template=template;
         button.MouseEnter+=(_,_)=>button.BorderBrush=foreground;
         button.MouseLeave+=(_,_)=>button.BorderBrush=stroke;
+        LiquidHover.SetEnabled(button,true);
         return button;
     }
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -101,27 +102,6 @@ public partial class MainWindow
     private static extern int SocialDwmAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     [System.Runtime.InteropServices.DllImport("dwmapi.dll",EntryPoint="DwmExtendFrameIntoClientArea")]
     private static extern int SocialDwmExtend(IntPtr hwnd,ref SocialGlassMargins margins);
-    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
-    private static extern IntPtr CreateRoundRectRgn(int left,int top,int right,int bottom,int width,int height);
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    private static extern int SetWindowRgn(IntPtr hwnd,IntPtr region,bool redraw);
-    [System.Runtime.InteropServices.DllImport("gdi32.dll")]
-    private static extern bool DeleteObject(IntPtr handle);
-    private const double SocialRadius=16;
-    private void ClipSocialWindow(Window player,Border frame)
-    {
-        if(player.ActualWidth<=0||player.ActualHeight<=0)return;
-        var dpi=VisualTreeHelper.GetDpi(player);
-        double radius=Math.Min(SocialRadius,Math.Min(frame.ActualWidth,frame.ActualHeight)/2);
-        frame.Clip=new RectangleGeometry(new Rect(0,0,Math.Max(0,frame.ActualWidth),Math.Max(0,frame.ActualHeight)),radius,radius);
-        try{
-            var hwnd=new System.Windows.Interop.WindowInteropHelper(player).Handle;
-            if(hwnd==IntPtr.Zero)return;
-            int w=(int)Math.Ceiling(player.ActualWidth*dpi.DpiScaleX),h=(int)Math.Ceiling(player.ActualHeight*dpi.DpiScaleY);
-            var region=CreateRoundRectRgn(0,0,w+1,h+1,(int)Math.Round(2*SocialRadius*dpi.DpiScaleX),(int)Math.Round(2*SocialRadius*dpi.DpiScaleY));
-            if(region!=IntPtr.Zero&&SetWindowRgn(hwnd,region,true)==0)DeleteObject(region);
-        }catch{}
-    }
     private string SocialPositionsPath=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"social-positions.json");
     private readonly System.Collections.Generic.Dictionary<string,double[]> socialPositions=new();
     private void LoadSocialPositions(){
@@ -133,15 +113,17 @@ public partial class MainWindow
     }
     private void EnableSocialAcrylic(Window player,LinearGradientBrush glass)
     {
-        if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22621)||SystemParameters.HighContrast)return;
+        if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22000))return;
         try
         {
             var handle=new System.Windows.Interop.WindowInteropHelper(player).Handle;
             var source=System.Windows.Interop.HwndSource.FromHwnd(handle);
             if(source?.CompositionTarget==null)return;
-            int dark=theme=="light"?0:1,backdrop=3,rounded=1; // Explicit DPI-scaled window region is the single native corner mask.
+            int dark=theme=="light"?0:1,backdrop=3,rounded=2; // The compositor alone owns the outer shape.
             SocialDwmAttribute(handle,20,ref dark,sizeof(int));
             SocialDwmAttribute(handle,33,ref rounded,sizeof(int));
+            if(TryFindResource("AccentBrush") is SolidColorBrush accent){var c=accent.Color;int border=c.R|(c.G<<8)|(c.B<<16);SocialDwmAttribute(handle,34,ref border,sizeof(int));}
+            if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22621)||SystemParameters.HighContrast||GraphicsProfile==0)return;
             if(SocialDwmAttribute(handle,38,ref backdrop,sizeof(int))!=0)return;
             var margins=new SocialGlassMargins{Left=-1,Right=-1,Top=-1,Bottom=-1};
             if(SocialDwmExtend(handle,ref margins)!=0)return;
@@ -170,6 +152,8 @@ public partial class MainWindow
             FontFamily = FontFamily, UseLayoutRounding = true, SnapsToDevicePixels = true,
             Background = OpaquePanelBrush()
         };
+        // A thin native glass frame keeps the standard DWM rounding path available.
+        if(OperatingSystem.IsWindowsVersionAtLeast(10,0,22000))System.Windows.Shell.WindowChrome.SetWindowChrome(player,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(0),GlassFrameThickness=new Thickness(1),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
         socialPlayers[kind]=player;
         player.Resources.MergedDictionaries.Add(Resources);
         var frame = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = OpaquePanelBrush() };
@@ -185,11 +169,10 @@ public partial class MainWindow
         glass.GradientStops.Add(new GradientStop(Blend(brandColor,.12),0));
         glass.GradientStops.Add(new GradientStop(panelColor,.48));
         glass.GradientStops.Add(new GradientStop(Blend((accent as SolidColorBrush)?.Color??brandColor,.12),1));
-        frame.Background=glass;frame.CornerRadius=new CornerRadius(SocialRadius);
-        frame.SizeChanged+=(_,_)=>ClipSocialWindow(player,frame);
-        player.DpiChanged+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>ClipSocialWindow(player,frame)));
+        // Fill the whole client area: no exposed wedges between WPF and the DWM edge.
+        frame.Background=glass;frame.CornerRadius=new CornerRadius(0);frame.BorderThickness=new Thickness(0);
         frame.Child=dock;player.Content=new System.Windows.Documents.AdornerDecorator{Child=frame};
-        LiquidHover.SetEnabled(frame,true);
+        // Do not paint a second, independently rounded hover rim around the native window.
         var heading = new DockPanel { Margin = new Thickness(0,0,0,10) };
         DockPanel.SetDock(heading, Dock.Top); dock.Children.Add(heading);
         var close = SpotifyChromeButton("×",fg,OpaquePanelBrush(),accent); close.FontSize=22;close.Width=36;close.Height=34;close.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
@@ -337,9 +320,9 @@ public partial class MainWindow
         double finalTop=player.Top;
         frame.Opacity=1;
         player.SourceInitialized+=(_,_)=>EnableSocialAcrylic(player,glass);
+        player.Loaded+=(_,_)=>EnableSocialAcrylic(player,glass);
         player.Show();
         if(manuallyPlaced){FitManual(false);finalTop=player.Top;monitorTop=player.Top-8;}
-        ClipSocialWindow(player,frame);
         if(GraphicsProfile!=0&&GraphicsActive){
         frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(280)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});
         player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(monitorTop,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
