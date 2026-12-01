@@ -32,6 +32,8 @@ public sealed class ParticleSlider:Slider{
 }
 public partial class MainWindow{
     private double glassIntensity=25;
+    internal double LiquidHoverIntensity=>Math.Clamp(glassIntensity/100,0,1);
+    internal bool LiquidHoverLightTheme=>theme=="light";
     private ParticleSlider? particleSlider;
     private TextBlock? particleLabel,particleValue;
     private string VisualPrefs=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"visual-prefs.txt");

@@ -46,7 +46,7 @@
   </Grid>
  </ControlTemplate></Setter.Value></Setter>
 </Style>
- <Style x:Key="NavNeonButton" TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+ <Style x:Key="NavNeonButton" TargetType="Button"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Height" Value="49"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
   <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5F6FF"/>
   <Setter Property="Padding" Value="6,6"/><Setter Property="Margin" Value="0,0,0,8"/>
@@ -96,7 +96,7 @@
    </Trigger>
   </Style.Triggers>
  </Style>
- <Style x:Key="SocialNeonButton" TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+ <Style x:Key="SocialNeonButton" TargetType="Button"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Height" Value="64"/><Setter Property="Margin" Value="4"/><Setter Property="Padding" Value="7,5"/>
   <Setter Property="Background" Value="{DynamicResource SocialButtonBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource SocialBorderBrush}"/><Setter Property="BorderThickness" Value="1.3"/>
   <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
@@ -119,7 +119,7 @@
     </Storyboard></BeginStoryboard></EventTrigger>
    </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
  </Style>
- <Style x:Key="ProductCardStyle" TargetType="Border">
+ <Style x:Key="ProductCardStyle" TargetType="Border"><Setter Property="local:LiquidHover.Enabled" Value="True"/>
   <Setter Property="RenderTransform"><Setter.Value><TranslateTransform Y="0"/></Setter.Value></Setter>
   <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
   <Setter Property="Background" Value="{DynamicResource CardFillBrush}"/>
@@ -234,7 +234,7 @@
   </StackPanel>
  </DataTemplate>
 
- <Style TargetType="ComboBoxItem"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+ <Style TargetType="ComboBoxItem"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Foreground" Value="{DynamicResource ComboTextBrush}"/>
   <Setter Property="Background" Value="{DynamicResource ComboSurfaceBrush}"/>
   <Setter Property="Padding" Value="10,6"/>
@@ -259,7 +259,7 @@
    </Setter.Value>
   </Setter>
  </Style>
- <Style TargetType="ComboBox"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+ <Style TargetType="ComboBox"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Foreground" Value="{DynamicResource ComboTextBrush}"/>
   <Setter Property="Background" Value="{DynamicResource ComboSurfaceBrush}"/>
   <Setter Property="BorderBrush" Value="{DynamicResource ComboBorderBrush}"/>
@@ -314,7 +314,7 @@
  </Style>
  <!-- Lightweight global micro-bounce for clickable HUB buttons.
       Explicit SocialNeonButton keeps its original stronger animation. -->
- <Style TargetType="Button"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/>
+ <Style TargetType="Button"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/>
   <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
   <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
   <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
