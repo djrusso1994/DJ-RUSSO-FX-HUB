@@ -1,4 +1,5 @@
 v0.8.47 TEST 10 - Graphics selector icons and mini player close controls
+- Settings only: reserve a 12 DIP gutter between cards and the vertical scrollbar, with a small top/bottom inset. Preserve scrollbar theme and behavior.
 - All five mini players use a red vector close glyph, coordinated red-tinted border and restrained hover glow; light theme contrast and Eco profile respected. Compact button unchanged.
 - Add theme-aware vector leaf, gauge and sparkle icons to Eco, Balanced and Ultra Liquid Glass in the graphics-quality selector (selected item and dropdown); keep localization and saved preferences.
 - Includes TEST 9 native corner correction and all earlier refinements. Test-only build label and artifact advanced to TEST 10; public version and VST payloads unchanged.

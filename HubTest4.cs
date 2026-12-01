@@ -169,7 +169,10 @@ public partial class MainWindow{
             var header=settings.Children[0];
             settings.Children.RemoveAt(0);
             SettingsPanel.Child=null;
-            var scroll=new ScrollViewer{Content=settings,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,CanContentScroll=false,PanningMode=PanningMode.VerticalOnly};
+            // Keep a dedicated gutter between settings cards and the vertical scroll rail.
+            var contentMargin=settings.Margin;
+            settings.Margin=new Thickness(contentMargin.Left,contentMargin.Top,contentMargin.Right+12,contentMargin.Bottom+6);
+            var scroll=new ScrollViewer{Content=settings,Margin=new Thickness(0,8,2,4),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,CanContentScroll=false,PanningMode=PanningMode.VerticalOnly};
             var layout=new DockPanel{LastChildFill=true};
             DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(scroll);
             SettingsPanel.Child=layout;
