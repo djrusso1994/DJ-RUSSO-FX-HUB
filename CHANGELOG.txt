@@ -1,3 +1,9 @@
+v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
+- Includes all TEST 7 changes below, with the softer full-surface Liquid Glass effect.
+- Product filter icons redesigned as consistent rounded WPF vector outlines on a shared 24-unit canvas, displayed at 20 DIP; retain semantic theme colors and uniform 14 DIP Segoe UI labels.
+- Test-only build label and artifact updated to TEST 8; public release unchanged.
+- Windows compilation and visual/playback validation pending.
+
 v0.8.47 TEST 7 - Typography and Glass refinement
 - Unified UI font resource and readable security/VirusTotal typography.
 - Refined muted Glass, thinner sliders and larger performance rings.
