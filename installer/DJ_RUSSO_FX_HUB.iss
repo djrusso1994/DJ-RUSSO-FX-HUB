@@ -27,6 +27,7 @@ CloseApplications=yes
 RestartApplications=no
 ShowLanguageDialog=yes
 LanguageDetectionMethod=none
+UsePreviousLanguage=no
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -50,20 +51,23 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,DJ RUSSO FX H
 
 [UninstallDelete]
 Type: files; Name: "{app}\initial-language.txt"
+Type: files; Name: "{app}\language-install-id.txt"
 
 [Code]
-procedure CurStepChanged(CurStep: TSetupStep);
 var
-  HubLanguage: String;
+  FreshHubInstall: Boolean;
+
+procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then
+  if CurStep = ssInstall then
+    FreshHubInstall := not FileExists(ExpandConstant('{app}\{#MyAppExeName}'));
+  if (CurStep = ssPostInstall) and FreshHubInstall then
   begin
-    HubLanguage := 'en';
-    if ActiveLanguage = 'italian' then HubLanguage := 'it';
-    if ActiveLanguage = 'spanish' then HubLanguage := 'es';
-    if ActiveLanguage = 'french' then HubLanguage := 'fr';
-    if ActiveLanguage = 'german' then HubLanguage := 'de';
-    if not SaveStringToFile(ExpandConstant('{app}\initial-language.txt'), HubLanguage, False) then
-      Log('Could not write FX HUB initial language preference.');
+    { New install identity resets only the language on first launch, even
+      when a prior per-user settings file survives an elevated uninstall.
+      In-place updates retain the identity and the user's chosen language. }
+    if not SaveStringToFile(ExpandConstant('{app}\language-install-id.txt'),
+      GetDateTimeString('yyyymmddhhnnss', '', ''), False) then
+      Log('Could not write FX HUB language install identity.');
   end;
 end;

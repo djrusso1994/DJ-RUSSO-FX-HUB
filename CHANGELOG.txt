@@ -2,6 +2,7 @@ v0.8.47 TEST 7 - Typography and Glass refinement
 - Unified UI font resource and readable security/VirusTotal typography.
 - Refined muted Glass, thinner sliders and larger performance rings.
 - HUB process usage moved into behavior settings.
+- English on fresh installation, independent of installer language; preserve user language on in-place updates and reset it after uninstall/reinstall.
 - Windows visual validation pending.
 
 v0.8.47 TEST 6 - Glass, typography and settings performance meters
