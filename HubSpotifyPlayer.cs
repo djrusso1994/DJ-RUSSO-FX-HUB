@@ -131,7 +131,7 @@ public partial class MainWindow
             player.Background=Brushes.Transparent;
             foreach(var stop in glass.GradientStops)
             {
-                var c=stop.Color;stop.Color=Color.FromArgb(229,c.R,c.G,c.B);
+                var c=stop.Color;stop.Color=Color.FromArgb((byte)(theme=="light"?244:GraphicsProfile==2?229:237),c.R,c.G,c.B);
             }
         }
         catch { /* Older or restricted systems keep the opaque themed glass. */ }
@@ -164,11 +164,12 @@ public partial class MainWindow
         var fg=(Brush)FindResource("FgBrush");
         var accent=(Brush)FindResource("AccentBrush");
         var panelColor=(OpaquePanelBrush() as SolidColorBrush)?.Color??Color.FromRgb(25,28,47);
-        var glass=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,1)};
+        var glass=new LinearGradientBrush{StartPoint=new Point(.14,0),EndPoint=new Point(.86,1)};
         Color Blend(Color c,double k)=>Color.FromRgb((byte)(panelColor.R*(1-k)+c.R*k),(byte)(panelColor.G*(1-k)+c.G*k),(byte)(panelColor.B*(1-k)+c.B*k));
-        glass.GradientStops.Add(new GradientStop(Blend(brandColor,.12),0));
-        glass.GradientStops.Add(new GradientStop(panelColor,.48));
-        glass.GradientStops.Add(new GradientStop(Blend((accent as SolidColorBrush)?.Color??brandColor,.12),1));
+        glass.GradientStops.Add(new GradientStop(Blend(Colors.White,theme=="light"?.08:.065),0));
+        glass.GradientStops.Add(new GradientStop(Blend(brandColor,.075),.14));
+        glass.GradientStops.Add(new GradientStop(panelColor,.55));
+        glass.GradientStops.Add(new GradientStop(Blend((accent as SolidColorBrush)?.Color??brandColor,.09),1));
         // Fill the whole client area: no exposed wedges between WPF and the DWM edge.
         frame.Background=glass;frame.CornerRadius=new CornerRadius(0);frame.BorderThickness=new Thickness(0);
         frame.Child=dock;player.Content=new System.Windows.Documents.AdornerDecorator{Child=frame};

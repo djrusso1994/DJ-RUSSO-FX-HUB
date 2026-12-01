@@ -18,9 +18,11 @@ public sealed class RoundedProductBorder:Border{
         if(ActualWidth>2&&ActualHeight>2){
             var color=(BorderBrush as SolidColorBrush)?.Color??Color.FromRgb(125,239,255);
             bool active=IsMouseOver||BorderThickness.Left>2;
-            for(int i=active?6:2;i>=1;i--){
-                var brush=new SolidColorBrush(color){Opacity=active ? .032 : .018};
-                dc.DrawRoundedRectangle(null,new Pen(brush,i*2),new Rect(1,1,ActualWidth-2,ActualHeight-2),CornerRadius.TopLeft,CornerRadius.TopLeft);
+            var hub=Application.Current.MainWindow as MainWindow;
+            int layers=hub?.GraphicsProfile==0?0:active?3:1;
+            for(int i=layers;i>=1;i--){
+                var brush=new SolidColorBrush(color){Opacity=active ? .026 : .015};
+                dc.DrawRoundedRectangle(null,new Pen(brush,i*1.5),new Rect(1,1,ActualWidth-2,ActualHeight-2),CornerRadius.TopLeft,CornerRadius.TopLeft);
             }
         }
         base.OnRender(dc);
@@ -222,15 +224,19 @@ public partial class MainWindow{
         var neon=theme=="neon";double level=neon?glassIntensity/100:0;
         if(!neon){GlassRoot.Background=null;return;}
         byte Alpha(double amount)=>(byte)Math.Clamp(255-amount*level,0,255);
-        LinearGradientBrush Glass(Color a,Color b,Color c)=>new LinearGradientBrush(new GradientStopCollection{
-            new GradientStop(a,0),new GradientStop(b,.48),new GradientStop(c,1)},new Point(0,0),new Point(1,1));
-        Resources["PanelBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(95),17,23,43));
-        Resources["SidebarBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(100),12,16,34));
+        LinearGradientBrush Glass(Color a,Color b,Color c,double highlight){
+            // Highlight is part of the background, never painted over text or icons.
+            var top=Color.FromArgb(a.A,(byte)Math.Clamp(a.R+(int)(highlight*level),0,255),(byte)Math.Clamp(a.G+(int)(highlight*level),0,255),(byte)Math.Clamp(a.B+(int)(highlight*level),0,255));
+            var brush=new LinearGradientBrush(new GradientStopCollection{new GradientStop(top,0),new GradientStop(a,.12),new GradientStop(b,.56),new GradientStop(c,1)},new Point(.18,0),new Point(.82,1));
+            brush.Freeze();return brush;
+        }
+        Resources["PanelBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(106),17,22,42));
+        Resources["SidebarBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(90),12,16,34));
         Resources["LogoPlateBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(72),13,20,44));
-        Resources["CardFillBrush"]=Glass(Color.FromArgb(Alpha(85),(byte)(20+18*level),(byte)(21+20*level),(byte)(45+22*level)),Color.FromArgb(Alpha(105),17,19,41),Color.FromArgb(Alpha(85),(byte)(26+15*level),12,45));
-        Resources["HeaderFillBrush"]=Glass(Color.FromArgb(Alpha(75),8,11,30),Color.FromArgb(Alpha(90),30,23,55),Color.FromArgb(Alpha(75),8,11,30));
-        Resources["ComboSurfaceBrush"]=new SolidColorBrush(Color.FromRgb((byte)(23+8*level),(byte)(27+8*level),(byte)(53+12*level)));
-        Resources["CardStrokeBrush"]=new SolidColorBrush(Color.FromRgb((byte)(100+20*level),(byte)(105+20*level),(byte)(155+20*level)));
+        Resources["CardFillBrush"]=Glass(Color.FromArgb(Alpha(97),(byte)(20+12*level),(byte)(23+14*level),(byte)(45+16*level)),Color.FromArgb(Alpha(112),17,20,41),Color.FromArgb(Alpha(92),(byte)(24+11*level),15,43),18);
+        Resources["HeaderFillBrush"]=Glass(Color.FromArgb(Alpha(76),11,15,34),Color.FromArgb(Alpha(87),25,22,49),Color.FromArgb(Alpha(75),12,13,34),14);
+        Resources["ComboSurfaceBrush"]=new SolidColorBrush(Color.FromRgb((byte)(23+6*level),(byte)(27+7*level),(byte)(49+9*level)));
+        Resources["CardStrokeBrush"]=new SolidColorBrush(Color.FromRgb((byte)(99+15*level),(byte)(104+16*level),(byte)(159+18*level)));
         if(level<=0){GlassRoot.Background=null;return;}
         var group=new DrawingGroup();
         group.Children.Add(new GeometryDrawing(new SolidColorBrush(Color.FromRgb(8,11,25)),null,new RectangleGeometry(new Rect(0,0,1000,600))));
@@ -238,11 +244,11 @@ public partial class MainWindow{
             var fill=new RadialGradientBrush(new GradientStopCollection{new GradientStop(color,0),new GradientStop(Color.FromArgb(110,color.R,color.G,color.B),.42),new GradientStop(Color.FromArgb(0,color.R,color.G,color.B),1)}){Opacity=level*strength};
             group.Children.Add(new GeometryDrawing(fill,null,new EllipseGeometry(new Point(x,y),rx,ry)));
         }
-        Ambient(170,165,480,370,Color.FromRgb(52,119,145),.65);
-        Ambient(780,490,520,380,Color.FromRgb(112,72,151),.68);
-        Ambient(850,60,370,270,Color.FromRgb(65,84,145),.48);
-        Ambient(430,320,460,100,Color.FromRgb(135,180,200),.23);
-        var sheen=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Color.FromArgb(0,180,220,255),.34),new GradientStop(Color.FromArgb(75,180,220,255),.47),new GradientStop(Color.FromArgb(0,180,220,255),.61),new GradientStop(Colors.Transparent,1)},new Point(0,0),new Point(1,1)){Opacity=level};
+        Ambient(170,150,560,420,Color.FromRgb(49,105,135),.57);
+        Ambient(780,490,590,435,Color.FromRgb(96,65,136),.61);
+        Ambient(850,60,440,340,Color.FromRgb(62,78,132),.43);
+        Ambient(430,295,560,225,Color.FromRgb(123,163,190),.16);
+        var sheen=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Color.FromArgb(0,180,220,255),.12),new GradientStop(Color.FromArgb(34,180,220,255),.38),new GradientStop(Color.FromArgb(0,180,220,255),.78),new GradientStop(Colors.Transparent,1)},new Point(0,0),new Point(1,1)){Opacity=level};
         group.Children.Add(new GeometryDrawing(sheen,null,new RectangleGeometry(new Rect(0,0,1000,600))));
         group.Freeze();
         GlassRoot.Background=new DrawingBrush(group){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,1000,600),Stretch=Stretch.Fill};

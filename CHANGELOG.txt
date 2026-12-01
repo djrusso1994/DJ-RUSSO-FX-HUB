@@ -1,3 +1,10 @@
+v0.8.47 TEST 11 - Glass 2.1 final visual refinement
+- Softer ambient gradients, controlled translucency and a subtle top highlight within card/header backgrounds; opaque, readable dropdowns and unchanged text contrast in all themes.
+- Stable Liquid Glass outline, slower 800 ms tracking, 460 ms fade-in and 780 ms fade-out; no direction flip at center, restrained double rim, no redundant card bounce and reduced card border/glow weight.
+- Refined social glass gradient and profile-aware Acrylic tint; native DWM rounding, media controls, red close buttons and scrollbar spacing unchanged.
+- Preserve bundled TRANSIENT X v1.2.2 and all existing VST payloads; TEST 11 artifact only, public release awaits approval. Static gradient-based glass in the HUB is not true optical refraction; native Acrylic remains available on supported Windows 11 popups.
+- Compilation and Windows visual validation pending.
+
 v0.8.47 TEST 10 - Graphics selector icons and mini player close controls
 - Settings only: reserve a 12 DIP gutter between cards and the vertical scrollbar, with a small top/bottom inset. Preserve scrollbar theme and behavior.
 - All five mini players use a red vector close glyph, coordinated red-tinted border and restrained hover glow; light theme contrast and Eco profile respected. Compact button unchanged.

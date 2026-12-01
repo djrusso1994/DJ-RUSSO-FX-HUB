@@ -124,32 +124,16 @@
   <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
   <Setter Property="Background" Value="{DynamicResource CardFillBrush}"/>
   <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}"/>
-  <Setter Property="BorderThickness" Value="1.6"/>
+  <Setter Property="BorderThickness" Value="1.25"/>
   <Setter Property="CornerRadius" Value="13"/>
   
   <Style.Triggers>
-   <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource NeonPinkBrush}"/><Setter Property="BorderThickness" Value="2.8"/></DataTrigger>
+   <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource NeonPinkBrush}"/><Setter Property="BorderThickness" Value="2.2"/></DataTrigger>
    <Trigger Property="IsMouseOver" Value="True">
     <Setter Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/>
     
    </Trigger>
-   <EventTrigger RoutedEvent="MouseEnter">
-    <BeginStoryboard><Storyboard>
-     <DoubleAnimationUsingKeyFrames Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
-      <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
-      <EasingDoubleKeyFrame KeyTime="0:0:0.12" Value="-4"/>
-      <EasingDoubleKeyFrame KeyTime="0:0:0.23" Value="1"/>
-      <EasingDoubleKeyFrame KeyTime="0:0:0.36" Value="-2"/>
-      <EasingDoubleKeyFrame KeyTime="0:0:0.46" Value="0"/>
-     </DoubleAnimationUsingKeyFrames>
-    </Storyboard></BeginStoryboard>
-   </EventTrigger>
-   <EventTrigger RoutedEvent="MouseLeave">
-    <BeginStoryboard><Storyboard>
-     <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"
-      To="0" Duration="0:0:0.16"/>
-    </Storyboard></BeginStoryboard>
-   </EventTrigger>
+
   </Style.Triggers>
  </Style>
  <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/><Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/></Style>
