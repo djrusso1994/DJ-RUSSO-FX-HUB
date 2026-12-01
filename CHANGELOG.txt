@@ -7,6 +7,7 @@ v0.8.47 TEST 7 - Typography and Glass refinement
 - Official Spotify artist embed on social icon hover, lazy-loaded via WebView2, with browser fallback and explicit close.
 - Pause Neon Chip Player when the embedded Spotify player emits audio; retain track position and require manual resume.
 - Cursor-following Liquid Glass reflection on navigation, social buttons, product cards, actions and dropdowns; adaptive theme colors, smooth fade and no continuous rendering timer.
+- Liquid Glass hover refinement: curved caustic ribbons, moving meniscus, counter-shaded depth and eased cursor tracking instead of a circular spotlight.
 - Windows visual validation pending.
 
 v0.8.47 TEST 6 - Glass, typography and settings performance meters
