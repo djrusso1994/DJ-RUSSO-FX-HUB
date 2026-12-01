@@ -1,4 +1,5 @@
 v0.8.47 TEST 11 - Glass 2.1 final visual refinement
+- Restore visible mouse-following liquid skin motion inside the fixed control outline; frame-rate-independent eased follow at 30/60 Hz only while moving, with a broader moving reflection and stronger rim at normal intensity. Recover hover after inactivity/profile changes; stop motion when settled/unloaded. Do not alter native social-window corners, layout or text. Eco still disables the effect.
 - Softer ambient gradients, controlled translucency and a subtle top highlight within card/header backgrounds; opaque, readable dropdowns and unchanged text contrast in all themes.
 - Stable Liquid Glass outline, slower 800 ms tracking, 460 ms fade-in and 780 ms fade-out; no direction flip at center, restrained double rim, no redundant card bounce and reduced card border/glow weight.
 - Refined social glass gradient and profile-aware Acrylic tint; native DWM rounding, media controls, red close buttons and scrollbar spacing unchanged.

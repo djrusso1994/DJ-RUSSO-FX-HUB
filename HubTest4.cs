@@ -50,7 +50,7 @@ public partial class MainWindow{
         void Sync(){if(GraphicsActive){Activity();idleTimer.Start();}else{idleTimer.Stop();SetIdle(true);}}
         IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();Closed+=(_,_)=>idleTimer.Stop();Sync();
     }
-    internal double LiquidHoverIntensity=>GraphicsMotionActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
+    internal double LiquidHoverIntensity=>GraphicsActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
     private ComboBox? graphicsProfileBox;
     private TextBlock? graphicsProfileLabel;
     private string GraphicsProfilePath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"graphics-profile.txt");

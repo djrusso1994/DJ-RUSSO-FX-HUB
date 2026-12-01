@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace DJRussoFXHub;
 
@@ -50,13 +51,18 @@ public static class LiquidHover
     }
     private static void Move(object sender, MouseEventArgs e)
     {
-        if(sender is FrameworkElement element && element.GetValue(ReflectionProperty) is Reflection reflection)
+        if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
+        var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
+        double intensity=hub?.LiquidHoverIntensity ?? .25;
+        if(intensity<=0){Remove(element);return;}
+        if(element.GetValue(ReflectionProperty) is not Reflection reflection)
         {
-            var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
-            double intensity=hub?.LiquidHoverIntensity ?? .25;
-            if(intensity<=0){Remove(element);return;}
-            reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
+            // Recover on the first actual movement after idle or a profile change,
+            // even if the pointer never left the element.
+            Enter(sender,e);
+            return;
         }
+        reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
     }
     private static void Leave(object sender, MouseEventArgs e)
     {
@@ -78,33 +84,41 @@ public static class LiquidHover
         private static readonly DependencyProperty FlowPointProperty=DependencyProperty.Register(
             "FlowPoint",typeof(Point),typeof(Reflection),new FrameworkPropertyMetadata(new Point(.5,.5),FrameworkPropertyMetadataOptions.AffectsRender));
         private double strength=.25;
-        private bool light,initialized;
-        private Point lastTarget;
-        private long lastTargetTick;
-        public void Stop(){BeginAnimation(UIElement.OpacityProperty,null);BeginAnimation(FlowPointProperty,null);}
+        private bool light;
+        private Point target=new Point(.5,.5);
+        private readonly DispatcherTimer motion=new(DispatcherPriority.Render);
+        private long lastFrame;
+        public void Stop(){motion.Stop();BeginAnimation(UIElement.OpacityProperty,null);}
+        private void StepMotion()
+        {
+            if(!AdornedElement.IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){motion.Stop();return;}
+            long now=Environment.TickCount64;
+            double dt=Math.Clamp(now-lastFrame,1,80);
+            lastFrame=now;
+            var current=(Point)GetValue(FlowPointProperty);
+            var delta=target-current;
+            if(delta.Length<.0015){SetValue(FlowPointProperty,target);motion.Stop();return;}
+            // Frame-rate-independent viscous follow; ~800 ms to settle.
+            SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
+        }
         private Color tint=Color.FromRgb(117,212,239);
         public Reflection(FrameworkElement element,AdornerLayer layer):base(element)
         {
             Layer=layer;IsHitTestVisible=false;Focusable=false;Opacity=0;
+            motion.Tick+=(_,_)=>StepMotion();
         }
         public void Update(Point point,double intensity,bool lightTheme)
         {
             double w=Math.Max(1,AdornedElement.RenderSize.Width),h=Math.Max(1,AdornedElement.RenderSize.Height);
-            var target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
-            strength=Math.Clamp(intensity,0,1);light=lightTheme;
+            target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
+            // Keep the normal 25% setting visibly liquid, without making text hazy.
+            strength=Math.Sqrt(Math.Clamp(intensity,0,1));light=lightTheme;
             tint=((AdornedElement as FrameworkElement)?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color ?? Color.FromRgb(117,212,239);
-            if(!initialized){SetValue(FlowPointProperty,target);initialized=true;lastTarget=target;lastTargetTick=Environment.TickCount64;}
-            else
-            {
-                // Ignore subpixel target changes, not the current interpolated point.
-                if((target-lastTarget).Length<.003)return;
-                long now=Environment.TickCount64;
-                if(now-lastTargetTick<16)return;
-                var current=(Point)GetValue(FlowPointProperty);
-                lastTarget=target;lastTargetTick=now;
-                SetValue(FlowPointProperty,target);
-                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(800))
-                {EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop},HandoffBehavior.SnapshotAndReplace);
+            if(!motion.IsEnabled&& (target-(Point)GetValue(FlowPointProperty)).Length>=.0015){
+                var hub=Application.Current?.MainWindow as MainWindow;
+                motion.Interval=TimeSpan.FromMilliseconds(hub?.GraphicsProfile==2?16:33);
+                lastFrame=Environment.TickCount64;
+                motion.Start();
             }
             InvalidateVisual();
         }
@@ -158,28 +172,32 @@ public static class LiquidHover
             if(strength<=0)return;
             var point=(Point)GetValue(FlowPointProperty);
             double nx=point.X*2-1,ny=point.Y*2-1;
-            // The entire glass skin flexes; no moving spot, ribbon or internal line.
-            // Keep the original hit target and typography fixed, and clip to the control.
-            double inset=1.6;
-            var glass=new Rect(inset,inset,Math.Max(0,w-2*inset),Math.Max(0,h-2*inset));
+            // Move the glass skin, not the control, text, or native window.
+            // Its outline remains inside the stable outer corner mask.
+            double inset=2.6;
+            double travel=Math.Min(1.9,Math.Min(w,h)*.07)*(.6+.4*strength);
+            double dx=nx*travel,dy=ny*travel;
+            double stretchX=Math.Abs(nx)*.45,stretchY=Math.Abs(ny)*.45;
+            var glass=new Rect(inset+dx-stretchX,inset+dy-stretchY,Math.Max(0,w-2*inset+2*stretchX),Math.Max(0,h-2*inset+2*stretchY));
             if(glass.Width<2||glass.Height<2)return;
             double maxRadius=Math.Min(glass.Width,glass.Height)*.48;
             double corner(double delta)=>Math.Clamp(radius+delta,Math.Min(2,maxRadius),maxRadius);
-            var shape=Surface(glass,corner(0),corner(0),corner(0),corner(0));
+            double tl=corner(-nx*.65-ny*.45),tr=corner(nx*.65-ny*.45),br=corner(nx*.65+ny*.45),bl=corner(-nx*.65+ny*.45);
+            var shape=Surface(glass,tl,tr,br,bl);
             var highlight=light?Colors.White:Color.FromRgb(228,239,255);
             var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
             // A stable vertical gradient never flips direction at the center.
-            var from=new Point(.5+nx*.32,.08+ny*.06);
-            var to=new Point(.5-nx*.25,.92+ny*.06);
+            var from=new Point(.5+nx*.42,.16+ny*.13);
+            var to=new Point(.5-nx*.38,.84+ny*.13);
             var skin=new LinearGradientBrush{StartPoint=from,EndPoint=to};
             skin.GradientStops.Add(new GradientStop(Tone(highlight,light?20:24),0));
             skin.GradientStops.Add(new GradientStop(Tone(tint,light?5:7),.48));
             skin.GradientStops.Add(new GradientStop(Tone(shadow,light?14:22),1));
             var rim=new LinearGradientBrush{StartPoint=from,EndPoint=to};
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?90:96),0));
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?108:125),0));
             rim.GradientStops.Add(new GradientStop(Tone(highlight,32),.34));
             rim.GradientStops.Add(new GradientStop(Tone(shadow,75),.7));
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,46),1));
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,70),1));
             var inner=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
             inner.GradientStops.Add(new GradientStop(Tone(highlight,48),0));
             inner.GradientStops.Add(new GradientStop(Tone(highlight,0),.15));
@@ -187,11 +205,17 @@ public static class LiquidHover
             inner.GradientStops.Add(new GradientStop(Tone(shadow,44),1));
             dc.PushClip(new RectangleGeometry(visible));
             dc.PushClip(new RectangleGeometry(bounds,radius,radius));
-            dc.DrawGeometry(skin,new Pen(rim,.9),shape);
+            dc.DrawGeometry(skin,new Pen(rim,1.05),shape);
+            // Broad moving specular highlight, not a hard traveling stripe.
+            var specular=new RadialGradientBrush{Center=new Point(.5+nx*.38,.5+ny*.38),GradientOrigin=new Point(.5+nx*.38,.5+ny*.38),RadiusX=.7,RadiusY=.85};
+            specular.GradientStops.Add(new GradientStop(Tone(highlight,light?16:25),0));
+            specular.GradientStops.Add(new GradientStop(Tone(highlight,light?5:7),.55));
+            specular.GradientStops.Add(new GradientStop(Colors.Transparent,1));
+            dc.DrawGeometry(specular,null,shape);
             if(glass.Width>6&&glass.Height>6)
             {
                 var inside=glass;inside.Inflate(-1.6,-1.6);
-                dc.DrawGeometry(null,new Pen(inner,.65),Surface(inside,Math.Max(0,corner(0)-1.6),Math.Max(0,corner(0)-1.6),Math.Max(0,corner(0)-1.6),Math.Max(0,corner(0)-1.6)));
+                dc.DrawGeometry(null,new Pen(inner,.65),Surface(inside,Math.Max(0,tl-1.6),Math.Max(0,tr-1.6),Math.Max(0,br-1.6),Math.Max(0,bl-1.6)));
             }
             dc.Pop();dc.Pop();
         }
