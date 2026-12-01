@@ -1555,19 +1555,15 @@ public partial class MainWindow : Window
  private void CloseSettings_Click(object sender,RoutedEventArgs e) => SetAuxiliaryPanel(AuxiliaryPanel.None);
  private static readonly string[] ChipNames = { "Neon Wobble", "Ghoststep Rising", "Arcade Drop", "Future Skyline", "Midnight Trance", "Laser Bounce", "Pixel Rush", "Melodic Echo", "Bass Reactor", "Neon Horizon", "Glitch Runner", "Cyber Dreams", "Violet Drop", "Electric City", "Chiptune Anthem", "Retro Rave", "Wobble Reactor", "Starlight Bass", "Digital Hearts", "Ghostly Arps", "Nightdrive X", "Crystal Drop", "Voltage Rush", "Final Level" , "Neon Ghost Theme", "Cyber City", "Pixel Adventure", "Midnight Drive", "Arcade Rush", "Digital Dreams", "Space Explorer", "Bass Pulse", "Crystal Melody", "Retro Racer", "Future World", "DJ Russo Intro", "Moonlit Circuit", "Prism Runner", "Quantum Sunset", "Electric Aurora"};
  private readonly System.Windows.Threading.DispatcherTimer waveTimer=new(){Interval=TimeSpan.FromMilliseconds(50)};
- private readonly List<System.Windows.Shapes.Rectangle> waveBars=new();
+ private MiniWaveSurface? waveSurface;
  private double[] waveEnvelope=Array.Empty<double>();
  private void MiniWave_SizeChanged(object sender,SizeChangedEventArgs e)=>BuildMiniWave();
  private void BuildMiniWave(){
   if(MiniWaveCanvas==null)return;
-  MiniWaveCanvas.Children.Clear();waveBars.Clear();
+  MiniWaveCanvas.Children.Clear();
   int count=Math.Max(8,(int)(MiniWaveCanvas.ActualWidth/5));
-  bool lightWave=theme=="light";
-  for(int i=0;i<count;i++){
-   var bar=new System.Windows.Shapes.Rectangle{Width=2.7,Height=2,RadiusX=1.3,RadiusY=1.3,Fill=new SolidColorBrush((Color)ColorConverter.ConvertFromString(lightWave?(i%3==0?"#9D2A9F":"#087D9A"):(i%3==0?"#E756FA":"#48ECFF")))};
-   System.Windows.Controls.Canvas.SetLeft(bar,i*5);System.Windows.Controls.Canvas.SetTop(bar,23);
-   MiniWaveCanvas.Children.Add(bar);waveBars.Add(bar);
-  }
+  waveSurface=new MiniWaveSurface(count,theme=="light"){Width=Math.Max(1,MiniWaveCanvas.ActualWidth),Height=48,IsHitTestVisible=false};
+  MiniWaveCanvas.Children.Add(waveSurface);
  }
  private void Test9LogoLoaded(object sender,RoutedEventArgs e){
    if(sender is not Image logo||logo.Tag is bool)return;logo.Tag=true;
@@ -1577,17 +1573,9 @@ public partial class MainWindow : Window
    logo.MouseLeave+=(_,_)=>Animate(0,0,1);
  }
  private void UpdateMiniWave(){
-  if(waveBars.Count==0)return;
-  var pos=chipPlayer.Position.TotalSeconds;
-  int center=(int)(pos/.12);
-  for(int i=0;i<waveBars.Count;i++){
-   int sample=center+(i-waveBars.Count/2)*2;
-   double amp=(!chipPaused && !chipMuted && sample>=0 && sample<waveEnvelope.Length)?waveEnvelope[sample]:0.035;
-   double target=Math.Max(2,Math.Min(44,amp*42));
-   double h=waveBars[i].Height+(target-waveBars[i].Height)*(GraphicsProfile==0?.7:.32);
-   if(Math.Abs(target-h)<.12)h=target;
-   waveBars[i].Height=h;waveBars[i].Opacity=GraphicsProfile==0?1:.5+.5*Math.Clamp(h/22,0,1);System.Windows.Controls.Canvas.SetTop(waveBars[i],(48-h)/2);
-  }
+  if(waveSurface==null)return;
+  int center=(int)(chipPlayer.Position.TotalSeconds/.12);
+  waveSurface.Update(waveEnvelope,center,!chipPaused&&!chipMuted,GraphicsProfile==0);
  }
  private void LoadWaveEnvelope(){
   try{var f=Path.Combine(AppContext.BaseDirectory,"ChipMusic",$"ghost-chip-{chipIndex+1:00}.json");waveEnvelope=JsonSerializer.Deserialize<double[]>(File.ReadAllText(f))??Array.Empty<double>();}
@@ -1625,7 +1613,7 @@ public partial class MainWindow : Window
  private void SetChipPlaying(bool playing){ChipPauseIcon.Visibility=playing?Visibility.Visible:Visibility.Collapsed;ChipResumeIcon.Visibility=playing?Visibility.Collapsed:Visibility.Visible;}
  private void InitChipPlayer()
  {
-   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(Math.Max(GlassModal.BackgroundFrameInterval(this),!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50));if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if(!chipPaused||waveBars.Any(b=>b.Height>2.12))UpdateMiniWave();};
+   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if((!chipPaused&&!chipMuted)||waveSurface?.IsSettled==false)UpdateMiniWave();};
    StateChanged+=(_,_)=>{if(WindowState==WindowState.Minimized)waveTimer.Stop();else if(IsVisible)waveTimer.Start();};
    IsVisibleChanged+=(_,_)=>{if(IsVisible && WindowState!=WindowState.Minimized)waveTimer.Start();else waveTimer.Stop();};
    waveTimer.Start();BuildMiniWave();

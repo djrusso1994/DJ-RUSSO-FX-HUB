@@ -130,8 +130,12 @@ public partial class MainWindow
         void Sync(){
             glow.Color=(TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Colors.MediumPurple;
             glow.BeginAnimation(DropShadowEffect.OpacityProperty,null);
-            if(GraphicsMotionActive&&GraphicsProfile!=0)
-                glow.BeginAnimation(DropShadowEffect.OpacityProperty,new DoubleAnimation(.10,.30,TimeSpan.FromSeconds(2.2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
+            if(GraphicsMotionActive&&GraphicsProfile!=0){
+                var pulse=new DoubleAnimation(.10,.30,TimeSpan.FromSeconds(2.2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever};
+                // Slow decorative pulse needs fewer updates than interactive motion.
+                Timeline.SetDesiredFrameRate(pulse,GraphicsProfile==2?30:20);
+                glow.BeginAnimation(DropShadowEffect.OpacityProperty,pulse);
+            }
         }
         IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();GraphicsProfileChanged+=Sync;Sync();
     }
