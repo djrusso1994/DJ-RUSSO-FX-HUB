@@ -109,7 +109,10 @@ public partial class MainWindow{
             var labels=new DockPanel();glassValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right};glassValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(glassValue,Dock.Right);labels.Children.Add(glassValue);
             glassLabel=new TextBlock{FontWeight=FontWeights.SemiBold};labels.Children.Add(glassLabel);row.Children.Add(labels);
             glassSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=glassIntensity,HorizontalAlignment=HorizontalAlignment.Stretch,Style=(Style)FindResource("NeonSliderStyle")};
-            glassSlider.ValueChanged+=(_,_)=>{glassIntensity=glassSlider.Value;UpdateGlassValue();ApplyGlass();};
+            var glassDebounce=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(120)};
+            glassDebounce.Tick+=(_,_)=>{glassDebounce.Stop();ApplyGlass();};
+            Closed+=(_,_)=>glassDebounce.Stop();
+            glassSlider.ValueChanged+=(_,_)=>{glassIntensity=glassSlider.Value;UpdateGlassValue();glassDebounce.Stop();glassDebounce.Start();};
             glassSlider.PreviewMouseLeftButtonUp+=(_,_)=>SaveGlass();glassSlider.LostMouseCapture+=(_,_)=>SaveGlass();glassSlider.LostKeyboardFocus+=(_,_)=>SaveGlass();
             row.Children.Add(glassSlider);
             graphicsProfileLabel=new TextBlock{FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,14,0,5)};row.Children.Add(graphicsProfileLabel);
@@ -165,7 +168,7 @@ public partial class MainWindow{
             settings.Margin=new Thickness(contentMargin.Left+4,contentMargin.Top+4,contentMargin.Right+14,contentMargin.Bottom+10);
             var scroll=new ScrollViewer{Content=settings,Margin=new Thickness(0,8,2,4),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,CanContentScroll=false,PanningMode=PanningMode.VerticalOnly};
             var layout=new DockPanel{LastChildFill=true};
-            DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(settingsNavigation!.Attach(scroll,indexPanel));
+            DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);layout.Children.Add(settingsNavigation!.Attach(scroll,indexPanel,bottom:true));
             SettingsPanel.Child=layout;
             void FitSettings(){
                 if(SettingsPanel.Parent is StackPanel host && host.Parent is Grid viewport && viewport.ActualHeight>0){
@@ -241,6 +244,18 @@ public partial class MainWindow{
         var sheen=new LinearGradientBrush(new GradientStopCollection{new GradientStop(Colors.Transparent,0),new GradientStop(Color.FromArgb(0,180,220,255),.12),new GradientStop(Color.FromArgb(34,180,220,255),.38),new GradientStop(Color.FromArgb(0,180,220,255),.78),new GradientStop(Colors.Transparent,1)},new Point(0,0),new Point(1,1)){Opacity=level};
         group.Children.Add(new GeometryDrawing(sheen,null,new RectangleGeometry(new Rect(0,0,1000,600))));
         group.Freeze();
-        GlassRoot.Background=new DrawingBrush(group){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,1000,600),Stretch=Stretch.Fill};
+        // Rasterize the static ambient layers once per intensity/theme change.
+        // Keep the original colors, alpha and normalized geometry.
+        var visual=new DrawingVisual();
+        const int width=3840,height=2304;
+        using(var dc=visual.RenderOpen()){
+            dc.PushTransform(new ScaleTransform(width/1000d,height/600d));
+            dc.DrawDrawing(group);
+            dc.Pop();
+        }
+        var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(visual);bitmap.Freeze();
+        var background=new ImageBrush(bitmap){Stretch=Stretch.Fill};
+        background.Freeze();GlassRoot.Background=background;
     }
 }
