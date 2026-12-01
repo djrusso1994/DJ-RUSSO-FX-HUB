@@ -67,7 +67,7 @@ begin
       when a prior per-user settings file survives an elevated uninstall.
       In-place updates retain the identity and the user's chosen language. }
     if not SaveStringToFile(ExpandConstant('{app}\language-install-id.txt'),
-      GetDateTimeString('yyyymmddhhnnss', '', ''), False) then
+      GetDateTimeString('yyyymmddhhnnss', '-', ':'), False) then
       Log('Could not write FX HUB language install identity.');
   end;
 end;
