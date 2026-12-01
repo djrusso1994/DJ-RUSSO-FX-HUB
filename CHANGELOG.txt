@@ -5,6 +5,7 @@ v0.8.47 TEST 7 - Typography and Glass refinement
 - English on fresh installation, independent of installer language; preserve user language on in-place updates and reset it after uninstall/reinstall.
 - Responsive settings viewport with automatic vertical scrolling, fixed heading and adaptive meter sizing.
 - Official Spotify artist embed on social icon hover, lazy-loaded via WebView2, with browser fallback and explicit close.
+- Pause Neon Chip Player when the embedded Spotify player emits audio; retain track position and require manual resume.
 - Windows visual validation pending.
 
 v0.8.47 TEST 6 - Glass, typography and settings performance meters

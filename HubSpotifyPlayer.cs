@@ -15,6 +15,17 @@ public partial class MainWindow
     private const string SpotifyArtistUrl = "https://open.spotify.com/artist/28SM1PdeOuqBvbv9VMPg8S";
     private const string SpotifyEmbedUrl = "https://open.spotify.com/embed/artist/28SM1PdeOuqBvbv9VMPg8S";
     private Window? spotifyPlayer;
+    private bool spotifyAudioPlaying;
+    private void SetSpotifyAudioPlaying(bool playing)
+    {
+        spotifyAudioPlaying=playing;
+        if(!playing)return;
+        if(!startupFinished)FinishIntro(false);
+        chipPlayer.Pause();
+        chipTimer.Stop();
+        chipPaused=true;
+        SetChipPlaying(false);
+    }
     private void InitializeSpotifyHover()
     {
         var hover = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(550) };
@@ -70,7 +81,7 @@ public partial class MainWindow
         bool closed = false;
         player.Closed += (_, _) =>
         {
-            closed = true; spotifyPlayer = null;
+            closed = true; spotifyPlayer = null; SetSpotifyAudioPlaying(false);
             try { browser?.Dispose(); } catch { }
         };
         // Work in device-independent units and clamp to the monitor's work area.
@@ -94,6 +105,7 @@ public partial class MainWindow
             await browser.EnsureCoreWebView2Async(environment);
             if (closed) return;
             var core = browser.CoreWebView2;
+            core.IsDocumentPlayingAudioChanged += (_, _) => { if (!closed) SetSpotifyAudioPlaying(core.IsDocumentPlayingAudio); };
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
@@ -115,6 +127,7 @@ public partial class MainWindow
         catch
         {
             if (closed) return;
+            SetSpotifyAudioPlaying(false);
             if (browser != null) { host.Children.Remove(browser); try { browser.Dispose(); } catch { } browser = null; }
             status.Text = T2("Spotify player unavailable. Open Spotify in your browser.","Player Spotify non disponibile. Apri Spotify nel browser.","Reproductor Spotify no disponible. Abre Spotify en el navegador.","Lecteur Spotify indisponible. Ouvrez Spotify dans le navigateur.","Spotify-Player nicht verfügbar. Spotify im Browser öffnen.");
         }

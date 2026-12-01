@@ -1577,6 +1577,7 @@ public partial class MainWindow : Window
  private readonly System.Windows.Threading.DispatcherTimer startupTimeout=new(){Interval=TimeSpan.FromSeconds(15)};
  private void StartIntro(){
   if(startupFinished)return;
+  if(spotifyAudioPlaying){FinishIntro(false);return;}
   string file=Path.Combine(AppContext.BaseDirectory,"Assets","startup-wave.wav");
   if(!startupMusic||!File.Exists(file)){FinishIntro();return;}
   startupPlaying=true;startupPlayer.Volume=chipMuted?0:0.30;
@@ -1598,7 +1599,7 @@ public partial class MainWindow : Window
   if(!startupMusic&&startupPlaying)FinishIntro();
  }
  private readonly System.Windows.Threading.DispatcherTimer chipTimer=new();
- private int chipIndex=0; private bool chipPaused=false; private bool chipMuted=false;
+ private int chipIndex=0; private bool chipPaused=false; private bool chipMuted=false; private bool chipHasTrack=false;
  private void SetChipPlaying(bool playing){ChipPauseIcon.Visibility=playing?Visibility.Visible:Visibility.Collapsed;ChipResumeIcon.Visibility=playing?Visibility.Collapsed:Visibility.Visible;}
  private void InitChipPlayer()
  {
@@ -1616,18 +1617,21 @@ public partial class MainWindow : Window
  }
  private void PlayChip()
  {
+   if(spotifyAudioPlaying)return;
    if(!startupFinished)FinishIntro(false);
    string file=Path.Combine(AppContext.BaseDirectory,"ChipMusic",$"ghost-chip-{chipIndex+1:00}.wav");
    if(!File.Exists(file)){ChipTrackLabel.Text="CHIP AUDIO UNAVAILABLE";return;}
-   LoadWaveEnvelope();chipPlayer.Open(new Uri(file));chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;
+   LoadWaveEnvelope();chipPlayer.Open(new Uri(file));chipHasTrack=true;chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;
    chipPlayer.Play();chipPaused=false;SetChipPlaying(true);
    ChipTrackLabel.Text=$"{ChipNames[chipIndex]}  •  {chipIndex+1:00}/{ChipNames.Length:00}";chipTimer.Stop();chipTimer.Start();
  }
- private void NextChip(){chipIndex=(chipIndex+1)%ChipNames.Length;PlayChip();}
+ private void NextChip(){if(spotifyAudioPlaying)return;chipIndex=(chipIndex+1)%ChipNames.Length;PlayChip();}
  private void ChipNext_Click(object sender,RoutedEventArgs e)=>NextChip();
  private void ChipPlay_Click(object sender,RoutedEventArgs e)
  {
+   if(spotifyAudioPlaying)return;
    if(!startupFinished){FinishIntro();return;}
+   if(chipPaused&&!chipHasTrack){PlayChip();return;}
    if(chipPaused){chipPlayer.Play();chipTimer.Start();SetChipPlaying(true);}
    else{chipPlayer.Pause();chipTimer.Stop();SetChipPlaying(false);}
    chipPaused=!chipPaused;
