@@ -19,7 +19,7 @@ public partial class MainWindow
     private const string YouTubeChannelUrl = "https://www.youtube.com/channel/UC1y_SO9kqFkQrTOY0KWahGA";
     private const string YouTubeEmbedUrl = "https://www.youtube.com/embed/videoseries?list=UU1y_SO9kqFkQrTOY0KWahGA&autoplay=0&playsinline=1";
     private const string YouTubeReferrer = "https://github.com/djrusso1994/DJ-RUSSO-FX-HUB";
-    private enum SocialKind { Spotify, YouTube, YouTubeMusic, Beatport, TikTok, AppleMusic }
+    private enum SocialKind { Spotify, YouTube, Beatport, TikTok, AppleMusic }
     private const string SocialHost="djrussofxhub.example";
     private readonly System.Collections.Generic.Dictionary<SocialKind,Func<System.Threading.Tasks.Task>> closeSocial=new();
     private bool switchingSocial,closingSocial;
@@ -39,7 +39,6 @@ public partial class MainWindow
     {
         AttachSocialHover(SpotifySocialButton,SocialKind.Spotify);
         AttachSocialHover(YouTubeSocialButton,SocialKind.YouTube);
-        AttachSocialHover(YouTubeMusicSocialButton,SocialKind.YouTubeMusic);
         AttachSocialHover(BeatportSocialButton,SocialKind.Beatport);
         AttachSocialHover(TikTokSocialButton,SocialKind.TikTok);
         AttachSocialHover(AppleMusicSocialButton,SocialKind.AppleMusic);
@@ -71,7 +70,7 @@ public partial class MainWindow
         if(!Uri.TryCreate(url,UriKind.Absolute,out var uri)||uri.Scheme!=Uri.UriSchemeHttps)return false;
         string host=uri.Host;
         string domain=kind switch{SocialKind.Spotify=>"spotify.com",SocialKind.Beatport=>"beatport.com",SocialKind.TikTok=>"tiktok.com",SocialKind.AppleMusic=>"apple.com",_=>"youtube.com"};
-        return host.Equals(domain,StringComparison.OrdinalIgnoreCase)||host.EndsWith("."+domain,StringComparison.OrdinalIgnoreCase)||((kind==SocialKind.YouTube||kind==SocialKind.YouTubeMusic)&&host.Equals("youtu.be",StringComparison.OrdinalIgnoreCase));
+        return host.Equals(domain,StringComparison.OrdinalIgnoreCase)||host.EndsWith("."+domain,StringComparison.OrdinalIgnoreCase)||((kind==SocialKind.YouTube)&&host.Equals("youtu.be",StringComparison.OrdinalIgnoreCase));
     }
     private static void OpenSocialBrowser(string url,SocialKind kind)
     {
@@ -127,11 +126,11 @@ public partial class MainWindow
     private async void OpenSocialPlayer(SocialKind kind,Button anchorButton)
     {
         if(socialPlayers.ContainsKey(kind))return;
-        bool youtube=kind==SocialKind.YouTube, music=kind==SocialKind.YouTubeMusic, beatport=kind==SocialKind.Beatport, tiktok=kind==SocialKind.TikTok, apple=kind==SocialKind.AppleMusic;
-        string name=kind switch{SocialKind.YouTube=>"YouTube",SocialKind.YouTubeMusic=>"YouTube Music",SocialKind.Beatport=>"Beatport",SocialKind.TikTok=>"TikTok",SocialKind.AppleMusic=>"Apple Music",_=>"Spotify"};
+        bool youtube=kind==SocialKind.YouTube, beatport=kind==SocialKind.Beatport, tiktok=kind==SocialKind.TikTok, apple=kind==SocialKind.AppleMusic;
+        string name=kind switch{SocialKind.YouTube=>"YouTube",SocialKind.Beatport=>"Beatport",SocialKind.TikTok=>"TikTok",SocialKind.AppleMusic=>"Apple Music",_=>"Spotify"};
         string channel=youtube?YouTubeChannelUrl:anchorButton.Tag?.ToString()??SpotifyArtistUrl;
-        double desiredWidth=youtube||music?560:beatport?590:tiktok?520:apple?510:420;
-        double desiredHeight=youtube||music?425:beatport?385:tiktok?520:apple?440:490;
+        double desiredWidth=youtube?560:beatport?590:tiktok?520:apple?510:420;
+        double desiredHeight=youtube?425:beatport?385:tiktok?520:apple?440:490;
         var player = new Window
         {
             Owner = this, Title = name+" — DJ RUSSO", ShowInTaskbar = false, ShowActivated = false,
@@ -145,7 +144,7 @@ public partial class MainWindow
         var frame = new Border { Padding = new Thickness(12), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Background = OpaquePanelBrush() };
         frame.BorderBrush = (Brush)FindResource("AccentBrush");
         var dock = new DockPanel { LastChildFill = true };
-        var brandColor=kind switch{SocialKind.YouTube or SocialKind.YouTubeMusic=>Color.FromRgb(255,66,79),SocialKind.Beatport=>Color.FromRgb(151,207,16),SocialKind.TikTok=>Color.FromRgb(37,190,185),SocialKind.AppleMusic=>Color.FromRgb(250,82,108),_=>Color.FromRgb(30,215,96)};
+        var brandColor=kind switch{SocialKind.YouTube=>Color.FromRgb(255,66,79),SocialKind.Beatport=>Color.FromRgb(151,207,16),SocialKind.TikTok=>Color.FromRgb(37,190,185),SocialKind.AppleMusic=>Color.FromRgb(250,82,108),_=>Color.FromRgb(30,215,96)};
         var green=new SolidColorBrush(brandColor);
         var fg=(Brush)FindResource("FgBrush");
         var accent=(Brush)FindResource("AccentBrush");
@@ -164,7 +163,7 @@ public partial class MainWindow
         close.Click += async (_, _) => {if(closeSocial.TryGetValue(kind,out var hide))await hide();}; DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
         var brand=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
         var logo=new Canvas{Width=28,Height=28,Margin=new Thickness(0,0,10,0)};
-        if(youtube||music){var rect=new Rectangle{Width=28,Height=20,RadiusX=6,RadiusY=6,Fill=green};Canvas.SetTop(rect,4);logo.Children.Add(rect);logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 11,9 L 21,14 L 11,19 Z"),Fill=Brushes.White});}
+        if(youtube){var rect=new Rectangle{Width=28,Height=20,RadiusX=6,RadiusY=6,Fill=green};Canvas.SetTop(rect,4);logo.Children.Add(rect);logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 11,9 L 21,14 L 11,19 Z"),Fill=Brushes.White});}
         else if(apple){logo.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M 10,6 L 24,3 V 19 C 24,24 16,26 15,21 C 14,17 19,16 21,17 V 8 L 13,10 V 23 C 13,28 5,29 4,24 C 3,20 7,18 10,19 Z"),Fill=green});}
         else if(beatport||tiktok)
         {
@@ -258,7 +257,6 @@ public partial class MainWindow
                 if(youtube&&e.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))return;
                 if(kind==SocialKind.Spotify&&e.Uri.StartsWith("https://open.spotify.com/embed/",StringComparison.OrdinalIgnoreCase))return;
                 if(beatport&&e.Uri.StartsWith("https://embed.beatport.com/",StringComparison.OrdinalIgnoreCase))return;
-                if(music&&e.Uri.StartsWith("https://music.youtube.com/",StringComparison.OrdinalIgnoreCase))return;
                 e.Cancel=true;OpenSocialBrowser(e.Uri,kind);
             };
             core.NewWindowRequested += (_, e) => { e.Handled = true; OpenSocialBrowser(e.Uri,kind); };
@@ -278,10 +276,9 @@ public partial class MainWindow
                 core.SetVirtualHostNameToFolderMapping(SocialHost,local,CoreWebView2HostResourceAccessKind.DenyCors);
                 core.Navigate("https://"+SocialHost+"/"+file);
             }
-            if(youtube||music)
+            if(youtube)
             {
-                string playlist=youtube?"UU1y_SO9kqFkQrTOY0KWahGA":"UUMMi6ewU--I82Nbdj1Z94kw";
-                if(music)labels.Children.Add(new TextBlock{Text=T2("YouTube music videos","Video musicali via YouTube","Vídeos musicales de YouTube","Clips via YouTube","Musikvideos über YouTube"),FontSize=12,Foreground=fg});
+                string playlist="UU1y_SO9kqFkQrTOY0KWahGA";
                 string origin="https://"+SocialHost;
                 core.AddWebResourceRequestedFilter("https://www.youtube.com/embed/*",CoreWebView2WebResourceContext.Document);
                 core.WebResourceRequested+=(_,e)=>{if(e.Request.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))e.Request.Headers.SetHeader("Referer",origin+"/");};

@@ -7,6 +7,7 @@ v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
 - YouTube and TikTok use mapped local HTTPS embed documents; YouTube Music uses the official YouTube player for topic uploads, with original Music link retained. Apple Music embeds verified releases. Playback subject to provider restrictions.
 - Slower Liquid Glass: 450 ms tracking, 350 ms fade-in, 550 ms fade-out.
 - Optional native Windows 11 desktop Acrylic behind the popup chrome (90% tint); opaque themed fallback on unsupported systems. Keep embedded media opaque.
+- Remove YouTube Music embedded hover player after user testing; retain its existing external artist link on click. Other five players unchanged.
 - Windows compilation and visual/playback validation pending.
 
 v0.8.47 TEST 7 - Typography and Glass refinement
