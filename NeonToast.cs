@@ -5,6 +5,8 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using System.Windows.Input;
+using System.Windows.Interop;
 
 namespace DJRussoFXHub;
 
@@ -37,15 +39,15 @@ internal static class NeonToast
             SizeToContent = SizeToContent.Height,
             Topmost = false,
             WindowStartupLocation = WindowStartupLocation.Manual,
-            FontFamily = (FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),
+            FontFamily = System.Windows.Application.Current?.TryFindResource("HubUiFont") as FontFamily ?? new FontFamily("Segoe UI"),
             UseLayoutRounding = true,
-            IsHitTestVisible = false
+            IsHitTestVisible = true
         };
         var border = new Border
         {
             Background = surface, BorderBrush = stroke, BorderThickness = new Thickness(1.5),
             CornerRadius = new CornerRadius(11), Padding = new Thickness(16, 13, 16, 13),
-            Margin = new Thickness(8),
+            Margin = new Thickness(8), Cursor=Cursors.Hand,
             Effect = new DropShadowEffect
             {
                 Color = Color.FromRgb(115, 86, 224),
@@ -114,15 +116,35 @@ internal static class NeonToast
         void OwnerResized(object? sender, SizeChangedEventArgs args) { if (window.IsVisible) Position(); }
         void OwnerStateChanged(object? sender, EventArgs args) { if(owner.WindowState==WindowState.Minimized)window.Close();else if(window.IsVisible)Position(); }
         void OwnerClosed(object? sender, EventArgs args) { if (window.IsVisible) window.Close(); }
-        bool dismissed=false;
+        bool dismissed=false,closing=false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
-        timer.Tick += (_, _) => { timer.Stop();
-            if(owner is MainWindow hub && hub.GraphicsProfile==0){window.Close();return;}
-            var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(300));
-            fade.Completed+=(_,_)=>{if(!dismissed)window.Close();};
-            border.BeginAnimation(UIElement.OpacityProperty,fade);
-            slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(8,TimeSpan.FromMilliseconds(300)));
+        HwndSource? ownerSource=PresentationSource.FromVisual(owner) as HwndSource,toastSource=null;
+        HwndSourceHook ownerHook=(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{
+            // Caption/title-bar mouse presses do not always reach routed WPF input.
+            if(msg is 0x00A1 or 0x00A4 or 0x00A7 or 0x00AB)Dismiss(true);
+            return IntPtr.Zero;
         };
+        HwndSourceHook toastHook=(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{
+            if(msg==0x0021){handled=true;return new IntPtr(3);} // MA_NOACTIVATE
+            return IntPtr.Zero;
+        };
+        void Dismiss(bool userClick){
+            if(dismissed||closing)return;
+            closing=true;timer.Stop();
+            if((Application.Current?.MainWindow as MainWindow)?.GraphicsProfile==0){window.Close();return;}
+            int duration=userClick?100:300;
+            var fade=new DoubleAnimation(border.Opacity,0,TimeSpan.FromMilliseconds(duration));
+            fade.Completed+=(_,_)=>{if(!dismissed)window.Close();};
+            border.BeginAnimation(UIElement.OpacityProperty,fade,HandoffBehavior.SnapshotAndReplace);
+            slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(userClick?3:8,TimeSpan.FromMilliseconds(duration)),HandoffBehavior.SnapshotAndReplace);
+        }
+        MouseButtonEventHandler ownerClick=(_,_)=>Dismiss(true);
+        MouseButtonEventHandler toastClick=(_,_)=>Dismiss(true);
+        owner.AddHandler(Mouse.PreviewMouseDownEvent,ownerClick,true);
+        window.AddHandler(Mouse.PreviewMouseDownEvent,toastClick,true);
+        ownerSource?.AddHook(ownerHook);
+        window.SourceInitialized+=(_,_)=>{toastSource=PresentationSource.FromVisual(window) as HwndSource;toastSource?.AddHook(toastHook);};
+        timer.Tick += (_, _) => Dismiss(false);
         window.Closed += (_, _) =>
         {
             dismissed=true;
@@ -130,6 +152,10 @@ internal static class NeonToast
             border.BeginAnimation(UIElement.OpacityProperty,null);
             slide.BeginAnimation(TranslateTransform.YProperty,null);
             if(active.TryGetValue(owner,out var current)&&ReferenceEquals(current,window))active.Remove(owner);
+            owner.RemoveHandler(Mouse.PreviewMouseDownEvent,ownerClick);
+            window.RemoveHandler(Mouse.PreviewMouseDownEvent,toastClick);
+            if(ownerSource!=null&&!ownerSource.IsDisposed)ownerSource.RemoveHook(ownerHook);
+            if(toastSource!=null&&!toastSource.IsDisposed)toastSource.RemoveHook(toastHook);
             owner.LocationChanged -= OwnerMoved;
             owner.SizeChanged -= OwnerResized;
             owner.StateChanged -= OwnerStateChanged;

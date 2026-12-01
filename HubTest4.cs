@@ -119,7 +119,9 @@ public partial class MainWindow{
             graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsUltraTemplate")});
             graphicsProfileBox.SelectedIndex=GraphicsProfile;
             graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;GraphicsProfileChanged?.Invoke();try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
-            row.Children.Add(graphicsProfileBox);
+            var profileRow=new DockPanel{LastChildFill=true};
+            var profileHelp=CreateGraphicsProfileHelp();DockPanel.SetDock(profileHelp,Dock.Right);profileRow.Children.Add(profileHelp);profileRow.Children.Add(graphicsProfileBox);row.Children.Add(profileRow);
+            graphicsProfileBox.SelectionChanged+=(_,_)=>RefreshGraphicsProfileHelp();
             glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};
             var particleLabels=new DockPanel{Margin=new Thickness(0,12,0,0)};
             particleValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right,Text=Math.Round(ClickParticles.Intensity)+"%"};particleValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(particleValue,Dock.Right);particleLabels.Children.Add(particleValue);
@@ -214,7 +216,7 @@ public partial class MainWindow{
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
         if(graphicsProfileLabel!=null&&graphicsProfileBox!=null){graphicsProfileLabel.Text=T2("Graphics quality","Qualità grafica","Calidad gráfica","Qualité graphique","Grafikqualität");((ComboBoxItem)graphicsProfileBox.Items[0]).Content=T2("Eco","Eco","Eco","Éco","Eco");((ComboBoxItem)graphicsProfileBox.Items[1]).Content=T2("Balanced","Bilanciato","Equilibrado","Équilibré","Ausgewogen");((ComboBoxItem)graphicsProfileBox.Items[2]).Content="Ultra Liquid Glass";}
-        UpdateGlassValue();RefreshTest6MeterLabels();
+        RefreshGraphicsProfileHelp();UpdateGlassValue();RefreshTest6MeterLabels();
     }
     private Brush OpaquePanelBrush(){
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);

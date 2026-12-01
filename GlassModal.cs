@@ -128,12 +128,14 @@ internal static class GlassModal
         if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
         content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
     }
-    public static bool? ShowDialog(Window dialog,bool animate=true)
+    internal static bool IsTopModal(Window dialog)=>modals.Count>0&&ReferenceEquals(modals[modals.Count-1],dialog);
+    public static bool? ShowDialog(Window dialog,bool animate=true,bool canClose=true)
     {
         var owner=CurrentOwner(dialog.Owner);
         if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
         using var blur=Blur(owner);
         modals.Add(dialog);
+        using var feedback=new GlassFocusFeedback(dialog,canClose);
         RoutedEventHandler opened=(_,_)=>{if(animate)FadeIn(dialog);};
         dialog.Loaded+=opened;
         try{return dialog.ShowDialog();}

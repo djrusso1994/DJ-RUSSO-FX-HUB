@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_048_TEST4
+#if HUB_048_TEST5
+        " TEST 5";
+#elif HUB_048_TEST4
         " TEST 4";
 #elif HUB_048_TEST3
         " TEST 3";
@@ -192,7 +194,7 @@ public partial class MainWindow
                 }catch(Exception ex){failure=ex;}
                 finally{finished=true;dlg.Close();}
             };
-            GlassModal.ShowDialog(dlg);if(failure!=null)throw failure;
+            GlassModal.ShowDialog(dlg,canClose:false);if(failure!=null)throw failure;
         }finally{bulkBusy=false;}
     }
 }
