@@ -1213,7 +1213,7 @@ public partial class MainWindow : Window
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
-   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?T2("~","~","~","~","~")+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
+   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?"~"+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
    PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;

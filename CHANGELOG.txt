@@ -13,6 +13,7 @@ v0.8.47 TEST 8 - Cumulative social, responsive and vector UI refinement
 - Product cards use subtle hover scaling and search/filter crossfade; existing layout and click targets retained.
 - Persisted Eco / Balanced / Ultra Liquid Glass graphics profiles, translated settings, reduced particle count in Balanced, no hover effects in Eco; minimized progress redraw suppression.
 - Five social players gain a compact header mode retaining the existing WebView instance and playback session; actual background playback depends on provider behavior.
+- Successful single operations now display a non-modal glass toast; Eco skips completion particles and continuous header glow, with immediate profile switching.
 - Windows compilation and visual/playback validation pending.
 
 v0.8.47 TEST 7 - Typography and Glass refinement

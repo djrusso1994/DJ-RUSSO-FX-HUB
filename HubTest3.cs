@@ -83,7 +83,7 @@ public partial class MainWindow
             if(root!=null)root.IsEnabled=false;
             await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Render);
             int code=await Task.Run(work);
-            if(code==0){InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);}
+            if(code==0){InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);NeonToast.Show(this,T2("Operation completed successfully","Operazione completata","Operación completada","Opération terminée","Vorgang abgeschlossen"));}
             return (code,null);
         }catch(Exception ex){return (8,ex);}
         finally{
@@ -95,6 +95,7 @@ public partial class MainWindow
         bar.BeginAnimation(ProgressBar.ValueProperty,null);
         bar.IsIndeterminate=false;bar.Value=bar.Maximum;
         if(bar is NeonProgressBar neon)neon.MarkSuccess();
+        if(Application.Current.MainWindow is MainWindow hub && (hub.GraphicsProfile==0||!hub.GraphicsActive))return;
         ClickParticles.Completion(bar);
         var fade=new DoubleAnimation(1,.05,TimeSpan.FromMilliseconds(180)){BeginTime=TimeSpan.FromMilliseconds(330),FillBehavior=FillBehavior.Stop};
         bar.BeginAnimation(UIElement.OpacityProperty,fade);
@@ -116,10 +117,10 @@ public partial class MainWindow
         void Sync(){
             glow.Color=(TryFindResource("AccentBrush") as SolidColorBrush)?.Color??Colors.MediumPurple;
             glow.BeginAnimation(DropShadowEffect.OpacityProperty,null);
-            if(IsVisible&&WindowState!=WindowState.Minimized)
+            if(IsVisible&&WindowState!=WindowState.Minimized&&GraphicsProfile!=0)
                 glow.BeginAnimation(DropShadowEffect.OpacityProperty,new DoubleAnimation(.10,.30,TimeSpan.FromSeconds(2.2)){AutoReverse=true,RepeatBehavior=RepeatBehavior.Forever});
         }
-        IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();Sync();
+        IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();SettingsThemeBox.SelectionChanged+=(_,_)=>Sync();GraphicsProfileChanged+=Sync;Sync();
     }
     private static void AddTest3Bounce(Button b){
         var shift=new TranslateTransform();b.RenderTransform=shift;

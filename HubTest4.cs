@@ -27,7 +27,7 @@ public sealed class RoundedProductBorder:Border{
     }
     public RoundedProductBorder(){
         var scale=new ScaleTransform(1,1);RenderTransformOrigin=new Point(.5,.5);RenderTransform=scale;
-        void Move(bool entered){InvalidateVisual();if(Application.Current.MainWindow is not MainWindow hub||hub.GraphicsProfile==0||!hub.GraphicsActive)return;double target=entered?(hub.GraphicsProfile==2?1.016:1.009):1;var easing=new QuadraticEase{EasingMode=EasingMode.EaseOut};scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});}
+        void Move(bool entered){InvalidateVisual();if(Application.Current.MainWindow is not MainWindow hub||hub.GraphicsProfile==0||!hub.GraphicsActive){scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);return;}double target=entered?(hub.GraphicsProfile==2?1.016:1.009):1;var easing=new QuadraticEase{EasingMode=EasingMode.EaseOut};scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(360)){EasingFunction=easing});}
         MouseEnter+=(_,_)=>Move(true);MouseLeave+=(_,_)=>Move(false);
         Unloaded+=(_,_)=>{scale.BeginAnimation(ScaleTransform.ScaleXProperty,null);scale.BeginAnimation(ScaleTransform.ScaleYProperty,null);};
     }
@@ -38,6 +38,7 @@ public sealed class ParticleSlider:Slider{
 public partial class MainWindow{
     private double glassIntensity=25;
     internal int GraphicsProfile {get;private set;}=1;
+    private event Action? GraphicsProfileChanged;
     internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized;
     internal double LiquidHoverIntensity=>GraphicsActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
     private ComboBox? graphicsProfileBox;
@@ -102,7 +103,7 @@ public partial class MainWindow{
             graphicsProfileLabel=new TextBlock{FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,14,0,5)};row.Children.Add(graphicsProfileLabel);
             graphicsProfileBox=new ComboBox{FontFamily=FontFamily,FontSize=14,MinHeight=34};
             graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.SelectedIndex=GraphicsProfile;
-            graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
+            graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;GraphicsProfileChanged?.Invoke();try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
             row.Children.Add(graphicsProfileBox);
             glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};
             var particleLabels=new DockPanel{Margin=new Thickness(0,12,0,0)};

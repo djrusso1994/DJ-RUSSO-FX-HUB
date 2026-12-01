@@ -114,24 +114,28 @@ internal static class NeonToast
         void OwnerResized(object? sender, SizeChangedEventArgs args) { if (window.IsVisible) Position(); }
         void OwnerStateChanged(object? sender, EventArgs args) { if(owner.WindowState==WindowState.Minimized)window.Close();else if(window.IsVisible)Position(); }
         void OwnerClosed(object? sender, EventArgs args) { if (window.IsVisible) window.Close(); }
+        bool dismissed=false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
         timer.Tick += (_, _) => { timer.Stop();
             if(owner is MainWindow hub && hub.GraphicsProfile==0){window.Close();return;}
             var fade=new DoubleAnimation(0,TimeSpan.FromMilliseconds(300));
-            fade.Completed+=(_,_)=>{if(window.IsLoaded)window.Close();};
+            fade.Completed+=(_,_)=>{if(!dismissed)window.Close();};
             border.BeginAnimation(UIElement.OpacityProperty,fade);
             slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(8,TimeSpan.FromMilliseconds(300)));
         };
         window.Closed += (_, _) =>
         {
+            dismissed=true;
             timer.Stop();
+            border.BeginAnimation(UIElement.OpacityProperty,null);
+            slide.BeginAnimation(TranslateTransform.YProperty,null);
             if(active.TryGetValue(owner,out var current)&&ReferenceEquals(current,window))active.Remove(owner);
             owner.LocationChanged -= OwnerMoved;
             owner.SizeChanged -= OwnerResized;
             owner.StateChanged -= OwnerStateChanged;
             owner.Closed -= OwnerClosed;
         };
-        bool animate=owner is not MainWindow hub || hub.GraphicsProfile!=0;
+        bool animate=(owner as MainWindow)?.GraphicsProfile!=0;
         if(animate)border.Opacity=0;else slide.Y=0;
         window.Show();
         if(animate){border.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(320)));slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,TimeSpan.FromMilliseconds(320)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});}

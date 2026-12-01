@@ -245,6 +245,7 @@ internal static class ClickParticles
         }
     }
     internal static void Completion(FrameworkElement target){
+        if(Application.Current.MainWindow is MainWindow hub && (!hub.GraphicsActive||hub.GraphicsProfile==0))return;
         var layer=AdornerLayer.GetAdornerLayer(target);
         if(layer==null)return;
         try{var burst=new Burst(target,layer,new Point(target.ActualWidth*.5,target.ActualHeight*.5),Color.FromRgb(65,235,150),Color.FromRgb(174,255,218));layer.Add(burst);burst.Start();}catch{}
@@ -257,7 +258,7 @@ internal static class ClickParticles
         public Burst(UIElement adorned,AdornerLayer layer,Point origin,Color a,Color b):base(adorned){
             this.layer=layer;this.origin=origin;IsHitTestVisible=false;
             for(int i=0;i<particles.Length;i++)particles[i]=(i*Math.PI*2/particles.Length+Random.Shared.NextDouble()*.35,24+Random.Shared.NextDouble()*53,1.5+Random.Shared.NextDouble()*2.2,i%3==0?b:a);
-            timer.Tick+=(_,_)=>{if(clock.ElapsedMilliseconds>=850 || !IsVisible){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
+            timer.Tick+=(_,_)=>{if(clock.ElapsedMilliseconds>=850 || !IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){timer.Stop();layer.Remove(this);}else InvalidateVisual();};
         }
         public void Start(){clock.Start();timer.Start();InvalidateVisual();}
         protected override void OnRender(DrawingContext dc){
