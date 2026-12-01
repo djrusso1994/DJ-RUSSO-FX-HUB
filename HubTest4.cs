@@ -112,7 +112,10 @@ public partial class MainWindow{
             row.Children.Add(glassSlider);
             graphicsProfileLabel=new TextBlock{FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,14,0,5)};row.Children.Add(graphicsProfileLabel);
             graphicsProfileBox=new ComboBox{FontFamily=FontFamily,FontSize=14,MinHeight=34};
-            graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.Items.Add(new ComboBoxItem());graphicsProfileBox.SelectedIndex=GraphicsProfile;
+            graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsEcoTemplate")});
+            graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsBalancedTemplate")});
+            graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsUltraTemplate")});
+            graphicsProfileBox.SelectedIndex=GraphicsProfile;
             graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;GraphicsProfileChanged?.Invoke();try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
             row.Children.Add(graphicsProfileBox);
             glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};

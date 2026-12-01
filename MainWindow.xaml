@@ -209,6 +209,30 @@
    <TextBlock Text="{Binding}" Foreground="{DynamicResource ComboTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
   </StackPanel>
  </DataTemplate>
+ <DataTemplate x:Key="GraphicsEcoTemplate">
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+   <Viewbox Width="20" Height="20" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center">
+    <Canvas Width="24" Height="24"><Path Stroke="{DynamicResource NeonGreenBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M 20,3 C 10,2 3,7 4,15 C 5,22 14,23 18,16 C 21,12 20,7 20,3 Z M 3,22 L 14,11 M 9,16 L 8,10 M 13,12 L 18,12"/></Canvas>
+   </Viewbox>
+   <TextBlock Text="{Binding}" FontFamily="{StaticResource HubUiFont}" FontSize="14" Foreground="{DynamicResource ComboTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </StackPanel>
+ </DataTemplate>
+ <DataTemplate x:Key="GraphicsBalancedTemplate">
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+   <Viewbox Width="20" Height="20" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center">
+    <Canvas Width="24" Height="24"><Path Stroke="{DynamicResource NeonCyanBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M 3,18 A 10,10 0 1 1 21,18 M 12,13 L 17,8 M 12,5 V 7 M 5,10 L 7,12 M 19,12 L 21,10 M 10,15 A 2,2 0 1 0 14,15 A 2,2 0 1 0 10,15"/></Canvas>
+   </Viewbox>
+   <TextBlock Text="{Binding}" FontFamily="{StaticResource HubUiFont}" FontSize="14" Foreground="{DynamicResource ComboTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </StackPanel>
+ </DataTemplate>
+ <DataTemplate x:Key="GraphicsUltraTemplate">
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+   <Viewbox Width="20" Height="20" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center">
+    <Canvas Width="24" Height="24"><Path Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" Data="M 10,2 Q 10,10 2,12 Q 10,14 10,22 Q 12,14 20,12 Q 12,10 10,2 Z M 19,2 V 8 M 16,5 H 22"/></Canvas>
+   </Viewbox>
+   <TextBlock Text="{Binding}" FontFamily="{StaticResource HubUiFont}" FontSize="14" Foreground="{DynamicResource ComboTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+  </StackPanel>
+ </DataTemplate>
  <DataTemplate x:Key="FilterAllTemplate">
   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
    <Viewbox Width="20" Height="20" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center">
