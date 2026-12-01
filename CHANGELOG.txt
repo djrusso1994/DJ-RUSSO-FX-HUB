@@ -14,6 +14,7 @@ v0.8.47 TEST 7 - Typography and Glass refinement
 - Soften Liquid Glass hover after video feedback: lower reflection opacity, thinner rim, smaller deformation and slower easing.
 - Add official YouTube uploads playlist embed from @MrDjrusso, matching social player chrome, hover delay, external fallback and mutually exclusive internal media audio.
 - Extend social hover windows to YouTube Music (public artist web view), Beatport (four curated official track embeds), TikTok (official creator embed). Shared audio exclusivity and original profile links; lazy WebView2, localized chrome and external fallback.
+- Responsive VST detection panel: fixed heading and rescan action, scrollable results and installation paths, adaptive single/two-column cards and viewport-aware height.
 - Windows visual validation pending.
 
 v0.8.47 TEST 6 - Glass, typography and settings performance meters

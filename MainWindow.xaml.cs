@@ -134,7 +134,7 @@ public partial class MainWindow : Window
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string languageInstallId="";
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();InitializeTest4();InitializeSpotifyHover();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();InitializeTest4();InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -1640,6 +1640,43 @@ public partial class MainWindow : Window
  {chipMuted=!chipMuted;startupPlayer.Volume=chipMuted?0:0.30;chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;ChipSoundWaves.Visibility=chipMuted?Visibility.Collapsed:Visibility.Visible;ChipMutedMark.Visibility=chipMuted?Visibility.Visible:Visibility.Collapsed;}
  private void ChipVolume_Changed(object sender,RoutedPropertyChangedEventArgs<double> e)
  {if(chipPlayer!=null)chipPlayer.Volume=chipMuted?0:e.NewValue/100.0;}
+ private void InitializeScanViewport()
+ {
+     if(ScanResultsPanel.Parent is not StackPanel host || host.Parent is not Grid viewport)return;
+     bool pending=false;
+     void Fit()
+     {
+         pending=false;
+         if(!ScanResultsPanel.IsVisible || viewport.ActualHeight<=0)return;
+         double other=0,footer=0;
+         foreach(UIElement child in host.Children)
+             if(child!=ScanResultsPanel && child.Visibility!=Visibility.Collapsed)other+=child.DesiredSize.Height;
+         foreach(UIElement child in viewport.Children)
+             if(Grid.GetRow(child)==2 && child.Visibility!=Visibility.Collapsed)footer+=child.DesiredSize.Height;
+         double available=Math.Max(0,viewport.ActualHeight-other-footer-ScanResultsPanel.Margin.Top-ScanResultsPanel.Margin.Bottom-8);
+         if(double.IsInfinity(ScanResultsPanel.MaxHeight)||Math.Abs(ScanResultsPanel.MaxHeight-available)>.5)
+             ScanResultsPanel.MaxHeight=available;
+     }
+     void Schedule()
+     {
+         if(pending)return;
+         pending=true;
+         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(Fit));
+     }
+     Loaded+=(_,_)=>Schedule();
+     viewport.SizeChanged+=(_,_)=>Schedule();
+     ScanResultsPanel.IsVisibleChanged+=(_,_)=>Schedule();
+     SourceText.SizeChanged+=(_,_)=>Schedule();
+     StatusText.SizeChanged+=(_,_)=>Schedule();
+     foreach(UIElement child in viewport.Children)
+         if(Grid.GetRow(child)==2 && child is FrameworkElement element)element.SizeChanged+=(_,_)=>Schedule();
+ }
+ private static void FitScanColumns(System.Windows.Controls.Primitives.UniformGrid grid,double threshold)
+ {
+     void Fit(double width){int columns=width<threshold?1:2;if(grid.Columns!=columns)grid.Columns=columns;}
+     grid.SizeChanged+=(_,e)=>Fit(e.NewSize.Width);
+     grid.Loaded+=(_,_)=>Fit(grid.ActualWidth);
+ }
  private void Scan_Click(object sender,RoutedEventArgs e)
  {
      // Sidebar click toggles the view; the repeat button always rescans.
@@ -1649,7 +1686,8 @@ public partial class MainWindow : Window
      ScanResultsDetails.Text="";
      ScanResultsDetails.Visibility=Visibility.Collapsed;
      ScanVisualResults.Children.Clear();
-     ScanPathsExpander.IsExpanded=false;
+     ScanResultsScroll.ScrollToTop();
+      ScanPathsExpander.IsExpanded=false;
      ScanPathsExpander.Header=new[]{"Installation paths","Percorsi di installazione","Rutas de instalación","Chemins d’installation","Installationspfade"}[Index];
      ScanRepeatButton.Content=new[]{"Scan again","Ripeti rilevamento","Repetir detección","Relancer la détection","Erneut erkennen"}[Index];
      ScanResultsPath.Text="";
@@ -1779,6 +1817,7 @@ public partial class MainWindow : Window
   }
   Metric(count+" / "+total,new[]{"VST effects detected","Effetti VST rilevati","Efectos VST detectados","Effets VST détectés","Erkannte VST-Effekte"}[Index]);
   Metric((total-count).ToString(),new[]{"Not verified","Non verificati","No verificados","Non vérifiés","Nicht verifiziert"}[Index]);
+  FitScanColumns(metrics,400);
   ScanVisualResults.Children.Add(metrics);
   ScanVisualResults.Children.Add(new ProgressBar{Minimum=0,Maximum=Math.Max(1,total),Value=count,Height=7,Foreground=cyan,Background=surface,Margin=new Thickness(3,0,3,8)});
   var rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
@@ -1793,6 +1832,7 @@ public partial class MainWindow : Window
   }
   Product("fx-shell","FX SHELL",found.Any(IsShellProduct),shellState is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged,shellState==ShellInstaller.State.ExternalSameBinary," · "+new[]{"3 effects","3 effetti","3 efectos","3 effets","3 Effekte"}[Index]);
   foreach(var p in new[]{("reverb-x","REVERB X"),("delay-x","DELAY X"),("compressor-x","COMPRESSOR X"),("eq-x","EQ X"),("drive-x","DRIVE X"),("stereo-x","STEREO X"),("auto-master-x","AUTO MASTER X"),("transient-x","TRANSIENT X")})Product(p.Item1,p.Item2,found.Contains(p.Item1),VstConflict(p.Item1),VstExternal(p.Item1));
+  FitScanColumns(rows,540);
   ScanVisualResults.Children.Add(rows);
   ScanVisualResults.Children.Add(new TextBlock{Text=new[]{"Standalone application","Applicazione standalone","Aplicación independiente","Application autonome","Eigenständige Anwendung"}[Index],Foreground=cyan,FontWeight=FontWeights.SemiBold,Margin=new Thickness(3,8,3,3)});
   rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=1};
