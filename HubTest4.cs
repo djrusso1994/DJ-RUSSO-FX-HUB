@@ -169,6 +169,7 @@ public partial class MainWindow{
             columns.SizeChanged+=(_,e)=>Balance(e.NewSize.Width);Balance(SettingsPanel.ActualWidth);
             settings.Children.Insert(1,columns);
             InitializeTest6Meters(settings,2,right);
+            settings.Children.Add(CreateSupportCard());
             // Keep the heading visible; constrain the body to the actual content viewport.
             var header=settings.Children[0];
             settings.Children.RemoveAt(0);
@@ -216,7 +217,7 @@ public partial class MainWindow{
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
         if(graphicsProfileLabel!=null&&graphicsProfileBox!=null){graphicsProfileLabel.Text=T2("Graphics quality","Qualità grafica","Calidad gráfica","Qualité graphique","Grafikqualität");((ComboBoxItem)graphicsProfileBox.Items[0]).Content=T2("Eco","Eco","Eco","Éco","Eco");((ComboBoxItem)graphicsProfileBox.Items[1]).Content=T2("Balanced","Bilanciato","Equilibrado","Équilibré","Ausgewogen");((ComboBoxItem)graphicsProfileBox.Items[2]).Content="Ultra Liquid Glass";}
-        RefreshGraphicsProfileHelp();UpdateGlassValue();RefreshTest6MeterLabels();
+        RefreshGraphicsProfileHelp();RefreshSupportLabels();UpdateGlassValue();RefreshTest6MeterLabels();
     }
     private Brush OpaquePanelBrush(){
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);

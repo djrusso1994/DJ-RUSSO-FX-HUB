@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Threading;
 
 namespace DJRussoFXHub;
 
@@ -13,7 +12,7 @@ public partial class MainWindow
     private ToolTip? graphicsHelpTip;
     private Button CreateGraphicsProfileHelp()
     {
-        var button=new Button{Width=34,Height=34,Padding=new Thickness(0),Margin=new Thickness(7,0,0,0),VerticalAlignment=VerticalAlignment.Center,Style=(Style)FindResource("WindowControlButton"),Cursor=System.Windows.Input.Cursors.Hand};
+        var button=new Button{Width=34,Height=34,Padding=new Thickness(0),Margin=new Thickness(7,0,0,0),VerticalAlignment=VerticalAlignment.Center,Style=(Style)FindResource("WindowControlButton"),Cursor=System.Windows.Input.Cursors.Arrow,Focusable=false,IsTabStop=false};
         button.SetResourceReference(Control.BackgroundProperty,"CardFillBrush");
         button.SetResourceReference(Control.BorderBrushProperty,"AccentBrush");
         button.BorderThickness=new Thickness(1);
@@ -23,10 +22,8 @@ public partial class MainWindow
         var tip=new ToolTip{PlacementTarget=button,Placement=PlacementMode.Bottom,MaxWidth=390};
         tip.Opened+=(_,_)=>RefreshGraphicsProfileHelp();
         button.ToolTip=tip;ToolTipService.SetInitialShowDelay(button,250);ToolTipService.SetShowDuration(button,25000);
-        button.Click+=(_,_)=>{
-            RefreshGraphicsProfileHelp();
-            Dispatcher.BeginInvoke(DispatcherPriority.Input,new Action(()=>{if(button.IsVisible)tip.IsOpen=true;}));
-        };
+        // Informational hover only. No click handler or pinned tooltip.
+        button.MouseLeave+=(_,_)=>tip.IsOpen=false;
         button.Unloaded+=(_,_)=>tip.IsOpen=false;
         graphicsHelpButton=button;graphicsHelpTip=tip;RefreshGraphicsProfileHelp();
         return button;
