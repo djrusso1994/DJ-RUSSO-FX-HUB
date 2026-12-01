@@ -1,6 +1,10 @@
-v0.8.47 TEST 9 - Visual polish and adaptive rendering
+v0.8.47 TEST 10 - Graphics selector icons and mini player close controls
 - All five mini players use a red vector close glyph, coordinated red-tinted border and restrained hover glow; light theme contrast and Eco profile respected. Compact button unchanged.
 - Add theme-aware vector leaf, gauge and sparkle icons to Eco, Balanced and Ultra Liquid Glass in the graphics-quality selector (selected item and dropdown); keep localization and saved preferences.
+- Includes TEST 9 native corner correction and all earlier refinements. Test-only build label and artifact advanced to TEST 10; public version and VST payloads unchanged.
+- Compilation and Windows visual validation pending.
+
+v0.8.47 TEST 9 - Visual polish and adaptive rendering
 - TEST 9 corner regression fix: remove manually shaped Win32 region and WPF outer clip/rim; standard Windows 11 DWM rounding owns the silhouette with a full rectangular client fill, native themed border and optional Acrylic. Older/unsupported systems may use a clean rectangular fallback. Keep media, compact mode and animations unchanged. Visual verification pending.
 - Animated compact/expand; saved manual positions per social platform, monitor-edge magnetic snap and work-area clamping.
 - Liquid Glass slower motion (650 ms) with restrained corner deformation; stable card geometry and logo-only subtle parallax; transitions between dashboard, scan, settings and diagnostics.
