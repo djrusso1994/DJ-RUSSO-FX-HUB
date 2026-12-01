@@ -95,6 +95,35 @@ public partial class MainWindow
         button.MouseLeave+=(_,_)=>button.BorderBrush=stroke;
         return button;
     }
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct SocialGlassMargins { public int Left,Right,Top,Bottom; }
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll",EntryPoint="DwmSetWindowAttribute")]
+    private static extern int SocialDwmAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll",EntryPoint="DwmExtendFrameIntoClientArea")]
+    private static extern int SocialDwmExtend(IntPtr hwnd,ref SocialGlassMargins margins);
+    private void EnableSocialAcrylic(Window player,LinearGradientBrush glass)
+    {
+        if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22621)||SystemParameters.HighContrast)return;
+        try
+        {
+            var handle=new System.Windows.Interop.WindowInteropHelper(player).Handle;
+            var source=System.Windows.Interop.HwndSource.FromHwnd(handle);
+            if(source?.CompositionTarget==null)return;
+            int dark=theme=="light"?0:1,backdrop=3,rounded=2;
+            SocialDwmAttribute(handle,20,ref dark,sizeof(int));
+            SocialDwmAttribute(handle,33,ref rounded,sizeof(int));
+            if(SocialDwmAttribute(handle,38,ref backdrop,sizeof(int))!=0)return;
+            var margins=new SocialGlassMargins{Left=-1,Right=-1,Top=-1,Bottom=-1};
+            if(SocialDwmExtend(handle,ref margins)!=0)return;
+            source.CompositionTarget.BackgroundColor=Colors.Transparent;
+            player.Background=Brushes.Transparent;
+            foreach(var stop in glass.GradientStops)
+            {
+                var c=stop.Color;stop.Color=Color.FromArgb(229,c.R,c.G,c.B);
+            }
+        }
+        catch { /* Older or restricted systems keep the opaque themed glass. */ }
+    }
     private async void OpenSocialPlayer(SocialKind kind,Button anchorButton)
     {
         if(socialPlayers.ContainsKey(kind))return;
@@ -204,6 +233,7 @@ public partial class MainWindow
         player.Top = Math.Clamp(anchor.Y/dpi.DpiScaleY-12,top,Math.Max(top,bottom-player.Height));
         double finalTop=player.Top;
         frame.Opacity=1;
+        player.SourceInitialized+=(_,_)=>EnableSocialAcrylic(player,glass);
         player.Show();
         frame.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(280)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});
         player.BeginAnimation(Window.TopProperty,new DoubleAnimation(Math.Max(top,finalTop-8),finalTop,TimeSpan.FromMilliseconds(280)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}});
