@@ -69,14 +69,14 @@ public partial class MainWindow{
         SizeChanged+=(_,_)=>Adapt();Loaded+=(_,_)=>Adapt();
         EventManager.RegisterClassHandler(typeof(System.Windows.Controls.ToolTip),System.Windows.Controls.ToolTip.OpenedEvent,new RoutedEventHandler((sender,_)=>{
             if(sender is not ToolTip tip || Application.Current.MainWindow is not MainWindow hub)return;
-            tip.FontFamily=hub.FontFamily;tip.FontWeight=FontWeights.SemiBold;tip.FontSize=14;
+            tip.FontFamily=hub.FontFamily;tip.FontWeight=FontWeights.Normal;tip.FontSize=14;
             tip.Background=hub.OpaquePanelBrush();tip.Foreground=(Brush)hub.FindResource("FgBrush");tip.BorderBrush=(Brush)hub.FindResource("AccentBrush");tip.BorderThickness=new Thickness(1);tip.Padding=new Thickness(10,6,10,6);
             if(tip.Content is string s && s=="Music volume")tip.Content=hub.T2("Music volume","Volume musica","Volumen de música","Volume de la musique","Musiklautstärke");
             var frame=new FrameworkElementFactory(typeof(Border));frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(8));frame.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));frame.SetValue(Border.BorderBrushProperty,new TemplateBindingExtension(Control.BorderBrushProperty));frame.SetValue(Border.BorderThicknessProperty,new TemplateBindingExtension(Control.BorderThicknessProperty));frame.SetValue(Border.PaddingProperty,new TemplateBindingExtension(Control.PaddingProperty));frame.AppendChild(new FrameworkElementFactory(typeof(ContentPresenter)));
             tip.Template=new ControlTemplate(typeof(ToolTip)){VisualTree=frame};
         }),true);
         if(SettingsPanel.Child is StackPanel settings){
-            TextBlock Heading()=>new TextBlock{FontFamily=FontFamily,FontWeight=FontWeights.SemiBold,FontSize=15,Margin=new Thickness(0,10,0,7)};
+            TextBlock Heading()=>new TextBlock{FontFamily=FontFamily,FontWeight=FontWeights.SemiBold,FontSize=16,Margin=new Thickness(0,10,0,7)};
             appearanceHeading=Heading();appearanceHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
             behaviorHeading=Heading();behaviorHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
             settings.Children.Insert(1,appearanceHeading);

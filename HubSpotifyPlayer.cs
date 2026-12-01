@@ -70,7 +70,7 @@ public partial class MainWindow
         DockPanel.SetDock(heading, Dock.Top); dock.Children.Add(heading);
         var close = new Button { Content = "×", FontSize = 20, Width = 34, Height = 32, Margin = new Thickness(0), Padding = new Thickness(0), ToolTip = T2("Close","Chiudi","Cerrar","Fermer","Schließen") };
         close.Click += (_, _) => player.Close(); DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
-        heading.Children.Add(new TextBlock { Text = "SPOTIFY  •  DJ RUSSO", FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(30,215,96)), VerticalAlignment = VerticalAlignment.Center });
+        heading.Children.Add(new TextBlock { Text = "SPOTIFY  •  DJ RUSSO", FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(30,215,96)), VerticalAlignment = VerticalAlignment.Center });
         var open = new Button { Content = T2("Open in Spotify","Apri in Spotify","Abrir en Spotify","Ouvrir dans Spotify","In Spotify öffnen"), Margin = new Thickness(0,10,0,0), MinHeight = 34 };
         open.Click += (_, _) => OpenSpotifyBrowser(SpotifyArtistUrl);
         DockPanel.SetDock(open, Dock.Bottom); dock.Children.Add(open);

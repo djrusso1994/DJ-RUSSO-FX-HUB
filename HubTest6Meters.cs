@@ -60,7 +60,7 @@ public partial class MainWindow
         b.SetResourceReference(Border.BackgroundProperty,"CardFillBrush");b.SetResourceReference(Border.BorderBrushProperty,"CardStrokeBrush");return b;
     }
     private TextBlock UsageText(double size, bool bold=false){
-        var t=new TextBlock{FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
+        var t=new TextBlock{FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=size,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap};
         t.SetResourceReference(TextBlock.ForegroundProperty,"FgBrush");return t;
     }
     private void InitializeTest6Meters(StackPanel settings,int index,StackPanel right){

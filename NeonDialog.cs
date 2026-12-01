@@ -96,7 +96,7 @@ internal static class NeonDialog
         var title = new TextBlock
         {
             Text = dialog.Title,
-            FontSize = operation!=null?19:15,
+            FontSize = operation!=null?20:16,
             FontWeight = FontWeights.SemiBold,
             Foreground = cyan,
             Margin = new Thickness(21, 0, 10, 0),
@@ -193,14 +193,14 @@ internal static class NeonDialog
         {
             Text = message ?? "",
             Foreground = fg,
-            FontSize = 15,
+            FontSize = 14,
             TextWrapping = TextWrapping.Wrap,
             LineHeight = 24,
             Margin = new Thickness(0, 0, 16, 0)
         };
         if(confirmation && caption.Contains(" — ",StringComparison.Ordinal)){
             var content=new StackPanel{Margin=new Thickness(0,0,16,0)};
-            var heading=new TextBlock{Text=new[]{"Included packages","Pacchetti interessati","Paquetes incluidos","Paquets concernés","Betroffene Pakete"}[lang],Foreground=cyan,FontSize=15,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)};
+            var heading=new TextBlock{Text=new[]{"Included packages","Pacchetti interessati","Paquetes incluidos","Paquets concernés","Betroffene Pakete"}[lang],Foreground=cyan,FontSize=16,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)};
             content.Children.Add(heading);
             var products=new UniformGrid{Columns=2,Margin=new Thickness(0,0,0,10)};
             foreach(var name in new[]{"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","METER X"}){
@@ -381,7 +381,7 @@ internal static class NeonDialog
             FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"), UseLayoutRounding=true, SnapsToDevicePixels=true
         };
         var root=new DockPanel();
-        var title=new TextBlock {Text=caption,FontSize=23,FontWeight=FontWeights.SemiBold,
+        var title=new TextBlock {Text=caption,FontSize=20,FontWeight=FontWeights.SemiBold,
             Foreground=secondary,Margin=new Thickness(12,0,0,0),TextWrapping=TextWrapping.Wrap};
         var header=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(22,16,22,14)};
         header.Children.Add(new Path{Data=Geometry.Parse("M1,10 H5 L8,3 L12,17 L15,10 H20"),Stroke=secondary,

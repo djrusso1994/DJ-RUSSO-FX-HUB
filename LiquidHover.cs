@@ -92,40 +92,35 @@ public static class LiquidHover
             else
             {
                 var current=(Point)GetValue(FlowPointProperty);
-                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(115))
-                {EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+                BeginAnimation(FlowPointProperty,new PointAnimation(current,target,TimeSpan.FromMilliseconds(180))
+                {EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
             }
             InvalidateVisual();
         }
         private Color Tone(Color color,double alpha)
             =>Color.FromArgb((byte)Math.Clamp(alpha*Math.Sqrt(strength),0,255),color.R,color.G,color.B);
-        private static StreamGeometry Ribbon(double x0,double x1,double y,double bow,double thickness)
+        private static StreamGeometry Surface(Rect r,double tl,double tr,double br,double bl)
         {
-            double span=x1-x0;
+            double l=r.Left,t=r.Top,rr=r.Right,bb=r.Bottom;
             var shape=new StreamGeometry();
             using(var g=shape.Open())
             {
-                g.BeginFigure(new Point(x0,y),true,true);
-                g.BezierTo(new Point(x0+span*.23,y-bow),new Point(x0+span*.62,y+bow*.35),new Point(x1,y-thickness*.2),true,false);
-                g.BezierTo(new Point(x0+span*.72,y+thickness+bow*.55),new Point(x0+span*.24,y+thickness-bow*.25),new Point(x0,y),true,false);
+                g.BeginFigure(new Point(l+tl,t),true,true);
+                g.LineTo(new Point(rr-tr,t),true,false);
+                g.QuadraticBezierTo(new Point(rr,t),new Point(rr,t+tr),true,false);
+                g.LineTo(new Point(rr,bb-br),true,false);
+                g.QuadraticBezierTo(new Point(rr,bb),new Point(rr-br,bb),true,false);
+                g.LineTo(new Point(l+bl,bb),true,false);
+                g.QuadraticBezierTo(new Point(l,bb),new Point(l,bb-bl),true,false);
+                g.LineTo(new Point(l,t+tl),true,false);
+                g.QuadraticBezierTo(new Point(l,t),new Point(l+tl,t),true,false);
             }
             shape.Freeze();return shape;
         }
-        private static StreamGeometry Curve(double x0,double x1,double y,double bow)
-        {
-            double span=x1-x0;
-            var shape=new StreamGeometry();
-            using(var g=shape.Open())
-            {
-                g.BeginFigure(new Point(x0,y),false,false);
-                g.BezierTo(new Point(x0+span*.25,y-bow),new Point(x0+span*.65,y+bow*.45),new Point(x1,y),true,false);
-            }
-            shape.Freeze();return shape;
-        }
-        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(140)),HandoffBehavior.SnapshotAndReplace);
+        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(180)),HandoffBehavior.SnapshotAndReplace);
         public void FadeOut(Action completed)
         {
-            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(230));
+            var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(300));
             animation.Completed+=(_,_)=>completed();
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }
@@ -151,37 +146,44 @@ public static class LiquidHover
             double radius=AdornedElement is Border border?border.CornerRadius.TopLeft:AdornedElement is ComboBox or ComboBoxItem?8:Math.Min(12,h/3);
             if(strength<=0)return;
             var point=(Point)GetValue(FlowPointProperty);
-            double x=point.X*w,y=point.Y*h;
-            // Broad curved caustics, a soft inner meniscus and a counter-shaded rim.
-            // These are drawn inside the control; text and input remain untouched.
-            var glass=new Rect(.8,.8,Math.Max(0,w-1.6),Math.Max(0,h-1.6));
-            var highlight=light?Color.FromRgb(255,255,255):Color.FromRgb(225,244,255);
-            var shadow=light?Color.FromRgb(62,92,134):Color.FromRgb(7,12,30);
-            double span=Math.Min(w*.94,Math.Max(70,Math.Min(230,w*.78)));
-            double x0=x-span*.5,x1=x+span*.5;
-            double bow=(point.X-.5)*Math.Min(25,h*.42)+(point.Y-.5)*Math.Min(12,h*.2);
-            double thick=Math.Clamp(h*.22,5,21);
-            double crest=Math.Clamp(y-thick*.7,2,Math.Max(2,h-3));
-            var sheen=new LinearGradientBrush(Tone(highlight,light?42:36),Tone(tint,light?12:20),new Point(0,0),new Point(1,1));
-            var band=new LinearGradientBrush(Tone(highlight,light?72:62),Tone(tint,light?18:24),new Point(0,0),new Point(.8,1));
-            var depth=new LinearGradientBrush(Tone(shadow,light?46:65),Tone(shadow,0),new Point(0,0),new Point(0,1));
-            var edge=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(1,0)};
-            edge.GradientStops.Add(new GradientStop(Tone(highlight,0),0));
-            edge.GradientStops.Add(new GradientStop(Tone(highlight,150),Math.Clamp(point.X,.05,.95)));
-            edge.GradientStops.Add(new GradientStop(Tone(tint,0),1));
+            double nx=point.X*2-1,ny=point.Y*2-1;
+            // The entire glass skin flexes; no moving spot, ribbon or internal line.
+            // Keep the original hit target and typography fixed, and clip to the control.
+            double inset=1.1;
+            var glass=new Rect(inset+Math.Max(0,nx)*1.5,inset+Math.Max(0,ny)*1.2,
+                Math.Max(0,w-2*inset-Math.Abs(nx)*1.5),Math.Max(0,h-2*inset-Math.Abs(ny)*1.2));
+            if(glass.Width<2||glass.Height<2)return;
+            double maxRadius=Math.Min(glass.Width,glass.Height)*.48;
+            double corner(double delta)=>Math.Clamp(radius+delta,Math.Min(2,maxRadius),maxRadius);
+            var shape=Surface(glass,corner(-nx*3-ny*2),corner(nx*3-ny*2),corner(nx*3+ny*2),corner(-nx*3+ny*2));
+            var highlight=light?Colors.White:Color.FromRgb(228,239,255);
+            var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
+            var from=new Point(.5+nx*.45,.5+ny*.45);
+            var to=new Point(.5-nx*.45,.5-ny*.45);
+            if(Math.Abs(nx)+Math.Abs(ny)<.04){from=new Point(0,0);to=new Point(1,1);}
+            var skin=new LinearGradientBrush{StartPoint=from,EndPoint=to};
+            skin.GradientStops.Add(new GradientStop(Tone(highlight,light?42:36),0));
+            skin.GradientStops.Add(new GradientStop(Tone(tint,light?7:9),.48));
+            skin.GradientStops.Add(new GradientStop(Tone(shadow,light?20:26),1));
+            var rim=new LinearGradientBrush{StartPoint=from,EndPoint=to};
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?185:165),0));
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,32),.34));
+            rim.GradientStops.Add(new GradientStop(Tone(shadow,75),.7));
+            rim.GradientStops.Add(new GradientStop(Tone(highlight,105),1));
+            var inner=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+            inner.GradientStops.Add(new GradientStop(Tone(highlight,60),0));
+            inner.GradientStops.Add(new GradientStop(Tone(highlight,0),.15));
+            inner.GradientStops.Add(new GradientStop(Tone(shadow,0),.83));
+            inner.GradientStops.Add(new GradientStop(Tone(shadow,70),1));
             dc.PushClip(new RectangleGeometry(visible));
-            dc.PushClip(new RectangleGeometry(glass,radius,radius));
-            dc.DrawRoundedRectangle(sheen,null,glass,radius,radius);
-            dc.DrawGeometry(depth,null,Ribbon(x0-8,x1+8,crest+thick*.65,bow,thick*1.1));
-            dc.DrawGeometry(band,null,Ribbon(x0,x1,crest,bow,thick));
-            dc.DrawGeometry(null,new Pen(edge,1.3),Curve(x0,x1,crest,bow));
-            // Thin bright lip on the nearest edge and darker opposite lip suggest depth.
-            double lip=point.Y<.5?1.8:h-2.2;
-            double lipBow=(point.Y<.5?-1:1)*Math.Min(6,h*.12);
-            dc.DrawGeometry(null,new Pen(edge,1.8),Curve(x0,x1,lip,lipBow));
-            dc.Pop();
-            dc.DrawRoundedRectangle(null,new Pen(new SolidColorBrush(Tone(shadow,45)),1),glass,radius,radius);
-            dc.Pop();
+            dc.PushClip(new RectangleGeometry(bounds,radius,radius));
+            dc.DrawGeometry(skin,new Pen(rim,1.5),shape);
+            if(glass.Width>6&&glass.Height>6)
+            {
+                var inside=glass;inside.Inflate(-1.6,-1.6);
+                dc.DrawGeometry(null,new Pen(inner,1.15),Surface(inside,Math.Max(0,corner(-nx*3-ny*2)-1.6),Math.Max(0,corner(nx*3-ny*2)-1.6),Math.Max(0,corner(nx*3+ny*2)-1.6),Math.Max(0,corner(-nx*3+ny*2)-1.6)));
+            }
+            dc.Pop();dc.Pop();
         }
     }
 }

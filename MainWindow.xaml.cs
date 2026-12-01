@@ -1788,7 +1788,7 @@ public partial class MainWindow : Window
    var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
    stack.Children.Add(new TextBlock{Text=name+" "+VersionDisplay(id)+extra,Foreground=fg,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap});
    string label=conflict?"! "+ConflictLabel:external?"✓ "+ExternalLabel:installed?new[]{"✓ Installed","✓ Installato","✓ Instalado","✓ Installé","✓ Installiert"}[Index]:new[]{"✕ Not installed","✕ Non installato","✕ No instalado","✕ Non installé","✕ Nicht installiert"}[Index];
-   stack.Children.Add(new TextBlock{Text=label,Foreground=conflict?amber:installed?green:red,FontSize=12,TextWrapping=TextWrapping.Wrap});
+   stack.Children.Add(new TextBlock{Text=label,Foreground=conflict?amber:installed?green:red,FontSize=14,TextWrapping=TextWrapping.Wrap});
    Grid.SetColumn(stack,1);grid.Children.Add(stack);rows.Children.Add(new Border{Child=grid,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(7),Margin=new Thickness(3)});
   }
   Product("fx-shell","FX SHELL",found.Any(IsShellProduct),shellState is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged,shellState==ShellInstaller.State.ExternalSameBinary," · "+new[]{"3 effects","3 effetti","3 efectos","3 effets","3 Effekte"}[Index]);
@@ -2106,7 +2106,7 @@ public partial class MainWindow : Window
    VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(18,0,8,0)};
   titleBar.Children.Add(title);
   var close=new Button {Content="✕",Width=42,Height=34,Margin=new Thickness(0,0,9,0),
-   FontSize=16,FontWeight=FontWeights.SemiBold,Cursor=System.Windows.Input.Cursors.Hand,
+   FontSize=14,FontWeight=FontWeights.SemiBold,Cursor=System.Windows.Input.Cursors.Hand,
    Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("PanelBrush"),
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
    VerticalAlignment=VerticalAlignment.Center,
@@ -2125,7 +2125,7 @@ public partial class MainWindow : Window
   };
   DockPanel.SetDock(titleBar,Dock.Top);root.Children.Add(titleBar);
   var layout=new DockPanel {Margin=new Thickness(18)};
-  var header=new TextBlock {Text=T("guide"),FontSize=21,FontWeight=FontWeights.SemiBold,
+  var header=new TextBlock {Text=T("guide"),FontSize=20,FontWeight=FontWeights.SemiBold,
    Foreground=(Brush)FindResource("SecondaryBrush"),Margin=new Thickness(0,0,0,12)};
   DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
@@ -2146,7 +2146,7 @@ public partial class MainWindow : Window
    int captured=category;
    groupGrid.SizeChanged+=(_,_)=>{int cols=groupGrid.ActualWidth<420?1:captured==1&&groupGrid.ActualWidth>=570?3:2;if(groupGrid.Columns!=cols)groupGrid.Columns=cols;};
   }
-  guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
+  guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
   guideBody.Children.Add(indexPanel);
   var sectionLinks=new Dictionary<string,FrameworkElement>();
   ScrollViewer? guideNavigationScroll=null;
@@ -2196,7 +2196,7 @@ public partial class MainWindow : Window
    bool heading=i==0 || (line.Any(char.IsLetter) && line==line.ToUpperInvariant() && !line.StartsWith("https://",StringComparison.OrdinalIgnoreCase));
    var paragraph=new TextBlock{
     Text=line,TextWrapping=TextWrapping.Wrap,
-    FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=i==0?19:heading?15:14,
+    FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=i==0?20:heading?16:14,
     FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,
     Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush"),
     LineHeight=22,LineStackingStrategy=LineStackingStrategy.BlockLineHeight,
@@ -2211,13 +2211,13 @@ public partial class MainWindow : Window
     guideBody.Children.Add(card);
     if(!sectionLinks.ContainsKey(line)){
      sectionLinks.Add(line,card);
-     var jump=new Button{FontSize=12,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
+     var jump=new Button{FontSize=14,Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6),Cursor=Cursors.Hand,Style=(Style)FindResource("WindowControlButton"),Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
      jump.MinHeight=42; jump.HorizontalContentAlignment=HorizontalAlignment.Stretch;
      var jumpContent=new Grid{Margin=new Thickness(7,4,7,4)};
      jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
      jumpContent.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
      jumpContent.Children.Add(NeonDialog.CreateProductIcon(iconName,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush")));
-     var jumpLabel=new TextBlock{Text=line,FontSize=12,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
+     var jumpLabel=new TextBlock{Text=line,FontSize=14,TextWrapping=TextWrapping.Wrap,Foreground=(Brush)FindResource("FgBrush"),VerticalAlignment=VerticalAlignment.Center};
      Grid.SetColumn(jumpLabel,1);jumpContent.Children.Add(jumpLabel);
      jump.Content=jumpContent;
      jump.MouseEnter+=(_,_)=>jump.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=Color.FromRgb(57,216,237),BlurRadius=9,ShadowDepth=0,Opacity=0.6};

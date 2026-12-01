@@ -309,7 +309,7 @@
   <Setter Property="CaretBrush" Value="{DynamicResource FgBrush}"/>
   <Setter Property="BorderBrush" Value="{DynamicResource ComboBorderBrush}"/>
   <Setter Property="BorderThickness" Value="1.5"/>
-  <Setter Property="FontSize" Value="15"/>
+  <Setter Property="FontSize" Value="14"/>
   <Setter Property="MinHeight" Value="39"/>
  </Style>
  <!-- Lightweight global micro-bounce for clickable HUB buttons.
@@ -509,10 +509,10 @@
      <Border x:Name="ScanResultsPanel" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="10" Padding="14" Margin="0,0,0,12">
     <StackPanel>
       <Grid><TextBlock x:Name="ScanResultsHeading" Margin="0,0,42,0" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}" TextWrapping="Wrap"/><Button x:Name="CloseScanButton" Width="44" Height="44" Padding="0" Margin="0" HorizontalAlignment="Right" VerticalAlignment="Top" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}" Click="CloseScan_Click" Background="#282143" BorderBrush="#A36AFF" BorderThickness="2"><Grid Width="30" Height="30"><Path Stroke="#FFFFFF" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Fill" Data="M 3,3 L 27,27 M 27,3 L 3,27"><Path.Effect><DropShadowEffect Color="#7DEFFF" BlurRadius="5" ShadowDepth="0" Opacity="0.9"/></Path.Effect></Path></Grid></Button></Grid>
-      <TextBlock x:Name="ScanResultsDetails" Margin="0,7,0,0" FontSize="12" Foreground="{DynamicResource FgBrush}" TextWrapping="Wrap"/>
+      <TextBlock x:Name="ScanResultsDetails" Margin="0,7,0,0" FontSize="14" Foreground="{DynamicResource FgBrush}" TextWrapping="Wrap"/>
       <StackPanel x:Name="ScanVisualResults" Margin="0,8,0,0"/>
       <Expander x:Name="ScanPathsExpander" IsExpanded="False" Margin="0,8,0,0" Foreground="{DynamicResource SecondaryBrush}">
-        <TextBlock x:Name="ScanResultsPath" Margin="10,8,0,0" FontSize="12" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ScanResultsPath" Margin="10,8,0,0" FontSize="14" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap"/>
       </Expander>
       <Button x:Name="ScanRepeatButton" Click="Scan_Click" HorizontalAlignment="Right" Margin="0,8,0,0" Padding="12,5"/>
     </StackPanel>
@@ -560,13 +560,13 @@
  <ItemsControl.ItemTemplate><DataTemplate><local:RoundedProductBorder Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseLeftButtonUp="ProductCard_Click" ToolTip="{Binding SelectTip}" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
   <Grid>
    <Image Source="{Binding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" HorizontalAlignment="Center" Height="{Binding LogoHeight}" MaxWidth="{Binding LogoMaxWidth}" VerticalAlignment="Center" UseLayoutRounding="True"/>
-   <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
+   <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
     <TextBlock.Style>
       <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/>
         <Style.Triggers>
           <DataTrigger Binding="{Binding Id}" Value="vocal-remover-x">
-            <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="TextWrapping" Value="NoWrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
           </DataTrigger>
         </Style.Triggers>
       </Style>
@@ -595,14 +595,14 @@
   </Viewbox>
   <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
   <Image x:Name="ProductPanelLogo" Source="Assets/meter-x.png" Height="132" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,0,0,9" RenderOptions.BitmapScalingMode="Fant"/>
-  <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
+  <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
   <Button x:Name="MeterPanelInstallButton" Content="INSTALL / INSTALLA" Style="{StaticResource NeonActionButton}" Click="SelectedProductInstall_Click" Margin="0,0,0,8" BorderBrush="#24E977" Background="#0D3729"/>
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0,0,0,12" BorderBrush="#3FEFFF" Background="#0C3846"/>
-  <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="12"/>
+  <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="14"/>
   <TextBlock x:Name="InlineProgressStatus" Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,0,3" />
   <local:NeonProgressBar x:Name="PluginDownloadProgress" Height="12" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
-  <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="12" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
+  <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="14" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
   <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
    <Border Margin="0,12,0,0" Padding="9" CornerRadius="8" Background="{DynamicResource ChipSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">
    <Border.Effect><DropShadowEffect Color="#8B45FF" BlurRadius="17" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
@@ -625,8 +625,8 @@
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" VerticalAlignment="Center">
      <TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/>
-     <TextBlock x:Name="ShellSectionHint" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-     <TextBlock x:Name="ShellSectionStatus" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+     <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+     <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
     <Button Grid.Column="2" x:Name="ShellRemoveButton" Click="RemoveShell_Click" Style="{StaticResource NeonActionButton}" Background="#392044" BorderBrush="#E13AF5" MinWidth="145" Margin="0"/>

@@ -135,7 +135,7 @@ public partial class MainWindow
         b.BorderBrush=accent;
         var stack=new StackPanel{Margin=new Thickness(5),VerticalAlignment=VerticalAlignment.Center};
         var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(action==1?"M2,2 H18 V18 H2 Z M5,13 H15":action==2?"M10,1 V10 M5,4 A8,8 0 1 0 15,4":"M3,3 L17,17 M17,3 L3,17"),Stroke=accent,StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Width=20,Height=20,Stretch=Stretch.Uniform,HorizontalAlignment=HorizontalAlignment.Center};
-        stack.Children.Add(icon);stack.Children.Add(new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,Foreground=foreground,FontSize=12,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,5,0,0)});
+        stack.Children.Add(icon);stack.Children.Add(new TextBlock{Text=label,TextWrapping=TextWrapping.Wrap,TextAlignment=TextAlignment.Center,Foreground=foreground,FontSize=14,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,5,0,0)});
         b.Content=stack;AddTest3Bounce(b);return b;
     }
     private void StyleRememberCheck(CheckBox box){
