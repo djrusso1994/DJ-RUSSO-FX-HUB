@@ -840,10 +840,12 @@ public partial class MainWindow : Window
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
  private async void Diagnostics_Click(object sender,RoutedEventArgs e){
   if(!DiagnosticsButton.IsEnabled||OperationBusy)return;
+  var diagnosticClock=System.Diagnostics.Stopwatch.StartNew();
   DiagnosticsButton.IsEnabled=false;
   var diagnosticRoot=Content as UIElement;bool previousEnabled=diagnosticRoot?.IsEnabled??true;
   if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=false;
-  using var glass=GlassModal.Blur(this);
+  // Do not bypass TEST17's deferred blur while gathering the report.
+  using var glass=GlassModal.Blur(this,deferActivation:true);
   try{
   var result=await System.Threading.Tasks.Task.Run(()=>{
   // Display only localized text; the underlying tests remain read-only and unchanged.
@@ -975,7 +977,7 @@ public partial class MainWindow : Window
    bad:new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
   });
   if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;
-  NeonDialog.ShowDiagnostics(this,result.report,result.caption,result.good,result.neutral,result.warning,result.bad);
+  NeonDialog.ShowDiagnostics(this,result.report,result.caption,result.good,result.neutral,result.warning,result.bad,diagnosticClock.Elapsed.TotalMilliseconds);
   }catch(Exception ex){if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;DiagnosticsButton.IsEnabled=true;}
  }

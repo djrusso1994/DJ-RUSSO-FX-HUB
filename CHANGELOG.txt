@@ -1,3 +1,8 @@
+v0.8.48 TEST 18 - Diagnostics opening only
+- Keep diagnostics report checks on the worker thread and existing input protection. Acquire a deferred modal scope so diagnostics no longer bypasses TEST17's staggered live blur initialization before the report is ready.
+- Reuse frozen icon geometries without changing glyphs. Record optional local diagnostic opening timings (report preparation, UI construction, first content render, WPF tier), written after closing; no report contents or telemetry.
+- Preserve all TEST17 modal settings, graphics and navigation. No plugin changes. Windows compilation and timing validation pending.
+
 v0.8.48 TEST 17 - Stagger modal rendering initialization
 - For animated dialogs, acquire the owner modal scope immediately but start the live bitmap cache and Gaussian blur 70 ms after the first popup content render, at background dispatcher priority. Preserve blur radius and duration, popup fade cadence, and modal ownership. Existing active blurs and nonanimated dialogs remain immediate; cancel pending activation on dialog closure.
 - Keep TEST16 live cache, TEST14 navigation and approved visuals. No plugin changes. Windows compilation and visual timing validation pending.

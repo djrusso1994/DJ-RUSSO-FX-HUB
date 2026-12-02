@@ -314,6 +314,13 @@ internal static class NeonDialog
         return result;
     }
 
+    private static readonly System.Collections.Generic.Dictionary<string,Geometry> productGlyphs=new();
+    private static Geometry ProductGeometry(string data){
+        if(!productGlyphs.TryGetValue(data,out var geometry)){
+            geometry=Geometry.Parse(data);geometry.Freeze();productGlyphs[data]=geometry;
+        }
+        return geometry;
+    }
     internal static Border CreateProductIcon(string name, Brush bg, Brush secondary)
     {
         var iconFrame=new Border{Width=30,Height=30,CornerRadius=new CornerRadius(7),Background=bg,Margin=new Thickness(0,0,10,0)};
@@ -347,7 +354,7 @@ internal static class NeonDialog
             Product("FL Studio")?"M2,5 H7 L9,7 H18 V17 H2 Z M2,7 H9 M9,12 L11,14 L15,10":
             Product("VST3")?"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9":
             "M10,2 L17,5 V11 Q17,16 10,19 Q3,16 3,11 V5 Z";
-        iconFrame.Child=new Path{Data=Geometry.Parse(geometry),Stroke=secondary,StrokeThickness=1.5,
+        iconFrame.Child=new Path{Data=ProductGeometry(geometry),Stroke=secondary,StrokeThickness=1.5,
             StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,
             Width=17,Height=17,Stretch=Stretch.Uniform,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
         return iconFrame;
@@ -355,8 +362,9 @@ internal static class NeonDialog
 
     // Dedicated diagnostics presentation; ordinary dialogs are unchanged.
     public static void ShowDiagnostics(Window owner, string report, string caption,
-        string[] good, string[] neutral, string[] warning, string[] bad)
+        string[] good, string[] neutral, string[] warning, string[] bad,double scanMs=0)
     {
+        var clock=System.Diagnostics.Stopwatch.StartNew();
         Brush R(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
         var bg=R("BgBrush", Brushes.Black);
         var panel=R("PanelBrush", bg);
@@ -498,7 +506,21 @@ internal static class NeonDialog
         root.Children.Add(scroll);
         dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12),Margin=new Thickness(2)};
-        GlassModal.ShowDialog(dialog);
+        double buildMs=clock.Elapsed.TotalMilliseconds,firstRenderMs=-1;
+        EventHandler? rendered=null;
+        rendered=(_,_)=>{firstRenderMs=clock.Elapsed.TotalMilliseconds-buildMs;dialog.ContentRendered-=rendered;};
+        dialog.ContentRendered+=rendered;
+        try{GlassModal.ShowDialog(dialog);}
+        finally{
+            dialog.ContentRendered-=rendered;
+            // Keep timing I/O out of the popup opening path; no report or personal data.
+            try{
+                var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
+                System.IO.Directory.CreateDirectory(directory);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"diagnostics-timing.txt"),
+                    FormattableString.Invariant($"TEST18\nReport preparation: {scanMs:F1} ms\nUI construction: {buildMs:F1} ms\nShow to first content render: {firstRenderMs:F1} ms\nWPF tier: {RenderCapability.Tier>>16}\n"));
+            }catch(System.Exception){/* Timing is optional and must not affect diagnostics. */}
+        }
     }
 
     private static Button MakeButton(string label, Brush background, Brush foreground, Brush border)
