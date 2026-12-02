@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace DJRussoFXHub;
 
@@ -22,6 +23,7 @@ internal static class GlassModal
         public CacheMode? PreviousCache;
         public BlurEffect Blur=null!;
         public int Count;
+        public bool PendingActivation;
         public int Generation;
         public double TargetRadius=-1;
         public EventHandler? Closed;
@@ -88,7 +90,7 @@ internal static class GlassModal
         if(states.TryGetValue(owner,out var active)&&ReferenceEquals(active,state))states.Remove(owner);
         OwnerBlurChanged?.Invoke(owner);
     }
-    public static IDisposable Blur(Window? owner)
+    public static IDisposable Blur(Window? owner,bool deferActivation=false)
     {
         if(owner==null||!owner.IsLoaded||!owner.IsVisible||owner.WindowState==WindowState.Minimized||owner.Content is not UIElement root)
             return new Lease(null);
@@ -101,11 +103,14 @@ internal static class GlassModal
         }
         bool reopening=state.Count==0;
         state.Count++;
-        if(reopening){state.Generation++;state.TargetRadius=-1;}
-        // Stop decorative owner animations before allocating the blur surface.
+        if(reopening){
+            state.Generation++;state.TargetRadius=-1;
+            // Do not defer a reversal of a still-visible closing blur.
+            state.PendingActivation=deferActivation&&!ReferenceEquals(state.Root.Effect,state.Blur);
+        }
+        // Suspend hidden decorative work immediately, even while blur is pending.
         if(reopening)OwnerBlurChanged?.Invoke(owner);
-        EnableOwnerCache(owner,state);
-        UpdateRadius(state);
+        if(!deferActivation||!state.PendingActivation)Activate(owner,state);
         return new Lease(()=>{
             if(state.Count<=0||--state.Count>0)return;
             int generation=++state.Generation;
@@ -118,6 +123,16 @@ internal static class GlassModal
             fade.Completed+=(_,_)=>{if(state.Count==0&&state.Generation==generation)Restore(owner,state);};
             state.Blur.BeginAnimation(BlurEffect.RadiusProperty,fade,HandoffBehavior.SnapshotAndReplace);
         });
+    }
+    private static void Activate(Window owner,State state){
+        if(state.Count<=0)return;
+        state.PendingActivation=false;
+        EnableOwnerCache(owner,state);
+        UpdateRadius(state);
+    }
+    private static void ActivatePending(Window? owner){
+        if(owner!=null&&states.TryGetValue(owner,out var state)&&state.PendingActivation)
+            Activate(owner,state);
     }
     private static void UpdateRadius(State state)
     {
@@ -142,7 +157,7 @@ internal static class GlassModal
         };
         state.Blur.BeginAnimation(BlurEffect.RadiusProperty,transition,HandoffBehavior.SnapshotAndReplace);
     }
-    public static void RefreshProfile(){foreach(var pair in states)if(pair.Value.Count>0){if(Hub?.GraphicsProfile!=0)EnableOwnerCache(pair.Key,pair.Value);UpdateRadius(pair.Value);}}
+    public static void RefreshProfile(){foreach(var pair in states)if(pair.Value.Count>0&&!pair.Value.PendingActivation){if(Hub?.GraphicsProfile!=0)EnableOwnerCache(pair.Key,pair.Value);UpdateRadius(pair.Value);}}
     public static void Fit(Window dialog,Window owner)
     {
         var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;
@@ -166,7 +181,7 @@ internal static class GlassModal
     {
         var owner=CurrentOwner(dialog.Owner);
         if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
-        using var blur=Blur(owner);
+        using var blur=Blur(owner,deferActivation:animate);
         modals.Add(dialog);
         using var feedback=new GlassFocusFeedback(dialog,canClose);
         // Do not run the opacity animation during initial measure/arrange.
@@ -174,11 +189,23 @@ internal static class GlassModal
         UIElement? openingContent=animate&&Hub?.GraphicsProfile!=0?dialog.Content as UIElement:null;
         if(openingContent!=null)
             openingContent.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,.25,TimeSpan.Zero),HandoffBehavior.SnapshotAndReplace);
+        // Stagger the first layout and full-window blur allocation.
+        // Keep the popup's 60 Hz fade and the original blur radius/duration.
+        var startBlur=new DispatcherTimer(DispatcherPriority.Background,dialog.Dispatcher){Interval=TimeSpan.FromMilliseconds(70)};
+        startBlur.Tick+=(_,_)=>{
+            startBlur.Stop();
+            if(dialog.IsVisible)ActivatePending(owner);
+        };
         EventHandler? opened=null;
-        opened=(_,_)=>{dialog.ContentRendered-=opened;if(openingContent!=null)FadeIn(dialog);};
+        opened=(_,_)=>{
+            dialog.ContentRendered-=opened;
+            if(openingContent!=null)FadeIn(dialog);
+            if(animate&&owner!=null&&states.TryGetValue(owner,out var state)&&state.PendingActivation)startBlur.Start();
+        };
         dialog.ContentRendered+=opened;
         try{return dialog.ShowDialog();}
         finally{
+            startBlur.Stop();
             dialog.ContentRendered-=opened;
             if(openingContent!=null)openingContent.BeginAnimation(UIElement.OpacityProperty,null);
             modals.Remove(dialog);

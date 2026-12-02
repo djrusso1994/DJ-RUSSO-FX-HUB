@@ -1,3 +1,7 @@
+v0.8.48 TEST 17 - Stagger modal rendering initialization
+- For animated dialogs, acquire the owner modal scope immediately but start the live bitmap cache and Gaussian blur 70 ms after the first popup content render, at background dispatcher priority. Preserve blur radius and duration, popup fade cadence, and modal ownership. Existing active blurs and nonanimated dialogs remain immediate; cancel pending activation on dialog closure.
+- Keep TEST16 live cache, TEST14 navigation and approved visuals. No plugin changes. Windows compilation and visual timing validation pending.
+
 v0.8.48 TEST 16 - Live modal surface cache
 - Separate the animated Gaussian blur host from the main inner visual. Enable a temporary full-scale live WPF bitmap cache on supported GPU tiers and surfaces up to 4096 physical pixels per axis. Restore original cache state after blur. No static screenshot; content changes still invalidate the cache.
 - Restore nominal 60 FPS popup opacity transition on accelerated tiers; keep Gaussian radius, 30 FPS blur animation and original timing. Route the exit confirmation through the shared modal opening animation (260 ms instead of its previous 170 ms window fade); retain close choices and fade out.
