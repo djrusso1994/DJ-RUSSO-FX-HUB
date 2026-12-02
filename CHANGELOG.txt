@@ -1,3 +1,7 @@
+v0.8.48 TEST 13 - Liquid Glass hover rendering
+- Reuse two frozen specular highlight textures instead of constructing a radial gradient every animation frame. Keep the original highlight movement, geometry, clipping, fade timing and Ultra frame cadence. Minor rasterization/alpha rounding differences are possible; Windows visual and performance testing required.
+- Retain the approved TEST12 Settings scroll button and background cache. No plugin changes.
+
 v0.8.48 TEST 12 - Liquid Glass background cache
 - Rasterize the static ambient gradient background into a frozen 3840 x 2304 bitmap when intensity or theme changes; debounce slider changes. Preserve original palette and transparent card surfaces. Performance and visual equivalence require Windows testing.
 - Settings uses the same bottom-right return-to-top overlay as Guide. No plugin changes.

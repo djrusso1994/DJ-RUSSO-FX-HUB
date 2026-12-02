@@ -101,6 +101,28 @@ public static class LiquidHover
             // Frame-rate-independent viscous follow; ~800 ms to settle.
             SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
         }
+        // Shared, frozen specular textures: the gradient itself never changes
+        // shape, only its position and opacity. Keep the 60 Hz Ultra motion.
+        private static ImageSource? darkSpecular,lightSpecular;
+        private static ImageSource SpecularTexture(bool lightTheme)
+        {
+            var cached=lightTheme?lightSpecular:darkSpecular;
+            if(cached!=null)return cached;
+            const int size=256;
+            var color=lightTheme?Colors.White:Color.FromRgb(228,239,255);
+            Color At(double alpha)=>Color.FromArgb((byte)(alpha*.65),color.R,color.G,color.B);
+            var brush=new RadialGradientBrush{Center=new Point(.5,.5),GradientOrigin=new Point(.5,.5),RadiusX=.5,RadiusY=.5};
+            brush.GradientStops.Add(new GradientStop(At(lightTheme?16:25),0));
+            brush.GradientStops.Add(new GradientStop(At(lightTheme?5:7),.55));
+            brush.GradientStops.Add(new GradientStop(Colors.Transparent,1));
+            brush.Freeze();
+            var visual=new DrawingVisual();
+            using(var dc=visual.RenderOpen())dc.DrawRectangle(brush,null,new Rect(0,0,size,size));
+            var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap(size,size,96,96,PixelFormats.Pbgra32);
+            bitmap.Render(visual);bitmap.Freeze();
+            if(lightTheme)lightSpecular=bitmap;else darkSpecular=bitmap;
+            return bitmap;
+        }
         private Color tint=Color.FromRgb(117,212,239);
         public Reflection(FrameworkElement element,AdornerLayer layer):base(element)
         {
@@ -211,10 +233,11 @@ public static class LiquidHover
             dc.PushClip(new RectangleGeometry(bounds,radius,radius));
             dc.DrawGeometry(skin,new Pen(rim,1.05),shape);
             // Broad moving specular highlight, not a hard traveling stripe.
-            var specular=new RadialGradientBrush{Center=new Point(.5+nx*.38,.5+ny*.38),GradientOrigin=new Point(.5+nx*.38,.5+ny*.38),RadiusX=.7,RadiusY=.85};
-            specular.GradientStops.Add(new GradientStop(Tone(highlight,light?16:25),0));
-            specular.GradientStops.Add(new GradientStop(Tone(highlight,light?5:7),.55));
-            specular.GradientStops.Add(new GradientStop(Colors.Transparent,1));
+            var specular=new ImageBrush(SpecularTexture(light)){
+                ViewportUnits=BrushMappingMode.RelativeToBoundingBox,
+                Viewport=new Rect(.5+nx*.38-.7,.5+ny*.38-.85,1.4,1.7),
+                Stretch=Stretch.Fill,TileMode=TileMode.None,Opacity=strength
+            };
             dc.DrawGeometry(specular,null,shape);
             if(glass.Width>6&&glass.Height>6)
             {
