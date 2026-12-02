@@ -1613,7 +1613,7 @@ public partial class MainWindow : Window
  private void SetChipPlaying(bool playing){ChipPauseIcon.Visibility=playing?Visibility.Visible:Visibility.Collapsed;ChipResumeIcon.Visibility=playing?Visibility.Collapsed:Visibility.Visible;}
  private void InitChipPlayer()
  {
-   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if((!chipPaused&&!chipMuted)||waveSurface?.IsSettled==false)UpdateMiniWave();};
+   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(GlassModal.IsBlurred(this)?200:!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if((!chipPaused&&!chipMuted)||waveSurface?.IsSettled==false)UpdateMiniWave();};
    StateChanged+=(_,_)=>{if(WindowState==WindowState.Minimized)waveTimer.Stop();else if(IsVisible)waveTimer.Start();};
    IsVisibleChanged+=(_,_)=>{if(IsVisible && WindowState!=WindowState.Minimized)waveTimer.Start();else waveTimer.Stop();};
    waveTimer.Start();BuildMiniWave();

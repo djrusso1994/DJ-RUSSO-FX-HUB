@@ -34,7 +34,10 @@ public sealed class HubUsageRing : FrameworkElement
     }
     public void ShowValue(double value){
         double target=Math.Clamp(value,0,100);
-        BeginAnimation(ValueProperty,new DoubleAnimation(Value,target,TimeSpan.FromMilliseconds(280)){FillBehavior=FillBehavior.Stop});
+        if(Math.Abs(Value-target)<.5){BeginAnimation(ValueProperty,null);Value=target;return;}
+        var animation=new DoubleAnimation(Value,target,TimeSpan.FromMilliseconds(280)){FillBehavior=FillBehavior.Stop};
+        Timeline.SetDesiredFrameRate(animation,30);
+        BeginAnimation(ValueProperty,animation);
         Value=target;
     }
 }
@@ -90,10 +93,29 @@ public partial class MainWindow
         usageHubValue=UsageText(14);usageHubValue.Margin=new Thickness(4,0,4,0);usageHubValue.Text="—";body.Children.Add(usageHubValue);
         usageRender=UsageText(13);usageRender.Margin=new Thickness(4,8,4,0);body.Children.Add(usageRender);
         usageTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
-        usageTimer.Tick+=(_,_)=>{ReadTest6Usage();long now=Stopwatch.GetTimestamp();double seconds=(now-renderStart)/(double)Stopwatch.Frequency;double fps=seconds>0?renderCount/seconds:0;usageRender!.Text=T2("WPF frame cadence (estimate)","Cadenza fotogrammi WPF (stima)","Cadencia WPF (estimada)","Cadence WPF (estimation)","WPF-Bildrate (Schätzung)")+$": {fps:F0} FPS • "+(fps>0?$"{1000/fps:F1} ms":"—")+$" • WPF GPU Tier {RenderCapability.Tier>>16}";renderCount=0;renderStart=now;};
+        // IsVisible alone does not detect content clipped by a ScrollViewer.
+        bool InViewport(){
+            if(!body.IsVisible||!SettingsPanel.IsVisible||!IsVisible||WindowState==WindowState.Minimized||body.RenderSize.Width<=0||body.RenderSize.Height<=0)return false;
+            var owner=Window.GetWindow(body);
+            if(owner==null||GlassModal.IsBlurred(owner))return false;
+            for(DependencyObject? p=VisualTreeHelper.GetParent(body);p!=null;p=VisualTreeHelper.GetParent(p)){
+                if(p is ScrollContentPresenter viewport){
+                    try{
+                        var rect=body.TransformToVisual(viewport).TransformBounds(new Rect(body.RenderSize));
+                        rect.Intersect(new Rect(viewport.RenderSize));
+                        if(rect.IsEmpty||rect.Width<=0||rect.Height<=0)return false;
+                    }catch(InvalidOperationException){return false;}
+                }
+            }
+            return true;
+        }
+        usageTimer.Tick+=(_,_)=>{
+            if(!InViewport()){TrackRender(false);usageBaseline=false;return;}
+            if(!renderSubscribed){TrackRender(true);usageBaseline=false;ReadTest6Usage();return;}
+            ReadTest6Usage();long now=Stopwatch.GetTimestamp();double seconds=(now-renderStart)/(double)Stopwatch.Frequency;double fps=seconds>0?renderCount/seconds:0;usageRender!.Text=T2("WPF frame cadence (estimate)","Cadenza fotogrammi WPF (stima)","Cadencia WPF (estimada)","Cadence WPF (estimation)","WPF-Bildrate (Schätzung)")+$": {fps:F0} FPS • "+(fps>0?$"{1000/fps:F1} ms":"—")+$" • WPF GPU Tier {RenderCapability.Tier>>16}";renderCount=0;renderStart=now;};
         void Sync(){
             if(body.IsVisible&&SettingsPanel.IsVisible&&IsVisible&&WindowState!=WindowState.Minimized){
-                if(!usageTimer.IsEnabled){TrackRender(true);usageBaseline=false;usageProcess??=Process.GetCurrentProcess();ReadTest6Usage();usageTimer.Start();}
+                if(!usageTimer.IsEnabled){usageBaseline=false;usageProcess??=Process.GetCurrentProcess();if(InViewport()){TrackRender(true);ReadTest6Usage();}usageTimer.Start();}
             }else{usageTimer.Stop();TrackRender(false);usageBaseline=false;}
         }
         body.IsVisibleChanged+=(_,_)=>Sync();SettingsPanel.IsVisibleChanged+=(_,_)=>Sync();IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();

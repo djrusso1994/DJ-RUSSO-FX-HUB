@@ -35,6 +35,7 @@ public static class LiquidHover
     private static void Enter(object sender, MouseEventArgs e)
     {
         if(sender is not FrameworkElement element || !element.IsEnabled)return;
+        if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner))return;
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity ?? .25;
         if(intensity<=0)return;
@@ -52,6 +53,7 @@ public static class LiquidHover
     private static void Move(object sender, MouseEventArgs e)
     {
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
+        if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner)){Remove(element);return;}
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity ?? .25;
         if(intensity<=0){Remove(element);return;}
@@ -92,6 +94,7 @@ public static class LiquidHover
         private void StepMotion()
         {
             if(!AdornedElement.IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){motion.Stop();return;}
+            if(Window.GetWindow(AdornedElement) is Window owner&&GlassModal.IsBlurred(owner)){motion.Stop();return;}
             long now=Environment.TickCount64;
             double dt=Math.Clamp(now-lastFrame,1,80);
             lastFrame=now;

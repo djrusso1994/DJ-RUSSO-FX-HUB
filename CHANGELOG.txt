@@ -1,3 +1,9 @@
+v0.8.48 TEST 14 - Modal and Settings rendering
+- Keep live Gaussian modal blur, radius, transition and audio unchanged. Reduce the background mini waveform update rate to 5 Hz while the main window is blurred; normal cadence resumes after closing.
+- Skip new hover rendering and stop reflection motion on blurred owners; active popup hover remains at normal quality.
+- Settings performance monitor checks the scroll viewport and suspends render counting and sampling when clipped or covered by a nested modal. Limit meter animations to 30 FPS and avoid tiny animated changes.
+- Preserve approved scroll button and TEST13 glass textures. No plugin changes. Windows build and performance validation pending.
+
 v0.8.48 TEST 13 - Liquid Glass hover rendering
 - Reuse two frozen specular highlight textures instead of constructing a radial gradient every animation frame. Keep the original highlight movement, geometry, clipping, fade timing and Ultra frame cadence. Minor rasterization/alpha rounding differences are possible; Windows visual and performance testing required.
 - Retain the approved TEST12 Settings scroll button and background cache. No plugin changes.
