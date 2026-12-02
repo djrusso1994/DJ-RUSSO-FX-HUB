@@ -1,3 +1,9 @@
+v0.8.48 TEST 15 - Popup opening transition
+- Cap full-window Gaussian blur and popup opacity transitions at 30 FPS; preserve final radius, colors, original duration and active Ultra hover cadence.
+- Notify background graphics before applying blur; start modal fade after first content render rather than initial layout.
+- Start automatic VST scan after first popup render at background dispatcher priority. Detection logic unchanged.
+- Retain TEST14 navigation, meters and approved arrow. No plugin changes. Windows compilation and timing validation pending.
+
 v0.8.48 TEST 14 - Modal and Settings rendering
 - Keep live Gaussian modal blur, radius, transition and audio unchanged. Reduce the background mini waveform update rate to 5 Hz while the main window is blurred; normal cadence resumes after closing.
 - Skip new hover rendering and stop reflection motion on blurred owners; active popup hover remains at normal quality.

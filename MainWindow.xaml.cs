@@ -2422,7 +2422,14 @@ public partial class MainWindow : Window
      }
      dialog.PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape){dialog.Close();e.Handled=true;}};
      dialog.Closing+=(_,e)=>{if(panel==AuxiliaryPanel.Scan&&scanInProgress)e.Cancel=true;};
-     if(panel==AuxiliaryPanel.Scan)dialog.Loaded+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>{if(dialog.IsVisible)Scan_Click(ScanRepeatButton,new RoutedEventArgs());}));
+     if(panel==AuxiliaryPanel.Scan){
+         EventHandler? firstRender=null;
+         firstRender=(_,_)=>{
+             dialog.ContentRendered-=firstRender;
+             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(()=>{if(dialog.IsVisible)Scan_Click(ScanRepeatButton,new RoutedEventArgs());}));
+         };
+         dialog.ContentRendered+=firstRender;
+     }
      try{GlassModal.ShowDialog(dialog);}
      finally{
          if(panel==AuxiliaryPanel.Settings)ResetSettingsSections();

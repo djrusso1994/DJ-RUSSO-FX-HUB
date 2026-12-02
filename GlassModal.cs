@@ -46,9 +46,9 @@ internal static class GlassModal
         }
         return owner;
     }
-    // Retain the approved TEST 1 Gaussian transition and its original timing.
-    // No resolution switch, shader swap, deferred blur or static screenshot.
-    private static int FrameBudget => (RenderCapability.Tier>>16) switch {0=>30,1=>45,_=>60};
+    // Keep the live Gaussian blur, radius and duration. Limit only the
+    // expensive full-window transition, not the active Ultra UI cadence.
+    private const int FrameBudget=30;
     private static DoubleAnimation Transition(double from,double to,int milliseconds)
     {
         var animation=new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(milliseconds)){
@@ -79,8 +79,9 @@ internal static class GlassModal
         bool reopening=state.Count==0;
         state.Count++;
         if(reopening){state.Generation++;state.TargetRadius=-1;}
-        UpdateRadius(state);
+        // Stop decorative owner animations before allocating the blur surface.
         if(reopening)OwnerBlurChanged?.Invoke(owner);
+        UpdateRadius(state);
         return new Lease(()=>{
             if(state.Count<=0||--state.Count>0)return;
             int generation=++state.Generation;
@@ -130,7 +131,9 @@ internal static class GlassModal
     public static void FadeIn(Window dialog)
     {
         if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
-        content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
+        var fade=new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop};
+        Timeline.SetDesiredFrameRate(fade,FrameBudget);
+        content.BeginAnimation(UIElement.OpacityProperty,fade,HandoffBehavior.SnapshotAndReplace);
     }
     internal static bool IsTopModal(Window dialog)=>modals.Count>0&&ReferenceEquals(modals[modals.Count-1],dialog);
     public static bool? ShowDialog(Window dialog,bool animate=true,bool canClose=true)
@@ -140,10 +143,20 @@ internal static class GlassModal
         using var blur=Blur(owner);
         modals.Add(dialog);
         using var feedback=new GlassFocusFeedback(dialog,canClose);
-        RoutedEventHandler opened=(_,_)=>{if(animate)FadeIn(dialog);};
-        dialog.Loaded+=opened;
+        // Do not run the opacity animation during initial measure/arrange.
+        // Hold the original starting opacity until the first content render.
+        UIElement? openingContent=animate&&Hub?.GraphicsProfile!=0?dialog.Content as UIElement:null;
+        if(openingContent!=null)
+            openingContent.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.25,.25,TimeSpan.Zero),HandoffBehavior.SnapshotAndReplace);
+        EventHandler? opened=null;
+        opened=(_,_)=>{dialog.ContentRendered-=opened;if(openingContent!=null)FadeIn(dialog);};
+        dialog.ContentRendered+=opened;
         try{return dialog.ShowDialog();}
-        finally{dialog.Loaded-=opened;modals.Remove(dialog);}
+        finally{
+            dialog.ContentRendered-=opened;
+            if(openingContent!=null)openingContent.BeginAnimation(UIElement.OpacityProperty,null);
+            modals.Remove(dialog);
+        }
     }
     public static void Attach(Window dialog,bool animate=true)
     {
