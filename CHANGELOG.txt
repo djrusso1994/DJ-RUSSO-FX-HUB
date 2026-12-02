@@ -1,3 +1,12 @@
+v0.8.48 - Neon Ghost Live Glass Performance Update (TEST20 approved by owner, 2 December 2026)
+- Optimized Liquid Glass background and dynamic reflections through full-resolution bitmap reuse, shared frozen drawing resources and reduced redundant rendering. Preserve approved Ultra graphics, colors, intensity, particles and audio; minor hardware-dependent stutter may remain.
+- Refined live Gaussian modal blur, staggered popup initialization, background animation scheduling and exit confirmation. Settings, Diagnostics and Detect VST retain their approved layout and effects.
+- Diagnostics and automatic VST detection show a loading state and run existing checks asynchronously, separated from opening transitions. All package integrity checks remain intact.
+- Unified Guide and Settings section navigation, bottom-right return-to-top button, collapsible Settings sections, expanded five-language guide, profile help, viewport-aware performance meters and voluntary Patreon support.
+- Corrected installer fresh-install identity formatting and added automated startup, fresh-install and in-place update smoke checks, SHA-256 and Authenticode reporting. The final installer must pass the release workflow before publication.
+- 12 of 14 tools (85.7%), 10 packages: all existing audio tool binaries and DSP unchanged. TEST20 approved by the owner after Windows testing; no claim of independently measured 60 FPS or universal hardware compatibility.
+- Local bounded modal timing and diagnostics logs retained from the approved TEST20 build. No telemetry or report content is transmitted.
+
 v0.8.48 TEST 20 - Rendering resource reuse and modal timing
 - Reuse frozen LiquidHover gradient stops, inner pen and unchanged clipping geometries; freeze per-frame brushes while preserving original motion, colors, alpha, shapes and nominal Ultra cadence.
 - Reuse the current 3840 x 2304 ambient bitmap when intensity is unchanged; retain at most one cached intensity, release on non-neon/zero intensity. Keep existing card surfaces and palette refresh behavior.

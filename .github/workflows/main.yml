@@ -272,7 +272,7 @@ jobs:
           printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.47...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
           EXTRA_ARGS=()
           EXTRA_ARGS+=(--latest)
-          gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" \
+          gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" "release-assets/SHA256SUMS.txt" "release-assets/Authenticode.txt" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "DJ RUSSO FX HUB $TAG - Neon Ghost" \

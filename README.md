@@ -7,13 +7,13 @@
 
 **Install, manage and update DJ RUSSO audio tools in one place.**
 
-[![Download FX HUB v0.8.47](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.47-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.47) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+[![Download FX HUB v0.8.48](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.48-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.48) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.47](docs/badges/v0.8.47/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.48](docs/badges/v0.8.48/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**v0.8.47 · Glass 2.1 Smooth · NEW TRANSIENT X v1.2.2**
+**v0.8.48 · Neon Ghost · Live Glass Performance Update**
 
-![Suite development: 12 of 14 tools — 85.7%](docs/badges/v0.8.47/suite-progress.svg)
+![Suite development: 12 of 14 tools — 85.7%](docs/badges/v0.8.48/suite-progress.svg)
 
 **12/14 tools · 85.7% · 11 VST effects + METER X standalone**
 
@@ -29,20 +29,21 @@
 
 ## Download and install
 
-[**Download FX HUB v0.8.47 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.47/DJ_RUSSO_FX_HUB_Setup_v0.8.47.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+[**Download FX HUB v0.8.48 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.48/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
 1. Download and run the official Setup EXE. Choose English, Italian, Spanish, French or German.
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.47
+## What's new in v0.8.48
 
-- **TRANSIENT X v1.2.2:** multiband transient shaping, smart detection, adjustable crossovers, mid/side, delta, gain matching, live waveform and 64 presets.
-- **Glass 2.1 Smooth:** fluid cursor-following reflections, refined Neon Ghost surfaces, adjustable intensity and three graphics profiles.
-- **Social mini players:** Spotify, YouTube, Beatport, TikTok and Apple Music with compact mode, remembered positions and native Windows 11 Acrylic when supported. Playback depends on provider and WebView2 availability.
-- **Interface:** improved settings, vector icons, unified typography, localized tooltips and smooth transitions.
-- **Downloads and performance:** real progress, transfer speed and ETA for known-size downloads, SHA-256 verification, glass notifications, live CPU/RAM meters and adaptive rendering.
+- **Live Liquid Glass:** optimized full-resolution ambient background caching, shared reflection resources and adaptive rendering while retaining the approved Neon Ghost visuals and intensity controls.
+- **Popup transitions:** live Gaussian blur, staggered initialization, improved modal focus feedback and smoother Settings, Diagnostics, Detect VST and exit dialogs.
+- **Diagnostics and Detect VST:** localized loading states and asynchronous checks, with existing package integrity verification preserved.
+- **Settings and interactive guide:** unified section navigation, bottom-right return-to-top control, collapsible Settings sections, expanded five-language guide, performance meters and voluntary Patreon support.
+- **Installer and security:** corrected install identity handling; automated fresh-install/update smoke checks and installer SHA-256 reporting.
+- **Audio tools:** the same 12 tools in 10 packages, including TRANSIENT X v1.2.2; plugin binaries and DSP are unchanged.
 
 ## Audio tools & individual downloads
 
