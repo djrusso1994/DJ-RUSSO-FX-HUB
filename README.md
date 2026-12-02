@@ -20,10 +20,10 @@
 </div>
 
 <p align="center">
-  <img src="screenshots/suite-showcase-v0.8.47-11slides.gif" alt="DJ RUSSO FX HUB showcase — eleven interface slides including TRANSIENT X" width="960" />
+  <a href="screenshots/v0.8.48/hub-showcase.gif"><img src="screenshots/v0.8.48/hub-showcase.gif" alt="DJ RUSSO FX HUB v0.8.48 — real Neon Ghost interface showcase" width="960" /></a>
 </p>
 
-<p align="center"><em>FX HUB showcase · Eleven real interface slides · Neon Ghost · HUB v0.8.43 and plugin captures including STEREO X v1.2.0, AUTO MASTER X v1.4.0 and TRANSIENT X v1.2.2</em></p>
+<p align="center"><em>FX HUB v0.8.48 · Neon Ghost · Real Windows interface captures · Live Glass, diagnostics, installation and interactive guide</em></p>
 
 ---
 
@@ -70,21 +70,46 @@ FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are 
 
 ---
 
-## FX HUB interface
+## FX HUB interface — v0.8.48
 
 <details>
-<summary>View dashboard, settings, installation, diagnostics and guide (v0.8.43)</summary>
+<summary>Explore the new Neon Ghost interface — 10 real screenshots</summary>
 
+### Dashboard
 
-[![FX HUB dashboard](screenshots/hub-dashboard.png)](screenshots/hub-dashboard.png)
+[![FX HUB v0.8.48 main dashboard](screenshots/v0.8.48/dashboard.webp)](screenshots/v0.8.48/dashboard.webp)
 
-Interface reference from v0.8.43; current release features are listed above.
+The full audio tool catalog, individual downloads, installation controls and Neon Chip Player.
 
-| Bulk installation | Settings and security |
+### Appearance & performance
+
+| Liquid Glass settings | Live performance monitor |
 |:---:|:---:|
-| [![Bulk installation](screenshots/hub-install.png)](screenshots/hub-install.png) | [![Settings](screenshots/hub-settings.png)](screenshots/hub-settings.png) |
-| **Diagnostics** | **Interactive guide** |
-| [![Diagnostics](screenshots/hub-diagnostics.png)](screenshots/hub-diagnostics.png) | [![Guide](screenshots/hub-guide.png)](screenshots/hub-guide.png) |
+| [![Appearance and personalization — Ultra Liquid Glass](screenshots/v0.8.48/settings-appearance.webp)](screenshots/v0.8.48/settings-appearance.webp) | [![System CPU and RAM monitor](screenshots/v0.8.48/settings-performance.webp)](screenshots/v0.8.48/settings-performance.webp) |
+
+### Diagnostics & VST detection
+
+| Component diagnostics | Installed VST detection |
+|:---:|:---:|
+| [![Diagnostics before package installation](screenshots/v0.8.48/diagnostics.webp)](screenshots/v0.8.48/diagnostics.webp) | [![All eleven available VST effects detected](screenshots/v0.8.48/detect-vst.webp)](screenshots/v0.8.48/detect-vst.webp) |
+
+### Installation workflow
+
+| Bulk installation | Live installation progress |
+|:---:|:---:|
+| [![Install all packages confirmation](screenshots/v0.8.48/install-all.webp)](screenshots/v0.8.48/install-all.webp) | [![Installing packages progress](screenshots/v0.8.48/install-progress.webp)](screenshots/v0.8.48/install-progress.webp) |
+
+**Installation report**
+
+[![Installation report with package results](screenshots/v0.8.48/install-report.webp)](screenshots/v0.8.48/install-report.webp)
+
+### Interactive guide & social player
+
+| Built-in guide | Spotify mini player |
+|:---:|:---:|
+| [![Interactive guide and section navigation](screenshots/v0.8.48/guide.webp)](screenshots/v0.8.48/guide.webp) | [![Installed tools and Spotify mini player](screenshots/v0.8.48/dashboard-spotify.webp)](screenshots/v0.8.48/dashboard-spotify.webp) |
+
+All HUB screenshots above were captured from the actual v0.8.48 Windows interface. Click any image to enlarge it.
 
 </details>
 
