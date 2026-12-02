@@ -1,3 +1,8 @@
+v0.8.48 TEST 16 - Live modal surface cache
+- Separate the animated Gaussian blur host from the main inner visual. Enable a temporary full-scale live WPF bitmap cache on supported GPU tiers and surfaces up to 4096 physical pixels per axis. Restore original cache state after blur. No static screenshot; content changes still invalidate the cache.
+- Restore nominal 60 FPS popup opacity transition on accelerated tiers; keep Gaussian radius, 30 FPS blur animation and original timing. Route the exit confirmation through the shared modal opening animation (260 ms instead of its previous 170 ms window fade); retain close choices and fade out.
+- Preserve TEST14/15 navigation and graphics. No plugin changes. Windows compilation and visual/performance validation pending; temporary caching can affect text antialiasing while blurred.
+
 v0.8.48 TEST 15 - Popup opening transition
 - Cap full-window Gaussian blur and popup opacity transitions at 30 FPS; preserve final radius, colors, original duration and active Ultra hover cadence.
 - Notify background graphics before applying blur; start modal fade after first content render rather than initial layout.

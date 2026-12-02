@@ -17,6 +17,9 @@ internal static class GlassModal
     {
         public UIElement Root=null!;
         public Effect? Previous;
+        public UIElement? CacheSurface;
+        public BitmapCache? ModalCache;
+        public CacheMode? PreviousCache;
         public BlurEffect Blur=null!;
         public int Count;
         public int Generation;
@@ -49,6 +52,7 @@ internal static class GlassModal
     // Keep the live Gaussian blur, radius and duration. Limit only the
     // expensive full-window transition, not the active Ultra UI cadence.
     private const int FrameBudget=30;
+    private static int PopupFrameBudget=>(RenderCapability.Tier>>16)==0?30:60;
     private static DoubleAnimation Transition(double from,double to,int milliseconds)
     {
         var animation=new DoubleAnimation(from,to,TimeSpan.FromMilliseconds(milliseconds)){
@@ -56,10 +60,29 @@ internal static class GlassModal
         Timeline.SetDesiredFrameRate(animation,FrameBudget);
         return animation;
     }
+    // Cache the owner's inner visual, not the outer animated blur effect.
+    // WPF invalidates this live cache when content changes; no screenshot.
+    private static void EnableOwnerCache(Window owner,State state){
+        if(state.ModalCache!=null||state.Root is not Grid host||host.Children.Count!=1||owner is not MainWindow||Hub?.GraphicsProfile==0||(RenderCapability.Tier>>16)==0)return;
+        var surface=host.Children[0];
+        var dpi=VisualTreeHelper.GetDpi(surface);
+        var size=surface.RenderSize;
+        if(size.Width<=0||size.Height<=0||size.Width*dpi.DpiScaleX>4096||size.Height*dpi.DpiScaleY>4096)return;
+        if(surface.CacheMode!=null)return;
+        state.CacheSurface=surface;state.PreviousCache=surface.CacheMode;
+        state.ModalCache=new BitmapCache{RenderAtScale=1,SnapsToDevicePixels=true,EnableClearType=false};
+        surface.SetCurrentValue(UIElement.CacheModeProperty,state.ModalCache);
+    }
+    private static void DisableOwnerCache(State state){
+        if(state.CacheSurface!=null&&ReferenceEquals(state.CacheSurface.CacheMode,state.ModalCache))
+            state.CacheSurface.SetCurrentValue(UIElement.CacheModeProperty,state.PreviousCache);
+        state.CacheSurface=null;state.ModalCache=null;state.PreviousCache=null;
+    }
     private static void Restore(Window owner,State state)
     {
         state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
         if(ReferenceEquals(state.Root.Effect,state.Blur))state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
+        DisableOwnerCache(state);
         if(state.Closed!=null)owner.Closed-=state.Closed;
         state.Count=0;
         if(states.TryGetValue(owner,out var active)&&ReferenceEquals(active,state))states.Remove(owner);
@@ -81,6 +104,7 @@ internal static class GlassModal
         if(reopening){state.Generation++;state.TargetRadius=-1;}
         // Stop decorative owner animations before allocating the blur surface.
         if(reopening)OwnerBlurChanged?.Invoke(owner);
+        EnableOwnerCache(owner,state);
         UpdateRadius(state);
         return new Lease(()=>{
             if(state.Count<=0||--state.Count>0)return;
@@ -111,12 +135,14 @@ internal static class GlassModal
             // Keep the final value, not an indefinitely attached animation clock.
             state.Blur.Radius=radius;
             state.Blur.BeginAnimation(BlurEffect.RadiusProperty,null);
-            if(radius==0&&ReferenceEquals(state.Root.Effect,state.Blur))
-                state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
+            if(radius==0){
+                if(ReferenceEquals(state.Root.Effect,state.Blur))state.Root.SetCurrentValue(UIElement.EffectProperty,state.Previous);
+                DisableOwnerCache(state);
+            }
         };
         state.Blur.BeginAnimation(BlurEffect.RadiusProperty,transition,HandoffBehavior.SnapshotAndReplace);
     }
-    public static void RefreshProfile(){foreach(var state in states.Values)if(state.Count>0)UpdateRadius(state);}
+    public static void RefreshProfile(){foreach(var pair in states)if(pair.Value.Count>0){if(Hub?.GraphicsProfile!=0)EnableOwnerCache(pair.Key,pair.Value);UpdateRadius(pair.Value);}}
     public static void Fit(Window dialog,Window owner)
     {
         var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;
@@ -132,7 +158,7 @@ internal static class GlassModal
     {
         if(Hub?.GraphicsProfile==0||dialog.Content is not UIElement content)return;
         var fade=new DoubleAnimation(.25,1,TimeSpan.FromMilliseconds(260)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop};
-        Timeline.SetDesiredFrameRate(fade,FrameBudget);
+        Timeline.SetDesiredFrameRate(fade,PopupFrameBudget);
         content.BeginAnimation(UIElement.OpacityProperty,fade,HandoffBehavior.SnapshotAndReplace);
     }
     internal static bool IsTopModal(Window dialog)=>modals.Count>0&&ReferenceEquals(modals[modals.Count-1],dialog);

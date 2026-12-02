@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_048_TEST15
+#if HUB_048_TEST16
+        " TEST 16";
+#elif HUB_048_TEST15
         " TEST 15";
 #elif HUB_048_TEST14
         " TEST 14";
@@ -161,7 +163,7 @@ public partial class MainWindow
             Add(T2("Keep in tray","Riduci nella tray","Mantener en bandeja","Garder en notification","Im Infobereich behalten"),1);
             Add(T2("Exit","Esci","Salir","Quitter","Beenden"),2);
             Add(T2("Cancel","Annulla","Cancelar","Annuler","Abbrechen"),0);
-            stack.Children.Add(buttons);dlg.Content=Test2Frame(stack);FadeOpen(dlg);GlassModal.ShowDialog(dlg,false);
+            stack.Children.Add(buttons);dlg.Content=Test2Frame(stack);GlassModal.ShowDialog(dlg);
             if(choice!=0 && remember.IsChecked==true){closePreference=choice;SaveTrayPreference();RefreshTrayPreferences();}
         }
         if(choice==2)return;

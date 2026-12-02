@@ -169,7 +169,9 @@ public partial class MainWindow
         dlg.Opacity=0;dlg.Loaded+=(_,_)=>dlg.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,TimeSpan.FromMilliseconds(170)));
     }
     private static async Task FadeClose(Window dlg){
-        dlg.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(dlg.Opacity,0,TimeSpan.FromMilliseconds(130)));
+        var fade=new DoubleAnimation(dlg.Opacity,0,TimeSpan.FromMilliseconds(130));
+        Timeline.SetDesiredFrameRate(fade,(RenderCapability.Tier>>16)==0?30:60);
+        dlg.BeginAnimation(UIElement.OpacityProperty,fade);
         await Task.Delay(140);dlg.Close();
     }
 }
