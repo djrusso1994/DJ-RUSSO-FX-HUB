@@ -115,6 +115,13 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 
 ## FX HUB plugin gallery
 
+<p align="center">
+  <a href="screenshots/suite-showcase-v0.8.47-11slides.gif"><img src="screenshots/suite-showcase-v0.8.47-11slides.gif" alt="DJ RUSSO FX suite — eleven real interface slides including TRANSIENT X" width="960" /></a>
+</p>
+
+<p align="center"><em>Audio tools showcase · Eleven real interface slides · Original suite presentation from v0.8.47, including STEREO X v1.2.0, AUTO MASTER X v1.4.0 and TRANSIENT X v1.2.2 (HUB capture from v0.8.43)</em></p>
+
+
 | SIDECHAIN X · FX SHELL v3.0.3 | REVERSE FX · FX SHELL v3.0.3 |
 |:---:|:---:|
 | [![Sidechain X](screenshots/sidechain-x.png)](screenshots/sidechain-x.png) | [![Reverse FX](screenshots/reverse-fx.png)](screenshots/reverse-fx.png) |
