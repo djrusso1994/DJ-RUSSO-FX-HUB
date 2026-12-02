@@ -361,8 +361,8 @@ internal static class NeonDialog
     }
 
     // Dedicated diagnostics presentation; ordinary dialogs are unchanged.
-    public static void ShowDiagnostics(Window owner, string report, string caption,
-        string[] good, string[] neutral, string[] warning, string[] bad,double scanMs=0)
+    public static void ShowDiagnostics(Window owner,string caption,
+        Func<System.Threading.Tasks.Task<(string report,string caption,string[] good,string[] neutral,string[] warning,string[] bad)>> loadReport)
     {
         var clock=System.Diagnostics.Stopwatch.StartNew();
         Brush R(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
@@ -420,6 +420,8 @@ internal static class NeonDialog
         TextBlock Label(string value,Brush brush,double size=14)=>new TextBlock{
             Text=value,Foreground=brush,FontSize=size,TextWrapping=TextWrapping.Wrap,
             VerticalAlignment=VerticalAlignment.Center};
+        void Populate(string report,string[] good,string[] neutral,string[] warning,string[] bad){
+        stack.Children.Clear();
         var blocks=report.Split(new[]{"\n\n"},StringSplitOptions.RemoveEmptyEntries);
         var subtle=new SolidColorBrush(light?Color.FromRgb(210,214,225):Color.FromRgb(54,52,72));
         var success=new SolidColorBrush(light?Color.FromRgb(0,110,62):Color.FromRgb(110,230,166));
@@ -503,12 +505,39 @@ internal static class NeonDialog
                 BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(9),
                 Padding=new Thickness(14,10,14,10),Margin=new Thickness(0,0,0,9)});
         }
+        }
+        // Render the actual diagnostics window first, with a truthful loading state.
+        // Fixed initial height prevents a resize jump when the report replaces it.
+        dialog.SizeToContent=SizeToContent.Manual;
+        dialog.Height=dialog.MaxHeight;
+        dialog.MinHeight=Math.Min(dialog.MinHeight,dialog.MaxHeight);
+        var loading=new StackPanel{Margin=new Thickness(12,24,12,24)};
+        loading.Children.Add(Label(new[]{"Checking plugins and package integrity…","Controllo plugin e integrità dei pacchetti…","Comprobando plugins e integridad de paquetes…","Vérification des plugins et de l’intégrité des paquets…","Plugins und Paketintegrität werden geprüft…"}[language],secondary,16));
+        stack.Children.Add(loading);
         root.Children.Add(scroll);
         dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12),Margin=new Thickness(2)};
-        double buildMs=clock.Elapsed.TotalMilliseconds,firstRenderMs=-1;
+        bool loadingReport=true;
+        close.IsEnabled=false;x.IsEnabled=false;
+        dialog.Closing+=(_,e)=>{if(loadingReport)e.Cancel=true;};
+        double buildMs=clock.Elapsed.TotalMilliseconds,firstRenderMs=-1,scanMs=-1,populateMs=-1;
         EventHandler? rendered=null;
-        rendered=(_,_)=>{firstRenderMs=clock.Elapsed.TotalMilliseconds-buildMs;dialog.ContentRendered-=rendered;};
+        rendered=async (_,_)=>{
+            firstRenderMs=clock.Elapsed.TotalMilliseconds-buildMs;
+            dialog.ContentRendered-=rendered;
+            try{
+                // Avoid competing with the 260 ms fade and staggered 240 ms blur.
+                await System.Threading.Tasks.Task.Delay(320);
+                var scanClock=System.Diagnostics.Stopwatch.StartNew();
+                var result=await loadReport();
+                scanMs=scanClock.Elapsed.TotalMilliseconds;
+                var populateClock=System.Diagnostics.Stopwatch.StartNew();
+                Populate(result.report,result.good,result.neutral,result.warning,result.bad);
+                populateMs=populateClock.Elapsed.TotalMilliseconds;
+            }catch(Exception ex){
+                stack.Children.Clear();stack.Children.Add(Label(ex.Message,fg));
+            }finally{loadingReport=false;close.IsEnabled=true;x.IsEnabled=true;}
+        };
         dialog.ContentRendered+=rendered;
         try{GlassModal.ShowDialog(dialog);}
         finally{
@@ -518,7 +547,7 @@ internal static class NeonDialog
                 var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                 System.IO.Directory.CreateDirectory(directory);
                 System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"diagnostics-timing.txt"),
-                    FormattableString.Invariant($"TEST18\nReport preparation: {scanMs:F1} ms\nUI construction: {buildMs:F1} ms\nShow to first content render: {firstRenderMs:F1} ms\nWPF tier: {RenderCapability.Tier>>16}\n"));
+                    FormattableString.Invariant($"TEST19\nReport preparation: {scanMs:F1} ms\nInitial UI construction: {buildMs:F1} ms\nShow to first content render: {firstRenderMs:F1} ms\nReport UI population: {populateMs:F1} ms\nWPF tier: {RenderCapability.Tier>>16}\n"));
             }catch(System.Exception){/* Timing is optional and must not affect diagnostics. */}
         }
     }

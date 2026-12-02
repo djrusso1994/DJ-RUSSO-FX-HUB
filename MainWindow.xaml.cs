@@ -838,16 +838,11 @@ public partial class MainWindow : Window
   return "1.2.6";
  }
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
- private async void Diagnostics_Click(object sender,RoutedEventArgs e){
+ private void Diagnostics_Click(object sender,RoutedEventArgs e){
   if(!DiagnosticsButton.IsEnabled||OperationBusy)return;
-  var diagnosticClock=System.Diagnostics.Stopwatch.StartNew();
   DiagnosticsButton.IsEnabled=false;
-  var diagnosticRoot=Content as UIElement;bool previousEnabled=diagnosticRoot?.IsEnabled??true;
-  if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=false;
-  // Do not bypass TEST17's deferred blur while gathering the report.
-  using var glass=GlassModal.Blur(this,deferActivation:true);
   try{
-  var result=await System.Threading.Tasks.Task.Run(()=>{
+  NeonDialog.ShowDiagnostics(this,"DJ RUSSO • "+T("diagTitle"),()=>System.Threading.Tasks.Task.Run(()=>{
   // Display only localized text; the underlying tests remain read-only and unchanged.
   var vst=VstDir;
   var flPaths=new[]{"2024","2025","2026"}.Select(y=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Image-Line","FL Studio "+y));
@@ -975,11 +970,9 @@ public partial class MainWindow : Window
    neutral:new[]{"diagShellMissing","diagMeterMissing","diagShellUnknown"}.Select(k=>Readable(T(k))).ToArray(),
    warning:new[]{"diagShellConflict","diagShellModified","diagFlMissing"}.Select(k=>Readable(T(k))).ToArray(),
    bad:new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
-  });
-  if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;
-  NeonDialog.ShowDiagnostics(this,result.report,result.caption,result.good,result.neutral,result.warning,result.bad,diagnosticClock.Elapsed.TotalMilliseconds);
-  }catch(Exception ex){if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
-  finally{if(diagnosticRoot!=null)diagnosticRoot.IsEnabled=previousEnabled;DiagnosticsButton.IsEnabled=true;}
+  }));
+  }catch(Exception ex){NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
+  finally{DiagnosticsButton.IsEnabled=true;}
  }
  private static readonly System.Net.Http.HttpClient UpdateClient = CreateUpdateClient();
  private static System.Net.Http.HttpClient CreateUpdateClient(){
@@ -1678,6 +1671,10 @@ public partial class MainWindow : Window
  private async void Scan_Click(object sender,RoutedEventArgs e)
  {
      if(ReferenceEquals(sender,ScanButton)){ShowAuxiliaryWindow(AuxiliaryPanel.Scan);return;}
+     await ScanCoreAsync(false);
+ }
+ private async System.Threading.Tasks.Task ScanCoreAsync(bool opening)
+ {
      if(auxiliaryPanel!=AuxiliaryPanel.Scan||scanInProgress)return;
      scanInProgress=true;ScanRepeatButton.IsEnabled=false;
      ScanResultsHeading.Text=new[]{"Detecting VST3 and METER X…","Rilevamento VST3 e METER X in corso…","Detectando VST3 y METER X…","Détection des VST3 et de METER X…","VST3 und METER X werden erkannt…"}[Index];
@@ -1691,6 +1688,7 @@ public partial class MainWindow : Window
      ScanResultsPath.Text="";
      try
      {
+         if(opening)await System.Threading.Tasks.Task.Delay(320);
          var detection=await System.Threading.Tasks.Task.Run(()=>{
      ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
          var state=ShellInstaller.GetState();
@@ -2428,7 +2426,7 @@ public partial class MainWindow : Window
          EventHandler? firstRender=null;
          firstRender=(_,_)=>{
              dialog.ContentRendered-=firstRender;
-             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(()=>{if(dialog.IsVisible)Scan_Click(ScanRepeatButton,new RoutedEventArgs());}));
+             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(async ()=>{if(dialog.IsVisible)await ScanCoreAsync(true);}));
          };
          dialog.ContentRendered+=firstRender;
      }
