@@ -1,3 +1,9 @@
+v0.8.48 TEST 20 - Rendering resource reuse and modal timing
+- Reuse frozen LiquidHover gradient stops, inner pen and unchanged clipping geometries; freeze per-frame brushes while preserving original motion, colors, alpha, shapes and nominal Ultra cadence.
+- Reuse the current 3840 x 2304 ambient bitmap when intensity is unchanged; retain at most one cached intensity, release on non-neon/zero intensity. Keep existing card surfaces and palette refresh behavior.
+- Measure WPF Rendering callback intervals for approximately 520 ms after first popup render, unsubscribe promptly and write bounded local timing log after closure. This is a UI cadence proxy, not GPU presentation telemetry, and sampling may itself affect timing.
+- Preserve TEST19 diagnostics/VST loading, all particles, music and approved UI. No plugin changes. Windows compilation and visual/performance validation pending.
+
 v0.8.48 TEST 19 - Diagnostics and VST scan opening
 - Show the diagnostics modal with a localized loading state before performing unchanged report and integrity checks. Start worker checks 320 ms after first content render to avoid overlapping the opening transition. Populate the same report UI in place and use a stable window height. Close controls disabled until checks complete, as the original owner was blocked during checks.
 - Delay the initial automatic VST scan worker by 320 ms after first rendering and loading state; manual rescans remain immediate. No scan or integrity checks removed.

@@ -212,10 +212,12 @@ public partial class MainWindow{
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);
         c.A=255;return new SolidColorBrush(c);
     }
+    private ImageBrush? ambientCache;
+    private double ambientCacheLevel=-1;
     private void ApplyGlass(){
         if(GlassRoot==null)return;
         var neon=theme=="neon";double level=neon?glassIntensity/100:0;
-        if(!neon){GlassRoot.Background=null;return;}
+        if(!neon){GlassRoot.Background=null;ambientCache=null;ambientCacheLevel=-1;return;}
         byte Alpha(double amount)=>(byte)Math.Clamp(255-amount*level,0,255);
         LinearGradientBrush Glass(Color a,Color b,Color c,double highlight){
             // Highlight is part of the background, never painted over text or icons.
@@ -230,7 +232,10 @@ public partial class MainWindow{
         Resources["HeaderFillBrush"]=Glass(Color.FromArgb(Alpha(76),11,15,34),Color.FromArgb(Alpha(87),25,22,49),Color.FromArgb(Alpha(75),12,13,34),14);
         Resources["ComboSurfaceBrush"]=new SolidColorBrush(Color.FromRgb((byte)(23+6*level),(byte)(27+7*level),(byte)(49+9*level)));
         Resources["CardStrokeBrush"]=new SolidColorBrush(Color.FromRgb((byte)(99+15*level),(byte)(104+16*level),(byte)(159+18*level)));
-        if(level<=0){GlassRoot.Background=null;return;}
+        if(level<=0){GlassRoot.Background=null;ambientCache=null;ambientCacheLevel=-1;return;}
+        if(ambientCache!=null&&ambientCacheLevel==level){GlassRoot.Background=ambientCache;return;}
+        // Retain only the current intensity, avoiding an unbounded bitmap cache.
+        ambientCache=null;ambientCacheLevel=-1;
         var group=new DrawingGroup();
         group.Children.Add(new GeometryDrawing(new SolidColorBrush(Color.FromRgb(8,11,25)),null,new RectangleGeometry(new Rect(0,0,1000,600))));
         void Ambient(double x,double y,double rx,double ry,Color color,double strength){
@@ -256,6 +261,6 @@ public partial class MainWindow{
         var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
         bitmap.Render(visual);bitmap.Freeze();
         var background=new ImageBrush(bitmap){Stretch=Stretch.Fill};
-        background.Freeze();GlassRoot.Background=background;
+        background.Freeze();ambientCache=background;ambientCacheLevel=level;GlassRoot.Background=background;
     }
 }

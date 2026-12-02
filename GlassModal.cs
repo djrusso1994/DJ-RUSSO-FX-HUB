@@ -196,19 +196,57 @@ internal static class GlassModal
             startBlur.Stop();
             if(dialog.IsVisible)ActivatePending(owner);
         };
+        // Sample only the opening animation, not an always-on frame counter.
+        // Stopwatch intervals between WPF Rendering callbacks are a proxy, not GPU present times.
+        var openClock=System.Diagnostics.Stopwatch.StartNew();
+        var sampleClock=new System.Diagnostics.Stopwatch();
+        var sampleTimer=new DispatcherTimer(DispatcherPriority.Background,dialog.Dispatcher){Interval=TimeSpan.FromMilliseconds(520)};
+        var intervals=new List<double>(40);
+        double firstRenderMs=-1,lastFrameMs=-1;
+        TimeSpan lastRender=TimeSpan.MinValue;
+        bool sampling=false;
+        EventHandler frame=(_,e)=>{
+            if(e is not RenderingEventArgs rendering||rendering.RenderingTime==lastRender)return;
+            lastRender=rendering.RenderingTime;
+            double now=sampleClock.Elapsed.TotalMilliseconds;
+            if(lastFrameMs>=0)intervals.Add(now-lastFrameMs);
+            lastFrameMs=now;
+        };
+        void StopSample(){
+            sampleTimer.Stop();
+            if(sampling){CompositionTarget.Rendering-=frame;sampling=false;sampleClock.Stop();}
+        }
+        sampleTimer.Tick+=(_,_)=>StopSample();
         EventHandler? opened=null;
         opened=(_,_)=>{
             dialog.ContentRendered-=opened;
-            if(openingContent!=null)FadeIn(dialog);
+            firstRenderMs=openClock.Elapsed.TotalMilliseconds;
+            if(openingContent!=null){
+                sampleClock.Start();sampling=true;CompositionTarget.Rendering+=frame;sampleTimer.Start();
+                FadeIn(dialog);
+            }
             if(animate&&owner!=null&&states.TryGetValue(owner,out var state)&&state.PendingActivation)startBlur.Start();
         };
         dialog.ContentRendered+=opened;
         try{return dialog.ShowDialog();}
         finally{
-            startBlur.Stop();
+            startBlur.Stop();StopSample();
             dialog.ContentRendered-=opened;
             if(openingContent!=null)openingContent.BeginAnimation(UIElement.OpacityProperty,null);
             modals.Remove(dialog);
+            if(firstRenderMs>=0&&animate){
+                try{
+                    double max=0;int over25=0,over50=0;
+                    foreach(double ms in intervals){max=Math.Max(max,ms);if(ms>25)over25++;if(ms>50)over50++;}
+                    var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
+                    System.IO.Directory.CreateDirectory(directory);
+                    var report=FormattableString.Invariant($"TEST20 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
+                    // A single bounded local log; no titles, paths or diagnostic report data.
+                    var path=System.IO.Path.Combine(directory,"modal-timing.txt");
+                    if(System.IO.File.Exists(path)&&new System.IO.FileInfo(path).Length>32768)System.IO.File.Delete(path);
+                    System.IO.File.AppendAllText(path,report+Environment.NewLine);
+                }catch(Exception){/* Optional performance measurement. */}
+            }
         }
     }
     public static void Attach(Window dialog,bool animate=true)

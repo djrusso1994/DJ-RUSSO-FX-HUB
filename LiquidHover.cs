@@ -127,6 +127,36 @@ public static class LiquidHover
             return bitmap;
         }
         private Color tint=Color.FromRgb(117,212,239);
+        private GradientStopCollection? skinStops,rimStops;
+        private Pen? innerPen;
+        private RectangleGeometry? outerClip,viewportClip;
+        private void PreparePalette(){
+            if(skinStops!=null&&rimStops!=null&&innerPen!=null)return;
+            var highlight=light?Colors.White:Color.FromRgb(228,239,255);
+            var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
+            skinStops=new GradientStopCollection{
+                new GradientStop(Tone(highlight,light?20:24),0),
+                new GradientStop(Tone(tint,light?5:7),.48),
+                new GradientStop(Tone(shadow,light?14:22),1)};
+            rimStops=new GradientStopCollection{
+                new GradientStop(Tone(highlight,light?108:125),0),
+                new GradientStop(Tone(highlight,32),.34),
+                new GradientStop(Tone(shadow,75),.7),
+                new GradientStop(Tone(highlight,70),1)};
+            var inner=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+            inner.GradientStops.Add(new GradientStop(Tone(highlight,48),0));
+            inner.GradientStops.Add(new GradientStop(Tone(highlight,0),.15));
+            inner.GradientStops.Add(new GradientStop(Tone(shadow,0),.83));
+            inner.GradientStops.Add(new GradientStop(Tone(shadow,44),1));
+            skinStops.Freeze();rimStops.Freeze();inner.Freeze();
+            innerPen=new Pen(inner,.65);innerPen.Freeze();
+        }
+        private RectangleGeometry ClipFor(ref RectangleGeometry? cached,Rect rect,double radius){
+            if(cached==null||cached.Rect!=rect||cached.RadiusX!=radius){
+                cached=new RectangleGeometry(rect,radius,radius);cached.Freeze();
+            }
+            return cached;
+        }
         public Reflection(FrameworkElement element,AdornerLayer layer):base(element)
         {
             Layer=layer;IsHitTestVisible=false;Focusable=false;Opacity=0;
@@ -149,7 +179,7 @@ public static class LiquidHover
             }
             // FlowPoint already has AffectsRender; raw mouse events only set
             // the next target. Keep the TEST 8 cadence and drawing unchanged.
-            if(appearanceChanged)InvalidateVisual();
+            if(appearanceChanged){skinStops=null;rimStops=null;innerPen=null;InvalidateVisual();}
         }
         private Color Tone(Color color,double alpha)
             =>Color.FromArgb((byte)Math.Clamp(alpha*strength*.65,0,255),color.R,color.G,color.B);
@@ -213,39 +243,29 @@ public static class LiquidHover
             double corner(double delta)=>Math.Clamp(radius+delta,Math.Min(2,maxRadius),maxRadius);
             double tl=corner(-nx*.65-ny*.45),tr=corner(nx*.65-ny*.45),br=corner(nx*.65+ny*.45),bl=corner(-nx*.65+ny*.45);
             var shape=Surface(glass,tl,tr,br,bl);
-            var highlight=light?Colors.White:Color.FromRgb(228,239,255);
-            var shadow=light?Color.FromRgb(48,73,109):Color.FromRgb(7,12,30);
-            // A stable vertical gradient never flips direction at the center.
+            // Preserve the exact moving geometry and gradient endpoints.
+            // Reuse immutable color stops, inner pen and stable clip shapes.
+            PreparePalette();
             var from=new Point(.5+nx*.42,.16+ny*.13);
             var to=new Point(.5-nx*.38,.84+ny*.13);
-            var skin=new LinearGradientBrush{StartPoint=from,EndPoint=to};
-            skin.GradientStops.Add(new GradientStop(Tone(highlight,light?20:24),0));
-            skin.GradientStops.Add(new GradientStop(Tone(tint,light?5:7),.48));
-            skin.GradientStops.Add(new GradientStop(Tone(shadow,light?14:22),1));
-            var rim=new LinearGradientBrush{StartPoint=from,EndPoint=to};
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,light?108:125),0));
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,32),.34));
-            rim.GradientStops.Add(new GradientStop(Tone(shadow,75),.7));
-            rim.GradientStops.Add(new GradientStop(Tone(highlight,70),1));
-            var inner=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
-            inner.GradientStops.Add(new GradientStop(Tone(highlight,48),0));
-            inner.GradientStops.Add(new GradientStop(Tone(highlight,0),.15));
-            inner.GradientStops.Add(new GradientStop(Tone(shadow,0),.83));
-            inner.GradientStops.Add(new GradientStop(Tone(shadow,44),1));
-            dc.PushClip(new RectangleGeometry(visible));
-            dc.PushClip(new RectangleGeometry(bounds,radius,radius));
-            dc.DrawGeometry(skin,new Pen(rim,1.05),shape);
+            var skin=new LinearGradientBrush{StartPoint=from,EndPoint=to,GradientStops=skinStops!};
+            var rim=new LinearGradientBrush{StartPoint=from,EndPoint=to,GradientStops=rimStops!};
+            skin.Freeze();rim.Freeze();
+            var rimPen=new Pen(rim,1.05);rimPen.Freeze();
+            dc.PushClip(ClipFor(ref viewportClip,visible,0));
+            dc.PushClip(ClipFor(ref outerClip,bounds,radius));
+            dc.DrawGeometry(skin,rimPen,shape);
             // Broad moving specular highlight, not a hard traveling stripe.
             var specular=new ImageBrush(SpecularTexture(light)){
                 ViewportUnits=BrushMappingMode.RelativeToBoundingBox,
                 Viewport=new Rect(.5+nx*.38-.7,.5+ny*.38-.85,1.4,1.7),
                 Stretch=Stretch.Fill,TileMode=TileMode.None,Opacity=strength
             };
-            dc.DrawGeometry(specular,null,shape);
+            specular.Freeze();dc.DrawGeometry(specular,null,shape);
             if(glass.Width>6&&glass.Height>6)
             {
                 var inside=glass;inside.Inflate(-1.6,-1.6);
-                dc.DrawGeometry(null,new Pen(inner,.65),Surface(inside,Math.Max(0,tl-1.6),Math.Max(0,tr-1.6),Math.Max(0,br-1.6),Math.Max(0,bl-1.6)));
+                dc.DrawGeometry(null,innerPen,Surface(inside,Math.Max(0,tl-1.6),Math.Max(0,tr-1.6),Math.Max(0,br-1.6),Math.Max(0,bl-1.6)));
             }
             dc.Pop();dc.Pop();
         }
