@@ -156,10 +156,24 @@ public partial class MainWindow
             if(seasonalLayers.Count==0)seasonalFrames.Stop();
         };
         GraphicsProfileChanged+=()=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
+        // Resume the home overlay when the modal blur is released instead of waiting for the poll.
+        bool syncQueued=false,closed=false;
+        void QueueSeasonalSync(Window owner){
+            if(closed||syncQueued||!IsLoaded)return;
+            bool belongs=ReferenceEquals(owner,this);
+            for(var p=owner.Owner;!belongs&&p!=null;p=p.Owner)belongs=ReferenceEquals(p,this);
+            if(!belongs)return;
+            syncQueued=true;
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
+                syncQueued=false;if(!closed)SyncSeasonalWindows();
+            }));
+        }
+        GlassModal.OwnerBlurChanged+=QueueSeasonalSync;
+        Activated+=(_,_)=>QueueSeasonalSync(this);
         Loaded+=(_,_)=>{seasonalCheck.Start();SyncSeasonalWindows();};
         IsVisibleChanged+=(_,_)=>SyncSeasonalWindows();
         StateChanged+=(_,_)=>SyncSeasonalWindows();
-        Closed+=(_,_)=>{seasonalCheck.Stop();seasonalFrames.Stop();seasonalSave?.Stop();SaveSeasonalPrefs();ClearSeasonalLayers();};
+        Closed+=(_,_)=>{closed=true;GlassModal.OwnerBlurChanged-=QueueSeasonalSync;seasonalCheck.Stop();seasonalFrames.Stop();seasonalSave?.Stop();SaveSeasonalPrefs();ClearSeasonalLayers();};
     }
     private void ClearSeasonalLayers(){foreach(var layer in seasonalLayers.Values)layer.Detach();seasonalLayers.Clear();}
     private static AdornerDecorator? FindSeasonalDecorator(DependencyObject root){
@@ -217,21 +231,104 @@ public partial class MainWindow
         private double effectTime;
         private Rect clipBounds;
         private RectangleGeometry? clipGeometry;
-        private static readonly Geometry Heart=FrozenGeometry("M0,1 C-5,-3 -4,-6 -1,-6 C1,-6 2,-4 2,-4 C4,-7 8,-6 8,-3 C8,0 5,3 2,5 Z");
-        private static readonly Geometry Bat=FrozenGeometry("M-8,-2 Q-4,-5 -2,-1 L-1,-3 L0,-1 L1,-3 L2,-1 Q4,-5 8,-2 Q5,-1 4,3 Q2,1 0,4 Q-2,1 -4,3 Q-5,-1 -8,-2 Z");
-        private static readonly Geometry Petal=FrozenGeometry("M0,-5 Q6,-2 2,3 Q0,6 -2,3 Q-5,-1 0,-5 Z");
-        private static Geometry FrozenGeometry(string data){var g=Geometry.Parse(data);g.Freeze();return g;}
+        // Frozen vector artwork, no per-particle brushes, effects, bitmaps or controls.
+        // Each icon has a fixed 32 DIP canvas and a small baked-in halo.
+        private static Brush Tint(Color c,byte a){
+            var b=new SolidColorBrush(Color.FromArgb(a,c.R,c.G,c.B));b.Freeze();return b;
+        }
+        private static Pen Stroke(Color c,byte a,double w){
+            var p=new Pen(Tint(c,a),w){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round,LineJoin=PenLineJoin.Round};p.Freeze();return p;
+        }
         private static Brush[] Palette(params Color[] colors)=>colors.Select(c=>{var b=new SolidColorBrush(c);b.Freeze();return (Brush)b;}).ToArray();
-        private static readonly Brush[] ValentineColors=Palette(Color.FromArgb(150,255,90,153),Color.FromArgb(125,236,108,222),Color.FromArgb(160,255,170,188));
-        private static readonly Brush[] EasterColors=Palette(Color.FromArgb(150,177,244,198),Color.FromArgb(155,215,179,255),Color.FromArgb(150,255,217,141),Color.FromArgb(150,131,222,247));
-        private static readonly Brush[] SummerColors=Palette(Color.FromArgb(145,255,201,97),Color.FromArgb(125,99,233,247),Color.FromArgb(100,255,235,174));
-        private static readonly Brush[] HalloweenColors=Palette(Color.FromArgb(155,255,145,67),Color.FromArgb(145,172,105,245),Color.FromArgb(125,240,181,96));
+        private static readonly Brush[] ValentineColors=Palette(Color.FromArgb(155,255,90,153),Color.FromArgb(145,236,108,222),Color.FromArgb(160,255,170,188));
+        private static readonly Brush[] EasterColors=Palette(Color.FromArgb(155,177,244,198),Color.FromArgb(160,215,179,255),Color.FromArgb(150,255,217,141),Color.FromArgb(155,131,222,247));
+        private static readonly Brush[] SummerColors=Palette(Color.FromArgb(165,255,185,69),Color.FromArgb(145,99,233,247),Color.FromArgb(145,255,235,174));
+        private static readonly Brush[] HalloweenColors=Palette(Color.FromArgb(175,255,145,67),Color.FromArgb(165,172,105,245),Color.FromArgb(140,240,181,96));
         private static readonly Brush[] FireworkColors=Palette(Color.FromArgb(180,255,204,115),Color.FromArgb(165,121,221,255),Color.FromArgb(175,213,150,255));
-        private static DrawingImage[] Sprites(Geometry geometry,Brush[] palette)=>palette.Select(brush=>{
-            var drawing=new GeometryDrawing(brush,null,geometry);drawing.Freeze();
-            var image=new DrawingImage(drawing);image.Freeze();return image;
-        }).ToArray();
-        private static readonly DrawingImage[] Hearts=Sprites(Heart,ValentineColors),Bats=Sprites(Bat,HalloweenColors),Petals=Sprites(Petal,EasterColors);
+        private static readonly Brush[] FireworkTrails=Palette(Color.FromArgb(60,255,204,115),Color.FromArgb(55,121,221,255),Color.FromArgb(60,213,150,255));
+        private static DrawingImage Icon(string outline,Color color,string? detail=null,Color? detailColor=null,bool lightTheme=false,bool filled=true){
+            var g=Geometry.Parse(outline);g.Freeze();
+            var group=new DrawingGroup();
+            using(var dc=group.Open()){
+                dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,32,32));
+                var halo=new RadialGradientBrush{Center=new Point(.5,.5),GradientOrigin=new Point(.5,.5),RadiusX=.5,RadiusY=.5};
+                halo.GradientStops.Add(new GradientStop(Color.FromArgb(lightTheme?(byte)18:(byte)38,color.R,color.G,color.B),0));
+                halo.GradientStops.Add(new GradientStop(Color.FromArgb(0,color.R,color.G,color.B),1));halo.Freeze();
+                dc.DrawEllipse(halo,null,new Point(16,16),16,16);
+                dc.DrawGeometry(null,Stroke(color,lightTheme?(byte)20:(byte)43,3.8),g);
+                dc.DrawGeometry(filled?Tint(color,lightTheme?(byte)40:(byte)70):null,Stroke(color,lightTheme?(byte)210:(byte)218,1.35),g);
+                if(detail!=null){
+                    var d=Geometry.Parse(detail);d.Freeze();
+                    dc.DrawGeometry(null,Stroke(detailColor??color,lightTheme?(byte)220:(byte)235,1.1),d);
+                }
+            }
+            group.Freeze();var image=new DrawingImage(group);image.Freeze();return image;
+        }
+        private static DrawingImage[] ValentineSprites(bool light){
+            var pink=light?Color.FromRgb(192,45,103):Color.FromRgb(255,111,170);
+            var magenta=light?Color.FromRgb(158,55,165):Color.FromRgb(236,120,241);
+            var rose=light?Color.FromRgb(199,55,70):Color.FromRgb(255,121,131);
+            const string heart="M16,25 C13,22 5,17 5,11 C5,5 12,4 16,10 C20,4 27,5 27,11 C27,17 19,22 16,25 Z";
+            return new[]{Icon(heart,pink,"M8,11 Q9,8 12,9",null,light),Icon(heart,magenta,null,null,light,false),
+                Icon("M16,22 C12,19 8,15 8,11 C8,7 13,6 16,10 C19,6 24,7 24,11 C24,15 20,19 16,22 Z",rose,"M16,3 V6 M28,14 H30 M2,14 H4",null,light),
+                Icon("M16,5 L18,13 L26,16 L18,19 L16,27 L14,19 L6,16 L14,13 Z",pink,null,null,light)};
+        }
+        private static DrawingImage[] EasterSprites(bool light){
+            var lilac=light?Color.FromRgb(133,75,179):Color.FromRgb(211,174,255);
+            var mint=light?Color.FromRgb(41,143,110):Color.FromRgb(167,247,202);
+            var yellow=light?Color.FromRgb(175,119,23):Color.FromRgb(255,224,145);
+            var pink=light?Color.FromRgb(191,83,139):Color.FromRgb(255,181,219);
+            const string egg="M16,4 C21,4 26,15 26,21 C26,27 21,29 16,29 C10,29 6,26 6,21 C6,15 11,4 16,4 Z";
+            return new[]{Icon(egg,lilac,"M8,16 L12,19 L16,15 L20,19 L24,16 M8,23 Q16,27 24,23",mint,light),
+                Icon(egg,mint,"M10,13 Q16,16 22,13 M7,20 L12,22 L16,18 L20,22 L25,20",lilac,light),
+                Icon("M16,11 C10,2 5,9 10,15 C0,17 7,26 14,21 C18,31 26,25 22,19 C32,15 26,7 20,12 C22,3 12,3 16,11 Z",pink,"M16,13 A3,3 0 1 1 15.9,13",yellow,light),
+                Icon("M7,25 Q3,10 23,5 Q31,20 7,25 Z",yellow,"M8,24 Q17,15 23,8",mint,light),
+                Icon("M16,9 C11,1 5,9 11,15 C2,21 10,28 16,21 C23,28 30,21 21,15 C27,7 20,2 16,9 Z",lilac,"M16,12 L16,20 M12,16 H20",yellow,light)};
+        }
+        private static DrawingImage[] SummerSprites(bool light){
+            var gold=light?Color.FromRgb(190,124,10):Color.FromRgb(255,197,73);
+            var aqua=light?Color.FromRgb(0,130,155):Color.FromRgb(102,238,255);
+            var amber=light?Color.FromRgb(196,101,17):Color.FromRgb(255,156,62);
+            const string sun="M16,9 A7,7 0 1 1 15.99,9 Z";
+            const string rays="M16,3 V6 M16,26 V29 M3,16 H6 M26,16 H29 M7,7 L10,10 M22,22 L25,25 M7,25 L10,22 M22,10 L25,7";
+            return new[]{Icon(sun,gold,rays,gold,light),Icon(sun,amber,rays,gold,light),
+                Icon("M16,3 L19,13 L29,16 L19,19 L16,29 L13,19 L3,16 L13,13 Z",gold,null,null,light),
+                Icon("M4,13 Q10,6 16,13 T28,13 M4,21 Q10,14 16,21 T28,21",aqua,null,null,light,false),
+                Icon("M16,5 L18,13 L26,16 L18,19 L16,27 L14,19 L6,16 L14,13 Z",aqua,null,null,light)};
+        }
+        private static DrawingImage[] HalloweenSprites(bool light){
+            var orange=light?Color.FromRgb(184,75,13):Color.FromRgb(255,150,56);
+            var purple=light?Color.FromRgb(116,57,174):Color.FromRgb(192,124,255);
+            var amber=light?Color.FromRgb(162,100,15):Color.FromRgb(255,197,86);
+            const string bat="M2,9 Q8,7 12,13 L14,9 L16,12 L18,9 L20,13 Q24,7 30,9 Q26,13 26,21 Q22,17 20,23 Q17,20 16,25 Q15,20 12,23 Q10,17 6,21 Q6,13 2,9 Z";
+            const string pumpkin="M16,10 C7,4 3,12 3,18 C3,26 10,29 16,26 C23,29 29,26 29,18 C29,12 25,4 16,10 Z";
+            return new[]{Icon(bat,purple,"M13,14 L14,15 M18,15 L19,14",amber,light),
+                Icon(pumpkin,orange,"M16,10 Q15,6 18,3 M8,16 L11,13 L13,16 Z M19,16 L21,13 L24,16 Z M9,21 L13,23 L16,20 L19,23 L23,21",amber,light),
+                Icon("M7,25 V14 C7,4 25,4 25,14 V25 L21,21 L17,26 L13,21 Z",purple,"M12,14 L12,16 M20,14 L20,16 M14,20 Q16,18 18,20",amber,light),
+                Icon(bat,orange,null,null,light,false),
+                Icon("M16,4 L18,13 L27,16 L18,19 L16,28 L14,19 L5,16 L14,13 Z",amber,null,null,light)};
+        }
+        private static readonly DrawingImage[] ValentineDark=ValentineSprites(false),ValentineLight=ValentineSprites(true);
+        private static readonly DrawingImage[] EasterDark=EasterSprites(false),EasterLight=EasterSprites(true);
+        private static readonly DrawingImage[] SummerDark=SummerSprites(false),SummerLight=SummerSprites(true);
+        private static readonly DrawingImage[] HalloweenDark=HalloweenSprites(false),HalloweenLight=HalloweenSprites(true);
+        private DrawingImage[] EventSprites()=>mode switch{
+            Season.Valentine=>light?ValentineLight:ValentineDark,
+            Season.Easter=>light?EasterLight:EasterDark,
+            Season.Summer=>light?SummerLight:SummerDark,
+            _=>light?HalloweenLight:HalloweenDark
+        };
+        private static bool IsSymbol(int i)=>i%3!=2;
+        private static int SymbolIndex(int i)=>i-i/3;
+        private void SeedEvent(){
+            // Scatter across the whole surface on the first frame; avoid long waits for
+            // particles to drift into view. Keep the approved winter RNG untouched.
+            for(int i=0;i<flakes.Length;i++){
+                double x=(.5+i*.61803398875)%1,y=(.5+i*.41421356237)%1;
+                var p=NewFlake(.06+y*.88);
+                p.X=.04+x*.92;flakes[i]=p;
+            }
+        }
         private struct Flake{public double X,Y,Speed,Size,Phase,Drift;}
         private static readonly Brush[] Night=MakeBrushes(false),Day=MakeBrushes(true);
         private static readonly Brush BankNight=MakeBankBrush(false),BankDay=MakeBankBrush(true);
@@ -262,7 +359,7 @@ public partial class MainWindow
             pendingMode=season;
             long now=Environment.TickCount64;double dt=Math.Clamp((now-lastFrame)/1000d,0,.1);lastFrame=now;
             double height=Math.Max(100,AdornedElement.RenderSize.Height),width=Math.Max(100,AdornedElement.RenderSize.Width);
-            if(mode==Season.None){mode=pendingMode;Opacity=0;}
+            if(mode==Season.None){mode=pendingMode;Opacity=0;if(!IsWinter(mode)){SeedEvent();Opacity=.32;}}
             if(mode!=pendingMode){
                 if(IsWinter(mode)&&IsWinter(pendingMode)){mode=pendingMode;}
                 else{
@@ -270,21 +367,41 @@ public partial class MainWindow
                     if(Opacity>.001)return;
                     mode=pendingMode;effectTime=0;bankCycle=0;bankAlpha=1;
                     Array.Clear(banks,0,banks.Length);bankDirty=true;
-                    for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
+                    if(IsWinter(mode))for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
+                    else{SeedEvent();Opacity=.22;}
                 }
             }
-            Opacity=Math.Min(1,Opacity+dt/.6);
+            Opacity=Math.Min(1,Opacity+dt/(IsWinter(mode)?.6:.42));
             effectTime+=dt;
             int count=Count(width,height);
             if(!IsWinter(mode)){
+                double padX=24/width,padY=24/height;
                 for(int i=0;i<count;i++){
-                    ref var f=ref flakes[i];f.Phase+=dt*.8;
-                    double direction=mode==Season.Easter?1:-1;
-                    f.Y+=direction*f.Speed*dt/height*.52;
-                    f.X+=(Math.Sin(f.Phase)*10+f.Drift*7)*dt/width;
-                    if(f.Y>1.025)f=NewFlake(-.025);
-                    if(f.Y<-.025)f=NewFlake(1.025);
-                    if(f.X<-.025)f.X=1.025;else if(f.X>1.025)f.X=-.025;
+                    ref var f=ref flakes[i];
+                    f.Phase+=dt*(mode==Season.Halloween?1.7:mode==Season.Summer?1.05:.75);
+                    double sway=Math.Sin(f.Phase);
+                    switch(mode){
+                        case Season.Easter:
+                            f.Y+=f.Speed*dt/height*.42;
+                            f.X+=(sway*13+f.Drift*5)*dt/width;break;
+                        case Season.Summer:
+                            f.Y-=f.Speed*dt/height*.69;
+                            f.X+=(sway*5+f.Drift*11)*dt/width;break;
+                        case Season.Halloween:
+                            if(IsSymbol(i)&&(SymbolIndex(i)%5==0||SymbolIndex(i)%5==3)){
+                                f.X+=(f.Drift<0?-1:1)*(18+f.Speed*.40)*dt/width;
+                                f.Y+=sway*17*dt/height;
+                            }else{
+                                f.Y-=f.Speed*dt/height*.36;
+                                f.X+=(sway*12+f.Drift*7)*dt/width;
+                            }break;
+                        default:
+                            f.Y-=f.Speed*dt/height*.39;
+                            f.X+=(sway*9+f.Drift*4)*dt/width;break;
+                    }
+                    if(f.Y>1+padY)f=NewFlake(-padY);
+                    if(f.Y<-padY)f=NewFlake(1+padY);
+                    if(f.X<-padX)f.X=1+padX;else if(f.X>1+padX)f.X=-padX;
                 }
                 InvalidateVisual();return;
             }
@@ -325,7 +442,7 @@ public partial class MainWindow
             }
             InvalidateVisual();
         }
-        private int Count(double w,double h)=>IsWinter(mode)?Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length):Math.Clamp((int)(Math.Clamp(w*h/22000,12,100)*(profile==2?1:.72)*intensity/100),1,100);
+        private int Count(double w,double h)=>IsWinter(mode)?Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length):Math.Clamp((int)(Math.Clamp(w*h/21500,20,78)*(profile==2?1:.82)*intensity/100),1,78);
         private double BankCap(double height)=>Math.Min(profile==2?12:9,height*.016)*Math.Sqrt(intensity/100);
         private double BankLimit(int index,double cap){
             double x=index/(double)(banks.Length-1);
@@ -355,15 +472,32 @@ public partial class MainWindow
             dc.PushClip(clipGeometry);
             if(!IsWinter(mode)){
                 var palette=mode switch{Season.Valentine=>ValentineColors,Season.Easter=>EasterColors,Season.Halloween=>HalloweenColors,_=>SummerColors};
-                for(int i=0;i<Count(w,h);i++){
+                var sprites=EventSprites();
+                int count=Count(w,h);
+                // Prominent themed icons, not just colored dots. Density remains bounded;
+                // intensity also controls opacity, including at the lowest settings.
+                double amount=Math.Sqrt(intensity/100);
+                double windowScale=Math.Clamp(Math.Min(w,h)/420,.72,1.12);
+                dc.PushOpacity(amount);
+                for(int i=0;i<count;i++){
                     var f=flakes[i];var brush=palette[i%palette.Length];double x=f.X*w,y=f.Y*h;
-                    if(i%4==0&&mode!=Season.Summer){
-                        var sprites=mode==Season.Valentine?Hearts:mode==Season.Halloween?Bats:Petals;
-                        var sprite=sprites[i%sprites.Length];
-                        double scale=.6+f.Size*.22,sw=sprite.Width*scale,sh=sprite.Height*scale;
+                    if(IsSymbol(i)){
+                        int index=SymbolIndex(i)%sprites.Length;
+                        var sprite=sprites[index];
+                        double size=(22+f.Size*6)*windowScale*(profile==2?1:.94);
+                        double wave=Math.Sin(f.Phase);
+                        double sx=mode==Season.Halloween&&(index==0||index==3)?1+wave*.12:1;
+                        double sy=mode==Season.Halloween&&(index==0||index==3)?1-wave*.19:1;
+                        if(mode==Season.Summer)size*=1+wave*.09;
+                        if(mode==Season.Valentine)size*=1+wave*.05;
+                        double sw=size*sx,sh=size*sy;
                         dc.DrawImage(sprite,new Rect(x-sw/2,y-sh/2,sw,sh));
-                    }else dc.DrawEllipse(brush,null,new Point(x,y),f.Size,f.Size);
+                    }else{
+                        double radius=(1.1+f.Size*.48)*windowScale;
+                        dc.DrawEllipse(brush,null,new Point(x,y),radius,radius);
+                    }
                 }
+                dc.Pop();
                 dc.Pop();return;
             }
             var colors=light?Day:Night;
@@ -376,16 +510,23 @@ public partial class MainWindow
             if(mode==Season.NewYear){
                 // Small, slow bursts along the upper edge; keep the winter bank unchanged.
                 int bursts=profile==2?3:2;
+                double scale=Math.Clamp(Math.Min(w,h)/450,.65,1.1);
                 for(int b=0;b<bursts;b++){
-                    double phase=(effectTime+b*2.7)%7.5;if(phase>2.2)continue;
-                    double t=phase/2.2,alpha=Math.Sin(Math.PI*t)*intensity/100;
+                    double phase=(effectTime+.38+b*1.9)%5.7;if(phase>2.6)continue;
+                    double t=phase/2.6,alpha=Math.Sin(Math.PI*Math.Sqrt(t))*Math.Sqrt(intensity/100);
                     if(alpha<=.005)continue;
-                    double cx=w*(.22+b*.27),cy=h*(.12+(b%2)*.1);
+                    double cx=w*(.22+b*.27),cy=h*(.14+(b%2)*.14);
                     dc.PushOpacity(alpha);
-                    for(int j=0;j<12;j++){
-                        double angle=j*Math.PI/6+b;double radius=12+t*35;
-                        var point=new Point(cx+Math.Cos(angle)*radius,cy+Math.Sin(angle)*radius+t*t*12);
-                        dc.DrawEllipse(FireworkColors[(b+j)%FireworkColors.Length],null,point,1.3,1.3);
+                    int rays=profile==2?18:14;
+                    for(int j=0;j<rays;j++){
+                        double angle=j*2*Math.PI/rays+b;
+                        double radius=(10+Math.Sqrt(t)*(b%2==0?62:46))*scale;
+                        double dx=Math.Cos(angle),dy=Math.Sin(angle);
+                        var point=new Point(cx+dx*radius,cy+dy*radius+t*t*16*scale);
+                        int color=(b+j/6)%FireworkColors.Length;
+                        double size=(1.9-.6*t)*scale;
+                        dc.DrawEllipse(FireworkTrails[color],null,new Point(point.X-dx*5*scale,point.Y-dy*5*scale),size*1.7,size*1.7);
+                        dc.DrawEllipse(FireworkColors[color],null,point,size,size);
                     }
                     dc.Pop();
                 }
