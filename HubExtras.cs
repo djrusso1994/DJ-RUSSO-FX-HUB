@@ -14,7 +14,7 @@ namespace DJRussoFXHub;
 
 public partial class MainWindow
 {
-    private const string NeonThemeName = "DJ RUSSO - Neon Ghost";
+    private const string NeonThemeName = "DJ RUSSO Neon Ghost";
     private const string NeonThemeFile = NeonThemeName + ".flstheme";
     private const string NeonWallpaperFile = "DJ_RUSSO_Neon_Ghost_4K.jpg";
     private const string NeonThumbnailFile = "thm" + NeonThemeName + ".jpg";
@@ -58,7 +58,9 @@ public partial class MainWindow
         root.Children.Add(header);
         body.Margin = new Thickness(18,16,18,18);
         root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        outer.Child = root; dialog.Content = outer;
+        if(TryFindResource("NeonGuideScrollBar") is Style scrollStyle)dialog.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=scrollStyle;
+        dialog.Resources["HubUiFont"]=FindResource("HubUiFont");
+        outer.Child = root; dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
         return dialog;
     }
     private TextBlock ExtraText(string text, bool heading = false)
@@ -69,7 +71,7 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;
+        b.Click+=action;LiquidHover.SetEnabled(b,true);AddTest3Bounce(b);
         return b;
     }
     private Border ExtraCard(StackPanel body)
@@ -131,11 +133,11 @@ public partial class MainWindow
                     "Nur die neuen Theme-Dateien installieren? Das aktive Theme bleibt unverändert.")+"\n\n"+path,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
                 InstallNeonTheme(path);
                 Refresh();
-                NeonDialog.Show(dialog,T2("Theme installed. Open FL Studio > Options > Theme (F10), choose DJ RUSSO - Neon Ghost and click Accept. Reopen FL Studio if the theme list is not refreshed.",
-                    "Tema installato. Apri FL Studio > Options > Theme (F10), scegli DJ RUSSO - Neon Ghost e premi Accept. Se non appare, riapri FL Studio.",
-                    "Tema instalado. En FL Studio abre Options > Theme (F10), elige DJ RUSSO - Neon Ghost y pulsa Accept. Reinicia FL Studio si no aparece.",
-                    "Thème installé. Dans FL Studio, Options > Theme (F10), choisissez DJ RUSSO - Neon Ghost puis Accept. Redémarrez si nécessaire.",
-                    "Theme installiert. In FL Studio Options > Theme (F10) öffnen, DJ RUSSO - Neon Ghost wählen und Accept klicken. Bei Bedarf FL Studio neu öffnen."),dialog.Title);
+                NeonDialog.Show(dialog,T2("Theme installed. Open FL Studio > Options > Theme (F10), choose DJ RUSSO Neon Ghost and click Accept. Reopen FL Studio if the theme list is not refreshed.",
+                    "Tema installato. Apri FL Studio > Options > Theme (F10), scegli DJ RUSSO Neon Ghost e premi Accept. Se non appare, riapri FL Studio.",
+                    "Tema instalado. En FL Studio abre Options > Theme (F10), elige DJ RUSSO Neon Ghost y pulsa Accept. Reinicia FL Studio si no aparece.",
+                    "Thème installé. Dans FL Studio, Options > Theme (F10), choisissez DJ RUSSO Neon Ghost puis Accept. Redémarrez si nécessaire.",
+                    "Theme installiert. In FL Studio Options > Theme (F10) öffnen, DJ RUSSO Neon Ghost wählen und Accept klicken. Bei Bedarf FL Studio neu öffnen."),dialog.Title);
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
         themeCard.Children.Add(ExtraAction(T2("Open Themes folder","Apri cartella Themes","Abrir Themes","Ouvrir Themes","Themes öffnen"),(_,_)=>{
@@ -182,7 +184,7 @@ public partial class MainWindow
                 created.Add(file);write(stream);
             }
             WriteNew(files[1],s=>RenderNeonWallpaper(s,3840,2160));
-            WriteNew(files[2],s=>RenderNeonWallpaper(s,256,256));
+            WriteNew(files[2],s=>RenderNeonWallpaper(s,480,270));
             WriteNew(files[0],s=>{var bytes=new UTF8Encoding(false).GetBytes(BuildNeonTheme());s.Write(bytes,0,bytes.Length);});
         }catch{
             foreach(var file in created)try{File.Delete(file);}catch{}
@@ -229,6 +231,12 @@ public partial class MainWindow
             var violet=new RadialGradientBrush(Color.FromArgb(100,148,55,218),Color.FromArgb(0,148,55,218))
                 {Center=new Point(.85,.76),GradientOrigin=new Point(.85,.76),RadiusX=.6,RadiusY=.65};
             dc.DrawRectangle(cyan,null,bounds);dc.DrawRectangle(violet,null,bounds);
+            var teal=new RadialGradientBrush(Color.FromArgb(110,15,160,155),Color.FromArgb(0,15,160,155))
+                {Center=new Point(.15,.83),GradientOrigin=new Point(.15,.83),RadiusX=.55,RadiusY=.7};
+            var pink=new RadialGradientBrush(Color.FromArgb(80,233,69,161),Color.FromArgb(0,233,69,161))
+                {Center=new Point(.9,.15),GradientOrigin=new Point(.9,.15),RadiusX=.48,RadiusY=.5};
+            dc.DrawRectangle(teal,null,bounds);dc.DrawRectangle(pink,null,bounds);
+            RenderOptions.SetBitmapScalingMode(visual,BitmapScalingMode.HighQuality);
             double scale=Math.Min(width/3840.0,height/2160.0);
             var pen=new Pen(new SolidColorBrush(Color.FromArgb(52,104,161,238)),Math.Max(.5,scale*2));
             for(int i=0;i<9;i++)
@@ -236,7 +244,7 @@ public partial class MainWindow
                 double offset=(i-4)*height*.045;
                 dc.DrawLine(pen,new Point(0,height*.82+offset),new Point(width,height*.15+offset));
             }
-            var logo=Asset("hub");
+            var logo=Asset("personal-white-logo");
             if(logo!=null)
             {
                 double maxW=width*.47,maxH=height*.36;
@@ -251,7 +259,7 @@ public partial class MainWindow
         }
         var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
         bitmap.Render(visual);
-        var encoder=new JpegBitmapEncoder{QualityLevel=width>=3840?94:90};
+        var encoder=new JpegBitmapEncoder{QualityLevel=width>=3840?100:96};
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         encoder.Save(output);
     }
