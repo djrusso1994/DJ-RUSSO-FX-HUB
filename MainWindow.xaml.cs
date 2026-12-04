@@ -2298,7 +2298,7 @@ public partial class MainWindow : Window
   }
   guideBody.Children.Add(new TextBlock{Text=new[]{"Contents","Indice","Índice","Sommaire","Inhalt"}[Index],Foreground=(Brush)FindResource("SecondaryBrush"),FontSize=18,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)});
   guideBody.Children.Add(indexPanel);
-  var sectionLinks=new Dictionary<string,FrameworkElement>();
+  var sectionLinks=new Dictionary<string,Border>();
   var navigation=new SectionNavigation(this,guideBody);
   for(int i=0;i<lines.Length;i++){
    var line=lines[i].Trim();
