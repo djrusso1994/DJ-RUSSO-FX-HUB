@@ -1,11 +1,11 @@
-name: DJ RUSSO FX HUB - TEST 3 Windows Build
+name: DJ RUSSO FX HUB - Theme Validation Windows Build
 
 on:
   workflow_dispatch: {}
   pull_request:
     branches: [main]
   push:
-    branches: [test/v0.8.49-test3]
+    branches: [test/v0.8.49-test3, test/v0.8.49-theme-validation]
     paths:
       - '**/*.cs'
       - '**/*.xaml'
