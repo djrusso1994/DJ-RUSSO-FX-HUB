@@ -100,7 +100,7 @@ public partial class MainWindow
         void Refresh()
         {
             pathText.Text=path;
-            bool exists=File.Exists(Path.Combine(path,NeonThemeFile));
+            bool exists=File.Exists(Path.Combine(path,"DJ RUSSO Themes",NeonThemeFile));
             status.Text=exists?T2("Theme file present","File del tema presente","Archivo del tema presente","Fichier du thème présent","Theme-Datei vorhanden"):
                 T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
         }
@@ -169,8 +169,9 @@ public partial class MainWindow
     }
     private void InstallNeonTheme(string path)
     {
-        Directory.CreateDirectory(path);
-        var files=new[]{Path.Combine(path,NeonThemeFile),Path.Combine(path,NeonWallpaperFile),Path.Combine(path,NeonThumbnailFile)};
+        var pack=Path.Combine(path,"DJ RUSSO Themes");
+        Directory.CreateDirectory(pack);
+        var files=new[]{Path.Combine(pack,NeonThemeFile),Path.Combine(pack,NeonWallpaperFile),Path.Combine(pack,NeonThumbnailFile),Path.Combine(path,"DJ RUSSO Themes.ini")};
         if(files.Any(p=>File.Exists(p)||Directory.Exists(p)))
             throw new IOException(T2("One or more theme files already exist. Move or back them up before reinstalling; nothing was overwritten.",
                 "Uno o più file del tema esistono già. Spostali o salvali prima di reinstallare: nessun file è stato sovrascritto.",
@@ -187,6 +188,7 @@ public partial class MainWindow
             WriteNew(files[1],s=>RenderNeonWallpaper(s,3840,2160));
             WriteNew(files[2],s=>RenderNeonWallpaper(s,352,192));
             WriteNew(files[0],s=>{var bytes=new UTF8Encoding(false).GetBytes(BuildNeonTheme());s.Write(bytes,0,bytes.Length);});
+            WriteNew(files[3],s=>{var bytes=Encoding.UTF8.GetBytes("[Ini]\r\nVersion=1\r\n");s.Write(bytes,0,bytes.Length);});
         }catch{
             foreach(var file in created)try{File.Delete(file);}catch{}
             throw;
@@ -201,21 +203,21 @@ public partial class MainWindow
             return unchecked((int)(0xFF000000u|((uint)c.B<<16)|((uint)c.G<<8)|c.R));
         }
         var values=new Dictionary<string,string>{
-            ["Hue"]="0",["Saturation"]="-160",["Lightness"]="-240",["Contrast"]="-14",
+            ["Hue"]="0",["Saturation"]="-192",["Lightness"]="-235",["Contrast"]="-12",
             ["Text"]="255",["Lightmode"]="1",["OverrideClips"]="0",["BackMode"]="0",
             ["BackPicFilename"]=NeonWallpaperFile,["BackHTMLFileName"]="Default.txt"
         };
         var palette=new Dictionary<string,string>{
-            ["BackColor"]="#10101C",["TextColor"]="#E5EAF5",["Selected"]="#9855FF",["Highlight"]="#36DFFF",
-            ["Mute"]="#636D88",["Option"]="#36DFFF",["StepEven"]="#303B60",["StepOdd"]="#242C49",
-            ["Meter0"]="#219C63",["Meter1"]="#45D790",["Meter2"]="#9CDA54",["Meter3"]="#E8D75B",["Meter4"]="#FF9D59",["Meter5"]="#F65E81"
+            ["BackColor"]="#090C12",["TextColor"]="#F4F4F4",["Selected"]="#65548C",["Highlight"]="#719AB5",
+            ["Mute"]="#666E7C",["Option"]="#9BA6B5",["StepEven"]="#364A60",["StepOdd"]="#242B38",
+            ["Meter0"]="#467E87",["Meter1"]="#64A4AA",["Meter2"]="#83B8A0",["Meter3"]="#C4B778",["Meter4"]="#D89569",["Meter5"]="#DA727C"
         };
         foreach(var kv in palette)values[kv.Key]=Bgr(kv.Value).ToString(CultureInfo.InvariantCulture);
         foreach(var prefix in new[]{"PR","PL","EE"}){
-            values[prefix+"Gridback"]=(Bgr("#20243B") & 0xFFFFFF).ToString(CultureInfo.InvariantCulture);
+            values[prefix+"Gridback"]=(Bgr("#191E28") & 0xFFFFFF).ToString(CultureInfo.InvariantCulture);
             values[prefix+"GridCustom"]="1"; values[prefix+"GridContrast"]="100";
         }
-        string[] notes={"#36DFFF","#9855FF","#ED52DA","#649AEF","#53DCEC","#B768E8","#E963D7","#F2B1E4","#75E5B8","#E8D75B","#FF9D59","#F65E81","#92B6FF","#C4A4FF","#72D4DD","#E5EAF5"};
+        string[] notes={"#719AB5","#8272AA","#B28CA9","#7295C0","#72A8B5","#A18DBD","#B7849E","#C4A6B8","#83B8A0","#C4B778","#D89569","#DA727C","#9BAFC9","#B8ACD0","#8DB9BD","#D5DBE4"};
         for(int i=0;i<notes.Length;i++)values["NoteColor"+i]=Bgr(notes[i]).ToString(CultureInfo.InvariantCulture);
         return "\uFEFF"+string.Join("\r\n",values.Select(kv=>kv.Key+"="+kv.Value))+"\r\n";
     }
