@@ -6,4 +6,5 @@
     <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\FIRMA_DIGITALE_GRATUITA\01_CREA_CERTIFICATO_E_FIRMA_RELEASE.ps1&quot; -OutputDirectory &quot;$(TargetDir)&quot;" />
   </Target>
   <ItemGroup><PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" /></ItemGroup>
+<ItemGroup><EmbeddedResource Include="Assets\DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg" Condition="Exists('Assets\DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg')" LogicalName="DJRusso.NeonGhost.Wallpaper" /></ItemGroup>
 </Project>

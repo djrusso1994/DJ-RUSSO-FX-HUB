@@ -152,8 +152,9 @@ public partial class MainWindow
             try{
                 var picker=new Microsoft.Win32.SaveFileDialog{FileName=NeonWallpaperFile,DefaultExt=".jpg",Filter="JPEG (*.jpg)|*.jpg",OverwritePrompt=true,AddExtension=true};
                 if(picker.ShowDialog(dialog)!=true)return;
+                using var source=OpenApprovedWallpaper();
                 using var output=new FileStream(picker.FileName,FileMode.Create,FileAccess.Write,FileShare.None);
-                RenderNeonWallpaper(output,3840,2160);
+                source.CopyTo(output);
                 NeonDialog.Show(dialog,picker.FileName,dialog.Title);
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
@@ -184,7 +185,7 @@ public partial class MainWindow
                 created.Add(file);write(stream);
             }
             WriteNew(files[1],s=>RenderNeonWallpaper(s,3840,2160));
-            WriteNew(files[2],s=>RenderNeonWallpaper(s,480,270));
+            WriteNew(files[2],s=>RenderNeonWallpaper(s,352,192));
             WriteNew(files[0],s=>{var bytes=new UTF8Encoding(false).GetBytes(BuildNeonTheme());s.Write(bytes,0,bytes.Length);});
         }catch{
             foreach(var file in created)try{File.Delete(file);}catch{}
@@ -220,48 +221,29 @@ public partial class MainWindow
     }
     private void RenderNeonWallpaper(Stream output,int width,int height)
     {
+        using var source=OpenApprovedWallpaper();
+        if(width==3840&&height==2160){source.CopyTo(output);return;}
+        var decoder=BitmapDecoder.Create(source,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
+        var original=decoder.Frames[0];
+        double scale=Math.Max(width/(double)original.PixelWidth,height/(double)original.PixelHeight);
         var visual=new DrawingVisual();
+        RenderOptions.SetBitmapScalingMode(visual,BitmapScalingMode.HighQuality);
         using(var dc=visual.RenderOpen())
         {
-            var bounds=new Rect(0,0,width,height);
-            var background=new LinearGradientBrush(Color.FromRgb(8,11,25),Color.FromRgb(26,12,42),38);
-            dc.DrawRectangle(background,null,bounds);
-            var cyan=new RadialGradientBrush(Color.FromArgb(95,40,130,213),Color.FromArgb(0,40,130,213))
-                {Center=new Point(.16,.18),GradientOrigin=new Point(.16,.18),RadiusX=.66,RadiusY=.68};
-            var violet=new RadialGradientBrush(Color.FromArgb(100,148,55,218),Color.FromArgb(0,148,55,218))
-                {Center=new Point(.85,.76),GradientOrigin=new Point(.85,.76),RadiusX=.6,RadiusY=.65};
-            dc.DrawRectangle(cyan,null,bounds);dc.DrawRectangle(violet,null,bounds);
-            var teal=new RadialGradientBrush(Color.FromArgb(110,15,160,155),Color.FromArgb(0,15,160,155))
-                {Center=new Point(.15,.83),GradientOrigin=new Point(.15,.83),RadiusX=.55,RadiusY=.7};
-            var pink=new RadialGradientBrush(Color.FromArgb(80,233,69,161),Color.FromArgb(0,233,69,161))
-                {Center=new Point(.9,.15),GradientOrigin=new Point(.9,.15),RadiusX=.48,RadiusY=.5};
-            dc.DrawRectangle(teal,null,bounds);dc.DrawRectangle(pink,null,bounds);
-            RenderOptions.SetBitmapScalingMode(visual,BitmapScalingMode.HighQuality);
-            double scale=Math.Min(width/3840.0,height/2160.0);
-            var pen=new Pen(new SolidColorBrush(Color.FromArgb(52,104,161,238)),Math.Max(.5,scale*2));
-            for(int i=0;i<9;i++)
-            {
-                double offset=(i-4)*height*.045;
-                dc.DrawLine(pen,new Point(0,height*.82+offset),new Point(width,height*.15+offset));
-            }
-            var logo=Asset("personal-white-logo");
-            if(logo!=null)
-            {
-                double maxW=width*.47,maxH=height*.36;
-                double ratio=Math.Min(maxW/logo.PixelWidth,maxH/logo.PixelHeight);
-                double w=logo.PixelWidth*ratio,h=logo.PixelHeight*ratio;
-                dc.DrawImage(logo,new Rect((width-w)/2,(height-h)/2,w,h));
-            }
-            var caption=new FormattedText("DJ RUSSO  /  NEON GHOST",CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal),
-                Math.Max(9,Math.Min(width,height)*.031),new SolidColorBrush(Color.FromRgb(162,226,242)),1);
-            dc.DrawText(caption,new Point((width-caption.Width)/2,height*.78));
+            double w=original.PixelWidth*scale,h=original.PixelHeight*scale;
+            dc.DrawImage(original,new Rect((width-w)/2,(height-h)/2,w,h));
         }
         var bitmap=new RenderTargetBitmap(width,height,96,96,PixelFormats.Pbgra32);
         bitmap.Render(visual);
-        var encoder=new JpegBitmapEncoder{QualityLevel=width>=3840?100:96};
+        var encoder=new JpegBitmapEncoder{QualityLevel=96};
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         encoder.Save(output);
+    }
+    private Stream OpenApprovedWallpaper()
+    {
+        var stream=typeof(MainWindow).Assembly.GetManifestResourceStream("DJRusso.NeonGhost.Wallpaper");
+        if(stream==null)throw new IOException(T2("Approved wallpaper is missing from this build.","Il wallpaper approvato manca in questa build.","Falta el fondo aprobado en esta compilación.","Le fond approuvé manque dans cette version.","Das freigegebene Hintergrundbild fehlt in diesem Build."));
+        return stream;
     }
 
     private void VersionManager_Click(object sender,RoutedEventArgs e)
