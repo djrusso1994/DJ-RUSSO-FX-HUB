@@ -18,6 +18,7 @@ public partial class MainWindow
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;
     private bool seasonalEnding;
     private readonly Dictionary<Window,ChristmasSnow> seasonalLayers=new();
+    private readonly List<Window> seasonalRemove=new();
     private string SeasonalPrefs=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"seasonal-effects.txt");
     internal static bool IsChristmasSeason(DateTime localDate)=>localDate.Month==12||(localDate.Month==1&&localDate.Day<=8);
     private enum Season {None,Christmas,NewYear,Valentine,Easter,Summer,Halloween}
@@ -98,14 +99,17 @@ public partial class MainWindow
         seasonalFrames=new DispatcherTimer(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(50)};
         seasonalCheck.Tick+=(_,_)=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         seasonalFrames.Tick+=(_,_)=>{
-            foreach(var pair in seasonalLayers.ToArray()){
+            seasonalRemove.Clear();
+            foreach(var pair in seasonalLayers){
                 if(!pair.Key.IsVisible||pair.Key.WindowState==WindowState.Minimized||GlassModal.IsBlurred(pair.Key)){
-                    pair.Value.Detach();seasonalLayers.Remove(pair.Key);continue;
+                    seasonalRemove.Add(pair.Key);continue;
                 }
                 if(seasonalEnding){
-                    if(pair.Value.FadeStep()){pair.Value.Detach();seasonalLayers.Remove(pair.Key);}
+                    if(pair.Value.FadeStep())seasonalRemove.Add(pair.Key);
                 }else pair.Value.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme,currentSeason);
             }
+            foreach(var w in seasonalRemove){seasonalLayers[w].Detach();seasonalLayers.Remove(w);}
+            seasonalRemove.Clear();
             if(seasonalLayers.Count==0)seasonalFrames.Stop();
         };
         GraphicsProfileChanged+=()=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
@@ -180,6 +184,11 @@ public partial class MainWindow
         private static readonly Brush[] SummerColors=Palette(Color.FromArgb(145,255,201,97),Color.FromArgb(125,99,233,247),Color.FromArgb(100,255,235,174));
         private static readonly Brush[] HalloweenColors=Palette(Color.FromArgb(155,255,145,67),Color.FromArgb(145,172,105,245),Color.FromArgb(125,240,181,96));
         private static readonly Brush[] FireworkColors=Palette(Color.FromArgb(180,255,204,115),Color.FromArgb(165,121,221,255),Color.FromArgb(175,213,150,255));
+        private static DrawingImage[] Sprites(Geometry geometry,Brush[] palette)=>palette.Select(brush=>{
+            var drawing=new GeometryDrawing(brush,null,geometry);drawing.Freeze();
+            var image=new DrawingImage(drawing);image.Freeze();return image;
+        }).ToArray();
+        private static readonly DrawingImage[] Hearts=Sprites(Heart,ValentineColors),Bats=Sprites(Bat,HalloweenColors),Petals=Sprites(Petal,EasterColors);
         private struct Flake{public double X,Y,Speed,Size,Phase,Drift;}
         private static readonly Brush[] Night=MakeBrushes(false),Day=MakeBrushes(true);
         private static readonly Brush BankNight=MakeBankBrush(false),BankDay=MakeBankBrush(true);
@@ -306,10 +315,10 @@ public partial class MainWindow
                 for(int i=0;i<Count(w,h);i++){
                     var f=flakes[i];var brush=palette[i%palette.Length];double x=f.X*w,y=f.Y*h;
                     if(i%4==0&&mode!=Season.Summer){
-                        var symbol=mode==Season.Valentine?Heart:mode==Season.Halloween?Bat:Petal;
-                        dc.PushTransform(new TranslateTransform(x,y));
-                        double scale=.6+f.Size*.22;dc.PushTransform(new ScaleTransform(scale,scale));
-                        dc.DrawGeometry(brush,null,symbol);dc.Pop();dc.Pop();
+                        var sprites=mode==Season.Valentine?Hearts:mode==Season.Halloween?Bats:Petals;
+                        var sprite=sprites[i%sprites.Length];
+                        double scale=.6+f.Size*.22,sw=sprite.Width*scale,sh=sprite.Height*scale;
+                        dc.DrawImage(sprite,new Rect(x-sw/2,y-sh/2,sw,sh));
                     }else dc.DrawEllipse(brush,null,new Point(x,y),f.Size,f.Size);
                 }
                 dc.Pop();return;

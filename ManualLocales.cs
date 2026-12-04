@@ -6,7 +6,7 @@ public partial class MainWindow
 {
     // Each line is a translated source entry, ordered exactly like the EN manual.
     // Product labels remain those of the verified English UI.
-    private static readonly Dictionary<string,string[][]> ManualLocales=BuildManualLocales();
+    private static readonly Lazy<Dictionary<string,string[][]>> ManualLocales=new(BuildManualLocales);
     private static Dictionary<string,string[][]> BuildManualLocales(){
         var result=new Dictionary<string,string[][]>(StringComparer.Ordinal);
         void Add(string group,string id,string rows){
@@ -19,7 +19,7 @@ public partial class MainWindow
     }
     private static string[] LocalizedManualBlock(string group,string id,int language,string[] source){
         if(language<=1)return source;
-        if(!ManualLocales.TryGetValue(group+"/"+id,out var rows)||rows.Length!=source.Length){
+        if(!ManualLocales.Value.TryGetValue(group+"/"+id,out var rows)||rows.Length!=source.Length){
             // Preserve all technical source information if a future version adds an entry.
             var note=new[]{"","","[Traducción pendiente; texto original] ","[Traduction en attente ; texte original] ","[Übersetzung ausstehend; Originaltext] "}[language];
             return source.Select(x=>note+x).ToArray();
