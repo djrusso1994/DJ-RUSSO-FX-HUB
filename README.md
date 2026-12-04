@@ -11,11 +11,13 @@
 
 ![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.48](docs/badges/v0.8.48/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**v0.8.48 · Neon Ghost · Live Glass Performance Update**
+**Public stable: v0.8.48 · Local candidate: v0.8.49 TEST 1 (not released)**
 
-![Suite development: 12 of 14 tools — 85.7%](docs/badges/v0.8.48/suite-progress.svg)
+![Test candidate suite: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
 
-**12/14 tools · 85.7% · 11 VST effects + METER X standalone**
+**TEST 1: 13/15 tools · 86.7% · 12 VST effects + METER X standalone**
+
+![Local candidate v0.8.49](docs/badges/v0.8.49/release-badge.svg)
 
 </div>
 
@@ -47,7 +49,7 @@
 
 ## Audio tools & individual downloads
 
-All ten packages below are included in FX HUB. Download individual Windows x64 binaries if you prefer manual installation.
+The ten public packages below are included in stable FX HUB; TEST 1 additionally includes the verified PITCH X v1.4.7 binary (local only). Download individual Windows x64 binaries if you prefer manual installation.
 
 | Tool | Version | Description | Format | Download |
 |---|---|---|---|---|
@@ -66,7 +68,9 @@ All ten packages below are included in FX HUB. Download individual Windows x64 b
 
 FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are raw binaries pinned to verified commits, not setup installers.
 
-**Coming soon:** PITCH X and VOCAL REMOVER X.
+**TEST 1 coming soon:** SYNTH X and VOCAL REMOVER X.
+
+**PITCH X v1.4.7 (TEST 1):** Vocal pitch correction, automatic analysis, manual graph editing, formants and harmonies. Included locally; no public download link until release approval.
 
 ---
 

@@ -39,7 +39,7 @@
     "id": "pitch-x",
     "name": "PITCH X",
     "category": "Vocal",
-    "status": "Planned"
+    "status": "Ready for testing"
   },
   {
     "id": "eq-x",
@@ -81,6 +81,12 @@
     "id": "vocal-remover-x",
     "name": "VOCAL REMOVER X",
     "category": "AI Offline",
+    "status": "Planned"
+  },
+  {
+    "id": "synth-x",
+    "name": "SYNTH X",
+    "category": "Instrument",
     "status": "Planned"
   }
 ]

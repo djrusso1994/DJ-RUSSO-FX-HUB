@@ -152,6 +152,21 @@
         "sha256": "8647514c0f85377b2299f7f66156cae80e53214a151df29f9e7065115dff2069",
         "commit": "6460336950cc69d89a9d815a4c098e21655dc37f"
       }
+    },
+    {
+      "id": "pitch-x",
+      "version": "1.4.7",
+      "effectIds": [
+        "pitch-x"
+      ],
+      "downloadAvailable": false,
+      "identityPolicy": "preserve-vst3-class-ids-parameter-ids-and-state",
+      "download": {
+        "fileName": "DJ RUSSO PITCH X.vst3",
+        "sizeBytes": 10617856,
+        "sha256": "4b8f80b71d17414037bc0ce15cb1e1db479742227d25b1ecb3445dddb75776f1",
+        "commit": null
+      }
     }
   ]
 }

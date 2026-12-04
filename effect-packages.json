@@ -65,6 +65,13 @@
       "effectIds": [
         "transient-x"
       ]
+    },
+    {
+      "id": "pitch-x",
+      "detector": "bundled-pitch-sha256",
+      "effectIds": [
+        "pitch-x"
+      ]
     }
   ]
 }

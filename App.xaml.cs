@@ -23,6 +23,8 @@ public partial class App : Application
             Environment.Exit(AutoMasterInstaller.RunElevatedWorker(e.Args[0]));
         if (e.Args.Length == 1 && TransientInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(TransientInstaller.RunElevatedWorker(e.Args[0]));
+        if (e.Args.Length == 1 && PitchInstaller.IsWorkerArgument(e.Args[0]))
+            Environment.Exit(PitchInstaller.RunElevatedWorker(e.Args[0]));
         base.OnStartup(e);
     }
 }

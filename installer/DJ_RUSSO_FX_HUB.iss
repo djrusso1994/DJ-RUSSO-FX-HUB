@@ -1,6 +1,6 @@
 #define MyAppName "DJ RUSSO FX HUB"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.8.48"
+  #define MyAppVersion "0.8.49"
 #endif
 #define MyAppExeName "DJRussoFXHub.exe"
 
@@ -14,7 +14,7 @@ DefaultDirName={autopf}\DJ RUSSO FX HUB
 DefaultGroupName=DJ RUSSO FX HUB
 DisableProgramGroupPage=yes
 OutputDir=..\installer-output
-OutputBaseFilename=DJ_RUSSO_FX_HUB_Setup_v{#MyAppVersion}
+OutputBaseFilename=DJ_RUSSO_FX_HUB_Setup_v{#MyAppVersion}_TEST1
 SetupIconFile=..\Assets\hub.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2

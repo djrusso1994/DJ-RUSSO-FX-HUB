@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "defaultLanguage": "en",
+  "hubLanguages": [
+    "en",
+    "it",
+    "es",
+    "fr",
+    "de"
+  ],
+  "manuals": [
+    {
+      "id": "fx-hub",
+      "name": "DJ RUSSO FX HUB",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "sidechain-x",
+      "name": "SIDECHAIN X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "reverse-fx",
+      "name": "REVERSE FX",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "stutter-fx",
+      "name": "STUTTER FX",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "meter-x",
+      "name": "METER X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "auto-master-x",
+      "name": "AUTO MASTER X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "compressor-x",
+      "name": "COMPRESSOR X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "pitch-x",
+      "name": "PITCH X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "eq-x",
+      "name": "EQ X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "reverb-x",
+      "name": "REVERB X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "delay-x",
+      "name": "DELAY X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "drive-x",
+      "name": "DRIVE X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "stereo-x",
+      "name": "STEREO X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "transient-x",
+      "name": "TRANSIENT X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "vocal-remover-x",
+      "name": "VOCAL REMOVER X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "synth-x",
+      "name": "SYNTH X",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    },
+    {
+      "id": "fl-studio-theme",
+      "name": "FL Studio Neon Ghost Theme",
+      "status": "planned",
+      "html": null,
+      "pdf": null
+    }
+  ]
+}

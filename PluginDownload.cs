@@ -17,7 +17,7 @@ internal static class PluginDownload
     private static readonly HttpClient Client = new(new HttpClientHandler { AllowAutoRedirect = false })
     { Timeout = TimeSpan.FromSeconds(90) };
 
-    internal sealed record Package(string Id, Version Version, string FileName, long Size, string Sha256, string Commit);
+    internal sealed record Package(string Id, Version Version, string FileName, long Size, string Sha256, string? Commit);
     private static string? Name(string id) => id switch
     {
         "fx-shell" => "DJ RUSSO FX SHELL.vst3",
@@ -30,9 +30,10 @@ internal static class PluginDownload
         "stereo-x" => "DJ RUSSO STEREO X.vst3",
         "auto-master-x" => "DJ RUSSO AUTO MASTER X.vst3",
         "transient-x" => "DJ RUSSO TRANSIENT X.vst3",
+        "pitch-x" => "DJ RUSSO PITCH X.vst3",
         _ => null
     };
-    private static Package? ReadPackage(string json, string id)
+    private static Package? ReadPackage(string json, string id, bool allowLocal = false)
     {
         using var doc = JsonDocument.Parse(json);
         if (doc.RootElement.GetProperty("schemaVersion").GetInt32() != 1)
@@ -45,7 +46,7 @@ internal static class PluginDownload
             var commit = d.GetProperty("commit").GetString();
             var size = d.GetProperty("sizeBytes").GetInt64();
             if (name == null || name != Name(id) || hash == null || !Regex.IsMatch(hash, @"\A[0-9a-f]{64}\z") ||
-                commit == null || !Regex.IsMatch(commit, @"\A[0-9a-f]{40}\z") || size <= 0 || size > MaxBytes ||
+                (commit == null ? !(allowLocal && id == "pitch-x") : !Regex.IsMatch(commit, @"\A[0-9a-f]{40}\z")) || size <= 0 || size > MaxBytes ||
                 !Version.TryParse(entry.GetProperty("version").GetString(), out var version))
                 throw new InvalidDataException("Invalid package metadata.");
             return new Package(id, version, name, size, hash, commit);
@@ -55,8 +56,9 @@ internal static class PluginDownload
 
     internal static async Task<Package> ResolveAsync(string id, CancellationToken token)
     {
-        var local = ReadPackage(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "plugin-updates.json"), token), id)
+        var local = ReadPackage(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "plugin-updates.json"), token), id, allowLocal:true)
             ?? throw new InvalidDataException("No bundled download metadata.");
+        if(local.Commit == null) return local; // staged offline package; remote pin added only at publication
         // The stable catalog may not yet contain the staged product. Only prefer a strictly newer version.
         try
         {
@@ -100,12 +102,16 @@ internal static class PluginDownload
         string temp = Path.Combine(dir, ".djrusso-download-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            string url = Root + package.Commit + "/Payload/" + Uri.EscapeDataString(package.FileName);
-            using var response = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
-            response.EnsureSuccessStatusCode();
-            if (response.Content.Headers.ContentLength is long length && length != package.Size)
-                throw new InvalidDataException("Unexpected package size.");
-            using var source = await response.Content.ReadAsStreamAsync(token);
+            string? url = package.Commit == null ? null : Root + package.Commit + "/Payload/" + Uri.EscapeDataString(package.FileName);
+            using var response = url == null ? null : await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token);
+            if(response != null){
+                response.EnsureSuccessStatusCode();
+                if(response.Content.Headers.ContentLength is long length && length != package.Size)
+                    throw new InvalidDataException("Unexpected package size.");
+            }
+            using Stream source = response == null
+                ? File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Payload", package.FileName))
+                : await response.Content.ReadAsStreamAsync(token);
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             long total = 0;
             var clock=System.Diagnostics.Stopwatch.StartNew();

@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_048_TEST20
+#if HUB_049_TEST1
+        " TEST 1";
+#elif HUB_048_TEST20
         " TEST 20";
 #elif HUB_048_TEST19
         " TEST 19";
@@ -181,7 +183,7 @@ public partial class MainWindow
     private Border Test2Frame(UIElement child)=>new Border{Child=child,Background=OpaquePanelBrush(),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(12)};
     private TextBlock Test2Text(string text,double size,bool heading=false)=>new TextBlock{Text=text,FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=size,TextWrapping=TextWrapping.Wrap,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush")};
     private Button Test2Button(string label)=>new Button{Content=label,Style=(Style)FindResource("WindowControlButton"),MinHeight=36,Padding=new Thickness(11,5,11,5),Margin=new Thickness(0,5,8,0),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
-    // Ten physical packages, twelve tools. No simulated progress.
+    // Eleven physical packages, thirteen tools. No simulated progress.
     private void RunBulkProgress(bool removal,Action<Action<string>> operation,Func<bool> allSuccessful){
         if(bulkBusy)throw new InvalidOperationException("Bulk operation already running.");
         bulkBusy=true;
@@ -191,7 +193,7 @@ public partial class MainWindow
             var stack=new StackPanel{Margin=new Thickness(24)};
             stack.Children.Add(Test2Text(title,20,true));
             var percent=Test2Text("0%",36,true);percent.Margin=new Thickness(0,12,0,8);percent.TextAlignment=TextAlignment.Center;stack.Children.Add(percent);
-            var bar=new NeonProgressBar{Minimum=0,Maximum=10,Value=0,Height=12,Margin=new Thickness(0,0,0,16),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
+            var bar=new NeonProgressBar{Minimum=0,Maximum=11,Value=0,Height=12,Margin=new Thickness(0,0,0,16),Background=(Brush)FindResource("SidebarBrush"),Foreground=new LinearGradientBrush(((SolidColorBrush)FindResource("SecondaryBrush")).Color,((SolidColorBrush)FindResource("AccentBrush")).Color,0)};
             stack.Children.Add(bar);
             void UpdateBar(double value){
                 double from=bar.Value;
@@ -204,7 +206,7 @@ public partial class MainWindow
             var row=new StackPanel{Orientation=Orientation.Horizontal};
             var current=Test2Text(T2("Preparing…","Preparazione…","Preparando…","Préparation…","Vorbereitung…"),16,true);
             var icon=new ContentControl{Margin=new Thickness(0,0,10,0)};row.Children.Add(icon);row.Children.Add(current);stack.Children.Add(row);
-            var count=Test2Text("0 / 10",12);count.Margin=new Thickness(0,10,0,0);stack.Children.Add(count);
+            var count=Test2Text("0 / 11",12);count.Margin=new Thickness(0,10,0,0);stack.Children.Add(count);
             stack.Children.Add(Test2Text(T2("Processed packages • see final report for results","Pacchetti elaborati • gli esiti saranno nel riepilogo","Paquetes procesados • consulte el informe final","Paquets traités • voir le rapport final","Bearbeitete Pakete • Ergebnisse im Abschlussbericht"),12));
             dlg.Content=Test2Frame(stack);
             bool finished=false;Exception? failure=null;int started=0;
@@ -213,10 +215,10 @@ public partial class MainWindow
                 try{
                     await Task.Run(()=>operation(name=>Dispatcher.Invoke(()=>{
                         int done=started++;
-                        UpdateBar(done);percent.Text=(done*10)+"%";count.Text=done+" / 10";current.Text=name;
+                        UpdateBar(done);percent.Text=(done*100/11)+"%";count.Text=done+" / 11";current.Text=name;
                         icon.Content=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
                     })));
-                    UpdateBar(10);percent.Text="100%";count.Text="10 / 10";
+                    UpdateBar(11);percent.Text="100%";count.Text="11 / 11";
                     current.Text=T2("Processing complete","Elaborazione completata","Procesamiento completo","Traitement terminé","Bearbeitung abgeschlossen");
                     if(allSuccessful())await CompleteNeonProgress(bar);else await Task.Delay(350);
                 }catch(Exception ex){failure=ex;}

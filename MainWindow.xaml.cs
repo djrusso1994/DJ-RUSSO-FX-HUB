@@ -353,8 +353,8 @@ public partial class MainWindow : Window
      // Explain disabled actions in the selected language.
      ShellInstallButton.ToolTip=BulkHintLabels[Index];
      ShellRemoveButton.ToolTip=BulkHintLabels[Index];
-     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()) || (EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
-     ShellRemoveButton.IsEnabled=shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || File.Exists(MeterExePath);
+     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()) || (EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && PitchInstaller.HasExpectedPayload()) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
+     ShellRemoveButton.IsEnabled=shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || PitchInstaller.GetState()==PitchInstaller.State.Managed || File.Exists(MeterExePath);
      // Selected-product controls are updated after the card list is rebuilt.
      bool shellVerified=shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
      var verifiedIds=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -368,7 +368,7 @@ public partial class MainWindow : Window
          bool planned=fx.status=="Planned" && fx.id!="meter-x";
          var logo=fx.id switch {"sidechain-x"=>Asset("sidechain"),"reverse-fx"=>Asset(theme=="light"?"reverse_light":"reverse"),"stutter-fx"=>Asset("stutter"),"meter-x"=>Asset("meter-x"),"reverb-x"=>Asset("logo-reverb-x"),"delay-x"=>Asset("logo-delay-x"),"compressor-x"=>Asset("logo-compressor-x"),"eq-x"=>Asset("eq-x"),_=>Asset(fx.id)};
          var category=fx.category switch {"Dynamics"=>"dynamics","Creative FX"=>"creative","Analysis"=>"analysis","Mastering"=>"mastering","Vocal"=>"vocal","EQ"=>"eq","Spatial"=>"spatial","Saturation"=>"saturation","AI Offline"=>"ai",_=>"creative"};
-         bool installed=fx.id=="meter-x" ? File.Exists(MeterExePath) : fx.id=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : fx.id=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : fx.id=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :fx.id=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :fx.id=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :fx.id=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :fx.id=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : fx.id=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : (!planned && verifiedIds.Contains(fx.id));
+         bool installed=fx.id=="meter-x" ? File.Exists(MeterExePath) : fx.id=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : fx.id=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : fx.id=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :fx.id=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :fx.id=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :fx.id=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :fx.id=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : fx.id=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : fx.id=="pitch-x" ? PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary : (!planned && verifiedIds.Contains(fx.id));
          bool conflict=VstConflict(fx.id),external=VstExternal(fx.id);
          cards.Add(new PluginCard {SelectTip=T2("Select product","Seleziona prodotto","Seleccionar producto","Sélectionner le produit","Produkt auswählen"),
              Id=fx.id,IsSelected=fx.id==selectedProductId,IsReady=false,
@@ -376,7 +376,7 @@ public partial class MainWindow : Window
              BadgeBrush=conflict?System.Windows.Media.Brushes.Orange:installed?System.Windows.Media.Brushes.LimeGreen:planned?System.Windows.Media.Brushes.MediumPurple:System.Windows.Media.Brushes.IndianRed,
              BadgeTip=conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
                  (planned?(new[]{"Not released yet","Non ancora rilasciato","Aún no publicado","Pas encore publié","Noch nicht veröffentlicht"}[Index]):(new[]{"Not installed","Non installato","No instalado","Non installé","Nicht installiert"}[Index])),
-             FallbackName="",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,planned),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=T(category),
+             FallbackName=logo==null?fx.name:"",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,planned),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=fx.id=="synth-x"?T2("Instrument","Strumento","Instrumento","Instrument","Instrument"):T(category),
              Footer=fx.id=="meter-x"? (VersionDisplay("meter-x")+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+VersionDisplay(fx.id)
          });
      }
@@ -479,7 +479,7 @@ public partial class MainWindow : Window
  private static readonly string[] BulkInstallLabels={"INSTALL ALL","INSTALLA TUTTO","INSTALAR TODO","TOUT INSTALLER","ALLES INSTALLIEREN"};
  private static readonly string[] BulkRemoveLabels={"REMOVE ALL","RIMUOVI TUTTO","ELIMINAR TODO","TOUT SUPPRIMER","ALLES ENTFERNEN"};
  private static readonly string[] BulkTitleLabels={"AVAILABLE SOFTWARE","SOFTWARE DISPONIBILI","SOFTWARE DISPONIBLE","LOGICIELS DISPONIBLES","VERFÜGBARE SOFTWARE"};
- private static readonly string[] BulkHintLabels={"Install bundled FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X.","Installa FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X e METER X inclusi.","Instala FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X y METER X incluidos.","Installez FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X et METER X inclus.","FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X und METER X installieren."};
+ private static readonly string[] BulkHintLabels={"Install bundled FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X.","Installa FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X inclusi.","Instala FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X y METER X incluidos.","Installez FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X et METER X inclus.","FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X und METER X installieren."};
  private static readonly string[] MeterInstallLabels={"INSTALL","INSTALLA","INSTALAR","INSTALLER","INSTALLIEREN"};
  private string BundledMeterPath=>Path.Combine(AppContext.BaseDirectory,"Payload","DJ RUSSO METER X.exe");
  private bool InstallMeterFile(out string detail){
@@ -495,11 +495,11 @@ public partial class MainWindow : Window
  private void InstallShell_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   if(NeonDialog.Show(this,new[]{
-     "Install available FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X? VST3 installation requires administrator approval. Close FL Studio first.",
-     "Installare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X e METER X disponibili? I VST3 richiedono autorizzazione amministratore. Chiudi prima FL Studio.",
-     "¿Instalar FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X y METER X disponibles? Los VST3 requieren permisos de administrador. Cierra FL Studio primero.",
-     "Installer FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X et METER X disponibles ? Les VST3 nécessitent les droits administrateur. Fermez FL Studio.",
-     "Verfügbare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X und METER X installieren? VST3 benötigen Administratorrechte. FL Studio zuerst schließen."
+     "Install available FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X? VST3 installation requires administrator approval. Close FL Studio first.",
+     "Installare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X disponibili? I VST3 richiedono autorizzazione amministratore. Chiudi prima FL Studio.",
+     "¿Instalar FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X y METER X disponibles? Los VST3 requieren permisos de administrador. Cierra FL Studio primero.",
+     "Installer FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X et METER X disponibles ? Les VST3 nécessitent les droits administrateur. Fermez FL Studio.",
+     "Verfügbare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X und METER X installieren? VST3 benötigen Administratorrechte. FL Studio zuerst schließen."
      }[Index],
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
@@ -631,6 +631,20 @@ public partial class MainWindow : Window
   }else if(transientState is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)
    messages.Add("TRANSIENT X: "+BulkStatus("already"));
   else messages.Add("TRANSIENT X: "+BulkStatus("conflict"));
+  step("PITCH X");
+  var pitchState=PitchInstaller.GetState();
+  if(pitchState==PitchInstaller.State.Missing){
+   if(!PitchInstaller.HasExpectedPayload())messages.Add("PITCH X: "+T("payloadBad"));
+   else{
+    var pitchResult=RunElevated(PitchInstaller.InstallArgument);
+    if(pitchResult==0){
+     try{PitchInstaller.SaveReceipt();messages.Add("PITCH X: "+BulkStatus("installed"));}
+     catch(Exception ex){messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
+   }
+  }else if(pitchState is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)
+   messages.Add("PITCH X: "+BulkStatus("already"));
+  else messages.Add("PITCH X: "+BulkStatus("conflict"));
   step("METER X");
   InstallMeterFile(out var meterDetail);messages.Add(meterDetail);
   },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("installed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("already"),StringComparison.Ordinal)));}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
@@ -642,11 +656,11 @@ public partial class MainWindow : Window
  private void RemoveShell_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   if(NeonDialog.Show(this,new[]{
-     "Remove HUB-managed FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X and METER X? External files are untouched. Close FL Studio and METER X.",
-     "Rimuovere FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X e METER X gestiti dall'HUB? I file esterni non saranno toccati. Chiudi FL Studio e METER X.",
-     "¿Eliminar FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X y METER X gestionados por el HUB? No se modifican archivos externos. Cierra FL Studio y METER X.",
-     "Supprimer FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X et METER X gérés par le HUB ? Les fichiers externes restent intacts. Fermez FL Studio et METER X.",
-     "Vom HUB verwaltete FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X und METER X entfernen? Externe Dateien bleiben unverändert. FL Studio und METER X schließen."
+     "Remove HUB-managed FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X? External files are untouched. Close FL Studio and METER X.",
+     "Rimuovere FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X gestiti dall'HUB? I file esterni non saranno toccati. Chiudi FL Studio e METER X.",
+     "¿Eliminar FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X y METER X gestionados por el HUB? No se modifican archivos externos. Cierra FL Studio y METER X.",
+     "Supprimer FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X et METER X gérés par le HUB ? Les fichiers externes restent intacts. Fermez FL Studio et METER X.",
+     "Vom HUB verwaltete FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X und METER X entfernen? Externe Dateien bleiben unverändert. FL Studio und METER X schließen."
      }[Index],
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
@@ -724,6 +738,14 @@ public partial class MainWindow : Window
     catch(Exception ex){messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
   }else messages.Add("TRANSIENT X: "+BulkStatus("notManaged"));
+  step("PITCH X");
+  if(PitchInstaller.GetState()==PitchInstaller.State.Managed){
+   var pitchResult=RunElevated(PitchInstaller.RemoveArgument);
+   if(pitchResult==0){
+    try{PitchInstaller.DeleteReceipt();messages.Add("PITCH X: "+BulkStatus("removed"));}
+    catch(Exception ex){messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+   }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
+  }else messages.Add("PITCH X: "+BulkStatus("notManaged"));
   step("METER X");
   if(File.Exists(MeterExePath)){
    try{File.Delete(MeterExePath);messages.Add("METER X: "+BulkStatus("removed"));}
@@ -826,6 +848,7 @@ public partial class MainWindow : Window
   if(id=="stereo-x")return StereoInstaller.VersionLabel;
   if(id=="auto-master-x")return AutoMasterInstaller.VersionLabel;
   if(id=="transient-x")return TransientInstaller.VersionLabel;
+  if(id=="pitch-x")return PitchInstaller.VersionLabel;
   if(id!="meter-x")return ShellInstaller.VersionLabel;
   try{
    using var catalog=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"plugin-updates.json")));
@@ -937,10 +960,20 @@ public partial class MainWindow : Window
    _=>T("diagShellUnknown")
   };
   var transientPackageStatus=TransientInstaller.HasExpectedPayload()?T("diagPackageValid"):T("diagPackageInvalid");
+  var pitchState=PitchInstaller.GetState();
+  var localizedPitchState=pitchState switch{
+   PitchInstaller.State.Missing=>T("diagShellMissing"),
+   PitchInstaller.State.Managed=>T("diagShellManaged"),
+   PitchInstaller.State.ExternalSameBinary=>T("diagShellExternal"),
+   PitchInstaller.State.Conflict=>T("diagShellConflict"),
+   PitchInstaller.State.ModifiedManaged=>T("diagShellModified"),
+   _=>T("diagShellUnknown")
+  };
+  var pitchPackageStatus=PitchInstaller.HasExpectedPayload()?T("diagPackageValid"):T("diagPackageInvalid");
   var packageStatus=ShellInstaller.HasExpectedPayload()?T("diagPackageValid"):T("diagPackageInvalid");
   var flStatus=flPaths.Any(Directory.Exists)?T("diagFlFound"):T("diagFlMissing");
   // Read-only detection of known standalone file names. Presence does not prove VST3 identity.
-  var knownVst3Names=new[]{"DJ RUSSO SIDECHAIN X.vst3","DJ RUSSO REVERSE FX.vst3","DJ RUSSO STUTTER FX.vst3","DJ RUSSO VOCAL FX.vst3","DJ RUSSO REVERB X.vst3","DJ RUSSO DELAY X.vst3","DJ RUSSO COMPRESSOR X.vst3","DJ RUSSO EQ X.vst3","DJ RUSSO DRIVE X.vst3","DJ RUSSO STEREO X.vst3","DJ RUSSO AUTO MASTER X.vst3","DJ RUSSO TRANSIENT X.vst3"};
+  var knownVst3Names=new[]{"DJ RUSSO SIDECHAIN X.vst3","DJ RUSSO REVERSE FX.vst3","DJ RUSSO STUTTER FX.vst3","DJ RUSSO VOCAL FX.vst3","DJ RUSSO REVERB X.vst3","DJ RUSSO DELAY X.vst3","DJ RUSSO COMPRESSOR X.vst3","DJ RUSSO EQ X.vst3","DJ RUSSO DRIVE X.vst3","DJ RUSSO STEREO X.vst3","DJ RUSSO AUTO MASTER X.vst3","DJ RUSSO TRANSIENT X.vst3","DJ RUSSO PITCH X.vst3"};
   var foundStandalone=knownVst3Names.Where(name=>{
     var path=Path.Combine(vst,name);
     return File.Exists(path)||Directory.Exists(path);
@@ -962,9 +995,10 @@ public partial class MainWindow : Window
   var stereoHeading=new[]{"STEREO X package","Pacchetto STEREO X","Paquete STEREO X","Paquet STEREO X","STEREO X-Paket"}[Index];
   var autoMasterHeading=new[]{"AUTO MASTER X package","Pacchetto AUTO MASTER X","Paquete AUTO MASTER X","Paquet AUTO MASTER X","AUTO MASTER X-Paket"}[Index];
   var transientHeading=new[]{"TRANSIENT X package","Pacchetto TRANSIENT X","Paquete TRANSIENT X","Paquet TRANSIENT X","TRANSIENT X-Paket"}[Index];
+  var pitchHeading=new[]{"PITCH X package","Pacchetto PITCH X","Paquete PITCH X","Paquet PITCH X","PITCH X-Paket"}[Index];
   var installedHeading=new[]{"Installed components","Componenti installati","Componentes instalados","Composants installés","Installierte Komponenten"}[Index];
   var packageGroup=new[]{"Package integrity","Integrità dei pacchetti","Integridad de paquetes","Intégrité des paquets","Paketintegrität"}[Index];
-  var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\nREVERB X {VersionDisplay("reverb-x")}: {Readable(localizedReverbState)}\nDELAY X {VersionDisplay("delay-x")}: {Readable(localizedDelayState)}\nCOMPRESSOR X {VersionDisplay("compressor-x")}: {Readable(localizedCompressorState)}\nEQ X {VersionDisplay("eq-x")}: {Readable(localizedEqState)}\nDRIVE X {VersionDisplay("drive-x")}: {Readable(localizedDriveState)}\nSTEREO X {VersionDisplay("stereo-x")}: {Readable(localizedStereoState)}\nAUTO MASTER X {VersionDisplay("auto-master-x")}: {Readable(localizedAutoMasterState)}\nTRANSIENT X {VersionDisplay("transient-x")}: {Readable(localizedTransientState)}\nMETER X {VersionDisplay("meter-x")}: {Readable(meterStatus)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{reverbHeading}: {Readable(reverbPackageStatus)}\n{delayHeading}: {Readable(delayPackageStatus)}\n{compressorHeading}: {Readable(compressorPackageStatus)}\n{eqHeading}: {Readable(eqPackageStatus)}\n{driveHeading}: {Readable(drivePackageStatus)}\n{stereoHeading}: {Readable(stereoPackageStatus)}\n{autoMasterHeading}: {Readable(autoMasterPackageStatus)}\n{transientHeading}: {Readable(transientPackageStatus)}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
+  var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\nREVERB X {VersionDisplay("reverb-x")}: {Readable(localizedReverbState)}\nDELAY X {VersionDisplay("delay-x")}: {Readable(localizedDelayState)}\nCOMPRESSOR X {VersionDisplay("compressor-x")}: {Readable(localizedCompressorState)}\nEQ X {VersionDisplay("eq-x")}: {Readable(localizedEqState)}\nDRIVE X {VersionDisplay("drive-x")}: {Readable(localizedDriveState)}\nSTEREO X {VersionDisplay("stereo-x")}: {Readable(localizedStereoState)}\nAUTO MASTER X {VersionDisplay("auto-master-x")}: {Readable(localizedAutoMasterState)}\nTRANSIENT X {VersionDisplay("transient-x")}: {Readable(localizedTransientState)}\nPITCH X {VersionDisplay("pitch-x")}: {Readable(localizedPitchState)}\nMETER X {VersionDisplay("meter-x")}: {Readable(meterStatus)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{reverbHeading}: {Readable(reverbPackageStatus)}\n{delayHeading}: {Readable(delayPackageStatus)}\n{compressorHeading}: {Readable(compressorPackageStatus)}\n{eqHeading}: {Readable(eqPackageStatus)}\n{driveHeading}: {Readable(drivePackageStatus)}\n{stereoHeading}: {Readable(stereoPackageStatus)}\n{autoMasterHeading}: {Readable(autoMasterPackageStatus)}\n{transientHeading}: {Readable(transientPackageStatus)}\n{pitchHeading}: {Readable(pitchPackageStatus)}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
   return (report,caption:"DJ RUSSO • "+T("diagTitle"),
    good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
    neutral:new[]{"diagShellMissing","diagMeterMissing","diagShellUnknown"}.Select(k=>Readable(T(k))).ToArray(),
@@ -977,7 +1011,7 @@ public partial class MainWindow : Window
  private static readonly System.Net.Http.HttpClient UpdateClient = CreateUpdateClient();
  private static System.Net.Http.HttpClient CreateUpdateClient(){
    var c=new System.Net.Http.HttpClient{Timeout=TimeSpan.FromMinutes(5)};
-   c.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/0.8.48");
+   c.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/0.8.49");
    c.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
    return c;
  }
@@ -1005,7 +1039,7 @@ public partial class MainWindow : Window
      var tag=root.GetProperty("tag_name").GetString()??"";
      var page=root.GetProperty("html_url").GetString()??releasesUrl;
      if(!page.StartsWith(releasesUrl,StringComparison.OrdinalIgnoreCase))page=releasesUrl;
-     var current=typeof(MainWindow).Assembly.GetName().Version??new Version(0,8,15);
+     var current=typeof(MainWindow).Assembly.GetName().Version??new Version(0,8,49);
      if(!Version.TryParse(tag.TrimStart('v','V'),out var available))return;
      if(available<=current){
        if(interactive){
@@ -1141,8 +1175,8 @@ public partial class MainWindow : Window
    Refresh();
   }
  }
- private bool VstConflict(string id)=>id=="reverb-x"?ReverbInstaller.GetState() is ReverbInstaller.State.Conflict or ReverbInstaller.State.ModifiedManaged:id=="delay-x"?DelayInstaller.GetState() is DelayInstaller.State.Conflict or DelayInstaller.State.ModifiedManaged:id=="compressor-x"?CompressorInstaller.GetState() is CompressorInstaller.State.Conflict or CompressorInstaller.State.ModifiedManaged:id=="eq-x"?EqInstaller.GetState() is EqInstaller.State.Conflict or EqInstaller.State.ModifiedManaged:id=="drive-x"?DriveInstaller.GetState() is DriveInstaller.State.Conflict or DriveInstaller.State.ModifiedManaged:id=="stereo-x"?StereoInstaller.GetState() is StereoInstaller.State.Conflict or StereoInstaller.State.ModifiedManaged:id=="auto-master-x"?AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Conflict or AutoMasterInstaller.State.ModifiedManaged:id=="transient-x"?TransientInstaller.GetState() is TransientInstaller.State.Conflict or TransientInstaller.State.ModifiedManaged:IsShellProduct(id) && ShellInstaller.GetState() is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged;
- private bool VstExternal(string id)=>id=="reverb-x"?ReverbInstaller.GetState()==ReverbInstaller.State.ExternalSameBinary:id=="delay-x"?DelayInstaller.GetState()==DelayInstaller.State.ExternalSameBinary:id=="compressor-x"?CompressorInstaller.GetState()==CompressorInstaller.State.ExternalSameBinary:id=="eq-x"?EqInstaller.GetState()==EqInstaller.State.ExternalSameBinary:id=="drive-x"?DriveInstaller.GetState()==DriveInstaller.State.ExternalSameBinary:id=="stereo-x"?StereoInstaller.GetState()==StereoInstaller.State.ExternalSameBinary:id=="auto-master-x"?AutoMasterInstaller.GetState()==AutoMasterInstaller.State.ExternalSameBinary:id=="transient-x"?TransientInstaller.GetState()==TransientInstaller.State.ExternalSameBinary:IsShellProduct(id) && ShellInstaller.GetState()==ShellInstaller.State.ExternalSameBinary;
+ private bool VstConflict(string id)=>id=="reverb-x"?ReverbInstaller.GetState() is ReverbInstaller.State.Conflict or ReverbInstaller.State.ModifiedManaged:id=="delay-x"?DelayInstaller.GetState() is DelayInstaller.State.Conflict or DelayInstaller.State.ModifiedManaged:id=="compressor-x"?CompressorInstaller.GetState() is CompressorInstaller.State.Conflict or CompressorInstaller.State.ModifiedManaged:id=="eq-x"?EqInstaller.GetState() is EqInstaller.State.Conflict or EqInstaller.State.ModifiedManaged:id=="drive-x"?DriveInstaller.GetState() is DriveInstaller.State.Conflict or DriveInstaller.State.ModifiedManaged:id=="stereo-x"?StereoInstaller.GetState() is StereoInstaller.State.Conflict or StereoInstaller.State.ModifiedManaged:id=="auto-master-x"?AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Conflict or AutoMasterInstaller.State.ModifiedManaged:id=="transient-x"?TransientInstaller.GetState() is TransientInstaller.State.Conflict or TransientInstaller.State.ModifiedManaged:id=="pitch-x"?PitchInstaller.GetState() is PitchInstaller.State.Conflict or PitchInstaller.State.ModifiedManaged:IsShellProduct(id) && ShellInstaller.GetState() is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged;
+ private bool VstExternal(string id)=>id=="reverb-x"?ReverbInstaller.GetState()==ReverbInstaller.State.ExternalSameBinary:id=="delay-x"?DelayInstaller.GetState()==DelayInstaller.State.ExternalSameBinary:id=="compressor-x"?CompressorInstaller.GetState()==CompressorInstaller.State.ExternalSameBinary:id=="eq-x"?EqInstaller.GetState()==EqInstaller.State.ExternalSameBinary:id=="drive-x"?DriveInstaller.GetState()==DriveInstaller.State.ExternalSameBinary:id=="stereo-x"?StereoInstaller.GetState()==StereoInstaller.State.ExternalSameBinary:id=="auto-master-x"?AutoMasterInstaller.GetState()==AutoMasterInstaller.State.ExternalSameBinary:id=="transient-x"?TransientInstaller.GetState()==TransientInstaller.State.ExternalSameBinary:id=="pitch-x"?PitchInstaller.GetState()==PitchInstaller.State.ExternalSameBinary:IsShellProduct(id) && ShellInstaller.GetState()==ShellInstaller.State.ExternalSameBinary;
  private string ConflictLabel=>new[]{"VST3 conflict","Conflitto VST3","Conflicto VST3","Conflit VST3","VST3-Konflikt"}[Index];
  private string ExternalLabel=>new[]{"Installed externally","Installato esternamente","Instalado externamente","Installé séparément","Extern installiert"}[Index];
  private void ResolveVstConflict(){
@@ -1161,12 +1195,12 @@ public partial class MainWindow : Window
   var fx=plugins.FirstOrDefault(p=>p.id==selectedProductId);
   if(fx==null){selectedProductId="meter-x";fx=plugins.FirstOrDefault(p=>p.id=="meter-x");}
   if(fx==null)return;
-  bool meter=fx.id=="meter-x",shell=IsShellProduct(fx.id),reverb=fx.id=="reverb-x",delay=fx.id=="delay-x",compressor=fx.id=="compressor-x",equalizer=fx.id=="eq-x",drive=fx.id=="drive-x",stereo=fx.id=="stereo-x",autoMaster=fx.id=="auto-master-x",transient=fx.id=="transient-x";
+  bool meter=fx.id=="meter-x",shell=IsShellProduct(fx.id),reverb=fx.id=="reverb-x",delay=fx.id=="delay-x",compressor=fx.id=="compressor-x",equalizer=fx.id=="eq-x",drive=fx.id=="drive-x",stereo=fx.id=="stereo-x",autoMaster=fx.id=="auto-master-x",transient=fx.id=="transient-x",pitchTool=fx.id=="pitch-x";
   var shellState=ShellInstaller.GetState();
-  bool installed=meter?File.Exists(MeterExePath):reverb ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : delay ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : compressor ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :equalizer ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :drive ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :stereo ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :autoMaster ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : transient ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : shell && shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
+  bool installed=meter?File.Exists(MeterExePath):reverb ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : delay ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : compressor ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :equalizer ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :drive ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :stereo ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :autoMaster ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : transient ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary :pitchTool ? PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary : shell && shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
   ProductPanelTitle.Text=fx.name;
   var productAsset=Asset(fx.id switch{"sidechain-x"=>"sidechain","reverse-fx"=>theme=="light"?"reverse_light":"reverse","stutter-fx"=>"stutter","reverb-x"=>"logo-reverb-x","delay-x"=>"logo-delay-x","compressor-x"=>"logo-compressor-x",_=>fx.id});
-  var comingSoon=!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient;
+  var comingSoon=!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient && !pitchTool;
   PluginDownloadButton.Visibility=comingSoon?Visibility.Collapsed:Visibility.Visible;
   PluginDownloadButton.IsEnabled=!pluginDownloadInProgress && !hubUpdateInProgress;
   PluginDownloadButton.Content=pluginDownloadInProgress?new[]{"DOWNLOADING…","DOWNLOAD IN CORSO…","DESCARGANDO…","TÉLÉCHARGEMENT…","DOWNLOAD LÄUFT…"}[Index]:new[]{"DOWNLOAD PACKAGE","SCARICA PACCHETTO","DESCARGAR PAQUETE","TÉLÉCHARGER LE PAQUET","PAKET HERUNTERLADEN"}[Index];
@@ -1175,26 +1209,27 @@ public partial class MainWindow : Window
   // This keeps the artwork itself legible, not merely its oversized PNG canvas.
   ProductPanelLogo.Source=comingSoon?CardLogo(fx.id,productAsset,true):productAsset;
   ProductPanelLogo.Height=comingSoon?216:132;
+  ProductPanelLogo.Visibility=productAsset==null?Visibility.Collapsed:Visibility.Visible;
   ProductPanelLogo.Width=comingSoon?240:double.NaN;
   ProductPanelLogo.Stretch=Stretch.Uniform;
-  ProductPanelVersion.Text=meter?VersionDisplay("meter-x")+" • NEON GHOST":shell?VersionDisplay("fx-shell"):reverb?VersionDisplay("reverb-x")+" • NEON GHOST":delay?VersionDisplay("delay-x")+" • NEON GHOST":compressor?VersionDisplay("compressor-x")+" • NEON GHOST":equalizer?VersionDisplay("eq-x")+" • NEON GHOST":drive?VersionDisplay("drive-x")+" • NEON GHOST":stereo?VersionDisplay("stereo-x")+" • NEON GHOST":autoMaster?VersionDisplay("auto-master-x")+" • NEON GHOST":transient?VersionDisplay("transient-x")+" • NEON GHOST":new[]{"COMING SOON","IN ARRIVO","PRÓXIMAMENTE","À VENIR","DEMNÄCHST"}[Index];
+  ProductPanelVersion.Text=meter?VersionDisplay("meter-x")+" • NEON GHOST":shell?VersionDisplay("fx-shell"):reverb?VersionDisplay("reverb-x")+" • NEON GHOST":delay?VersionDisplay("delay-x")+" • NEON GHOST":compressor?VersionDisplay("compressor-x")+" • NEON GHOST":equalizer?VersionDisplay("eq-x")+" • NEON GHOST":drive?VersionDisplay("drive-x")+" • NEON GHOST":stereo?VersionDisplay("stereo-x")+" • NEON GHOST":autoMaster?VersionDisplay("auto-master-x")+" • NEON GHOST":transient?VersionDisplay("transient-x")+" • NEON GHOST":pitchTool?VersionDisplay("pitch-x")+" • NEON GHOST":new[]{"COMING SOON","IN ARRIVO","PRÓXIMAMENTE","À VENIR","DEMNÄCHST"}[Index];
   ProductPanelDescription.Text=meter?
     "Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation":
     shell?(new[]{"This effect is part of the FX SHELL VST3 package. Installing it installs all three effects.","Questo effetto è incluso nel pacchetto FX SHELL VST3. L'installazione riguarda tutti e tre gli effetti.","Este efecto pertenece al paquete FX SHELL VST3. Se instalan los tres efectos.","Cet effet fait partie du paquet FX SHELL VST3. Les trois effets sont installés ensemble.","Dieser Effekt gehört zum FX SHELL VST3-Paket. Alle drei Effekte werden installiert."}[Index]):
-    reverb?(new[]{"Neon Ghost reverb v1.3 with presets, stereo meters and FL Studio automation.","Riverbero Neon Ghost v1.3 con preset, meter stereo e automazioni FL Studio.","Reverberación Neon Ghost v1.3 con presets, medidores estéreo y automatización en FL Studio.","Réverbération Neon Ghost v1.3 avec presets, vu-mètres stéréo et automation FL Studio.","Neon Ghost Hall v1.3 mit Presets, Stereo-Pegeln und FL-Studio-Automation."}[Index]):delay?new[]{"Neon Ghost delay v1.3 with tempo sync, presets, stereo meters and FL Studio automation.","Delay Neon Ghost v1.3 con sincronizzazione BPM, preset, meter stereo e automazioni FL Studio.","Delay Neon Ghost v1.3 con sincronización BPM, presets, medidores estéreo y automatización en FL Studio.","Delay Neon Ghost v1.3 avec synchronisation BPM, presets, vu-mètres stéréo et automation FL Studio.","Neon Ghost Delay v1.3 mit BPM-Synchronisation, Presets, Stereo-Pegeln und FL-Studio-Automation."}[Index]:compressor?new[]{"Neon Ghost compressor v2.2 with 60 presets, dynamic curve, Plasma Energy and advanced dynamics.","Compressore Neon Ghost v2.2 con 60 preset, curva dinamica, Plasma Energy e dinamica avanzata.","Compresor Neon Ghost v2.2 con 60 presets, curva dinámica, Plasma Energy y dinámica avanzada.","Compresseur Neon Ghost v2.2 avec 60 presets, courbe dynamique, Plasma Energy et dynamique avancée.","Neon Ghost Kompressor v2.2 mit 60 Presets, dynamischer Kurve, Plasma Energy und erweiterter Dynamik."}[Index]:equalizer?new[]{"Neon Ghost 16-band dynamic EQ with 48 presets, band solo and auto gain.","EQ dinamico Neon Ghost a 16 bande, 48 preset, solo banda e auto gain.","EQ dinámico Neon Ghost de 16 bandas, 48 presets, solo de banda y ganancia automática.","EQ dynamique Neon Ghost à 16 bandes, 48 presets, solo de bande et gain automatique.","Dynamischer Neon Ghost EQ mit 16 Bändern, 48 Presets, Band-Solo und Auto-Gain."}[Index]:drive?new[]{"Neon Ghost saturation with six algorithms, 48 presets and live spectrum.","Saturazione Neon Ghost con sei algoritmi, 48 preset e spettro in tempo reale.","Saturación Neon Ghost con seis algoritmos, 48 presets y espectro en tiempo real.","Saturation Neon Ghost avec six algorithmes, 48 presets et spectre en temps réel.","Neon Ghost Sättigung mit sechs Algorithmen, 48 Presets und Live-Spektrum."}[Index]:stereo?new[]{"Stereo imaging, width and balance, phase monitoring and FL Studio automation.","Imaging stereo, larghezza e bilanciamento, monitor di fase e automazioni FL Studio.","Imagen estéreo, anchura y balance, monitor de fase y automatización FL Studio.","Image stéréo, largeur et balance, contrôle de phase et automation FL Studio.","Stereo-Imaging, Breite und Balance, Phasenmonitor und FL-Studio-Automation."}[Index]:autoMaster?new[]{"Automatic mastering, seven-band adaptive EQ, reference matching and live audio analysis.","Mastering automatico, EQ adattivo a sette bande, confronto con riferimento e analisi audio in tempo reale.","Masterización automática, EQ adaptativo de siete bandas, referencia y análisis en directo.","Mastering automatique, EQ adaptatif à sept bandes, référence et analyse en temps réel.","Automatisches Mastering, adaptiver Siebenband-EQ, Referenzabgleich und Live-Analyse."}[Index]:transient?new[]{"Multiband transient shaper, 64 presets, smart detection and live waveform.","Transient shaper multibanda, 64 preset, rilevamento intelligente e forma d’onda in tempo reale.","Procesador de transitorios multibanda, 64 presets, detección inteligente y forma de onda en directo.","Processeur de transitoires multibande, 64 presets, détection intelligente et forme d’onde en temps réel.","Multiband-Transienten-Shaper, 64 Presets, intelligente Erkennung und Live-Wellenform."}[Index]:(new[]{"Plugin in development. No installable package bundled.","Plugin in sviluppo. Nessun file installabile incluso.","Plugin en desarrollo. No incluye paquete instalable.","Plugin en développement. Aucun paquet installable inclus.","Plugin in Entwicklung. Kein installierbares Paket enthalten."}[Index]);
-  MeterPanelInstallButton.Content=meter?(new[]{"INSTALL METER X","INSTALLA METER X","INSTALAR METER X","INSTALLER METER X","METER X INSTALLIEREN"}[Index]):shell?(new[]{"INSTALL FX SHELL","INSTALLA FX SHELL","INSTALAR FX SHELL","INSTALLER FX SHELL","FX SHELL INSTALLIEREN"}[Index]):reverb?(new[]{"INSTALL REVERB X","INSTALLA REVERB X","INSTALAR REVERB X","INSTALLER REVERB X","REVERB X INSTALLIEREN"}[Index]):delay?new[]{"INSTALL DELAY X","INSTALLA DELAY X","INSTALAR DELAY X","INSTALLER DELAY X","DELAY X INSTALLIEREN"}[Index]:compressor?new[]{"INSTALL COMPRESSOR X","INSTALLA COMPRESSOR X","INSTALAR COMPRESSOR X","INSTALLER COMPRESSOR X","COMPRESSOR X INSTALLIEREN"}[Index]:equalizer?new[]{"INSTALL EQ X","INSTALLA EQ X","INSTALAR EQ X","INSTALLER EQ X","EQ X INSTALLIEREN"}[Index]:drive?new[]{"INSTALL DRIVE X","INSTALLA DRIVE X","INSTALAR DRIVE X","INSTALLER DRIVE X","DRIVE X INSTALLIEREN"}[Index]:stereo?new[]{"INSTALL STEREO X","INSTALLA STEREO X","INSTALAR STEREO X","INSTALLER STEREO X","STEREO X INSTALLIEREN"}[Index]:autoMaster?new[]{"INSTALL AUTO MASTER X","INSTALLA AUTO MASTER X","INSTALAR AUTO MASTER X","INSTALLER AUTO MASTER X","AUTO MASTER X INSTALLIEREN"}[Index]:transient?new[]{"INSTALL TRANSIENT X","INSTALLA TRANSIENT X","INSTALAR TRANSIENT X","INSTALLER TRANSIENT X","TRANSIENT X INSTALLIEREN"}[Index]:(new[]{"COMING SOON","IN ARRIVO","PRÓXIMAMENTE","À VENIR","DEMNÄCHST"}[Index]);
-  MeterPanelRemoveButton.Content=meter?(new[]{"REMOVE METER X","RIMUOVI METER X","ELIMINAR METER X","SUPPRIMER METER X","METER X ENTFERNEN"}[Index]):reverb?(new[]{"REMOVE REVERB X","RIMUOVI REVERB X","ELIMINAR REVERB X","SUPPRIMER REVERB X","REVERB X ENTFERNEN"}[Index]):delay?new[]{"REMOVE DELAY X","RIMUOVI DELAY X","ELIMINAR DELAY X","SUPPRIMER DELAY X","DELAY X ENTFERNEN"}[Index]:compressor?new[]{"REMOVE COMPRESSOR X","RIMUOVI COMPRESSOR X","ELIMINAR COMPRESSOR X","SUPPRIMER COMPRESSOR X","COMPRESSOR X ENTFERNEN"}[Index]:equalizer?new[]{"REMOVE EQ X","RIMUOVI EQ X","ELIMINAR EQ X","SUPPRIMER EQ X","EQ X ENTFERNEN"}[Index]:drive?new[]{"REMOVE DRIVE X","RIMUOVI DRIVE X","ELIMINAR DRIVE X","SUPPRIMER DRIVE X","DRIVE X ENTFERNEN"}[Index]:stereo?new[]{"REMOVE STEREO X","RIMUOVI STEREO X","ELIMINAR STEREO X","SUPPRIMER STEREO X","STEREO X ENTFERNEN"}[Index]:autoMaster?new[]{"REMOVE AUTO MASTER X","RIMUOVI AUTO MASTER X","ELIMINAR AUTO MASTER X","SUPPRIMER AUTO MASTER X","AUTO MASTER X ENTFERNEN"}[Index]:transient?new[]{"REMOVE TRANSIENT X","RIMUOVI TRANSIENT X","ELIMINAR TRANSIENT X","SUPPRIMER TRANSIENT X","TRANSIENT X ENTFERNEN"}[Index]:(new[]{"REMOVE FX SHELL","RIMUOVI FX SHELL","ELIMINAR FX SHELL","SUPPRIMER FX SHELL","FX SHELL ENTFERNEN"}[Index]);
+    reverb?(new[]{"Neon Ghost reverb v1.3 with presets, stereo meters and FL Studio automation.","Riverbero Neon Ghost v1.3 con preset, meter stereo e automazioni FL Studio.","Reverberación Neon Ghost v1.3 con presets, medidores estéreo y automatización en FL Studio.","Réverbération Neon Ghost v1.3 avec presets, vu-mètres stéréo et automation FL Studio.","Neon Ghost Hall v1.3 mit Presets, Stereo-Pegeln und FL-Studio-Automation."}[Index]):delay?new[]{"Neon Ghost delay v1.3 with tempo sync, presets, stereo meters and FL Studio automation.","Delay Neon Ghost v1.3 con sincronizzazione BPM, preset, meter stereo e automazioni FL Studio.","Delay Neon Ghost v1.3 con sincronización BPM, presets, medidores estéreo y automatización en FL Studio.","Delay Neon Ghost v1.3 avec synchronisation BPM, presets, vu-mètres stéréo et automation FL Studio.","Neon Ghost Delay v1.3 mit BPM-Synchronisation, Presets, Stereo-Pegeln und FL-Studio-Automation."}[Index]:compressor?new[]{"Neon Ghost compressor v2.2 with 60 presets, dynamic curve, Plasma Energy and advanced dynamics.","Compressore Neon Ghost v2.2 con 60 preset, curva dinamica, Plasma Energy e dinamica avanzata.","Compresor Neon Ghost v2.2 con 60 presets, curva dinámica, Plasma Energy y dinámica avanzada.","Compresseur Neon Ghost v2.2 avec 60 presets, courbe dynamique, Plasma Energy et dynamique avancée.","Neon Ghost Kompressor v2.2 mit 60 Presets, dynamischer Kurve, Plasma Energy und erweiterter Dynamik."}[Index]:equalizer?new[]{"Neon Ghost 16-band dynamic EQ with 48 presets, band solo and auto gain.","EQ dinamico Neon Ghost a 16 bande, 48 preset, solo banda e auto gain.","EQ dinámico Neon Ghost de 16 bandas, 48 presets, solo de banda y ganancia automática.","EQ dynamique Neon Ghost à 16 bandes, 48 presets, solo de bande et gain automatique.","Dynamischer Neon Ghost EQ mit 16 Bändern, 48 Presets, Band-Solo und Auto-Gain."}[Index]:drive?new[]{"Neon Ghost saturation with six algorithms, 48 presets and live spectrum.","Saturazione Neon Ghost con sei algoritmi, 48 preset e spettro in tempo reale.","Saturación Neon Ghost con seis algoritmos, 48 presets y espectro en tiempo real.","Saturation Neon Ghost avec six algorithmes, 48 presets et spectre en temps réel.","Neon Ghost Sättigung mit sechs Algorithmen, 48 Presets und Live-Spektrum."}[Index]:stereo?new[]{"Stereo imaging, width and balance, phase monitoring and FL Studio automation.","Imaging stereo, larghezza e bilanciamento, monitor di fase e automazioni FL Studio.","Imagen estéreo, anchura y balance, monitor de fase y automatización FL Studio.","Image stéréo, largeur et balance, contrôle de phase et automation FL Studio.","Stereo-Imaging, Breite und Balance, Phasenmonitor und FL-Studio-Automation."}[Index]:autoMaster?new[]{"Automatic mastering, seven-band adaptive EQ, reference matching and live audio analysis.","Mastering automatico, EQ adattivo a sette bande, confronto con riferimento e analisi audio in tempo reale.","Masterización automática, EQ adaptativo de siete bandas, referencia y análisis en directo.","Mastering automatique, EQ adaptatif à sept bandes, référence et analyse en temps réel.","Automatisches Mastering, adaptiver Siebenband-EQ, Referenzabgleich und Live-Analyse."}[Index]:transient?new[]{"Multiband transient shaper, 64 presets, smart detection and live waveform.","Transient shaper multibanda, 64 preset, rilevamento intelligente e forma d’onda in tempo reale.","Procesador de transitorios multibanda, 64 presets, detección inteligente y forma de onda en directo.","Processeur de transitoires multibande, 64 presets, détection intelligente et forme d’onde en temps réel.","Multiband-Transienten-Shaper, 64 Presets, intelligente Erkennung und Live-Wellenform."}[Index]:pitchTool?new[]{"Vocal pitch correction, Auto Correct, Graph Editor, formants and harmonies; 100 presets.","Correzione vocale, Auto Correct, Graph Editor, formanti e armonie; 100 preset.","Corrección vocal, Auto Correct, editor gráfico, formantes y armonías; 100 presets.","Correction vocale, Auto Correct, éditeur graphique, formants et harmonies ; 100 presets.","Gesangskorrektur, Auto Correct, Graph-Editor, Formanten und Harmonien; 100 Presets."}[Index]:(new[]{"Plugin in development. No installable package bundled.","Plugin in sviluppo. Nessun file installabile incluso.","Plugin en desarrollo. No incluye paquete instalable.","Plugin en développement. Aucun paquet installable inclus.","Plugin in Entwicklung. Kein installierbares Paket enthalten."}[Index]);
+  MeterPanelInstallButton.Content=meter?(new[]{"INSTALL METER X","INSTALLA METER X","INSTALAR METER X","INSTALLER METER X","METER X INSTALLIEREN"}[Index]):shell?(new[]{"INSTALL FX SHELL","INSTALLA FX SHELL","INSTALAR FX SHELL","INSTALLER FX SHELL","FX SHELL INSTALLIEREN"}[Index]):reverb?(new[]{"INSTALL REVERB X","INSTALLA REVERB X","INSTALAR REVERB X","INSTALLER REVERB X","REVERB X INSTALLIEREN"}[Index]):delay?new[]{"INSTALL DELAY X","INSTALLA DELAY X","INSTALAR DELAY X","INSTALLER DELAY X","DELAY X INSTALLIEREN"}[Index]:compressor?new[]{"INSTALL COMPRESSOR X","INSTALLA COMPRESSOR X","INSTALAR COMPRESSOR X","INSTALLER COMPRESSOR X","COMPRESSOR X INSTALLIEREN"}[Index]:equalizer?new[]{"INSTALL EQ X","INSTALLA EQ X","INSTALAR EQ X","INSTALLER EQ X","EQ X INSTALLIEREN"}[Index]:drive?new[]{"INSTALL DRIVE X","INSTALLA DRIVE X","INSTALAR DRIVE X","INSTALLER DRIVE X","DRIVE X INSTALLIEREN"}[Index]:stereo?new[]{"INSTALL STEREO X","INSTALLA STEREO X","INSTALAR STEREO X","INSTALLER STEREO X","STEREO X INSTALLIEREN"}[Index]:autoMaster?new[]{"INSTALL AUTO MASTER X","INSTALLA AUTO MASTER X","INSTALAR AUTO MASTER X","INSTALLER AUTO MASTER X","AUTO MASTER X INSTALLIEREN"}[Index]:transient?new[]{"INSTALL TRANSIENT X","INSTALLA TRANSIENT X","INSTALAR TRANSIENT X","INSTALLER TRANSIENT X","TRANSIENT X INSTALLIEREN"}[Index]:pitchTool?new[]{"INSTALL PITCH X","INSTALLA PITCH X","INSTALAR PITCH X","INSTALLER PITCH X","PITCH X INSTALLIEREN"}[Index]:(new[]{"COMING SOON","IN ARRIVO","PRÓXIMAMENTE","À VENIR","DEMNÄCHST"}[Index]);
+  MeterPanelRemoveButton.Content=meter?(new[]{"REMOVE METER X","RIMUOVI METER X","ELIMINAR METER X","SUPPRIMER METER X","METER X ENTFERNEN"}[Index]):reverb?(new[]{"REMOVE REVERB X","RIMUOVI REVERB X","ELIMINAR REVERB X","SUPPRIMER REVERB X","REVERB X ENTFERNEN"}[Index]):delay?new[]{"REMOVE DELAY X","RIMUOVI DELAY X","ELIMINAR DELAY X","SUPPRIMER DELAY X","DELAY X ENTFERNEN"}[Index]:compressor?new[]{"REMOVE COMPRESSOR X","RIMUOVI COMPRESSOR X","ELIMINAR COMPRESSOR X","SUPPRIMER COMPRESSOR X","COMPRESSOR X ENTFERNEN"}[Index]:equalizer?new[]{"REMOVE EQ X","RIMUOVI EQ X","ELIMINAR EQ X","SUPPRIMER EQ X","EQ X ENTFERNEN"}[Index]:drive?new[]{"REMOVE DRIVE X","RIMUOVI DRIVE X","ELIMINAR DRIVE X","SUPPRIMER DRIVE X","DRIVE X ENTFERNEN"}[Index]:stereo?new[]{"REMOVE STEREO X","RIMUOVI STEREO X","ELIMINAR STEREO X","SUPPRIMER STEREO X","STEREO X ENTFERNEN"}[Index]:autoMaster?new[]{"REMOVE AUTO MASTER X","RIMUOVI AUTO MASTER X","ELIMINAR AUTO MASTER X","SUPPRIMER AUTO MASTER X","AUTO MASTER X ENTFERNEN"}[Index]:transient?new[]{"REMOVE TRANSIENT X","RIMUOVI TRANSIENT X","ELIMINAR TRANSIENT X","SUPPRIMER TRANSIENT X","TRANSIENT X ENTFERNEN"}[Index]:pitchTool?new[]{"REMOVE PITCH X","RIMUOVI PITCH X","ELIMINAR PITCH X","SUPPRIMER PITCH X","PITCH X ENTFERNEN"}[Index]:(new[]{"REMOVE FX SHELL","RIMUOVI FX SHELL","ELIMINAR FX SHELL","SUPPRIMER FX SHELL","FX SHELL ENTFERNEN"}[Index]);
   MeterPanelLaunchButton.Content=new[]{"▶  LAUNCH","▶  AVVIA","▶  INICIAR","▶  LANCER","▶  STARTEN"}[Index];
-  MeterPanelInstallButton.IsEnabled=meter?(!installed && File.Exists(BundledMeterPath)):shell?(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()):reverb?(ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()):delay?(DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()):compressor?(CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()):equalizer?(EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()):drive?(DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()):stereo?(StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()):autoMaster?(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()):transient?(TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()):false;
+  MeterPanelInstallButton.IsEnabled=meter?(!installed && File.Exists(BundledMeterPath)):shell?(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()):reverb?(ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()):delay?(DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()):compressor?(CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()):equalizer?(EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()):drive?(DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()):stereo?(StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()):autoMaster?(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()):transient?(TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()):pitchTool?(PitchInstaller.GetState()==PitchInstaller.State.Missing && PitchInstaller.HasExpectedPayload()):false;
   if(VstConflict(fx.id)){
    MeterPanelInstallButton.Content=new[]{"RESOLVE CONFLICT","RISOLVI CONFLITTO","RESOLVER CONFLICTO","RÉSOUDRE LE CONFLIT","KONFLIKT LÖSEN"}[Index];
    MeterPanelInstallButton.IsEnabled=true;
   }
-  MeterPanelRemoveButton.IsEnabled=meter?installed:reverb?ReverbInstaller.GetState()==ReverbInstaller.State.Managed:delay?DelayInstaller.GetState()==DelayInstaller.State.Managed:compressor?CompressorInstaller.GetState()==CompressorInstaller.State.Managed:equalizer?EqInstaller.GetState()==EqInstaller.State.Managed:drive?DriveInstaller.GetState()==DriveInstaller.State.Managed:stereo?StereoInstaller.GetState()==StereoInstaller.State.Managed:autoMaster?AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed:transient?TransientInstaller.GetState()==TransientInstaller.State.Managed:shell && shellState==ShellInstaller.State.Managed;
+  MeterPanelRemoveButton.IsEnabled=meter?installed:reverb?ReverbInstaller.GetState()==ReverbInstaller.State.Managed:delay?DelayInstaller.GetState()==DelayInstaller.State.Managed:compressor?CompressorInstaller.GetState()==CompressorInstaller.State.Managed:equalizer?EqInstaller.GetState()==EqInstaller.State.Managed:drive?DriveInstaller.GetState()==DriveInstaller.State.Managed:stereo?StereoInstaller.GetState()==StereoInstaller.State.Managed:autoMaster?AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed:transient?TransientInstaller.GetState()==TransientInstaller.State.Managed:pitchTool?PitchInstaller.GetState()==PitchInstaller.State.Managed:shell && shellState==ShellInstaller.State.Managed;
   MeterPanelLaunchButton.Visibility=meter?Visibility.Visible:Visibility.Collapsed;
   MeterPanelLaunchButton.IsEnabled=meter && installed;
-  MeterPanelRemoveButton.Visibility=meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient?Visibility.Visible:Visibility.Collapsed;
-  MeterPanelState.Text=VstConflict(fx.id)?"⚠ "+ConflictLabel:VstExternal(fx.id)?"● "+ExternalLabel:installed?new[]{"● Installed","● Installato","● Instalado","● Installé","● Installiert"}[Index]:meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient?new[]{"○ Not installed","○ Non installato","○ No instalado","○ Non installé","○ Nicht installiert"}[Index]:new[]{"◌ Coming soon","◌ In arrivo","◌ Próximamente","◌ À venir","◌ Demnächst"}[Index];
+  MeterPanelRemoveButton.Visibility=meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient||pitchTool?Visibility.Visible:Visibility.Collapsed;
+  MeterPanelState.Text=VstConflict(fx.id)?"⚠ "+ConflictLabel:VstExternal(fx.id)?"● "+ExternalLabel:installed?new[]{"● Installed","● Installato","● Instalado","● Installé","● Installiert"}[Index]:meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient||pitchTool?new[]{"○ Not installed","○ Non installato","○ No instalado","○ Non installé","○ Nicht installiert"}[Index]:new[]{"◌ Coming soon","◌ In arrivo","◌ Próximamente","◌ À venir","◌ Demnächst"}[Index];
  }
  private bool pluginDownloadInProgress;
  private async void PluginDownload_Click(object sender,RoutedEventArgs e){
@@ -1245,7 +1280,7 @@ public partial class MainWindow : Window
      var packageId=IsShellProduct(id)?"fx-shell":id;
      var installed=packageId=="fx-shell"
        ? ShellInstaller.GetState() is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary
-       : packageId=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : packageId=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : packageId=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :packageId=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :packageId=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :packageId=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :packageId=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : packageId=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : packageId=="meter-x" && File.Exists(MeterExePath);
+       : packageId=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : packageId=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : packageId=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :packageId=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :packageId=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :packageId=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :packageId=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : packageId=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : packageId=="pitch-x" ? PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary : packageId=="meter-x" && File.Exists(MeterExePath);
      if(!installed){
        NeonToast.Show(this,new[]{"This plugin is not installed.","Questo plugin non risulta installato.","Este plugin no está instalado.","Ce plugin n’est pas installé.","Dieses Plugin ist nicht installiert."}[Index],warning:true);
        return;
@@ -1260,6 +1295,7 @@ public partial class MainWindow : Window
        if(entry.GetProperty("id").GetString()==packageId){found=entry;break;}
      }
      if(found.ValueKind==JsonValueKind.Undefined){
+       if(packageId=="pitch-x"){NeonToast.Show(this,T2("PITCH X v1.4.7 — Public catalog not yet published.","PITCH X v1.4.7 — Catalogo pubblico non ancora pubblicato.","PITCH X v1.4.7 — Catálogo público aún no publicado.","PITCH X v1.4.7 — Catalogue public non encore publié.","PITCH X v1.4.7 — Öffentlicher Katalog noch nicht veröffentlicht."));return;}
        if(packageId=="reverb-x"){
          var stagedNotice=new[]{
            "REVERB X v1.3\nThe public update catalog is not yet published.\nNo files were changed.",
@@ -1298,7 +1334,7 @@ public partial class MainWindow : Window
      var version=found.GetProperty("version").GetString()??"";
      var available=found.GetProperty("downloadAvailable").GetBoolean();
      var installedVersion=BundledVersion(packageId);
-     var displayName=packageId switch {"fx-shell"=>"FX SHELL","meter-x"=>"METER X","reverb-x"=>"REVERB X","delay-x"=>"DELAY X","compressor-x"=>"COMPRESSOR X","eq-x"=>"EQ X","drive-x"=>"DRIVE X","stereo-x"=>"STEREO X","auto-master-x"=>"AUTO MASTER X","transient-x"=>"TRANSIENT X",_=>packageId.ToUpperInvariant()};
+     var displayName=packageId switch {"fx-shell"=>"FX SHELL","meter-x"=>"METER X","reverb-x"=>"REVERB X","delay-x"=>"DELAY X","compressor-x"=>"COMPRESSOR X","eq-x"=>"EQ X","drive-x"=>"DRIVE X","stereo-x"=>"STEREO X","auto-master-x"=>"AUTO MASTER X","transient-x"=>"TRANSIENT X","pitch-x"=>"PITCH X",_=>packageId.ToUpperInvariant()};
      var labels=new[]{
        new[]{"Bundled","Catalog","Update published; automatic installation is not yet enabled.","Up to date. No files changed."},
        new[]{"Inclusa","Catalogo","Aggiornamento pubblicato; installazione automatica non ancora attiva.","Già aggiornato. Nessun file modificato."},
@@ -1317,7 +1353,7 @@ public partial class MainWindow : Window
  }
  private void SelectedProductInstall_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
-  ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
+  ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();PitchInstaller.InvalidateStateCache();
   if(VstConflict(selectedProductId)){ResolveVstConflict();Refresh();return;}
   if(selectedProductId=="meter-x"){MeterImport_Click(sender,e);return;}
   if(IsShellProduct(selectedProductId)){InstallSelectedShell();return;}
@@ -1329,6 +1365,7 @@ public partial class MainWindow : Window
   if(selectedProductId=="stereo-x"){InstallSelectedStereo();return;}
   if(selectedProductId=="auto-master-x"){InstallSelectedAutoMaster();return;}
   if(selectedProductId=="transient-x"){InstallSelectedTransient();return;}
+  if(selectedProductId=="pitch-x"){InstallSelectedPitch();return;}
  }
  private async void InstallSelectedReverb(){
   if(ReverbInstaller.GetState()!=ReverbInstaller.State.Missing || !ReverbInstaller.HasExpectedPayload())return;
@@ -1410,6 +1447,16 @@ public partial class MainWindow : Window
   else NeonDialog.Show(this,"TRANSIENT X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","TRANSIENT X");
   Refresh();
  }
+ private async void InstallSelectedPitch(){
+  if(PitchInstaller.GetState()!=PitchInstaller.State.Missing || !PitchInstaller.HasExpectedPayload())return;
+  if(NeonDialog.Show(this,new[]{"Install PITCH X v1.4.7? Close FL Studio.","Installare PITCH X v1.4.7? Chiudi FL Studio.","¿Instalar PITCH X v1.4.7? Cierra FL Studio.","Installer PITCH X v1.4.7 ? Fermez FL Studio.","PITCH X v1.4.7 installieren? FL Studio schließen."}[Index],"PITCH X",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(PitchInstaller.InstallArgument);if(code==0)PitchInstaller.SaveReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"PITCH X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
+  else NeonDialog.Show(this,"PITCH X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","PITCH X");
+  Refresh();
+ }
  private async void InstallSelectedShell(){
   if(ShellInstaller.GetState()!=ShellInstaller.State.Missing || !ShellInstaller.HasExpectedPayload())return;
   if(NeonDialog.Show(this,new[]{"Install FX SHELL including Sidechain X, Reverse FX and Stutter FX? Close FL Studio.","Installare FX SHELL con Sidechain X, Reverse FX e Stutter FX? Chiudi FL Studio.","¿Instalar FX SHELL con Sidechain X, Reverse FX y Stutter FX? Cierra FL Studio.","Installer FX SHELL avec Sidechain X, Reverse FX et Stutter FX ? Fermez FL Studio.","FX SHELL mit Sidechain X, Reverse FX und Stutter FX installieren? FL Studio schließen."}[Index],"FX SHELL",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
@@ -1431,6 +1478,7 @@ public partial class MainWindow : Window
   if(selectedProductId=="stereo-x"){RemoveSelectedStereo();return;}
   if(selectedProductId=="auto-master-x"){RemoveSelectedAutoMaster();return;}
   if(selectedProductId=="transient-x"){RemoveSelectedTransient();return;}
+  if(selectedProductId=="pitch-x"){RemoveSelectedPitch();return;}
   if(!IsShellProduct(selectedProductId) || ShellInstaller.GetState()!=ShellInstaller.State.Managed)return;
   if(NeonDialog.Show(this,new[]{"Remove FX SHELL? This removes Sidechain X, Reverse FX and Stutter FX. Close FL Studio.","Rimuovere FX SHELL? Verranno rimossi Sidechain X, Reverse FX e Stutter FX. Chiudi FL Studio.","¿Eliminar FX SHELL? Se eliminan los tres efectos. Cierra FL Studio.","Supprimer FX SHELL ? Les trois effets seront supprimés. Fermez FL Studio.","FX SHELL entfernen? Alle drei Effekte werden entfernt. FL Studio schließen."}[Index],"FX SHELL",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
   var outcome=await RunSingleProgress(()=>{int code=RunElevated(ShellInstaller.RemoveArgument);if(code==0)ShellInstaller.DeleteReceipt();return code;});
@@ -1518,6 +1566,16 @@ public partial class MainWindow : Window
   if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"TRANSIENT X",MessageBoxButton.OK,MessageBoxImage.Warning);
   else if(result==0){}
   else NeonDialog.Show(this,"TRANSIENT X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","TRANSIENT X");
+  Refresh();
+ }
+ private async void RemoveSelectedPitch(){
+  if(PitchInstaller.GetState()!=PitchInstaller.State.Managed)return;
+  if(NeonDialog.Show(this,new[]{"Remove HUB-managed PITCH X? Close FL Studio.","Rimuovere PITCH X installato dall’HUB? Chiudi FL Studio.","¿Eliminar PITCH X gestionado por el HUB? Cierra FL Studio.","Supprimer PITCH X géré par le HUB ? Fermez FL Studio.","Vom HUB verwaltetes PITCH X entfernen? FL Studio schließen."}[Index],"PITCH X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
+  var outcome=await RunSingleProgress(()=>{int code=RunElevated(PitchInstaller.RemoveArgument);if(code==0)PitchInstaller.DeleteReceipt();return code;});
+  int result=outcome.Code;
+  if(outcome.Error!=null)NeonDialog.Show(this,outcome.Error.Message,"PITCH X",MessageBoxButton.OK,MessageBoxImage.Warning);
+  else if(result==0){}
+  else NeonDialog.Show(this,"PITCH X: "+T(result==9?"cancelled":"ioError")+" ("+result+")","PITCH X");
   Refresh();
  }
  private void SelectedProductLaunch_Click(object sender,RoutedEventArgs e){
@@ -1690,7 +1748,7 @@ public partial class MainWindow : Window
      {
          if(opening)await System.Threading.Tasks.Task.Delay(320);
          var detection=await System.Threading.Tasks.Task.Run(()=>{
-     ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();
+     ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();PitchInstaller.InvalidateStateCache();
          var state=ShellInstaller.GetState();
          bool verified=state is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
          var released=plugins.Where(p=>p.id!="meter-x" && !string.Equals(p.status,"Planned",StringComparison.OrdinalIgnoreCase))
@@ -1716,6 +1774,8 @@ public partial class MainWindow : Window
              found.Add("auto-master-x");
          if(released.Contains("transient-x") && TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)
              found.Add("transient-x");
+         if(released.Contains("pitch-x") && PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)
+             found.Add("pitch-x");
          // METER X is a standalone EXE, not a VST3. Count it separately and
          // report its own installation state without implying a DAW scan.
          bool meterInstalled=File.Exists(MeterExePath);
@@ -1762,7 +1822,10 @@ public partial class MainWindow : Window
          string transientDetail=found.Contains("transient-x")
              ? (new[]{"TRANSIENT X: INSTALLED (verified VST3).","TRANSIENT X: INSTALLATO (VST3 verificato).","TRANSIENT X: INSTALADO (VST3 verificado).","TRANSIENT X : INSTALLÉ (VST3 vérifié).","TRANSIENT X: INSTALLIERT (VST3 geprüft)."}[Index])
              : (new[]{"TRANSIENT X: NOT INSTALLED.","TRANSIENT X: NON INSTALLATO.","TRANSIENT X: NO INSTALADO.","TRANSIENT X : NON INSTALLÉ.","TRANSIENT X: NICHT INSTALLIERT."}[Index]);
-         string detail=vstDetail+"\n"+reverbDetail+"\n"+delayDetail+"\n"+compressorDetail+"\n"+eqDetail+"\n"+driveDetail+"\n"+stereoDetail+"\n"+autoMasterDetail+"\n"+transientDetail+"\n"+meterDetail;
+         string pitchDetail=found.Contains("pitch-x")
+             ? (new[]{"PITCH X: INSTALLED (verified VST3).","PITCH X: INSTALLATO (VST3 verificato).","PITCH X: INSTALADO (VST3 verificado).","PITCH X : INSTALLÉ (VST3 vérifié).","PITCH X: INSTALLIERT (VST3 geprüft)."}[Index])
+             : (new[]{"PITCH X: NOT INSTALLED.","PITCH X: NON INSTALLATO.","PITCH X: NO INSTALADO.","PITCH X : NON INSTALLÉ.","PITCH X: NICHT INSTALLIERT."}[Index]);
+         string detail=vstDetail+"\n"+reverbDetail+"\n"+delayDetail+"\n"+compressorDetail+"\n"+eqDetail+"\n"+driveDetail+"\n"+stereoDetail+"\n"+autoMasterDetail+"\n"+transientDetail+"\n"+pitchDetail+"\n"+meterDetail;
          if(VstConflict("delay-x"))detail+="\nDELAY X: "+ConflictLabel;
          else if(VstExternal("delay-x"))detail+="\nDELAY X: "+ExternalLabel;
          if(VstConflict("compressor-x"))detail+="\nCOMPRESSOR X: "+ConflictLabel;
@@ -1777,6 +1840,8 @@ public partial class MainWindow : Window
          else if(VstExternal("auto-master-x"))detail+="\nAUTO MASTER X: "+ExternalLabel;
          if(VstConflict("transient-x"))detail+="\nTRANSIENT X: "+ConflictLabel;
          else if(VstExternal("transient-x"))detail+="\nTRANSIENT X: "+ExternalLabel;
+         if(VstConflict("pitch-x"))detail+="\nPITCH X: "+ConflictLabel;
+         else if(VstExternal("pitch-x"))detail+="\nPITCH X: "+ExternalLabel;
          if(state==ShellInstaller.State.Conflict || state==ShellInstaller.State.ModifiedManaged)
              detail+="\n"+T(state==ShellInstaller.State.ModifiedManaged?"shellModified":"shellOther");
          Refresh();
@@ -1785,7 +1850,7 @@ public partial class MainWindow : Window
          if(missingNames.Length>0)detail+="\n"+T2("Not detected: ","Non rilevati: ","No detectados: ","Non détectés : ","Nicht erkannt: ")+string.Join(", ",missingNames);
          ScanResultsDetails.Text=detail;
          RenderScanResults(count,total,found,meterInstalled,state);
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+MeterExePath;
+         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+MeterExePath;
          ShellSectionStatus.Text=headline;
          StatusText.Text=headline;
          ScanResultsPanel.BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush");
@@ -1797,7 +1862,7 @@ public partial class MainWindow : Window
          ScanVisualResults.Children.Clear();
          ScanResultsDetails.Visibility=Visibility.Visible;
          ScanResultsDetails.Text=ex.Message;
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+MeterExePath;
+         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+MeterExePath;
          NeonDialog.Show(this,ex.ToString(),"DJ RUSSO FX HUB — SCAN ERROR",MessageBoxButton.OK,MessageBoxImage.Error);
      }
      finally{scanInProgress=false;ScanRepeatButton.IsEnabled=true;}
@@ -1832,7 +1897,7 @@ public partial class MainWindow : Window
    Grid.SetColumn(stack,1);grid.Children.Add(stack);rows.Children.Add(new Border{Child=grid,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(7),Margin=new Thickness(3)});
   }
   Product("fx-shell","FX SHELL",found.Any(IsShellProduct),shellState is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged,shellState==ShellInstaller.State.ExternalSameBinary," · "+new[]{"3 effects","3 effetti","3 efectos","3 effets","3 Effekte"}[Index]);
-  foreach(var p in new[]{("reverb-x","REVERB X"),("delay-x","DELAY X"),("compressor-x","COMPRESSOR X"),("eq-x","EQ X"),("drive-x","DRIVE X"),("stereo-x","STEREO X"),("auto-master-x","AUTO MASTER X"),("transient-x","TRANSIENT X")})Product(p.Item1,p.Item2,found.Contains(p.Item1),VstConflict(p.Item1),VstExternal(p.Item1));
+  foreach(var p in new[]{("reverb-x","REVERB X"),("delay-x","DELAY X"),("compressor-x","COMPRESSOR X"),("eq-x","EQ X"),("drive-x","DRIVE X"),("stereo-x","STEREO X"),("auto-master-x","AUTO MASTER X"),("transient-x","TRANSIENT X"),("pitch-x","PITCH X")})Product(p.Item1,p.Item2,found.Contains(p.Item1),VstConflict(p.Item1),VstExternal(p.Item1));
   FitScanColumns(rows,540);
   ScanVisualResults.Children.Add(rows);
   ScanVisualResults.Children.Add(new TextBlock{Text=new[]{"Standalone application","Applicazione standalone","Aplicación independiente","Application autonome","Eigenständige Anwendung"}[Index],Foreground=cyan,FontWeight=FontWeights.SemiBold,Margin=new Thickness(3,8,3,3)});
@@ -1845,7 +1910,7 @@ public partial class MainWindow : Window
  """
  DJ RUSSO FX HUB — USER GUIDE
  ABOUT
- Windows x64 hub for twelve audio tools: Sidechain X, Reverse FX and Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 and METER X v1.2.6.
+ Windows x64 hub for thirteen audio tools: Sidechain X, Reverse FX and Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2, PITCH X v1.4.7 and METER X v1.2.6.
  INSTALLATION AND REMOVAL
  Save projects and close your DAW and METER X. Select a product or Install all. Approve administrator access for VST3 installation. FX SHELL installs all three effects; REVERB X, DELAY X and COMPRESSOR X, EQ X are separate. VST3 location: C:\Program Files\Common Files\VST3. Rescan in your DAW. Remove all removes HUB-managed products; external VST3 copies are protected.
  COMPATIBILITY AND REQUIREMENTS
@@ -1875,6 +1940,8 @@ public partial class MainWindow : Window
   Independent automatic mastering VST3 with three analysis modes, seven-band adaptive EQ and reference mastering.
  TRANSIENT X
  Independent multiband transient shaper with smart detection, adjustable crossovers, attack and sustain, mid/side, delta, gain matching, live waveform and 64 presets.
+ PITCH X
+ Independent VST3 for vocal pitch correction, automatic analysis, manual note editing, formants and harmonies.
  METER X
  Independent portable audio meter, installable from the HUB. WASAPI loopback may not capture exclusive ASIO audio.
  FX HUB UPDATES
@@ -1898,7 +1965,7 @@ public partial class MainWindow : Window
  """
  DJ RUSSO FX HUB — GUIDA UTENTE
  INFORMAZIONI
- HUB Windows x64 per dodici strumenti: Sidechain X, Reverse FX e Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 e METER X v1.2.6.
+ HUB Windows x64 per tredici strumenti: Sidechain X, Reverse FX e Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2, PITCH X v1.4.7 e METER X v1.2.6.
  INSTALLAZIONE E RIMOZIONE
  Salva i progetti e chiudi la DAW e METER X. Seleziona un prodotto oppure Installa tutto. Autorizza l'amministratore per i VST3. FX SHELL installa tutti e tre gli effetti; REVERB X, DELAY X e COMPRESSOR X, EQ X sono separati. Percorso VST3: C:\Program Files\Common Files\VST3. Ripeti la scansione nella DAW. Rimuovi tutto rimuove i prodotti gestiti dall'HUB; le copie VST3 esterne sono protette.
  COMPATIBILITÀ E REQUISITI
@@ -1928,6 +1995,8 @@ public partial class MainWindow : Window
   VST3 indipendente per mastering automatico con tre modalità di analisi, EQ adattivo a sette bande e mastering con riferimento.
  TRANSIENT X
  VST3 indipendente per modellare i transienti multibanda con rilevamento intelligente, crossover regolabili, attacco e sustain, mid/side, delta, compensazione del guadagno, forma d’onda in tempo reale e 64 preset.
+ PITCH X
+ VST3 indipendente per correzione vocale, analisi automatica, modifica manuale delle note, formanti e armonie.
  METER X
  Misuratore audio portable indipendente, installabile dall'HUB. Il loopback WASAPI potrebbe non acquisire audio tramite ASIO esclusivo.
  AGGIORNAMENTI FX HUB
@@ -1951,7 +2020,7 @@ public partial class MainWindow : Window
  """
  DJ RUSSO FX HUB — GUÍA DEL USUARIO
  INFORMACIÓN
- HUB Windows x64 para doce herramientas: Sidechain X, Reverse FX y Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 y METER X v1.2.6.
+ HUB Windows x64 para trece herramientas: Sidechain X, Reverse FX y Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2, PITCH X v1.4.7 y METER X v1.2.6.
  INSTALACIÓN Y ELIMINACIÓN
  Guarda los proyectos y cierra la DAW y METER X. Selecciona un producto o Instalar todo. Autoriza los permisos de administrador para VST3. FX SHELL instala los tres efectos; REVERB X, DELAY X y COMPRESSOR X, EQ X son independientes. Ruta VST3: C:\Program Files\Common Files\VST3. Vuelve a escanear en la DAW. Eliminar todo elimina los productos gestionados por el HUB y protege las copias VST3 externas.
  COMPATIBILIDAD Y REQUISITOS
@@ -1981,6 +2050,8 @@ public partial class MainWindow : Window
   VST3 independiente de masterización automática con tres modos, EQ adaptativo de siete bandas y referencia.
  TRANSIENT X
  VST3 independiente para transitorios multibanda con detección inteligente, cruces ajustables, ataque y sustain, mid/side, delta, compensación de ganancia, forma de onda en directo y 64 presets.
+ PITCH X
+ VST3 independiente para corrección vocal, análisis automático, edición manual de notas, formantes y armonías.
  METER X
  Medidor portátil independiente instalable desde el HUB. WASAPI loopback puede no capturar audio ASIO exclusivo.
  ACTUALIZACIONES FX HUB
@@ -2004,7 +2075,7 @@ public partial class MainWindow : Window
  """
  DJ RUSSO FX HUB — GUIDE UTILISATEUR
  INFORMATIONS
- HUB Windows x64 pour douze outils : Sidechain X, Reverse FX et Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 et METER X v1.2.6.
+ HUB Windows x64 pour treize outils : Sidechain X, Reverse FX et Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2, PITCH X v1.4.7 et METER X v1.2.6.
  INSTALLATION ET SUPPRESSION
  Enregistrez les projets et fermez la STAN et METER X. Sélectionnez un produit ou Tout installer. Autorisez les droits administrateur pour les VST3. FX SHELL installe les trois effets ; REVERB X, DELAY X et COMPRESSOR X, EQ X sont indépendants. Chemin VST3 : C:\Program Files\Common Files\VST3. Relancez la recherche dans la STAN. Tout supprimer retire les produits gérés par le HUB et protège les copies VST3 externes.
  COMPATIBILITÉ ET CONFIGURATION
@@ -2034,6 +2105,8 @@ public partial class MainWindow : Window
   VST3 indépendant de mastering automatique avec trois modes, EQ adaptatif à sept bandes et mastering de référence.
  TRANSIENT X
  VST3 indépendant de traitement multibande des transitoires avec détection intelligente, filtres de séparation réglables, attaque et sustain, mid/side, delta, compensation de gain, forme d’onde en direct et 64 presets.
+ PITCH X
+ VST3 indépendant pour correction vocale, analyse automatique, édition manuelle des notes, formants et harmonies.
  METER X
  Mesureur audio portable indépendant, installable depuis le HUB. Le loopback WASAPI peut ne pas capturer le signal ASIO exclusif.
  MISES À JOUR FX HUB
@@ -2057,7 +2130,7 @@ public partial class MainWindow : Window
  """
  DJ RUSSO FX HUB — BENUTZERHANDBUCH
  INFORMATIONEN
- Windows-x64-HUB für zwölf Werkzeuge: Sidechain X, Reverse FX und Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2 und METER X v1.2.6.
+ Windows-x64-HUB für dreizehn Werkzeuge: Sidechain X, Reverse FX und Stutter FX (FX SHELL v3.0.3), REVERB X v1.3, DELAY X v1.3, COMPRESSOR X v2.2, EQ X v1.1.1, DRIVE X v1.3.3, STEREO X v1.2.0, AUTO MASTER X v1.4.0, TRANSIENT X v1.2.2, PITCH X v1.4.7 und METER X v1.2.6.
  INSTALLATION UND ENTFERNUNG
  Projekte speichern und DAW sowie METER X schließen. Produkt oder Alles installieren wählen. Administratorrechte für VST3 bestätigen. FX SHELL installiert alle drei Effekte; REVERB X, DELAY X und COMPRESSOR X, EQ X sind separat. VST3-Pfad: C:\Program Files\Common Files\VST3. Plugins in der DAW erneut scannen. Alles entfernen entfernt HUB-verwaltete Produkte; externe VST3-Kopien bleiben geschützt.
  KOMPATIBILITÄT UND ANFORDERUNGEN
@@ -2087,6 +2160,8 @@ public partial class MainWindow : Window
   Eigenständiger Mastering-VST3 mit drei Analysemodi, adaptivem Siebenband-EQ und Referenz-Mastering.
  TRANSIENT X
  Eigenständiger Multiband-Transienten-VST3 mit intelligenter Erkennung, einstellbaren Frequenzweichen, Attack und Sustain, Mid/Side, Delta, Pegelabgleich, Live-Wellenform und 64 Presets.
+ PITCH X
+ Eigenständiger VST3 für Gesangskorrektur, automatische Analyse, manuelle Notenbearbeitung, Formanten und Harmonien.
  METER X
  Eigenständiges portables Audiometer, über den HUB installierbar. WASAPI-Loopback erfasst möglicherweise kein exklusives ASIO-Audio.
  FX HUB UPDATES
@@ -2175,7 +2250,7 @@ public partial class MainWindow : Window
   DockPanel.SetDock(header,Dock.Top);layout.Children.Add(header);
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
   var lines=ExpandedGuideLines(GuideTexts[Index],Index);
-  var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";
+  var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49";
   header.Text=T("guide")+" · v"+version+Test2BuildSuffix;
   var indexPanel=new StackPanel{Margin=new Thickness(0,0,0,12)};
   var guideGroups=new System.Windows.Controls.Primitives.UniformGrid[4];
@@ -2276,7 +2351,7 @@ public partial class MainWindow : Window
   CopyInstallerHashButton.IsEnabled=false;
   SecurityStatus.Text=new[]{"Retrieving official SHA-256 digest...","Recupero impronta SHA-256 ufficiale...","Obteniendo SHA-256 oficial...","Récupération du SHA-256 officiel...","Offizielle SHA-256-Prüfsumme wird abgerufen..."}[Index];
   try{
-   var current=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.47";
+   var current=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49";
    using var response=await UpdateClient.GetAsync("https://api.github.com/repos/djrusso1994/DJ-RUSSO-FX-HUB/releases/tags/v"+current);
    response.EnsureSuccessStatusCode();
    using var document=JsonDocument.Parse(await response.Content.ReadAsStringAsync());

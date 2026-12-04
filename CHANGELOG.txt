@@ -1,3 +1,8 @@
+v0.8.49 TEST 1 — local integration candidate (not public)
+- Add PITCH X v1.4.7, SHA-256 verified independent VST3, installation/removal, detection, local verified download and five-language product descriptions.
+- Add SYNTH X planned placeholder; VOCAL REMOVER X remains planned. 13/15 tools; 11 packages.
+- Windows compilation and user testing pending. Version manager, manuals and theme remain planned.
+
 v0.8.48 - Neon Ghost Live Glass Performance Update (TEST20 approved by owner, 2 December 2026)
 - Optimized Liquid Glass background and dynamic reflections through full-resolution bitmap reuse, shared frozen drawing resources and reduced redundant rendering. Preserve approved Ultra graphics, colors, intensity, particles and audio; minor hardware-dependent stutter may remain.
 - Refined live Gaussian modal blur, staggered popup initialization, background animation scheduling and exit confirmation. Settings, Diagnostics and Detect VST retain their approved layout and effects.
