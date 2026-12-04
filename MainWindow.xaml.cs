@@ -2299,17 +2299,19 @@ public partial class MainWindow : Window
    return;
   }
   try{
-   bool italian=Index==1;
-   var locale=italian?"it":"en";
+   int lang=Math.Clamp(Index,0,4);
+   bool italian=lang==1;
+   var locale=new[]{"en","it","es","fr","de"}[lang];
+   string L(string en,string it,string es,string fr,string de)=>new[]{en,it,es,fr,de}[lang];
    bool shell=IsShellProduct(requestedId);
    bool planned=requestedId=="synth-x" || requestedId=="vocal-remover-x";
    string[] chapterIds=shell?new[]{"sidechain-x","reverse-fx","stutter-fx"}:new[]{requestedId};
    string ChapterName(string chapterId)=>chapterId switch{"sidechain-x"=>"SIDECHAIN X","reverse-fx"=>"REVERSE FX","stutter-fx"=>"STUTTER FX",_=>name};
    if(shell)name="FX SHELL";
-   var headings=italian?new[]{"Panoramica","Controlli e funzioni","Come utilizzarlo in FL Studio","Risoluzione dei problemi"}:new[]{"Overview","Controls and features","Using it in FL Studio","Troubleshooting"};
-   string parameterTitle=italian?"Riferimento dettagliato dei controlli":"Detailed control reference";
-   string recipeTitle=italian?"Esempi e impostazioni consigliate":"Examples and suggested settings";
-   string installTitle=italian?"Installazione e compatibilità":"Installation and compatibility";
+   var headings=new[]{L("Overview","Panoramica","Descripción general","Présentation","Übersicht"),L("Controls and features","Controlli e funzioni","Controles y funciones","Commandes et fonctions","Bedienelemente und Funktionen"),L("Using it in FL Studio","Come utilizzarlo in FL Studio","Uso en FL Studio","Utilisation dans FL Studio","Verwendung in FL Studio"),L("Troubleshooting","Risoluzione dei problemi","Solución de problemas","Dépannage","Fehlerbehebung")};
+   string parameterTitle=L("Detailed control reference","Riferimento dettagliato dei controlli","Referencia detallada de controles","Référence détaillée des commandes","Detaillierte Bedienelementreferenz");
+   string recipeTitle=L("Examples and suggested settings","Esempi e impostazioni consigliate","Ejemplos y ajustes sugeridos","Exemples et réglages conseillés","Beispiele und empfohlene Einstellungen");
+   string installTitle=L("Installation and compatibility","Installazione e compatibilità","Instalación y compatibilidad","Installation et compatibilité","Installation und Kompatibilität");
    string Esc(string value)=>System.Net.WebUtility.HtmlEncode(value);
    var html=new System.Text.StringBuilder();
    html.Append("<!doctype html><html lang='"+locale+"'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>"+Esc(name)+" | DJ RUSSO FX HUB</title>");
@@ -2324,9 +2326,8 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    html.Append("<body><main id='top'><header><small>DJ RUSSO · NEON GHOST</small>");
    if(manualLogo!=null)html.Append("<h1 class='manual-logo-heading'><img class='manual-logo' src='"+manualLogo+"' alt='"+Esc(name)+"'></h1>");
    else html.Append("<h1>"+Esc(name)+"</h1>");
-   html.Append("<p>"+(italian?"Manuale utente · guida operativa":"User manual · practical guide")+"</p></header>");
-   if(Index>1)html.Append("<p class='note'>This manual is currently available in English and Italian. English is shown for the selected HUB language.</p>");
-   html.Append("<nav aria-label='"+(italian?"Indice":"Contents")+"'>");
+   html.Append("<p>"+(L("User manual · practical guide","Manuale utente · guida operativa","Manual de usuario · guía práctica","Manuel utilisateur · guide pratique","Benutzerhandbuch · Praxisanleitung"))+"</p></header>");
+   html.Append("<nav aria-label='"+(L("Contents","Indice","Índice","Sommaire","Inhalt"))+"'>");
    if(shell){
     for(int chapter=0;chapter<chapterIds.Length;chapter++)html.Append("<a href='#"+chapterIds[chapter]+"'>"+(chapter+1)+". "+Esc(ChapterName(chapterIds[chapter]))+"</a>");
     html.Append("<a href='#install'>"+Esc(installTitle)+"</a>");
@@ -2336,7 +2337,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    }
    html.Append("</nav>");
    if(shell){
-    html.Append("<section><h2>"+(italian?"Tre effetti, un unico pacchetto VST3":"Three effects, one VST3 package")+"</h2><p>"+(italian?"FX SHELL contiene Sidechain X, Reverse FX e Stutter FX. L'installazione e la rimozione dall'HUB riguardano il pacchetto condiviso. Sidechain X modella il volume del segnale in tempo reale; Reverse FX e Stutter FX importano e trasformano frammenti audio da trascinare nella Playlist. Usa l'indice per scegliere il capitolo desiderato.":"FX SHELL contains Sidechain X, Reverse FX and Stutter FX. Installing or removing from the HUB affects the shared package. Sidechain X shapes live signal volume; Reverse FX and Stutter FX import and transform audio fragments for the Playlist. Choose a chapter from the contents.")+"</p><p>"+Esc(VersionDisplay("fx-shell"))+"</p></section>");
+    html.Append("<section><h2>"+(L("Three effects, one VST3 package","Tre effetti, un unico pacchetto VST3","Tres efectos, un paquete VST3","Trois effets, un seul paquet VST3","Drei Effekte, ein VST3-Paket"))+"</h2><p>"+(L("FX SHELL contains Sidechain X, Reverse FX and Stutter FX. Installing or removing from the HUB affects the shared package. Sidechain X shapes live signal volume; Reverse FX and Stutter FX import and transform audio fragments for the Playlist. Choose a chapter from the contents.","FX SHELL contiene Sidechain X, Reverse FX e Stutter FX. L'installazione e la rimozione dall'HUB riguardano il pacchetto condiviso. Sidechain X modella il volume del segnale in tempo reale; Reverse FX e Stutter FX importano e trasformano frammenti audio da trascinare nella Playlist. Usa l'indice per scegliere il capitolo desiderato.","FX SHELL contiene Sidechain X, Reverse FX y Stutter FX. La instalación o eliminación desde HUB afecta al paquete compartido. Sidechain X moldea el volumen en tiempo real; Reverse FX y Stutter FX importan y transforman fragmentos para la Playlist. Elige un capítulo en el índice.","FX SHELL contient Sidechain X, Reverse FX et Stutter FX. L'installation ou la suppression depuis le HUB concerne le paquet commun. Sidechain X module le volume en temps réel ; Reverse FX et Stutter FX importent et transforment des fragments pour la Playlist. Choisissez un chapitre dans le sommaire.","FX SHELL enthält Sidechain X, Reverse FX und Stutter FX. Installation und Entfernung im HUB betreffen das gemeinsame Paket. Sidechain X formt die Lautstärke in Echtzeit; Reverse FX und Stutter FX importieren und bearbeiten Audiofragmente für die Playlist. Kapitel im Inhaltsverzeichnis auswählen."))+"</p><p>"+Esc(VersionDisplay("fx-shell"))+"</p></section>");
    }
    foreach(string id in chapterIds){
    var manual=ProductManuals[id];
@@ -2365,11 +2366,13 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    if(id=="sidechain-x")body[1]=italian?"La schermata principale di FX SHELL v3.0.3 mostra Amount, Mix, Rate (Hz), Release (ms), Bypass e la curva di pumping. La scheda Trigger gestisce le modalità disponibili; non confondere Rate in Hz con una divisione musicale.":"The FX SHELL v3.0.3 main view shows Amount, Mix, Rate (Hz), Release (ms), Bypass and the pumping curve. The Trigger tab manages available modes; do not confuse free Rate in Hz with musical division.";
    if(id=="sidechain-x")body[3]=italian?"Se il basso scompare, riduci Amount o Mix. Se senti click, smussa la curva e regola Release. Se il trigger esterno non reagisce, verifica routing e mappatura degli ingressi se supportati.":"If the bass disappears, reduce Amount or Mix. For clicks, smooth the curve and adjust Release. If external triggering fails, verify routing and host input mapping where supported.";
    if(id=="reverb-x")body[1]=italian?"Le sei manopole visibili sono Decay, Pre-Delay, Size, Damping, Width e Mix. Le scorciatoie preset comprendono Room, Hall, Plate, Cathedral e Ambient. Consulta la tabella per ciascun controllo.":"The six visible knobs are Decay, Pre-Delay, Size, Damping, Width and Mix. Preset shortcuts include Room, Hall, Plate, Cathedral and Ambient. See the table for each control.";
-   string back="<a href='#top'>"+(italian?"Torna all’indice":"Back to contents")+"</a>";
+   if(lang>1)body=LocalizedManualBlock("body",id,lang,body);
+   string back="<a href='#top'>"+(L("Back to contents","Torna all’indice","Volver al índice","Retour au sommaire","Zurück zum Inhalt"))+"</a>";
    for(int i=0;i<headings.Length;i++){
     html.Append("<section id='"+prefix+"section"+i+"'><h2>"+(i+1)+". "+Esc(headings[i])+"</h2>");
     if(i==2 && !planned){
      var steps=ProductTutorialSteps.TryGetValue(id,out var tutorial)?tutorial[italian?1:0]:new[]{body[i]};
+     if(lang>1)steps=LocalizedManualBlock("steps",id,lang,steps);
      html.Append("<ol>");
      foreach(var step in steps)html.Append("<li>"+Esc(step)+"</li>");
      html.Append("</ol>");
@@ -2377,22 +2380,24 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     html.Append(back+"</section>");
     if(i==1 && ProductControlReference.TryGetValue(id,out var controls)){
      html.Append("<section id='"+prefix+"parameters'><h2>"+Esc(parameterTitle)+"</h2>");
-     html.Append("<p class='note'>"+(italian?"I nomi dei controlli sono riportati come nell’interfaccia inglese quando verificabili. Le unità e gli effetti si riferiscono alle funzioni descritte; i limiti numerici e i pannelli avanzati possono cambiare tra build.":"Control labels follow the English UI where verified. Units and effects refer to the described functions; numeric limits and advanced panels may vary by build.")+"</p>");
-     if(id=="drive-x" || id=="pitch-x")html.Append("<p class='callout'>"+(italian?"Riferimento funzionale: non tutte le etichette e i pannelli sono stati verificati sulla schermata della build corrente.":"Functional reference: not every label and panel has been checked against the current build interface.")+"</p>");
-     html.Append("<table><thead><tr><th>"+(italian?"Controllo / parametro":"Control / parameter")+"</th><th>"+(italian?"Funzione ed effetto sul suono":"Function and effect on sound")+"</th></tr></thead><tbody>");
-     foreach(var control in controls)html.Append("<tr><td>"+Esc(control[0])+"</td><td>"+Esc(control[italian?2:1])+"</td></tr>");
+     html.Append("<p class='note'>"+(L("Control labels follow the English UI where verified. Units and effects refer to the described functions; numeric limits and advanced panels may vary by build.","I nomi dei controlli sono riportati come nell’interfaccia inglese quando verificabili. Le unità e gli effetti si riferiscono alle funzioni descritte; i limiti numerici e i pannelli avanzati possono cambiare tra build.","Los nombres de controles siguen la interfaz inglesa cuando se han verificado. Las unidades y efectos corresponden a las funciones descritas; los límites numéricos y paneles avanzados pueden variar entre versiones.","Les noms des commandes suivent l’interface anglaise lorsqu’ils ont été vérifiés. Les unités et effets correspondent aux fonctions décrites ; les limites numériques et panneaux avancés peuvent varier selon la version.","Bedienelementnamen entsprechen, soweit geprüft, der englischen Oberfläche. Einheiten und Effekte beziehen sich auf die beschriebenen Funktionen; Zahlenbereiche und erweiterte Bereiche können je nach Build abweichen."))+"</p>");
+     if(id=="drive-x" || id=="pitch-x")html.Append("<p class='callout'>"+(L("Functional reference: not every label and panel has been checked against the current build interface.","Riferimento funzionale: non tutte le etichette e i pannelli sono stati verificati sulla schermata della build corrente.","Referencia funcional: no todas las etiquetas y paneles se han verificado en la interfaz de la versión actual.","Référence fonctionnelle : tous les libellés et panneaux n’ont pas été vérifiés sur l’interface de la version actuelle.","Funktionsreferenz: Nicht alle Beschriftungen und Bereiche wurden in der Oberfläche des aktuellen Builds geprüft."))+"</p>");
+     html.Append("<table><thead><tr><th>"+(L("Control / parameter","Controllo / parametro","Control / parámetro","Commande / paramètre","Bedienelement / Parameter"))+"</th><th>"+(L("Function and effect on sound","Funzione ed effetto sul suono","Función y efecto en el sonido","Fonction et effet sonore","Funktion und Klangwirkung"))+"</th></tr></thead><tbody>");
+     var descriptions=controls.Select(c=>c[italian?2:1]).ToArray();
+     if(lang>1)descriptions=LocalizedManualBlock("controls",id,lang,descriptions);
+     for(int c=0;c<controls.Length;c++)html.Append("<tr><td>"+Esc(controls[c][0])+"</td><td>"+Esc(descriptions[c])+"</td></tr>");
      html.Append("</tbody></table><p>"+back+"</p></section>");
     }
     if(i==2 && ProductRecipes.TryGetValue(id,out var recipe)){
-     html.Append("<section id='"+prefix+"recipes'><h2>"+Esc(recipeTitle)+"</h2><p class='callout'>"+(italian?"Valori di partenza indicativi, non preset ufficiali. Regola in base al materiale e confronta a pari volume.":"Illustrative starting points, not official presets. Adjust to the material and compare at equal loudness.")+"</p><p>"+Esc(recipe[italian?1:0])+"</p>"+back+"</section>");
+     html.Append("<section id='"+prefix+"recipes'><h2>"+Esc(recipeTitle)+"</h2><p class='callout'>"+(L("Illustrative starting points, not official presets. Adjust to the material and compare at equal loudness.","Valori di partenza indicativi, non preset ufficiali. Regola in base al materiale e confronta a pari volume.","Puntos de partida orientativos, no presets oficiales. Ajusta al material y compara al mismo volumen.","Points de départ indicatifs, pas des presets officiels. Adaptez au signal et comparez à niveau égal.","Beispielhafte Ausgangspunkte, keine offiziellen Presets. An das Material anpassen und bei gleichem Pegel vergleichen."))+"</p><p>"+Esc(lang>1?LocalizedManualBlock("recipe",id,lang,new[]{recipe[0]})[0]:recipe[italian?1:0])+"</p>"+back+"</section>");
     }
    }
    }
    if(!planned){
-    string install=requestedId=="meter-x"?(italian?"Installa METER X tramite HUB e avvialo come applicazione standalone.":"Install METER X through the HUB and launch it as a standalone application."):(italian?"Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.":"Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.");
-    html.Append("<section id='install'><h2>"+installTitle+"</h2><p>"+Esc(install)+"</p><p>"+(italian?"Windows x64. Le impostazioni suggerite sono esempi, non valori obbligatori; i controlli possono variare tra build.":"Windows x64. Suggested settings are starting points, not required values; controls can vary between builds.")+"</p></section>");
+    string install=requestedId=="meter-x"?(L("Install METER X through the HUB and launch it as a standalone application.","Installa METER X tramite HUB e avvialo come applicazione standalone.","Instala METER X desde HUB e inícialo como aplicación independiente.","Installez METER X via le HUB et lancez-le en tant qu’application autonome.","METER X über den HUB installieren und als eigenständige Anwendung starten.")):(L("Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.","Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.","Cierra la DAW, instala desde HUB y en FL Studio abre Options > Manage plugins y ejecuta Find installed plugins. Abre el efecto desde Mixer. Sidechain X, Reverse FX y Stutter FX comparten FX SHELL.","Fermez la STAN, installez via le HUB, puis dans FL Studio ouvrez Options > Manage plugins et lancez Find installed plugins. Ouvrez l’effet depuis le Mixer. Sidechain X, Reverse FX et Stutter FX partagent FX SHELL.","DAW schließen, über den HUB installieren, dann in FL Studio Options > Manage plugins öffnen und Find installed plugins ausführen. Effekt im Mixer öffnen. Sidechain X, Reverse FX und Stutter FX teilen sich FX SHELL."));
+    html.Append("<section id='install'><h2>"+installTitle+"</h2><p>"+Esc(install)+"</p><p>"+(L("Windows x64. Suggested settings are starting points, not required values; controls can vary between builds.","Windows x64. Le impostazioni suggerite sono esempi, non valori obbligatori; i controlli possono variare tra build.","Windows x64. Los ajustes sugeridos son ejemplos, no valores obligatorios; los controles pueden variar entre versiones.","Windows x64. Les réglages conseillés sont des exemples, pas des valeurs obligatoires ; les commandes peuvent varier selon la version.","Windows x64. Empfohlene Einstellungen sind Beispiele, keine Pflichtwerte; Bedienelemente können je nach Build variieren."))+"</p></section>");
    }
-   html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix)+" · "+(italian?"Documentazione offline":"Offline documentation")+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
+   html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix)+" · "+(L("Offline documentation","Documentazione offline","Documentación sin conexión","Documentation hors ligne","Offline-Dokumentation"))+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
    string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJ RUSSO FX HUB","Manuals",locale);
    Directory.CreateDirectory(folder);
    string file=Path.Combine(folder,(shell?"fx-shell":requestedId)+".html");
