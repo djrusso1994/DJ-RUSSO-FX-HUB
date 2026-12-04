@@ -80,11 +80,10 @@ public static class LiquidHover
         reflection.Layer.Remove(reflection);
     }
 
-    private sealed class Reflection : Adorner
+    private sealed class Reflection : AnimatedDrawingAdorner
     {
         public AdornerLayer Layer {get;}
-        private static readonly DependencyProperty FlowPointProperty=DependencyProperty.Register(
-            "FlowPoint",typeof(Point),typeof(Reflection),new FrameworkPropertyMetadata(new Point(.5,.5),FrameworkPropertyMetadataOptions.AffectsRender));
+        private Point flowPoint=new(.5,.5);
         private double strength=.25;
         private bool light;
         private Point target=new Point(.5,.5);
@@ -100,11 +99,11 @@ public static class LiquidHover
             long now=Environment.TickCount64;
             double dt=Math.Clamp(now-lastFrame,1,80);
             lastFrame=now;
-            var current=(Point)GetValue(FlowPointProperty);
+            var current=flowPoint;
             var delta=target-current;
-            if(delta.Length<.0015){SetValue(FlowPointProperty,target);StopMotion();return;}
+            if(delta.Length<.0015){flowPoint=target;Redraw();StopMotion();return;}
             // Frame-rate-independent viscous follow; ~800 ms to settle.
-            SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
+            flowPoint=current+delta*(1-Math.Exp(-dt/190.0));Redraw();
         }
         // Shared, frozen specular textures: the gradient itself never changes
         // shape, only its position and opacity. Keep the 60 Hz Ultra motion.
@@ -179,14 +178,13 @@ public static class LiquidHover
             }
             bool appearanceChanged=strength!=nextStrength||light!=lightTheme||tint!=nextTint;
             strength=nextStrength;light=lightTheme;tint=nextTint;
-            if(motion==null&& (target-(Point)GetValue(FlowPointProperty)).Length>=.0015){
+            if(motion==null&& (target-flowPoint).Length>=.0015){
                 var hub=Application.Current?.MainWindow as MainWindow;
                 lastFrame=now;
                 motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2?16:33);
             }
-            // FlowPoint already has AffectsRender; raw mouse events only set
-            // the next target. Keep the TEST 8 cadence and drawing unchanged.
-            if(appearanceChanged){skinStops=null;rimStops=null;innerPen=null;InvalidateVisual();}
+            // Raw mouse events only update the target. Draw directly on the retained visual.
+            if(appearanceChanged){skinStops=null;rimStops=null;innerPen=null;Redraw();}
         }
         private Color Tone(Color color,double alpha)
             =>Color.FromArgb((byte)Math.Clamp(alpha*strength*.65,0,255),color.R,color.G,color.B);
@@ -211,11 +209,13 @@ public static class LiquidHover
         public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(460)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
         public void FadeOut(Action completed)
         {
+            // Keep the full fade; the pointer has left, so the old highlight need not chase it.
+            StopMotion();
             var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(780)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}};
             animation.Completed+=(_,_)=>completed();
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }
-        protected override void OnRender(DrawingContext dc)
+        protected override void DrawFrame(DrawingContext dc)
         {
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;
             if(w<2||h<2)return;
@@ -236,7 +236,7 @@ public static class LiquidHover
             }
             double radius=AdornedElement is Border border?border.CornerRadius.TopLeft:AdornedElement is ComboBox or ComboBoxItem?8:Math.Min(12,h/3);
             if(strength<=0)return;
-            var point=(Point)GetValue(FlowPointProperty);
+            var point=flowPoint;
             double nx=point.X*2-1,ny=point.Y*2-1;
             // Move the glass skin, not the control, text, or native window.
             // Its outline remains inside the stable outer corner mask.

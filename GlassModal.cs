@@ -65,8 +65,15 @@ internal static class GlassModal
     // Cache the owner's inner visual, not the outer animated blur effect.
     // WPF invalidates this live cache when content changes; no screenshot.
     private static void EnableOwnerCache(Window owner,State state){
-        if(state.ModalCache!=null||state.Root is not Grid host||host.Children.Count!=1||owner is not MainWindow||Hub?.GraphicsProfile==0||(RenderCapability.Tier>>16)==0)return;
-        var surface=host.Children[0];
+        if(state.ModalCache!=null||Hub?.GraphicsProfile==0||(RenderCapability.Tier>>16)==0)return;
+        // Reuse the same inner-surface cache for nested menus/dialogs as well.
+        // Never cache the outer animated blur itself.
+        UIElement? surface=state.Root switch{
+            Grid host when host.Children.Count==1=>host.Children[0],
+            System.Windows.Documents.AdornerDecorator decorator=>decorator.Child,
+            _=>null
+        };
+        if(surface==null)return;
         var dpi=VisualTreeHelper.GetDpi(surface);
         var size=surface.RenderSize;
         if(size.Width<=0||size.Height<=0||size.Width*dpi.DpiScaleX>4096||size.Height*dpi.DpiScaleY>4096)return;

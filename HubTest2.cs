@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST19
+#if HUB_049_TEST20
+        " TEST 20";
+#elif HUB_049_TEST19
         " TEST 19";
 #elif HUB_049_TEST18
         " TEST 18";
@@ -346,7 +348,7 @@ internal static class ClickParticles
             if(ReferenceEquals(activeSparks[i].Owner,spark.Owner)&&++same>=4)activeSparks[i].Stop();
         activeSparks.Add(spark);
     }
-    private sealed class PerimeterSpark:Adorner{
+    private sealed class PerimeterSpark:AnimatedDrawingAdorner{
         private readonly AdornerLayer layer;
         private readonly (Point start,Vector direction,double radius,Pen glow,Pen line,double life)[] dots;
         private readonly Stopwatch clock=new();
@@ -370,14 +372,14 @@ internal static class ClickParticles
         }
         private void Step(){
             if(clock.Elapsed.TotalSeconds>=1.25||!AdornedElement.IsVisible||Owner?.WindowState==WindowState.Minimized||(Owner!=null&&GlassModal.IsBlurred(Owner))||Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==0)Stop();
-            else InvalidateVisual();
+            else Redraw();
         }
         internal void Stop(){
             if(stopped)return;stopped=true;
             motion?.Dispose();motion=null;activeSparks.Remove(this);layer.Remove(this);
         }
-        public void Start(){TrackSpark(this);clock.Start();motion=UiAnimationClock.Start(Step,33);InvalidateVisual();}
-        protected override void OnRender(DrawingContext dc){
+        public void Start(){TrackSpark(this);clock.Start();motion=UiAnimationClock.Start(Step,33);Redraw();}
+        protected override void DrawFrame(DrawingContext dc){
             double t=clock.Elapsed.TotalSeconds;
             foreach(var p in dots){
                 double alpha=Math.Max(0,1-t/p.life);if(alpha<=0)continue;
@@ -396,7 +398,7 @@ internal static class ClickParticles
         if(layer==null)return;
         try{var burst=new Burst(target,layer,new Point(target.ActualWidth*.5,target.ActualHeight*.5),Color.FromRgb(65,235,150),Color.FromRgb(174,255,218));layer.Add(burst);burst.Start();}catch{}
     }
-    private sealed class Burst:Adorner{
+    private sealed class Burst:AnimatedDrawingAdorner{
         private readonly AdornerLayer layer;private readonly Point origin;
         private readonly (double angle,double speed,double radius,Brush glow,Brush core)[] particles=new (double,double,double,Brush,Brush)[20];
         private readonly Stopwatch clock=new();
@@ -409,10 +411,10 @@ internal static class ClickParticles
         }
         private void Step(){
             if(clock.ElapsedMilliseconds>=850||!IsVisible||Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){motion?.Dispose();motion=null;layer.Remove(this);}
-            else InvalidateVisual();
+            else Redraw();
         }
-        public void Start(){clock.Start();motion=UiAnimationClock.Start(Step,16);InvalidateVisual();}
-        protected override void OnRender(DrawingContext dc){
+        public void Start(){clock.Start();motion=UiAnimationClock.Start(Step,16);Redraw();}
+        protected override void DrawFrame(DrawingContext dc){
             double t=Math.Clamp(clock.Elapsed.TotalMilliseconds/850.0,0,1),distance=1-Math.Pow(1-t,2);
             foreach(var p in particles){
                 var point=new Point(origin.X+Math.Cos(p.angle)*p.speed*distance,origin.Y+Math.Sin(p.angle)*p.speed*distance);

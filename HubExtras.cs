@@ -93,6 +93,12 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonStableActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
+        ApplyExtraActionIcon(b,glyph);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b,b);
+        return b;
+    }
+    private void ApplyExtraActionIcon(Button b,string glyph)
+    {
         var panel=new FrameworkElementFactory(typeof(StackPanel));
         panel.SetValue(StackPanel.OrientationProperty,Orientation.Horizontal);
         panel.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
@@ -112,8 +118,14 @@ public partial class MainWindow
         var label=new FrameworkElementFactory(typeof(TextBlock));label.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding());
         label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);panel.AppendChild(label);
         b.ContentTemplate=new DataTemplate{VisualTree=panel};
-        b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b,b);
-        return b;
+    }
+    private void InitializeSecurityActions()
+    {
+        ApplyExtraActionIcon(VirusTotalReportButton,"M3,2 H12 L17,7 V14 M12,2 V7 H17 M3,2 V18 H10 M14,12 A4,4 0 1 1 13.99,12 M17,17 L19,19");
+        ApplyExtraActionIcon(VirusTotalHubButton,"M10,2 L18,5 V10 C18,14 14,17 10,19 C6,17 2,14 2,10 V5 Z M6,10 L9,13 L14,7");
+        ApplyExtraActionIcon(VirusTotalUploadButton,"M3,3 H12 L17,8 V18 H3 Z M12,3 V8 H17 M6,14 H14 M6,10 H10");
+        ApplyExtraActionIcon(VirusTotalManualButton,"M3,13 V18 H17 V13 M10,15 V2 M5,7 L10,2 L15,7");
+        ApplyExtraActionIcon(CopyInstallerHashButton,"M6,6 H18 V18 H6 Z M3,14 H2 V2 H14 V3 M9,10 H15 M9,14 H15");
     }
     private Border ExtraCard(StackPanel body)
         => new Border { Child=body, Padding=new Thickness(15), Margin=new Thickness(0,0,0,12),

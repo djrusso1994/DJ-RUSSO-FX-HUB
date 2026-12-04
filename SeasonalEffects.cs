@@ -216,7 +216,7 @@ public partial class MainWindow
         if(seasonalLayers.Count>0){if(!seasonalFrames.IsEnabled)seasonalFrames.Start();}else seasonalFrames.Stop();
     }
 
-    private sealed class ChristmasSnow:Adorner
+    private sealed class ChristmasSnow:AnimatedDrawingAdorner
     {
         private readonly AdornerLayer layer;
         private readonly Flake[] flakes=new Flake[320];
@@ -405,7 +405,7 @@ public partial class MainWindow
                     if(f.Y<-padY)f=NewFlake(1+padY);
                     if(f.X<-padX)f.X=1+padX;else if(f.X>1+padX)f.X=-padX;
                 }
-                InvalidateVisual();return;
+                Redraw();return;
             }
             double cap=BankCap(height);
             // Build for 42 seconds, hold for 12, then dissolve over 14 seconds.
@@ -442,7 +442,7 @@ public partial class MainWindow
                     if(Math.Abs(next-banks[i])>.001){banks[i]=next;bankDirty=true;}
                 }
             }
-            InvalidateVisual();
+            Redraw();
         }
         private int Count(double w,double h)=>IsWinter(mode)?Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length):Math.Clamp((int)(Math.Clamp(w*h/21500,20,78)*(profile==2?1:.82)*intensity/100),1,78);
         private double BankCap(double height)=>Math.Min(profile==2?12:9,height*.016)*Math.Sqrt(intensity/100);
@@ -467,7 +467,7 @@ public partial class MainWindow
             }
             geometry.Freeze();bankShape=geometry;bankDirty=false;shapeWidth=w;shapeHeight=h;return geometry;
         }
-        protected override void OnRender(DrawingContext dc){
+        protected override void DrawFrame(DrawingContext dc){
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;if(w<2||h<2)return;
             var bounds=new Rect(0,0,w,h);
             if(clipGeometry==null||clipBounds!=bounds){clipBounds=bounds;clipGeometry=new RectangleGeometry(bounds);clipGeometry.Freeze();}

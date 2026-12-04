@@ -1,0 +1,30 @@
+using System;
+using System.Windows;
+using System.Windows.Documents;
+using System.Windows.Media;
+
+namespace DJRussoFXHub;
+
+// Keep the adorner layout stable. Frame updates replace drawing commands on a
+// dedicated DrawingVisual, rather than invalidating arrange/render on a
+// FrameworkElement. The normal layout pass still refreshes resized/clipped art.
+internal abstract class AnimatedDrawingAdorner : Adorner
+{
+    private readonly DrawingVisual drawing = new();
+    protected AnimatedDrawingAdorner(UIElement element) : base(element)
+    {
+        AddVisualChild(drawing);
+        IsHitTestVisible = false;
+        Focusable = false;
+    }
+    protected override int VisualChildrenCount => drawing == null ? 0 : 1;
+    protected override Visual GetVisualChild(int index)
+        => index == 0 && drawing != null ? drawing : throw new ArgumentOutOfRangeException(nameof(index));
+    protected void Redraw()
+    {
+        using var dc = drawing.RenderOpen();
+        DrawFrame(dc);
+    }
+    protected override void OnRender(DrawingContext dc) => Redraw();
+    protected abstract void DrawFrame(DrawingContext dc);
+}
