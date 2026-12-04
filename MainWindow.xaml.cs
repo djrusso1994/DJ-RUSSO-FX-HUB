@@ -2292,16 +2292,20 @@ public partial class MainWindow : Window
   ["pitch-x"]=new string[][]{new string[]{"Route a clean, isolated monophonic vocal to a Mixer insert and place Pitch X before reverb, delay and harmonizing effects.","Determine the song's key and scale. Set the corresponding musical constraints if the selected mode exposes them; avoid forcing notes outside the intended melody.","For automatic tuning, use Auto Correct and play a phrase to check the correction. Adjust the correction controls actually available in this build until the voice is natural or deliberately stylized.","For detailed correction, open Graph Editor and follow its capture or analysis instructions. Inspect detected notes before editing; correct a small section and audition the transitions. The exact capture buttons have not been verified for v1.4.7.","Use formant controls to alter vocal character without assuming that more is better; compare against the original. Add harmonies only when their intervals fit the song's chords.","Choose a suitable preset from the 100 presets as a starting point, then verify the key and audible result again. Do not expect one preset to fit every vocal.","Compare using the host bypass and listen to difficult consonants, vibrato and slides. Save the project and render a short test before committing to the full vocal."},new string[]{"Instrada una voce monofonica isolata e pulita su un insert Mixer e posiziona Pitch X prima di riverbero, delay e armonizzatori.","Individua tonalità e scala del brano. Imposta i vincoli musicali corrispondenti se la modalità scelta li espone; evita di forzare note estranee alla melodia voluta.","Per l'intonazione automatica usa Auto Correct e riproduci una frase per verificare la correzione. Regola i controlli effettivamente disponibili nella build finché la voce è naturale o volutamente stilizzata.","Per la correzione dettagliata apri Graph Editor e segui le istruzioni di acquisizione o analisi mostrate. Verifica le note rilevate prima di modificarle; correggi una piccola sezione e ascolta le transizioni. I pulsanti esatti di acquisizione della v1.4.7 non sono stati verificati.","Usa le formanti per modificare il carattere vocale senza esagerare; confronta con l'originale. Aggiungi armonie solo quando gli intervalli si adattano agli accordi del brano.","Scegli uno dei 100 preset adatti come punto di partenza, quindi verifica di nuovo tonalità e risultato udibile. Nessun preset si adatta a tutte le voci.","Confronta con il bypass della DAW e ascolta consonanti difficili, vibrato e glissati. Salva il progetto ed esporta una breve prova prima di elaborare tutta la voce."}},
   ["meter-x"]=new string[][]{new string[]{"Install METER X through the HUB and launch it using the dedicated button. Do not insert it into a VST3 Mixer slot.","Play FL Studio through a supported Windows output device. If needed, choose a shared audio driver in the DAW and check whether METER X receives the playback.","Inspect Peak/RMS and Waveform during the loudest section; verify that the displayed units correspond to what you are measuring.","Use Frequency Bands, Spectrum and Spectrogram to inspect balance and changes over time. Compare at equal playback level.","Read Correlation and Vectorscope for stereo compatibility; listen in mono in the DAW if cancellation is suspected.","Adjust available modules and display settings for a comfortable layout and lower visual CPU load if needed.","If the meter is silent under exclusive ASIO, test another compatible Windows playback route; do not interpret a silent meter as a silent DAW."},new string[]{"Installa METER X tramite HUB e avvialo con il pulsante dedicato. Non inserirlo in uno slot VST3 del Mixer.","Riproduci FL Studio attraverso un dispositivo Windows supportato. Se necessario scegli un driver audio condiviso nella DAW e verifica che METER X riceva la riproduzione.","Osserva Peak/RMS e Waveform nella sezione più forte; verifica che le unità mostrate corrispondano alla misura desiderata.","Usa Frequency Bands, Spectrum e Spectrogram per osservare bilanciamento e variazioni temporali. Confronta a pari volume di riproduzione.","Leggi Correlation e Vectorscope per la compatibilità stereo; ascolta in mono nella DAW se sospetti cancellazioni.","Regola moduli e impostazioni grafiche disponibili per una disposizione comoda e, se necessario, un minore carico visivo sulla CPU.","Se il meter è silenzioso con ASIO esclusivo, prova un altro routing Windows compatibile; non interpretare un meter silenzioso come una DAW silenziosa."}},
  };
- private void OpenProductManual(string id,string name)
+ private void OpenProductManual(string requestedId,string name)
  {
-  if(!ProductManuals.TryGetValue(id,out var manual)){
+  if(!ProductManuals.ContainsKey(requestedId)){
    NeonDialog.Show(this,T2("Manual not available.","Manuale non disponibile.","Manual no disponible.","Manuel indisponible.","Handbuch nicht verfügbar."),name,MessageBoxButton.OK,MessageBoxImage.Information);
    return;
   }
   try{
    bool italian=Index==1;
    var locale=italian?"it":"en";
-   bool planned=id=="synth-x" || id=="vocal-remover-x";
+   bool shell=IsShellProduct(requestedId);
+   bool planned=requestedId=="synth-x" || requestedId=="vocal-remover-x";
+   string[] chapterIds=shell?new[]{"sidechain-x","reverse-fx","stutter-fx"}:new[]{requestedId};
+   string ChapterName(string chapterId)=>chapterId switch{"sidechain-x"=>"SIDECHAIN X","reverse-fx"=>"REVERSE FX","stutter-fx"=>"STUTTER FX",_=>name};
+   if(shell)name="FX SHELL";
    var headings=italian?new[]{"Panoramica","Controlli e funzioni","Come utilizzarlo in FL Studio","Risoluzione dei problemi"}:new[]{"Overview","Controls and features","Using it in FL Studio","Troubleshooting"};
    string parameterTitle=italian?"Riferimento dettagliato dei controlli":"Detailed control reference";
    string recipeTitle=italian?"Esempi e impostazioni consigliate":"Examples and suggested settings";
@@ -2316,16 +2320,35 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
 .manual-logo-heading{margin:12px 0;text-align:center;line-height:1}.manual-logo{display:block;width:auto;height:auto;max-width:min(100%,520px);max-height:210px;object-fit:contain;margin:0 auto}@media print{.manual-logo{max-height:130px}}
 </style></head>
 """);
-   var manualLogo=ManualLogoDataUri(id);
+   var manualLogo=ManualLogoDataUri(shell?"fx-shell":requestedId);
    html.Append("<body><main id='top'><header><small>DJ RUSSO · NEON GHOST</small>");
    if(manualLogo!=null)html.Append("<h1 class='manual-logo-heading'><img class='manual-logo' src='"+manualLogo+"' alt='"+Esc(name)+"'></h1>");
    else html.Append("<h1>"+Esc(name)+"</h1>");
    html.Append("<p>"+(italian?"Manuale utente · guida operativa":"User manual · practical guide")+"</p></header>");
    if(Index>1)html.Append("<p class='note'>This manual is currently available in English and Italian. English is shown for the selected HUB language.</p>");
    html.Append("<nav aria-label='"+(italian?"Indice":"Contents")+"'>");
-   for(int i=0;i<headings.Length;i++)html.Append("<a href='#section"+i+"'>"+(i+1)+". "+Esc(headings[i])+"</a>");
-   if(!planned)html.Append("<a href='#parameters'>"+Esc(parameterTitle)+"</a><a href='#recipes'>"+Esc(recipeTitle)+"</a><a href='#install'>"+Esc(installTitle)+"</a>");
+   if(shell){
+    for(int chapter=0;chapter<chapterIds.Length;chapter++)html.Append("<a href='#"+chapterIds[chapter]+"'>"+(chapter+1)+". "+Esc(ChapterName(chapterIds[chapter]))+"</a>");
+    html.Append("<a href='#install'>"+Esc(installTitle)+"</a>");
+   }else{
+    for(int i=0;i<headings.Length;i++)html.Append("<a href='#section"+i+"'>"+(i+1)+". "+Esc(headings[i])+"</a>");
+    if(!planned)html.Append("<a href='#parameters'>"+Esc(parameterTitle)+"</a><a href='#recipes'>"+Esc(recipeTitle)+"</a><a href='#install'>"+Esc(installTitle)+"</a>");
+   }
    html.Append("</nav>");
+   if(shell){
+    html.Append("<section><h2>"+(italian?"Tre effetti, un unico pacchetto VST3":"Three effects, one VST3 package")+"</h2><p>"+(italian?"FX SHELL contiene Sidechain X, Reverse FX e Stutter FX. L'installazione e la rimozione dall'HUB riguardano il pacchetto condiviso. Sidechain X modella il volume del segnale in tempo reale; Reverse FX e Stutter FX importano e trasformano frammenti audio da trascinare nella Playlist. Usa l'indice per scegliere il capitolo desiderato.":"FX SHELL contains Sidechain X, Reverse FX and Stutter FX. Installing or removing from the HUB affects the shared package. Sidechain X shapes live signal volume; Reverse FX and Stutter FX import and transform audio fragments for the Playlist. Choose a chapter from the contents.")+"</p><p>"+Esc(VersionDisplay("fx-shell"))+"</p></section>");
+   }
+   foreach(string id in chapterIds){
+   var manual=ProductManuals[id];
+   string prefix=shell?id+"-":"";
+   if(shell){
+    var chapterLogo=ManualLogoDataUri(id);
+    html.Append("<section id='"+id+"'><h2>"+Esc(ChapterName(id))+"</h2>");
+    if(chapterLogo!=null)html.Append("<img class='manual-logo' src='"+chapterLogo+"' alt='"+Esc(ChapterName(id))+"'>");
+    html.Append("<nav aria-label='"+Esc(ChapterName(id))+"'>");
+    for(int j=0;j<headings.Length;j++)html.Append("<a href='#"+prefix+"section"+j+"'>"+Esc(headings[j])+"</a>");
+    html.Append("<a href='#"+prefix+"parameters'>"+Esc(parameterTitle)+"</a><a href='#"+prefix+"recipes'>"+Esc(recipeTitle)+"</a></nav></section>");
+   }
    var body=(string[])manual[italian?1:0].Clone();
    if(id=="reverse-fx"){
     body[0]=italian?"Reverse FX v3.0.3 è un elaboratore creativo di file audio integrato in FX SHELL: genera clip invertiti e risalite da trascinare nella Playlist.":"Reverse FX v3.0.3 is a creative file-based audio processor inside FX SHELL that generates reverse clips and risers for the Playlist.";
@@ -2344,7 +2367,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    if(id=="reverb-x")body[1]=italian?"Le sei manopole visibili sono Decay, Pre-Delay, Size, Damping, Width e Mix. Le scorciatoie preset comprendono Room, Hall, Plate, Cathedral e Ambient. Consulta la tabella per ciascun controllo.":"The six visible knobs are Decay, Pre-Delay, Size, Damping, Width and Mix. Preset shortcuts include Room, Hall, Plate, Cathedral and Ambient. See the table for each control.";
    string back="<a href='#top'>"+(italian?"Torna all’indice":"Back to contents")+"</a>";
    for(int i=0;i<headings.Length;i++){
-    html.Append("<section id='section"+i+"'><h2>"+(i+1)+". "+Esc(headings[i])+"</h2>");
+    html.Append("<section id='"+prefix+"section"+i+"'><h2>"+(i+1)+". "+Esc(headings[i])+"</h2>");
     if(i==2 && !planned){
      var steps=ProductTutorialSteps.TryGetValue(id,out var tutorial)?tutorial[italian?1:0]:new[]{body[i]};
      html.Append("<ol>");
@@ -2353,7 +2376,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     }else html.Append("<p>"+Esc(body[i])+"</p>");
     html.Append(back+"</section>");
     if(i==1 && ProductControlReference.TryGetValue(id,out var controls)){
-     html.Append("<section id='parameters'><h2>"+Esc(parameterTitle)+"</h2>");
+     html.Append("<section id='"+prefix+"parameters'><h2>"+Esc(parameterTitle)+"</h2>");
      html.Append("<p class='note'>"+(italian?"I nomi dei controlli sono riportati come nell’interfaccia inglese quando verificabili. Le unità e gli effetti si riferiscono alle funzioni descritte; i limiti numerici e i pannelli avanzati possono cambiare tra build.":"Control labels follow the English UI where verified. Units and effects refer to the described functions; numeric limits and advanced panels may vary by build.")+"</p>");
      if(id=="drive-x" || id=="pitch-x")html.Append("<p class='callout'>"+(italian?"Riferimento funzionale: non tutte le etichette e i pannelli sono stati verificati sulla schermata della build corrente.":"Functional reference: not every label and panel has been checked against the current build interface.")+"</p>");
      html.Append("<table><thead><tr><th>"+(italian?"Controllo / parametro":"Control / parameter")+"</th><th>"+(italian?"Funzione ed effetto sul suono":"Function and effect on sound")+"</th></tr></thead><tbody>");
@@ -2361,17 +2384,18 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      html.Append("</tbody></table><p>"+back+"</p></section>");
     }
     if(i==2 && ProductRecipes.TryGetValue(id,out var recipe)){
-     html.Append("<section id='recipes'><h2>"+Esc(recipeTitle)+"</h2><p class='callout'>"+(italian?"Valori di partenza indicativi, non preset ufficiali. Regola in base al materiale e confronta a pari volume.":"Illustrative starting points, not official presets. Adjust to the material and compare at equal loudness.")+"</p><p>"+Esc(recipe[italian?1:0])+"</p>"+back+"</section>");
+     html.Append("<section id='"+prefix+"recipes'><h2>"+Esc(recipeTitle)+"</h2><p class='callout'>"+(italian?"Valori di partenza indicativi, non preset ufficiali. Regola in base al materiale e confronta a pari volume.":"Illustrative starting points, not official presets. Adjust to the material and compare at equal loudness.")+"</p><p>"+Esc(recipe[italian?1:0])+"</p>"+back+"</section>");
     }
    }
+   }
    if(!planned){
-    string install=id=="meter-x"?(italian?"Installa METER X tramite HUB e avvialo come applicazione standalone.":"Install METER X through the HUB and launch it as a standalone application."):(italian?"Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.":"Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.");
+    string install=requestedId=="meter-x"?(italian?"Installa METER X tramite HUB e avvialo come applicazione standalone.":"Install METER X through the HUB and launch it as a standalone application."):(italian?"Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.":"Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.");
     html.Append("<section id='install'><h2>"+installTitle+"</h2><p>"+Esc(install)+"</p><p>"+(italian?"Windows x64. Le impostazioni suggerite sono esempi, non valori obbligatori; i controlli possono variare tra build.":"Windows x64. Suggested settings are starting points, not required values; controls can vary between builds.")+"</p></section>");
    }
    html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix)+" · "+(italian?"Documentazione offline":"Offline documentation")+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
    string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJ RUSSO FX HUB","Manuals",locale);
    Directory.CreateDirectory(folder);
-   string file=Path.Combine(folder,id+".html");
+   string file=Path.Combine(folder,(shell?"fx-shell":requestedId)+".html");
    File.WriteAllText(file,html.ToString(),new System.Text.UTF8Encoding(false));
    Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
   }catch(Exception ex){
