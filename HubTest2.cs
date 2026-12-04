@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST2
+#if HUB_049_TEST3
+        " TEST 3";
+#elif HUB_049_TEST2
         " TEST 2";
 #elif HUB_049_TEST1
         " TEST 1";
