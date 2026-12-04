@@ -540,7 +540,12 @@ internal static class NeonDialog
                 populateMs=populateClock.Elapsed.TotalMilliseconds;
             }catch(Exception ex){
                 stack.Children.Clear();stack.Children.Add(Label(ex.Message,fg));
-            }finally{loadingReport=false;close.IsEnabled=true;x.IsEnabled=true;}
+            }finally{
+#if HUB_SEASONAL_PREVIEW
+                if(owner is MainWindow seasonalHub)stack.Children.Insert(0,seasonalHub.CreateSeasonalDeveloperPreview());
+#endif
+                loadingReport=false;close.IsEnabled=true;x.IsEnabled=true;
+            }
         };
         dialog.ContentRendered+=rendered;
         try{GlassModal.ShowDialog(dialog);}
@@ -551,7 +556,7 @@ internal static class NeonDialog
                 var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                 System.IO.Directory.CreateDirectory(directory);
                 System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"diagnostics-timing.txt"),
-                    FormattableString.Invariant($"TEST19\nReport preparation: {scanMs:F1} ms\nInitial UI construction: {buildMs:F1} ms\nShow to first content render: {firstRenderMs:F1} ms\nReport UI population: {populateMs:F1} ms\nWPF tier: {RenderCapability.Tier>>16}\n"));
+                    FormattableString.Invariant($"FX HUB diagnostics\nReport preparation: {scanMs:F1} ms\nInitial UI construction: {buildMs:F1} ms\nShow to first content render: {firstRenderMs:F1} ms\nReport UI population: {populateMs:F1} ms\nWPF tier: {RenderCapability.Tier>>16}\n"));
             }catch(System.Exception){/* Timing is optional and must not affect diagnostics. */}
         }
     }

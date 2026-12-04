@@ -41,6 +41,46 @@ public partial class MainWindow
         return Season.None;
     }
     private Season currentSeason;
+#if HUB_SEASONAL_PREVIEW
+    // Session only: never write the simulated event to preferences.
+    private Season? previewSeason;
+#endif
+    private Season EffectiveSeason(){
+#if HUB_SEASONAL_PREVIEW
+        if(previewSeason.HasValue)return previewSeason.Value;
+#endif
+        return SeasonFor(DateTime.Now);
+    }
+#if HUB_SEASONAL_PREVIEW
+    internal FrameworkElement CreateSeasonalDeveloperPreview(){
+        var body=new StackPanel();
+        var heading=ExtraText(T2("Seasonal effects · TEST preview","Effetti stagionali · anteprima TEST","Efectos estacionales · vista TEST","Effets saisonniers · aperçu TEST","Saisonale Effekte · TEST-Vorschau"),true);
+        body.Children.Add(heading);
+        body.Children.Add(ExtraText(T2("Choose an event to preview across the HUB. The preview stays active until you select the real calendar or restart. Eco pauses animation; use Balanced or Ultra and intensity above 0%.","Scegli una festività da provare in tutto l'HUB. L'anteprima resta attiva fino al ritorno al calendario reale o al riavvio. Eco sospende le animazioni: usa Bilanciato o Ultra e intensità superiore a 0%.","Elige un evento para probarlo en todo el HUB. La vista previa permanece hasta volver al calendario real o reiniciar. Eco pausa las animaciones: usa Equilibrado o Ultra y una intensidad superior al 0 %.","Choisissez un événement à tester dans tout le HUB. L’aperçu reste actif jusqu’au calendrier réel ou au redémarrage. Éco suspend les animations : utilisez Équilibré ou Ultra et une intensité supérieure à 0 %.","Ereignis für den gesamten HUB wählen. Vorschau bleibt bis zur Rückkehr zum echten Kalender oder Neustart aktiv. Eco pausiert Animationen: Ausgewogen oder Ultra und Intensität über 0 % nutzen.")));
+        Season?[] choices={null,Season.None,Season.Christmas,Season.NewYear,Season.Valentine,Season.Easter,Season.Summer,Season.Halloween};
+        string[] labels={
+            T2("Real system calendar","Calendario reale del sistema","Calendario real del sistema","Calendrier système réel","Echter Systemkalender"),
+            T2("Normal appearance","Grafica normale","Aspecto normal","Apparence normale","Normales Design"),
+            T2("Christmas Edition","Edizione natalizia","Edición navideña","Édition de Noël","Weihnachtsedition"),
+            T2("New Year Edition","Edizione Capodanno","Edición Año Nuevo","Édition Nouvel An","Neujahrsedition"),
+            T2("Valentine Edition","Edizione San Valentino","Edición San Valentín","Édition Saint-Valentin","Valentinstag-Edition"),
+            T2("Easter Edition","Edizione Pasqua","Edición de Pascua","Édition de Pâques","Osteredition"),
+            T2("Summer Edition","Edizione estiva","Edición de verano","Édition estivale","Sommeredition"),
+            T2("Halloween Edition","Edizione Halloween","Edición Halloween","Édition Halloween","Halloween-Edition")
+        };
+        var selector=new ComboBox{ItemsSource=labels,SelectedIndex=Array.IndexOf(choices,previewSeason),FontFamily=FontFamily,MinHeight=38,Margin=new Thickness(0,5,0,6),HorizontalAlignment=HorizontalAlignment.Stretch};
+        if(TryFindResource(typeof(ComboBox)) is Style comboStyle)selector.Style=comboStyle;
+        System.Windows.Automation.AutomationProperties.SetName(selector,heading.Text);
+        LiquidHover.SetEnabled(selector,true);
+        body.Children.Add(selector);
+        selector.SelectionChanged+=(_,_)=>{
+            int index=selector.SelectedIndex;if(index<0||index>=choices.Length)return;
+            previewSeason=choices[index];
+            RefreshSeasonalLabels();SyncSeasonalWindows();
+        };
+        return ExtraCard(body);
+    }
+#endif
     private static bool IsWinter(Season s)=>s==Season.Christmas||s==Season.NewYear;
     private void ReadSeasonalPrefs(){
         try{
@@ -79,7 +119,7 @@ public partial class MainWindow
         christmasHeading.Text=T2("Seasonal effects","Effetti stagionali","Efectos estacionales","Effets saisonniers","Saisonale Effekte");
         christmasLabel!.Text=T2("Seasonal effects intensity","Intensità effetti stagionali","Intensidad de efectos estacionales","Intensité des effets saisonniers","Intensität saisonaler Effekte");
         christmasValue!.Text=Math.Round(snowIntensity)+"%";
-        var season=SeasonFor(DateTime.Now);
+        var season=EffectiveSeason();
         string name=season switch{
             Season.Christmas=>T2("Christmas Edition","Edizione natalizia","Edición navideña","Édition de Noël","Weihnachtsedition"),
             Season.NewYear=>T2("Christmas · New Year","Natale · Capodanno","Navidad · Año Nuevo","Noël · Nouvel An","Weihnachten · Neujahr"),
@@ -92,6 +132,9 @@ public partial class MainWindow
         christmasStatus!.Text=season==Season.None?name:
             name+(GraphicsProfile==0?T2(" · paused in Eco"," · in pausa in Eco"," · en pausa en Eco"," · en pause en Éco"," · im Eco-Modus pausiert"):
             snowIntensity<=0?T2(" · intensity 0%"," · intensità 0%"," · intensidad 0%"," · intensité 0 %"," · Intensität 0 %"):"");
+#if HUB_SEASONAL_PREVIEW
+        if(previewSeason.HasValue)christmasStatus.Text=T2("TEST preview · ","Anteprima TEST · ","Vista TEST · ","Aperçu TEST · ","TEST-Vorschau · ")+christmasStatus.Text;
+#endif
     }
     private void InitializeSeasonalEffects(){
         // One scheduler for all HUB windows. No timers run for individual flakes.
@@ -127,7 +170,7 @@ public partial class MainWindow
     }
     private void SyncSeasonalWindows(){
         if(seasonalFrames==null)return;
-        currentSeason=SeasonFor(DateTime.Now);
+        currentSeason=EffectiveSeason();
         bool active=snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
         // Outside an event there is no render timer, and only a low-frequency date check.
         var checkInterval=TimeSpan.FromSeconds(active?1:30);
