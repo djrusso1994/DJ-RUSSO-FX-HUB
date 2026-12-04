@@ -612,16 +612,17 @@
    <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.7" CornerRadius="13" Margin="0,0,0,10" Padding="16">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0"><StackPanel Margin="0,0,10,0">
   <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="54"/></Grid.RowDefinitions>
    <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
-    <Button x:Name="ProductGuideButton" Click="ProductGuide_Click" Width="29" Height="29" Margin="0,-7,0,0" HorizontalAlignment="Right" Padding="4" VerticalAlignment="Top" Cursor="Hand" ToolTip="Open product guide" Background="{DynamicResource CardFillBrush}" Foreground="{DynamicResource FgBrush}" BorderBrush="{DynamicResource AccentBrush}" Style="{StaticResource WindowControlButton}">
-     <Path Data="M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-    </Button>
-  </Grid>
-  <Viewbox Height="54" MaxHeight="54" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" ClipToBounds="False">
+  <Viewbox Grid.Row="1" Height="54" MaxHeight="54" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" ClipToBounds="False">
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
     <TextBlock x:Name="ProductPanelTitle" Text="METER X" FontSize="32" FontWeight="SemiBold" FontStyle="Italic" TextAlignment="Center" Foreground="{DynamicResource HeadingBrush}"/>
    </StackPanel>
   </Viewbox>
+    <Button x:Name="ProductGuideButton" Click="ProductGuide_Click" Width="29" Height="29" Grid.RowSpan="2" Margin="0,6,0,0" HorizontalAlignment="Right" Padding="4" VerticalAlignment="Top" Cursor="Hand" ToolTip="Open product guide" Background="{DynamicResource CardFillBrush}" Foreground="{DynamicResource FgBrush}" BorderBrush="{DynamicResource AccentBrush}" Style="{StaticResource WindowControlButton}">
+     <Path Data="M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    </Button>
+  </Grid>
   <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
   <Image x:Name="ProductPanelLogo" Source="Assets/meter-x.png" Height="132" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,0,0,9" RenderOptions.BitmapScalingMode="Fant"/>
   <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
