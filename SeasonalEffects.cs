@@ -13,10 +13,10 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private bool christmasAuto=true;
-    private double snowIntensity=35;
+    private double snowIntensity=65;
     private CheckBox? christmasCheck;
     private ParticleSlider? christmasSlider;
-    private TextBlock? christmasHeading,christmasDates,christmasValue,christmasLabel,christmasStatus;
+    private TextBlock? christmasHeading,christmasValue,christmasLabel,christmasStatus;
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;
     private readonly Dictionary<Window,ChristmasSnow> seasonalLayers=new();
     private string SeasonalPrefs=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"seasonal-effects.txt");
@@ -42,8 +42,6 @@ public partial class MainWindow
         christmasCheck=new CheckBox{IsChecked=christmasAuto,Margin=new Thickness(0,4,0,5)};
         christmasCheck.SetResourceReference(Control.ForegroundProperty,"FgBrush");StyleRememberCheck(christmasCheck);
         LiquidHover.SetEnabled(christmasCheck,true);body.Children.Add(christmasCheck);
-        christmasDates=new TextBlock{TextWrapping=TextWrapping.Wrap,FontSize=12,Margin=new Thickness(0,0,0,7)};
-        body.Children.Add(christmasDates);
         var row=new DockPanel{Margin=new Thickness(0,6,0,0)};
         christmasValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right};
         christmasValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(christmasValue,Dock.Right);row.Children.Add(christmasValue);
@@ -64,12 +62,11 @@ public partial class MainWindow
         if(christmasHeading==null)return;
         christmasHeading.Text=T2("Seasonal effects","Effetti stagionali","Efectos estacionales","Effets saisonniers","Saisonale Effekte");
         christmasCheck!.Content=T2("Automatic Christmas mode","Modalità natalizia automatica","Modo navideño automático","Mode Noël automatique","Automatischer Weihnachtsmodus");
-        christmasDates!.Text=T2("Every year · December 1 – January 8 inclusive. Your selected theme is preserved.","Ogni anno · dal 1 dicembre all’8 gennaio incluso. Il tema scelto rimane invariato.","Cada año · del 1 de diciembre al 8 de enero inclusive. Se conserva el tema elegido.","Chaque année · du 1er décembre au 8 janvier inclus. Le thème choisi est conservé.","Jedes Jahr · 1. Dezember bis einschließlich 8. Januar. Das gewählte Design bleibt erhalten.");
         christmasLabel!.Text=T2("Snow intensity","Intensità neve","Intensidad de nieve","Intensité de la neige","Schneeintensität");
         christmasValue!.Text=Math.Round(snowIntensity)+"%";
         christmasSlider!.IsEnabled=christmasAuto;
         christmasStatus!.Text=!christmasAuto?T2("Disabled","Disattivata","Desactivado","Désactivé","Deaktiviert"):
-            !IsChristmasSeason(DateTime.Now)?T2("Scheduled · starts December 1","Programmata · inizia il 1 dicembre","Programado · comienza el 1 de diciembre","Programmé · débute le 1er décembre","Geplant · ab 1. Dezember"):
+            !IsChristmasSeason(DateTime.Now)?T2("Seasonal mode on standby","Modalità stagionale in attesa","Modo estacional en espera","Mode saisonnier en veille","Saisonmodus im Standby"):
             GraphicsProfile==0?T2("Season active · snow paused in Eco","Periodo attivo · neve sospesa in Eco","Temporada activa · nieve pausada en Eco","Saison active · neige suspendue en Éco","Saison aktiv · Schnee im Eco-Modus pausiert"):
             snowIntensity<=0?T2("Season active · snow at 0%","Periodo attivo · neve allo 0%","Temporada activa · nieve al 0%","Saison active · neige à 0 %","Saison aktiv · Schnee bei 0 %"):
             T2("Christmas mode active","Modalità natalizia attiva","Modo navideño activo","Mode Noël actif","Weihnachtsmodus aktiv");
@@ -120,13 +117,26 @@ public partial class MainWindow
     private sealed class ChristmasSnow:Adorner
     {
         private readonly AdornerLayer layer;
-        private readonly Flake[] flakes=new Flake[96];
+        private readonly Flake[] flakes=new Flake[320];
+        private readonly double[] banks=new double[48];
+        private double settleTime;
+        private StreamGeometry? bankShape;
+        private double shapeWidth,shapeHeight;
+        private bool bankDirty=true;
         private long lastFrame=Environment.TickCount64;
         private double intensity;
         private int profile;
         private bool light;
         private struct Flake{public double X,Y,Speed,Size,Phase,Drift;}
         private static readonly Brush[] Night=MakeBrushes(false),Day=MakeBrushes(true);
+        private static readonly Brush BankNight=MakeBankBrush(false),BankDay=MakeBankBrush(true);
+        private static Brush MakeBankBrush(bool light){
+            var b=new LinearGradientBrush{StartPoint=new Point(0,0),EndPoint=new Point(0,1)};
+            b.GradientStops.Add(new GradientStop(light?Color.FromArgb(190,243,250,255):Color.FromArgb(210,232,248,255),0));
+            b.GradientStops.Add(new GradientStop(light?Color.FromArgb(145,165,201,235):Color.FromArgb(155,146,193,248),.72));
+            b.GradientStops.Add(new GradientStop(light?Color.FromArgb(105,129,161,205):Color.FromArgb(120,119,135,234),1));
+            b.Freeze();return b;
+        }
         private static Brush[] MakeBrushes(bool light){
             var brushes=new Brush[4];
             for(int i=0;i<brushes.Length;i++){var b=new SolidColorBrush(light?Color.FromArgb((byte)(25+i*14),65,110,165):Color.FromArgb((byte)(42+i*24),220,242,255));b.Freeze();brushes[i]=b;}return brushes;
@@ -135,26 +145,70 @@ public partial class MainWindow
             this.layer=layer;IsHitTestVisible=false;Focusable=false;ClipToBounds=true;
             for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
         }
-        private static Flake NewFlake(double y)=>new(){X=Random.Shared.NextDouble(),Y=y,Speed=9+Random.Shared.NextDouble()*28,Size=.65+Random.Shared.NextDouble()*1.6,Phase=Random.Shared.NextDouble()*6.28,Drift=Random.Shared.NextDouble()*2-1};
+        private static Flake NewFlake(double y)=>new(){X=Random.Shared.NextDouble(),Y=y,Speed=18+Random.Shared.NextDouble()*42,Size=.7+Random.Shared.NextDouble()*1.9,Phase=Random.Shared.NextDouble()*6.28,Drift=Random.Shared.NextDouble()*2-1};
         public void Detach(){try{layer.Remove(this);}catch{}}
         public void Advance(double amount,int quality,bool lightTheme){
             intensity=amount;profile=quality;light=lightTheme;
             long now=Environment.TickCount64;double dt=Math.Clamp((now-lastFrame)/1000d,0,.1);lastFrame=now;
             double height=Math.Max(100,AdornedElement.RenderSize.Height),width=Math.Max(100,AdornedElement.RenderSize.Width);
             int count=Count(width,height);
+            double cap=BankCap(height);
+            settleTime+=dt;
             for(int i=0;i<count;i++){
                 ref var f=ref flakes[i];f.Phase+=dt*.75;f.Y+=f.Speed*dt/height;f.X+=(Math.Sin(f.Phase)*7+f.Drift*4)*dt/width;
-                if(f.Y>1.015)f=NewFlake(-.015);
+                int bin=Math.Clamp((int)(f.X*banks.Length),0,banks.Length-1);
+                if(f.Y*height>=height-banks[bin]){
+                    double deposit=.24+f.Size*.17;
+                    for(int offset=-1;offset<=1;offset++){
+                        int index=bin+offset;if(index<0||index>=banks.Length)continue;
+                        double limit=BankLimit(index,cap);
+                        banks[index]=Math.Min(limit,banks[index]+deposit*(offset==0?1:.4));
+                    }
+                    bankDirty=true;f=NewFlake(-.015);
+                }
                 if(f.X<-.015)f.X=1.015;else if(f.X>1.015)f.X=-.015;
+            }
+            // Gradual accumulation with a low, bounded edge and slightly fuller corners.
+            // Reuse a single geometry and update only a few times per second.
+            if(settleTime>=.25){
+                double elapsed=settleTime;settleTime=0;
+                for(int i=0;i<banks.Length;i++){
+                    double limit=BankLimit(i,cap);
+                    double next=Math.Min(limit,banks[i]+elapsed*limit*.021);
+                    if(Math.Abs(next-banks[i])>.001){banks[i]=next;bankDirty=true;}
+                }
             }
             InvalidateVisual();
         }
-        private int Count(double w,double h)=>Math.Clamp((int)(Math.Clamp(w*h/15000,12,96)*(profile==2?1:.65)*intensity/100),1,flakes.Length);
+        private int Count(double w,double h)=>Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length);
+        private double BankCap(double height)=>Math.Min(profile==2?12:9,height*.016)*Math.Sqrt(intensity/100);
+        private double BankLimit(int index,double cap){
+            double x=index/(double)(banks.Length-1);
+            double corner=Math.Max(0,1-Math.Min(x,1-x)*9);
+            return cap*(.55+.45*corner+.08*Math.Sin(x*32));
+        }
+        private StreamGeometry BankGeometry(double w,double h){
+            if(bankShape!=null&&!bankDirty&&shapeWidth==w&&shapeHeight==h)return bankShape;
+            var geometry=new StreamGeometry();
+            double step=w/(banks.Length-1);
+            using(var g=geometry.Open()){
+                g.BeginFigure(new Point(0,h),true,true);
+                g.LineTo(new Point(0,h-banks[0]),true,false);
+                for(int i=0;i<banks.Length-1;i++){
+                    var a=new Point(i*step,h-banks[i]);
+                    var b=new Point((i+1)*step,h-banks[i+1]);
+                    g.BezierTo(new Point(a.X+step*.45,a.Y),new Point(b.X-step*.45,b.Y),b,true,false);
+                }
+                g.LineTo(new Point(w,h),true,false);
+            }
+            geometry.Freeze();bankShape=geometry;bankDirty=false;shapeWidth=w;shapeHeight=h;return geometry;
+        }
         protected override void OnRender(DrawingContext dc){
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;if(w<2||h<2)return;
             dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h)));
             var colors=light?Day:Night;
             for(int i=0;i<Count(w,h);i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86);dc.DrawEllipse(colors[i%4],null,new Point(f.X*w,f.Y*h),size,size);}
+            dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));
             dc.Pop();
         }
     }
