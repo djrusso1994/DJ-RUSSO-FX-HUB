@@ -91,7 +91,7 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;LiquidHover.SetEnabled(b,true);b.MouseEnter+=(_,_)=>BounceProductCard(b,false);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b);
         return b;
     }
     private Border ExtraCard(StackPanel body)
@@ -104,6 +104,9 @@ public partial class MainWindow
         if(OperationBusy)return;
         var body=new StackPanel();
         var dialog=ExtrasWindow(T2("Bonus & Extras","Bonus & Extra","Bonus y extras","Bonus & extras","Bonus & Extras"),body);
+        // Keep the existing modal, owner, installer actions and shared graphics.
+        dialog.Width=Math.Min(1060,Math.Max(680,ActualWidth-48));
+        dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));
         var themeCard=new StackPanel();
         themeCard.Children.Add(ExtraText("FL STUDIO · NEON GHOST",true));
         themeCard.Children.Add(ExtraText(T2(
@@ -168,7 +171,7 @@ public partial class MainWindow
             try{if(!Directory.Exists(path))throw new DirectoryNotFoundException(path);Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
             catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
-        themeCard.Children.Add(status);Refresh();body.Children.Add(ExtraCard(themeCard));
+        themeCard.Children.Add(status);Refresh();
         var wallpaperCard=new StackPanel();
         wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
         wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));
@@ -182,8 +185,118 @@ public partial class MainWindow
                 NeonDialog.Show(dialog,picker.FileName,dialog.Title);
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
-        body.Children.Add(ExtraCard(wallpaperCard));
+        PopulateExtrasCatalog(dialog,body,themeCard,wallpaperCard);
         GlassModal.ShowDialog(dialog);
+    }
+
+    private void EnableExtrasMotion(Button button)
+    {
+        var shift=new TranslateTransform();
+        button.RenderTransform=shift;
+        button.MouseEnter+=(_,_)=>{
+            if(GraphicsProfile==0||!GraphicsMotionActive||Window.GetWindow(button) is not Window owner||GlassModal.IsBlurred(owner))return;
+            var move=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames{FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop};
+            foreach(var key in new[]{(0,0d),(100,-3d),(240,0d)})
+                move.KeyFrames.Add(new System.Windows.Media.Animation.EasingDoubleKeyFrame(key.Item2,System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(key.Item1))));
+            System.Windows.Media.Animation.Timeline.SetDesiredFrameRate(move,GraphicsProfile==2?60:30);
+            shift.BeginAnimation(TranslateTransform.YProperty,move);
+            ClickParticles.Hover(button);
+        };
+        button.MouseLeave+=(_,_)=>shift.BeginAnimation(TranslateTransform.YProperty,null);
+    }
+
+    private BitmapImage? ExtrasWallpaperPreview()
+    {
+        try{
+            using var stream=OpenApprovedWallpaper();
+            var bitmap=new BitmapImage();
+            bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;
+            bitmap.DecodePixelWidth=640;bitmap.StreamSource=stream;bitmap.EndInit();bitmap.Freeze();
+            return bitmap;
+        }catch{return null;}
+    }
+
+    private void PopulateExtrasCatalog(Window dialog,StackPanel body,StackPanel themeCard,StackPanel wallpaperCard)
+    {
+        body.Children.Add(ExtraText(T2("Explore the DJ RUSSO collection","Esplora la collezione DJ RUSSO","Explora la colección DJ RUSSO","Explorez la collection DJ RUSSO","Entdecke die DJ RUSSO-Kollektion"),true));
+        body.Children.Add(ExtraText(T2("Themes, wallpapers and original production resources.","Temi, sfondi e risorse originali per la produzione musicale.","Temas, fondos y recursos originales de producción.","Thèmes, fonds et ressources originales de production.","Themes, Hintergründe und eigene Produktionsressourcen.")));
+        var searchLabel=ExtraText(T2("Search categories","Cerca categorie","Buscar categorías","Rechercher des catégories","Kategorien suchen"));
+        body.Children.Add(searchLabel);
+        var search=new TextBox{MinHeight=34,Margin=new Thickness(0,0,0,12),Padding=new Thickness(9,5,9,5),
+            FontFamily=FontFamily,Background=(Brush)FindResource("PanelBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
+        System.Windows.Automation.AutomationProperties.SetName(search,searchLabel.Text);body.Children.Add(search);
+        var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
+        body.Children.Add(grid);
+        var preview=ExtrasWallpaperPreview();
+        var available=T2("Available","Disponibile","Disponible","Disponible","Verfügbar");
+        var soon=T2("Coming soon","In arrivo","Próximamente","Bientôt","Demnächst");
+        var categories=new[]{
+            (Title:T2("Themes & Skins","Temi e skin","Temas y skins","Thèmes et skins","Themes & Skins"),Description:T2("FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost"),Icon:"M2,6 L10,2 L18,6 L10,10 Z M2,10 L10,14 L18,10 M2,14 L10,18 L18,14",Ready:true),
+            (Title:T2("Wallpaper Collection","Collezione wallpaper","Colección de fondos","Collection de fonds","Wallpaper-Sammlung"),Description:T2("Official 4K artwork","Sfondo ufficiale 4K","Fondo oficial 4K","Fond officiel 4K","Offizielles 4K-Motiv"),Icon:"M2,3 H18 V17 H2 Z M3,15 L8,9 L11,12 L14,7 L17,12 M5,6 H7",Ready:true),
+            (Title:"Sample Packs",Description:T2("Original drums, loops and effects","Batterie, loop ed effetti originali","Baterías, loops y efectos originales","Batteries, boucles et effets originaux","Eigene Drums, Loops und Effekte"),Icon:"M1,10 H3 M5,6 V14 M8,2 V18 M11,5 V15 M14,3 V17 M17,7 V13 M19,10 H20",Ready:false),
+            (Title:"FL Studio Templates",Description:T2("Production project templates","Progetti di produzione","Proyectos de producción","Projets de production","Produktionsvorlagen"),Icon:"M3,2 H13 L17,6 V18 H3 Z M13,2 V6 H17 M6,9 H14 M6,12 H14 M6,15 H11",Ready:false),
+            (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:false),
+            (Title:"MIDI Collection",Description:T2("Original melodies and chords","Melodie e accordi originali","Melodías y acordes originales","Mélodies et accords originaux","Eigene Melodien und Akkorde"),Icon:"M2,3 H18 V17 H2 Z M6,3 V17 M10,3 V17 M14,3 V17 M5,3 V10 H7 V3 M13,3 V10 H15 V3",Ready:false)
+        };
+        var detailTitle=ExtraText("",true);
+        var detail=new StackPanel();var detailFrame=ExtraCard(detail);
+        detail.Children.Add(detailTitle);
+        var detailContent=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch};
+        detail.Children.Add(detailContent);
+        var themeFrame=ExtraCard(themeCard);var wallpaperFrame=ExtraCard(wallpaperCard);
+        if(preview!=null)
+        {
+            foreach(var panel in new[]{themeCard,wallpaperCard}){
+                panel.Children.Insert(1,new Border{CornerRadius=new CornerRadius(8),ClipToBounds=true,Margin=new Thickness(0,0,0,10),
+                    Child=new Image{Source=preview,Height=155,Stretch=Stretch.Uniform}});
+            }
+        }
+        var buttons=new List<Button>();
+        var statusText=ExtraText("");body.Children.Add(statusText);
+        var upcoming=ExtraText(T2("This category is being prepared. No package is available yet.","Questa categoria è in preparazione. Nessun pacchetto è ancora disponibile.","Esta categoría está en preparación. Aún no hay paquetes.","Cette catégorie est en préparation. Aucun pack disponible.","Diese Kategorie ist in Vorbereitung. Noch kein Paket verfügbar."));
+        void Select(int selected)
+        {
+            detailTitle.Text=categories[selected].Title+"  ·  "+(categories[selected].Ready?available:soon);
+            detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:upcoming;
+            for(int j=0;j<buttons.Count;j++){
+                buttons[j].BorderBrush=(Brush)FindResource(j==selected?"SecondaryBrush":"CardStrokeBrush");
+                buttons[j].BorderThickness=new Thickness(j==selected?2:1);
+            }
+        }
+        for(int i=0;i<categories.Length;i++){
+            int index=i;var item=categories[i];
+            var button=new Button{Style=(Style)FindResource("NeonActionButton"),MinHeight=156,
+                Margin=new Thickness(0,0,8,8),Padding=new Thickness(10),HorizontalContentAlignment=HorizontalAlignment.Stretch,
+                VerticalContentAlignment=VerticalAlignment.Stretch,Cursor=System.Windows.Input.Cursors.Hand,
+                Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("CardStrokeBrush"),BorderThickness=new Thickness(1)};
+            var panel=new StackPanel();
+            var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(item.Icon),Stroke=(Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,
+                StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Stretch=Stretch.Uniform,Width=32,Height=32,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,8)};
+            panel.Children.Add(icon);
+            var title=ExtraText(item.Title,true);title.FontSize=16;panel.Children.Add(title);
+            panel.Children.Add(ExtraText(item.Description));
+            var state=ExtraText(item.Ready?available:soon);state.FontWeight=FontWeights.SemiBold;state.Foreground=(Brush)FindResource(item.Ready?"NeonGreenBrush":"InfoBrush");
+            panel.Children.Add(state);
+            button.Content=panel;button.Click+=(_,_)=>Select(index);
+            LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button);
+            buttons.Add(button);grid.Children.Add(button);
+        }
+        body.Children.Add(detailFrame);
+        void Filter()
+        {
+            string query=search.Text.Trim();int count=0;
+            for(int i=0;i<categories.Length;i++){
+                var item=categories[i];
+                bool match=query.Length==0||(item.Title+" "+item.Description).Contains(query,StringComparison.CurrentCultureIgnoreCase);
+                buttons[i].Visibility=match?Visibility.Visible:Visibility.Collapsed;
+                if(match)count++;
+            }
+            statusText.Text=count==0?T2("No matching categories","Nessuna categoria corrispondente","No hay categorías coincidentes","Aucune catégorie correspondante","Keine passende Kategorie"):"";
+            detailFrame.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
+        }
+        search.TextChanged+=(_,_)=>Filter();
+        body.SizeChanged+=(_,_)=>{int cols=body.ActualWidth>=810?3:body.ActualWidth>=520?2:1;if(grid.Columns!=cols)grid.Columns=cols;};
+        Select(0);Filter();
     }
 
     private static bool IsFlThemesFolder(string path)
