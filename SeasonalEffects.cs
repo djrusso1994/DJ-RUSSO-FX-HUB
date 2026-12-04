@@ -12,9 +12,7 @@ namespace DJRussoFXHub;
 
 public partial class MainWindow
 {
-    private bool christmasAuto=true;
     private double snowIntensity=65;
-    private CheckBox? christmasCheck;
     private ParticleSlider? christmasSlider;
     private TextBlock? christmasHeading,christmasValue,christmasLabel,christmasStatus;
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;
@@ -22,16 +20,36 @@ public partial class MainWindow
     private readonly Dictionary<Window,ChristmasSnow> seasonalLayers=new();
     private string SeasonalPrefs=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"seasonal-effects.txt");
     internal static bool IsChristmasSeason(DateTime localDate)=>localDate.Month==12||(localDate.Month==1&&localDate.Day<=8);
+    private enum Season {None,Christmas,NewYear,Valentine,Easter,Summer,Halloween}
+    private static DateTime EasterSunday(int year){
+        // Gregorian computus (Meeus/Jones/Butcher).
+        int a=year%19,b=year/100,c=year%100,d=b/4,e=b%4,f=(b+8)/25,g=(b-f+1)/3;
+        int h=(19*a+b-d-g+15)%30,i=c/4,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451;
+        int n=h+l-7*m+114;return new DateTime(year,n/31,n%31+1);
+    }
+    private static Season SeasonFor(DateTime date){
+        date=date.Date;
+        if((date.Month==12&&date.Day==31)||(date.Month==1&&date.Day==1))return Season.NewYear;
+        if(IsChristmasSeason(date))return Season.Christmas;
+        if((date.Month==10&&date.Day>=27)||(date.Month==11&&date.Day<=2))return Season.Halloween;
+        if(date.Month==2&&date.Day>=13&&date.Day<=15)return Season.Valentine;
+        if(date.Month==3||date.Month==4){
+            var easter=EasterSunday(date.Year);if(date>=easter.AddDays(-3)&&date<=easter.AddDays(1))return Season.Easter;
+        }
+        if(date.Month==8&&date.Day>=15)return Season.Summer;
+        return Season.None;
+    }
+    private Season currentSeason;
+    private static bool IsWinter(Season s)=>s==Season.Christmas||s==Season.NewYear;
     private void ReadSeasonalPrefs(){
         try{
             var fields=File.ReadAllText(SeasonalPrefs).Split('|');
-            christmasAuto=fields[0]!="0";
             if(fields.Length>1&&double.TryParse(fields[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out double value)&&double.IsFinite(value))snowIntensity=Math.Clamp(value,0,100);
         }catch{}
     }
     private void SaveSeasonalPrefs(){
         try{Directory.CreateDirectory(System.IO.Path.GetDirectoryName(SeasonalPrefs)!);
-            File.WriteAllText(SeasonalPrefs,(christmasAuto?"1":"0")+"|"+snowIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            File.WriteAllText(SeasonalPrefs,"1|"+snowIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }catch{}
     }
     private FrameworkElement CreateSeasonalSettings(){
@@ -40,9 +58,6 @@ public partial class MainWindow
         christmasHeading=new TextBlock{FontSize=16,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,6)};
         christmasHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
         body.Children.Add(christmasHeading);
-        christmasCheck=new CheckBox{IsChecked=christmasAuto,Margin=new Thickness(0,4,0,5)};
-        christmasCheck.SetResourceReference(Control.ForegroundProperty,"FgBrush");StyleRememberCheck(christmasCheck);
-        LiquidHover.SetEnabled(christmasCheck,true);body.Children.Add(christmasCheck);
         var row=new DockPanel{Margin=new Thickness(0,6,0,0)};
         christmasValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right};
         christmasValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(christmasValue,Dock.Right);row.Children.Add(christmasValue);
@@ -53,8 +68,7 @@ public partial class MainWindow
         christmasStatus.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");body.Children.Add(christmasStatus);
         seasonalSave=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(350)};
         seasonalSave.Tick+=(_,_)=>{seasonalSave.Stop();SaveSeasonalPrefs();};
-        void Changed(){christmasAuto=christmasCheck.IsChecked==true;snowIntensity=christmasSlider.Value;RefreshSeasonalLabels();SyncSeasonalWindows();seasonalSave.Stop();seasonalSave.Start();}
-        christmasCheck.Checked+=(_,_)=>Changed();christmasCheck.Unchecked+=(_,_)=>Changed();
+        void Changed(){snowIntensity=christmasSlider.Value;RefreshSeasonalLabels();SyncSeasonalWindows();seasonalSave.Stop();seasonalSave.Start();}
         christmasSlider.ValueChanged+=(_,_)=>Changed();
         RefreshSeasonalLabels();
         return new Border{Child=body,Padding=new Thickness(10,0,10,10),CornerRadius=new CornerRadius(10)};
@@ -62,15 +76,21 @@ public partial class MainWindow
     private void RefreshSeasonalLabels(){
         if(christmasHeading==null)return;
         christmasHeading.Text=T2("Seasonal effects","Effetti stagionali","Efectos estacionales","Effets saisonniers","Saisonale Effekte");
-        christmasCheck!.Content=T2("Automatic Christmas mode","Modalità natalizia automatica","Modo navideño automático","Mode Noël automatique","Automatischer Weihnachtsmodus");
-        christmasLabel!.Text=T2("Snow intensity","Intensità neve","Intensidad de nieve","Intensité de la neige","Schneeintensität");
+        christmasLabel!.Text=T2("Seasonal effects intensity","Intensità effetti stagionali","Intensidad de efectos estacionales","Intensité des effets saisonniers","Intensität saisonaler Effekte");
         christmasValue!.Text=Math.Round(snowIntensity)+"%";
-        christmasSlider!.IsEnabled=christmasAuto;
-        christmasStatus!.Text=!christmasAuto?T2("Disabled","Disattivata","Desactivado","Désactivé","Deaktiviert"):
-            !IsChristmasSeason(DateTime.Now)?T2("Seasonal mode on standby","Modalità stagionale in attesa","Modo estacional en espera","Mode saisonnier en veille","Saisonmodus im Standby"):
-            GraphicsProfile==0?T2("Season active · snow paused in Eco","Periodo attivo · neve sospesa in Eco","Temporada activa · nieve pausada en Eco","Saison active · neige suspendue en Éco","Saison aktiv · Schnee im Eco-Modus pausiert"):
-            snowIntensity<=0?T2("Season active · snow at 0%","Periodo attivo · neve allo 0%","Temporada activa · nieve al 0%","Saison active · neige à 0 %","Saison aktiv · Schnee bei 0 %"):
-            T2("Christmas mode active","Modalità natalizia attiva","Modo navideño activo","Mode Noël actif","Weihnachtsmodus aktiv");
+        var season=SeasonFor(DateTime.Now);
+        string name=season switch{
+            Season.Christmas=>T2("Christmas Edition","Edizione natalizia","Edición navideña","Édition de Noël","Weihnachtsedition"),
+            Season.NewYear=>T2("Christmas · New Year","Natale · Capodanno","Navidad · Año Nuevo","Noël · Nouvel An","Weihnachten · Neujahr"),
+            Season.Valentine=>T2("Valentine Edition","Edizione San Valentino","Edición San Valentín","Édition Saint-Valentin","Valentinstag-Edition"),
+            Season.Easter=>T2("Easter Edition","Edizione Pasqua","Edición de Pascua","Édition de Pâques","Osteredition"),
+            Season.Summer=>T2("Summer Edition","Edizione estiva","Edición de verano","Édition estivale","Sommeredition"),
+            Season.Halloween=>T2("Halloween Edition","Edizione Halloween","Edición Halloween","Édition Halloween","Halloween-Edition"),
+            _=>T2("No seasonal event active","Nessun evento stagionale attivo","Ningún evento estacional activo","Aucun événement saisonnier actif","Kein saisonales Ereignis aktiv")
+        };
+        christmasStatus!.Text=season==Season.None?name:
+            name+(GraphicsProfile==0?T2(" · paused in Eco"," · in pausa in Eco"," · en pausa en Eco"," · en pause en Éco"," · im Eco-Modus pausiert"):
+            snowIntensity<=0?T2(" · intensity 0%"," · intensità 0%"," · intensidad 0%"," · intensité 0 %"," · Intensität 0 %"):"");
     }
     private void InitializeSeasonalEffects(){
         // One scheduler for all HUB windows. No timers run for individual flakes.
@@ -84,12 +104,14 @@ public partial class MainWindow
                 }
                 if(seasonalEnding){
                     if(pair.Value.FadeStep()){pair.Value.Detach();seasonalLayers.Remove(pair.Key);}
-                }else pair.Value.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme);
+                }else pair.Value.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme,currentSeason);
             }
             if(seasonalLayers.Count==0)seasonalFrames.Stop();
         };
         GraphicsProfileChanged+=()=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         Loaded+=(_,_)=>{seasonalCheck.Start();SyncSeasonalWindows();};
+        IsVisibleChanged+=(_,_)=>SyncSeasonalWindows();
+        StateChanged+=(_,_)=>SyncSeasonalWindows();
         Closed+=(_,_)=>{seasonalCheck.Stop();seasonalFrames.Stop();seasonalSave?.Stop();SaveSeasonalPrefs();ClearSeasonalLayers();};
     }
     private void ClearSeasonalLayers(){foreach(var layer in seasonalLayers.Values)layer.Detach();seasonalLayers.Clear();}
@@ -101,7 +123,11 @@ public partial class MainWindow
     }
     private void SyncSeasonalWindows(){
         if(seasonalFrames==null)return;
-        bool active=christmasAuto&&snowIntensity>0&&GraphicsProfile>0&&IsChristmasSeason(DateTime.Now)&&GraphicsActive;
+        currentSeason=SeasonFor(DateTime.Now);
+        bool active=snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
+        // Outside an event there is no render timer, and only a low-frequency date check.
+        var checkInterval=TimeSpan.FromSeconds(active?1:30);
+        if(seasonalCheck!=null&&seasonalCheck.Interval!=checkInterval)seasonalCheck.Interval=checkInterval;
         if(!active){
             if(GraphicsProfile==0||!GraphicsActive){seasonalFrames.Stop();ClearSeasonalLayers();seasonalEnding=false;return;}
             // Keep the existing visual alive for the exit dissolve, then remove it.
@@ -120,9 +146,9 @@ public partial class MainWindow
             if(decorator?.Child is not FrameworkElement surface)continue;
             var layer=decorator.AdornerLayer;if(layer==null)continue;
             var snow=new ChristmasSnow(surface,layer);layer.Add(snow);seasonalLayers.Add(w,snow);
-            snow.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme);
+            snow.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme,currentSeason);
         }
-        var interval=TimeSpan.FromMilliseconds(GraphicsProfile==2?33:50);
+        var interval=TimeSpan.FromMilliseconds(GraphicsProfile==2&&RenderCapability.Tier>=0x20000?33:50);
         if(seasonalFrames.Interval!=interval)seasonalFrames.Interval=interval;
         if(seasonalLayers.Count>0){if(!seasonalFrames.IsEnabled)seasonalFrames.Start();}else seasonalFrames.Stop();
     }
@@ -140,6 +166,20 @@ public partial class MainWindow
         private double intensity;
         private int profile;
         private bool light;
+        private Season mode=Season.None,pendingMode=Season.None;
+        private double effectTime;
+        private Rect clipBounds;
+        private RectangleGeometry? clipGeometry;
+        private static readonly Geometry Heart=FrozenGeometry("M0,1 C-5,-3 -4,-6 -1,-6 C1,-6 2,-4 2,-4 C4,-7 8,-6 8,-3 C8,0 5,3 2,5 Z");
+        private static readonly Geometry Bat=FrozenGeometry("M-8,-2 Q-4,-5 -2,-1 L-1,-3 L0,-1 L1,-3 L2,-1 Q4,-5 8,-2 Q5,-1 4,3 Q2,1 0,4 Q-2,1 -4,3 Q-5,-1 -8,-2 Z");
+        private static readonly Geometry Petal=FrozenGeometry("M0,-5 Q6,-2 2,3 Q0,6 -2,3 Q-5,-1 0,-5 Z");
+        private static Geometry FrozenGeometry(string data){var g=Geometry.Parse(data);g.Freeze();return g;}
+        private static Brush[] Palette(params Color[] colors)=>colors.Select(c=>{var b=new SolidColorBrush(c);b.Freeze();return (Brush)b;}).ToArray();
+        private static readonly Brush[] ValentineColors=Palette(Color.FromArgb(150,255,90,153),Color.FromArgb(125,236,108,222),Color.FromArgb(160,255,170,188));
+        private static readonly Brush[] EasterColors=Palette(Color.FromArgb(150,177,244,198),Color.FromArgb(155,215,179,255),Color.FromArgb(150,255,217,141),Color.FromArgb(150,131,222,247));
+        private static readonly Brush[] SummerColors=Palette(Color.FromArgb(145,255,201,97),Color.FromArgb(125,99,233,247),Color.FromArgb(100,255,235,174));
+        private static readonly Brush[] HalloweenColors=Palette(Color.FromArgb(155,255,145,67),Color.FromArgb(145,172,105,245),Color.FromArgb(125,240,181,96));
+        private static readonly Brush[] FireworkColors=Palette(Color.FromArgb(180,255,204,115),Color.FromArgb(165,121,221,255),Color.FromArgb(175,213,150,255));
         private struct Flake{public double X,Y,Speed,Size,Phase,Drift;}
         private static readonly Brush[] Night=MakeBrushes(false),Day=MakeBrushes(true);
         private static readonly Brush BankNight=MakeBankBrush(false),BankDay=MakeBankBrush(true);
@@ -165,12 +205,37 @@ public partial class MainWindow
             Opacity=Math.Max(0,Opacity-dt/.9);
             return Opacity<=.001;
         }
-        public void Advance(double amount,int quality,bool lightTheme){
+        public void Advance(double amount,int quality,bool lightTheme,Season season){
             intensity=amount;profile=quality;light=lightTheme;
+            pendingMode=season;
             long now=Environment.TickCount64;double dt=Math.Clamp((now-lastFrame)/1000d,0,.1);lastFrame=now;
             double height=Math.Max(100,AdornedElement.RenderSize.Height),width=Math.Max(100,AdornedElement.RenderSize.Width);
-            int count=Count(width,height);
+            if(mode==Season.None){mode=pendingMode;Opacity=0;}
+            if(mode!=pendingMode){
+                if(IsWinter(mode)&&IsWinter(pendingMode)){mode=pendingMode;}
+                else{
+                    Opacity=Math.Max(0,Opacity-dt/.6);
+                    if(Opacity>.001)return;
+                    mode=pendingMode;effectTime=0;bankCycle=0;bankAlpha=1;
+                    Array.Clear(banks,0,banks.Length);bankDirty=true;
+                    for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
+                }
+            }
             Opacity=Math.Min(1,Opacity+dt/.6);
+            effectTime+=dt;
+            int count=Count(width,height);
+            if(!IsWinter(mode)){
+                for(int i=0;i<count;i++){
+                    ref var f=ref flakes[i];f.Phase+=dt*.8;
+                    double direction=mode==Season.Easter?1:-1;
+                    f.Y+=direction*f.Speed*dt/height*.52;
+                    f.X+=(Math.Sin(f.Phase)*10+f.Drift*7)*dt/width;
+                    if(f.Y>1.025)f=NewFlake(-.025);
+                    if(f.Y<-.025)f=NewFlake(1.025);
+                    if(f.X<-.025)f.X=1.025;else if(f.X>1.025)f.X=-.025;
+                }
+                InvalidateVisual();return;
+            }
             double cap=BankCap(height);
             // Build for 42 seconds, hold for 12, then dissolve over 14 seconds.
             // Reset the bank only when it is completely transparent.
@@ -192,7 +257,7 @@ public partial class MainWindow
                         double limit=BankLimit(index,cap);
                         if(!melting)banks[index]=Math.Min(limit,banks[index]+deposit*(offset==0?1:.4));
                     }
-                    bankDirty=true;f=NewFlake(-.015);
+                    if(!melting)bankDirty=true;f=NewFlake(-.015);
                 }
                 if(f.X<-.015)f.X=1.015;else if(f.X>1.015)f.X=-.015;
             }
@@ -208,7 +273,7 @@ public partial class MainWindow
             }
             InvalidateVisual();
         }
-        private int Count(double w,double h)=>Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length);
+        private int Count(double w,double h)=>IsWinter(mode)?Math.Clamp((int)(Math.Clamp(w*h/6100,28,320)*(profile==2?1:.72)*intensity/100),1,flakes.Length):Math.Clamp((int)(Math.Clamp(w*h/22000,12,100)*(profile==2?1:.72)*intensity/100),1,100);
         private double BankCap(double height)=>Math.Min(profile==2?12:9,height*.016)*Math.Sqrt(intensity/100);
         private double BankLimit(int index,double cap){
             double x=index/(double)(banks.Length-1);
@@ -233,13 +298,45 @@ public partial class MainWindow
         }
         protected override void OnRender(DrawingContext dc){
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;if(w<2||h<2)return;
-            dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h)));
+            var bounds=new Rect(0,0,w,h);
+            if(clipGeometry==null||clipBounds!=bounds){clipBounds=bounds;clipGeometry=new RectangleGeometry(bounds);clipGeometry.Freeze();}
+            dc.PushClip(clipGeometry);
+            if(!IsWinter(mode)){
+                var palette=mode switch{Season.Valentine=>ValentineColors,Season.Easter=>EasterColors,Season.Halloween=>HalloweenColors,_=>SummerColors};
+                for(int i=0;i<Count(w,h);i++){
+                    var f=flakes[i];var brush=palette[i%palette.Length];double x=f.X*w,y=f.Y*h;
+                    if(i%4==0&&mode!=Season.Summer){
+                        var symbol=mode==Season.Valentine?Heart:mode==Season.Halloween?Bat:Petal;
+                        dc.PushTransform(new TranslateTransform(x,y));
+                        double scale=.6+f.Size*.22;dc.PushTransform(new ScaleTransform(scale,scale));
+                        dc.DrawGeometry(brush,null,symbol);dc.Pop();dc.Pop();
+                    }else dc.DrawEllipse(brush,null,new Point(x,y),f.Size,f.Size);
+                }
+                dc.Pop();return;
+            }
             var colors=light?Day:Night;
             for(int i=0;i<Count(w,h);i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86);dc.DrawEllipse(colors[i%4],null,new Point(f.X*w,f.Y*h),size,size);}
             if(bankAlpha>.001){
                 dc.PushOpacity(bankAlpha);
                 dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));
                 dc.Pop();
+            }
+            if(mode==Season.NewYear){
+                // Small, slow bursts along the upper edge; keep the winter bank unchanged.
+                int bursts=profile==2?3:2;
+                for(int b=0;b<bursts;b++){
+                    double phase=(effectTime+b*2.7)%7.5;if(phase>2.2)continue;
+                    double t=phase/2.2,alpha=Math.Sin(Math.PI*t)*intensity/100;
+                    if(alpha<=.005)continue;
+                    double cx=w*(.22+b*.27),cy=h*(.12+(b%2)*.1);
+                    dc.PushOpacity(alpha);
+                    for(int j=0;j<12;j++){
+                        double angle=j*Math.PI/6+b;double radius=12+t*35;
+                        var point=new Point(cx+Math.Cos(angle)*radius,cy+Math.Sin(angle)*radius+t*t*12);
+                        dc.DrawEllipse(FireworkColors[(b+j)%FireworkColors.Length],null,point,1.3,1.3);
+                    }
+                    dc.Pop();
+                }
             }
             dc.Pop();
         }
