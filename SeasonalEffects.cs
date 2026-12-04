@@ -18,6 +18,7 @@ public partial class MainWindow
     private ParticleSlider? christmasSlider;
     private TextBlock? christmasHeading,christmasValue,christmasLabel,christmasStatus;
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;
+    private bool seasonalEnding;
     private readonly Dictionary<Window,ChristmasSnow> seasonalLayers=new();
     private string SeasonalPrefs=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"seasonal-effects.txt");
     internal static bool IsChristmasSeason(DateTime localDate)=>localDate.Month==12||(localDate.Month==1&&localDate.Day<=8);
@@ -78,9 +79,14 @@ public partial class MainWindow
         seasonalCheck.Tick+=(_,_)=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         seasonalFrames.Tick+=(_,_)=>{
             foreach(var pair in seasonalLayers.ToArray()){
-                if(!pair.Key.IsVisible||pair.Key.WindowState==WindowState.Minimized||GlassModal.IsBlurred(pair.Key))continue;
-                pair.Value.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme);
+                if(!pair.Key.IsVisible||pair.Key.WindowState==WindowState.Minimized||GlassModal.IsBlurred(pair.Key)){
+                    pair.Value.Detach();seasonalLayers.Remove(pair.Key);continue;
+                }
+                if(seasonalEnding){
+                    if(pair.Value.FadeStep()){pair.Value.Detach();seasonalLayers.Remove(pair.Key);}
+                }else pair.Value.Advance(snowIntensity,GraphicsProfile,LiquidHoverLightTheme);
             }
+            if(seasonalLayers.Count==0)seasonalFrames.Stop();
         };
         GraphicsProfileChanged+=()=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         Loaded+=(_,_)=>{seasonalCheck.Start();SyncSeasonalWindows();};
@@ -96,7 +102,14 @@ public partial class MainWindow
     private void SyncSeasonalWindows(){
         if(seasonalFrames==null)return;
         bool active=christmasAuto&&snowIntensity>0&&GraphicsProfile>0&&IsChristmasSeason(DateTime.Now)&&GraphicsActive;
-        if(!active){seasonalFrames.Stop();ClearSeasonalLayers();return;}
+        if(!active){
+            if(GraphicsProfile==0||!GraphicsActive){seasonalFrames.Stop();ClearSeasonalLayers();seasonalEnding=false;return;}
+            // Keep the existing visual alive for the exit dissolve, then remove it.
+            seasonalEnding=true;
+            if(seasonalLayers.Count>0&&!seasonalFrames.IsEnabled)seasonalFrames.Start();
+            return;
+        }
+        seasonalEnding=false;
         var visible=System.Windows.Application.Current.Windows.Cast<Window>()
             .Where(w=>w.IsLoaded&&w.IsVisible&&w.WindowState!=WindowState.Minimized&&!GlassModal.IsBlurred(w)&&(ReferenceEquals(w,this)||IsHubOwned(w))).ToHashSet();
         bool IsHubOwned(Window w){for(var owner=w.Owner;owner!=null;owner=owner.Owner)if(ReferenceEquals(owner,this))return true;return false;}
@@ -119,7 +132,7 @@ public partial class MainWindow
         private readonly AdornerLayer layer;
         private readonly Flake[] flakes=new Flake[320];
         private readonly double[] banks=new double[48];
-        private double settleTime;
+        private double settleTime,bankCycle,bankAlpha=1;
         private StreamGeometry? bankShape;
         private double shapeWidth,shapeHeight;
         private bool bankDirty=true;
@@ -147,22 +160,37 @@ public partial class MainWindow
         }
         private static Flake NewFlake(double y)=>new(){X=Random.Shared.NextDouble(),Y=y,Speed=18+Random.Shared.NextDouble()*42,Size=.7+Random.Shared.NextDouble()*1.9,Phase=Random.Shared.NextDouble()*6.28,Drift=Random.Shared.NextDouble()*2-1};
         public void Detach(){try{layer.Remove(this);}catch{}}
+        public bool FadeStep(){
+            long now=Environment.TickCount64;double dt=Math.Clamp((now-lastFrame)/1000d,0,.1);lastFrame=now;
+            Opacity=Math.Max(0,Opacity-dt/.9);
+            return Opacity<=.001;
+        }
         public void Advance(double amount,int quality,bool lightTheme){
             intensity=amount;profile=quality;light=lightTheme;
             long now=Environment.TickCount64;double dt=Math.Clamp((now-lastFrame)/1000d,0,.1);lastFrame=now;
             double height=Math.Max(100,AdornedElement.RenderSize.Height),width=Math.Max(100,AdornedElement.RenderSize.Width);
             int count=Count(width,height);
+            Opacity=Math.Min(1,Opacity+dt/.6);
             double cap=BankCap(height);
+            // Build for 42 seconds, hold for 12, then dissolve over 14 seconds.
+            // Reset the bank only when it is completely transparent.
+            bankCycle+=dt;
+            if(bankCycle>=68){
+                bankCycle=0;Array.Clear(banks,0,banks.Length);bankDirty=true;
+            }
+            double fade=Math.Clamp((bankCycle-54)/14,0,1);
+            bankAlpha=1-fade*fade*(3-2*fade);
+            bool melting=bankCycle>=54;
             settleTime+=dt;
             for(int i=0;i<count;i++){
                 ref var f=ref flakes[i];f.Phase+=dt*.75;f.Y+=f.Speed*dt/height;f.X+=(Math.Sin(f.Phase)*7+f.Drift*4)*dt/width;
                 int bin=Math.Clamp((int)(f.X*banks.Length),0,banks.Length-1);
-                if(f.Y*height>=height-banks[bin]){
+                if(f.Y*height>=height-banks[bin]*bankAlpha){
                     double deposit=.24+f.Size*.17;
                     for(int offset=-1;offset<=1;offset++){
                         int index=bin+offset;if(index<0||index>=banks.Length)continue;
                         double limit=BankLimit(index,cap);
-                        banks[index]=Math.Min(limit,banks[index]+deposit*(offset==0?1:.4));
+                        if(!melting)banks[index]=Math.Min(limit,banks[index]+deposit*(offset==0?1:.4));
                     }
                     bankDirty=true;f=NewFlake(-.015);
                 }
@@ -174,7 +202,7 @@ public partial class MainWindow
                 double elapsed=settleTime;settleTime=0;
                 for(int i=0;i<banks.Length;i++){
                     double limit=BankLimit(i,cap);
-                    double next=Math.Min(limit,banks[i]+elapsed*limit*.021);
+                    double next=melting?banks[i]:Math.Min(limit,banks[i]+elapsed*limit*.021);
                     if(Math.Abs(next-banks[i])>.001){banks[i]=next;bankDirty=true;}
                 }
             }
@@ -208,7 +236,11 @@ public partial class MainWindow
             dc.PushClip(new RectangleGeometry(new Rect(0,0,w,h)));
             var colors=light?Day:Night;
             for(int i=0;i<Count(w,h);i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86);dc.DrawEllipse(colors[i%4],null,new Point(f.X*w,f.Y*h),size,size);}
-            dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));
+            if(bankAlpha>.001){
+                dc.PushOpacity(bankAlpha);
+                dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));
+                dc.Pop();
+            }
             dc.Pop();
         }
     }

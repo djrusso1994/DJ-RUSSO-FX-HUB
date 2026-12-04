@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -23,7 +25,13 @@ public partial class MainWindow
     private const string RemixCatalogUrl="https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-REMIX-PACKS/main/catalog.json";
     private const string RemixReleaseBase="https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS/releases/download/";
     private static readonly HttpClient RemixHttp=new(){Timeout=TimeSpan.FromSeconds(60)};
-    private sealed record RemixItem(string id,string title,string artist,string filename,long bytes,string sha256,int? bpm,int wav_count,int midi_count,string cover_url,string download_url,string? spotify_url,string? youtube_url);
+    private sealed record RemixItem(string id,string title,string artist,string filename,long bytes,string sha256,int? bpm,int wav_count,int midi_count,string cover_url,string download_url,string? spotify_url,string? youtube_url):INotifyPropertyChanged
+    {
+        [System.Text.Json.Serialization.JsonIgnore]
+        public ImageSource? Thumbnail {get;private set;}
+        public event PropertyChangedEventHandler? PropertyChanged;
+        public void SetThumbnail(ImageSource? value){Thumbnail=value;PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(nameof(Thumbnail)));}
+    }
     private sealed record RemixDocument(int schema_version,RemixItem[] items);
 
     private static bool ValidRemixAsset(string? url,string extension)
@@ -52,13 +60,83 @@ public partial class MainWindow
         return doc.items;
     }
 
+    private static DataTemplate RemixCoverTemplate()
+    {
+        var dock=new FrameworkElementFactory(typeof(DockPanel));
+        dock.SetValue(DockPanel.LastChildFillProperty,true);
+        var image=new FrameworkElementFactory(typeof(Image));
+        image.SetValue(FrameworkElement.WidthProperty,28d);
+        image.SetValue(FrameworkElement.HeightProperty,28d);
+        image.SetValue(FrameworkElement.MarginProperty,new Thickness(0,0,9,0));
+        image.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        image.SetValue(DockPanel.DockProperty,Dock.Left);
+        image.SetValue(Image.StretchProperty,Stretch.UniformToFill);
+        var clip=new RectangleGeometry(new Rect(0,0,28,28),4,4);clip.Freeze();
+        image.SetValue(UIElement.ClipProperty,clip);
+        image.SetBinding(Image.SourceProperty,new System.Windows.Data.Binding(nameof(RemixItem.Thumbnail)));
+        dock.AppendChild(image);
+        var label=new FrameworkElementFactory(typeof(TextBlock));
+        label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        label.SetValue(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis);
+        label.SetValue(TextBlock.TextWrappingProperty,TextWrapping.NoWrap);
+        label.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding(nameof(RemixItem.title)));
+        dock.AppendChild(label);
+        return new DataTemplate{VisualTree=dock};
+    }
+    private static BitmapImage DecodeRemixCover(byte[] bytes,int width)
+    {
+        using var stream=new MemoryStream(bytes);
+        var bmp=new BitmapImage();
+        bmp.BeginInit();bmp.CacheOption=BitmapCacheOption.OnLoad;bmp.DecodePixelWidth=width;bmp.StreamSource=stream;bmp.EndInit();bmp.Freeze();
+        return bmp;
+    }
+    private static async Task<byte[]?> ReadRemixCover(string url,string folder,CancellationToken token)
+    {
+        const int maxBytes=4*1024*1024;
+        string key=Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(url)));
+        string path=System.IO.Path.Combine(folder,key+".jpg");
+        async Task<byte[]?> ReadCached(){
+            try{
+                if(!File.Exists(path)||new FileInfo(path).Length>maxBytes)return null;
+                var cached=await File.ReadAllBytesAsync(path,token);
+                return cached.Length<=maxBytes&&cached.Length>0?cached:null;
+            }catch(OperationCanceledException){throw;}catch{return null;}
+        }
+        try{
+            if(File.Exists(path)&&DateTime.UtcNow-File.GetLastWriteTimeUtc(path)<TimeSpan.FromDays(7)){
+                var cached=await ReadCached();if(cached!=null)return cached;
+            }
+            using var response=await RemixHttp.GetAsync(url,HttpCompletionOption.ResponseHeadersRead,token);
+            response.EnsureSuccessStatusCode();
+            if(response.Content.Headers.ContentLength is long n&&n>maxBytes)throw new IOException("Cover too large.");
+            await using var input=await response.Content.ReadAsStreamAsync(token);
+            using var memory=new MemoryStream();var buffer=new byte[32768];
+            int read;
+            while((read=await input.ReadAsync(buffer.AsMemory(),token))>0){
+                if(memory.Length+read>maxBytes)throw new IOException("Cover too large.");
+                memory.Write(buffer,0,read);
+            }
+            var bytes=memory.ToArray();
+            // Decode once before caching so invalid responses are never saved as covers.
+            _=DecodeRemixCover(bytes,64);
+            try{
+                Directory.CreateDirectory(folder);
+                string temp=path+"."+Guid.NewGuid().ToString("N")+".part";
+                try{await File.WriteAllBytesAsync(temp,bytes,token);File.Move(temp,path,true);}
+                finally{try{File.Delete(temp);}catch{}}
+            }catch(OperationCanceledException){throw;}catch{}
+            return bytes;
+        }catch(OperationCanceledException){throw;}catch{return await ReadCached();}
+    }
+
     private FrameworkElement BuildOfficialRemixCatalog(Window owner)
     {
         var panel=new StackPanel();
         panel.Children.Add(ExtraText("DJ RUSSO · OFFICIAL REMIX PACKS",true));
         panel.Children.Add(ExtraText(T2("Original remix stems and MIDI. Read the license included in each ZIP before use.","Stems e MIDI originali. Leggi le condizioni incluse in ogni ZIP prima dell'utilizzo.","Stems y MIDI originales. Lee las condiciones incluidas en cada ZIP.","Stems et MIDI originaux. Lisez les conditions de chaque ZIP.","Originale Stems und MIDI. Bitte die Bedingungen in jeder ZIP-Datei lesen.")));
         var status=ExtraText("");panel.Children.Add(status);
-        var list=new ComboBox{FontFamily=FontFamily,MinHeight=36,Margin=new Thickness(0,0,0,10),DisplayMemberPath="title",HorizontalAlignment=HorizontalAlignment.Stretch};
+        var list=new ComboBox{FontFamily=FontFamily,MinHeight=38,Margin=new Thickness(0,0,0,10),ItemTemplate=RemixCoverTemplate(),HorizontalAlignment=HorizontalAlignment.Stretch};
+        TextSearch.SetTextPath(list,nameof(RemixItem.title));
         if(TryFindResource(typeof(ComboBox)) is Style comboStyle)list.Style=comboStyle;
         var card=new StackPanel();
         var cover=new Image{Height=152,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,0,10)};
@@ -71,7 +149,30 @@ public partial class MainWindow
         var lifetime=new CancellationTokenSource();
         CancellationTokenSource? activeDownload=null;
         bool loading=false,loaded=false,closed=false;
-        int coverGeneration=0;
+        int coverGeneration=0,catalogGeneration=0;
+        var coverCacheFolder=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"RemixCoverCache");
+        var inFlight=new Dictionary<string,Task<byte[]?>>(StringComparer.Ordinal);
+        var coverGate=new SemaphoreSlim(3,3);
+        async Task<byte[]?> FetchCover(string url){
+            if(inFlight.TryGetValue(url,out var existing))return await existing;
+            async Task<byte[]?> Work(){
+                await coverGate.WaitAsync(lifetime.Token);
+                try{return await ReadRemixCover(url,coverCacheFolder,lifetime.Token);}
+                finally{coverGate.Release();}
+            }
+            var task=Work();inFlight[url]=task;
+            try{return await task;}finally{inFlight.Remove(url);}
+        }
+        async Task LoadThumbnails(RemixItem[] entries,int generation){
+            foreach(var item in entries){
+                if(closed||generation!=catalogGeneration)return;
+                try{
+                    var bytes=await FetchCover(item.cover_url);
+                    if(closed||generation!=catalogGeneration)return;
+                    if(bytes!=null)item.SetThumbnail(DecodeRemixCover(bytes,64));
+                }catch(OperationCanceledException){return;}catch{}
+            }
+        }
         var open=ExtraAction("Spotify",(_,_)=>{
             if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidSpotifyTrack(item.spotify_url)?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify);
         });
@@ -162,7 +263,9 @@ public partial class MainWindow
                     try{Directory.CreateDirectory(System.IO.Path.GetDirectoryName(cache)!);File.WriteAllBytes(cache,bytes);}catch{}
                 }catch when(!lifetime.IsCancellationRequested&&File.Exists(cache)){entries=ParseRemixCatalog(File.ReadAllBytes(cache));offline=true;}
                 if(closed)return;
+                int generation=++catalogGeneration;
                 list.ItemsSource=entries;list.SelectedIndex=entries.Length>0?0:-1;
+                _=LoadThumbnails(entries,generation);
                 status.Text=entries.Length+" · "+(offline?T2("Offline catalog","Catalogo offline","Catálogo sin conexión","Catalogue hors ligne","Offline-Katalog"):T2("Online catalog","Catalogo online","Catálogo en línea","Catalogue en ligne","Online-Katalog"));
             }catch(OperationCanceledException){}
             catch(Exception ex){if(!closed)status.Text=T2("Catalog unavailable: ","Catalogo non disponibile: ","Catálogo no disponible: ","Catalogue indisponible : ","Katalog nicht verfügbar: ")+ex.Message;}
@@ -181,10 +284,10 @@ public partial class MainWindow
             player.Content=spotify?T2("Play track on Spotify","Riproduci brano su Spotify","Reproducir canción en Spotify","Lire le titre sur Spotify","Titel auf Spotify abspielen"):"YouTube · "+item.title;
             youtube.Content=yt?T2("Listen on YouTube","Ascolta su YouTube","Escuchar en YouTube","Écouter sur YouTube","Auf YouTube anhören"):T2("Find track on YouTube","Cerca brano su YouTube","Buscar canción en YouTube","Rechercher le titre sur YouTube","Titel auf YouTube suchen");
             try{
-                var bytes=await RemixHttp.GetByteArrayAsync(item.cover_url,lifetime.Token);
-                if(closed||generation!=coverGeneration||bytes.Length>4*1024*1024)return;
-                using var stream=new MemoryStream(bytes);var bmp=new BitmapImage();
-                bmp.BeginInit();bmp.CacheOption=BitmapCacheOption.OnLoad;bmp.DecodePixelWidth=320;bmp.StreamSource=stream;bmp.EndInit();bmp.Freeze();cover.Source=bmp;
+                var bytes=await FetchCover(item.cover_url);
+                if(closed||generation!=coverGeneration||bytes==null)return;
+                cover.Source=DecodeRemixCover(bytes,320);
+                if(item.Thumbnail==null)item.SetThumbnail(DecodeRemixCover(bytes,64));
             }catch{}
         };
         panel.Loaded+=async (_,_)=>{if(loaded||closed)return;loaded=true;await Load();};
