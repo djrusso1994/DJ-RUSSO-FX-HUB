@@ -21,6 +21,21 @@ public partial class MainWindow
     private string DefaultFlThemes => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         "Image-Line", "FL Studio", "Settings", "Themes");
 
+    private string FlThemesPreference => Path.Combine(Path.GetDirectoryName(PrefPath)!, "fl-themes-path.txt");
+    private string LoadFlThemesPath()
+    {
+        try{
+            var saved=File.ReadAllText(FlThemesPreference).Trim();
+            if(Path.IsPathFullyQualified(saved)&&IsFlThemesFolder(saved)&&Directory.Exists(Directory.GetParent(saved)?.Parent?.FullName))
+                return saved;
+        }catch{}
+        return DefaultFlThemes;
+    }
+    private void SaveFlThemesPath(string path)
+    {
+        try{Directory.CreateDirectory(Path.GetDirectoryName(FlThemesPreference)!);File.WriteAllText(FlThemesPreference,path);}catch{}
+    }
+
     private void ApplyExtrasLabels()
     {
         SetNavIcon(ExtrasButton, T2("BONUS & EXTRAS","BONUS & EXTRA","BONUS Y EXTRAS","BONUS & EXTRAS","BONUS & EXTRAS"),
@@ -58,7 +73,12 @@ public partial class MainWindow
         root.Children.Add(header);
         body.Margin = new Thickness(18,16,18,18);
         root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
-        if(TryFindResource("NeonGuideScrollBar") is Style scrollStyle)dialog.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=scrollStyle;
+        // Use the very same implicit scrollbar style and theme resources as the main window.
+        foreach(var key in Resources.Keys)
+            if(Resources[key] is Brush brush)dialog.Resources[key]=brush;
+        if(Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] is Style scrollStyle)
+            dialog.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=scrollStyle;
+        dialog.FontFamily=(FontFamily)FindResource("HubUiFont");
         dialog.Resources["HubUiFont"]=FindResource("HubUiFont");
         outer.Child = root; dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
         return dialog;
@@ -71,7 +91,7 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;LiquidHover.SetEnabled(b,true);AddTest3Bounce(b);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);b.MouseEnter+=(_,_)=>BounceProductCard(b,false);
         return b;
     }
     private Border ExtraCard(StackPanel body)
@@ -92,7 +112,7 @@ public partial class MainWindow
             "Instala el tema DJ RUSSO y el fondo 4K en la carpeta Themes del usuario. Selecciónalo manualmente en FL Studio.",
             "Installez le thème DJ RUSSO et le fond 4K dans le dossier utilisateur Themes. Sélectionnez le thème dans FL Studio.",
             "Installiert das DJ RUSSO-Theme und das 4K-Hintergrundbild im FL-Studio-Benutzerordner Themes. Wählen Sie es in FL Studio aus.")));
-        var path=DefaultFlThemes;
+        var path=LoadFlThemesPath();
         var pathText=ExtraText(path);
         pathText.Foreground=(Brush)FindResource("SecondaryBrush");
         themeCard.Children.Add(pathText);
@@ -101,6 +121,7 @@ public partial class MainWindow
         {
             pathText.Text=path;
             bool exists=File.Exists(Path.Combine(path,"DJ RUSSO Themes",NeonThemeFile));
+            status.Foreground=(Brush)FindResource(exists?"NeonGreenBrush":"FgBrush");
             status.Text=exists?T2("Theme file present","File del tema presente","Archivo del tema presente","Fichier du thème présent","Theme-Datei vorhanden"):
                 T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
         }
@@ -113,11 +134,14 @@ public partial class MainWindow
                 NeonDialog.Show(dialog,T2("Choose the Themes folder inside Settings.","Scegli la cartella Themes all'interno di Settings.","Selecciona Themes dentro de Settings.","Choisissez Themes dans Settings.","Wählen Sie Themes innerhalb von Settings."),dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);
                 return;
             }
-            path=selected;Refresh();
+            path=selected;SaveFlThemesPath(path);Refresh();
+        }));
+        themeCard.Children.Add(ExtraAction(T2("Restore default folder","Ripristina cartella predefinita","Restaurar carpeta predeterminada","Rétablir le dossier par défaut","Standardordner wiederherstellen"),(_,_)=>{
+            path=DefaultFlThemes;SaveFlThemesPath(path);Refresh();
         }));
         themeCard.Children.Add(ExtraAction(T2("Install Neon Ghost theme","Installa tema Neon Ghost","Instalar tema Neon Ghost","Installer le thème Neon Ghost","Neon Ghost installieren"),(_,_)=>{
             try{
-                if(!IsFlThemesFolder(path))throw new IOException("Invalid Themes folder.");
+                if(!IsFlThemesFolder(path))throw new IOException(T2("Invalid Themes folder.","Cartella Themes non valida.","Carpeta Themes no válida.","Dossier Themes non valide.","Ungültiger Themes-Ordner."));
                 var dataRoot=Directory.GetParent(path)?.Parent?.FullName;
                 if(dataRoot==null||!Directory.Exists(dataRoot)){
                     NeonDialog.Show(dialog,T2("FL Studio user data was not found. Open FL Studio once or choose its custom Themes folder.",

@@ -16,7 +16,7 @@ public partial class MainWindow
         if(startupWavePlayed)return;
         startupWavePlayed=true;
         ContentRendered-=StartPluginWelcomeWave;
-        if(!GraphicsActive)return;
+        if(!welcomeWaveEnabled||!GraphicsActive)return;
         var cards=new List<RoundedProductBorder>();
         void Visit(DependencyObject node)
         {
@@ -39,7 +39,7 @@ public partial class MainWindow
             fade.KeyFrames.Add(new EasingDoubleKeyFrame(1,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(420))));
             Timeline.SetDesiredFrameRate(fade,30);
             card.BeginAnimation(UIElement.OpacityProperty,fade);
-            if(GraphicsProfile!=0&&GraphicsMotionActive)ClickParticles.Hover(card);
+            if(GraphicsProfile!=0&&GraphicsMotionActive){ClickParticles.Hover(card);BounceProductCard(card,false);}
         };
         timer.Start();
     }

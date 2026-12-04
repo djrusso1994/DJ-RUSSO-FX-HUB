@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST3
+#if HUB_049_TEST4
+        " TEST 4";
+#elif HUB_049_TEST3
         " TEST 3";
 #elif HUB_049_TEST2
         " TEST 2";
@@ -90,7 +92,10 @@ public partial class MainWindow
     private bool allowExit, minimizeToTray, traySettingsLoading, bulkBusy;
     private int closePreference;
     private ComboBox? closeModeBox;
-    private CheckBox? minimizeCheck;
+    private CheckBox? minimizeCheck, maximizeStartupCheck, welcomeWaveCheck;
+    private bool maximizeOnStartup=true, welcomeWaveEnabled=true;
+    private string StartupPrefsPath => Path.Combine(Path.GetDirectoryName(PrefPath)!, "startup-display.txt");
+    private void SaveStartupDisplay(){try{Directory.CreateDirectory(Path.GetDirectoryName(StartupPrefsPath)!);File.WriteAllText(StartupPrefsPath,(maximizeOnStartup?"1":"0")+"|"+(welcomeWaveEnabled?"1":"0"));}catch{}}
     private string TrayPath => Path.Combine(Path.GetDirectoryName(PrefPath)!, "tray-settings.txt");
     private string T2(params string[] values) => values[Index];
 
@@ -98,6 +103,10 @@ public partial class MainWindow
         try{
             var v=File.ReadAllText(TrayPath).Split('|');
             if(v.Length==2 && int.TryParse(v[0],out int p) && p>=0 && p<=2){closePreference=p;minimizeToTray=v[1]=="1";}
+        }catch{}
+        try{
+            var display=File.ReadAllText(StartupPrefsPath).Split('|');
+            if(display.Length==2){maximizeOnStartup=display[0]!="0";welcomeWaveEnabled=display[1]!="0";}
         }catch{}
         ClickParticles.Register();
         if(SettingsPanel.Child is StackPanel settings){
@@ -108,6 +117,14 @@ public partial class MainWindow
             minimizeCheck.Unchecked+=(_,_)=>SaveTrayControls();
             closeModeBox=new ComboBox{Width=280,HorizontalAlignment=HorizontalAlignment.Left};
             closeModeBox.SelectionChanged+=(_,_)=>SaveTrayControls();
+            maximizeStartupCheck=new CheckBox{IsChecked=maximizeOnStartup,Margin=new Thickness(0,0,0,12)};
+            welcomeWaveCheck=new CheckBox{IsChecked=welcomeWaveEnabled,Margin=new Thickness(0,0,0,12)};
+            foreach(var check in new[]{maximizeStartupCheck,welcomeWaveCheck}){
+                check.SetResourceReference(Control.ForegroundProperty,"FgBrush");
+                check.Checked+=(_,_)=>{maximizeOnStartup=maximizeStartupCheck.IsChecked==true;welcomeWaveEnabled=welcomeWaveCheck.IsChecked==true;SaveStartupDisplay();};
+                check.Unchecked+=(_,_)=>{maximizeOnStartup=maximizeStartupCheck.IsChecked==true;welcomeWaveEnabled=welcomeWaveCheck.IsChecked==true;SaveStartupDisplay();};
+                panel.Children.Add(check);
+            }
             panel.Children.Add(minimizeCheck);panel.Children.Add(closeModeBox);
             settings.Children.Insert(Math.Min(3,settings.Children.Count),panel);
             RefreshTrayPreferences();
@@ -143,6 +160,8 @@ public partial class MainWindow
         if(minimizeCheck==null || closeModeBox==null)return;
         traySettingsLoading=true;
         try{
+            if(maximizeStartupCheck!=null)maximizeStartupCheck.Content=T2("Start HUB maximized","Avvia HUB massimizzato","Iniciar HUB maximizado","Démarrer HUB maximisé","HUB maximiert starten");
+            if(welcomeWaveCheck!=null)welcomeWaveCheck.Content=T2("Startup card animation","Animazione iniziale dei riquadri","Animación inicial de tarjetas","Animation des cartes au démarrage","Kartenanimation beim Start");
             minimizeCheck.Content=T2("Minimize to notification area","Minimizza nell’area di notifica","Minimizar a la bandeja","Réduire dans la zone de notification","In den Infobereich minimieren");
             closeModeBox.ItemsSource=new[]{
                 T2("On close: ask every time","Chiedi sempre","Al cerrar: preguntar","À la fermeture : demander","Beim Schließen: fragen"),
