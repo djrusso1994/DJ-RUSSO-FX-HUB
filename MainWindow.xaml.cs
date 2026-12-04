@@ -2263,6 +2263,19 @@ public partial class MainWindow : Window
   ["pitch-x"]=new string[]{"Natural lead vocal: set key/scale, analyze an isolated recording, correct only noticeable errors and preserve vibrato. Stylized EDM vocal: use stronger correction if offered and audition harmonies against the chords.","Voce lead naturale: imposta tonalità/scala, analizza una registrazione isolata, correggi solo gli errori percepibili e conserva il vibrato. Voce EDM stilizzata: usa correzione più intensa se disponibile e ascolta le armonie sugli accordi."},
   ["meter-x"]=new string[]{"Mix check: compare kick and bass energy with Spectrum and Frequency Bands. Master check: inspect peak/RMS and correlation during the loudest drop, compare with a similar reference at matched playback volume.","Controllo mix: confronta energia di cassa e basso con Spectrum e Frequency Bands. Controllo master: osserva Peak/RMS e correlazione nel drop più forte, confronta un riferimento simile a pari volume di riproduzione."},
  };
+ // Embed the original bundled PNG, not a remote URL or a resized screen bitmap.
+ private static string? ManualLogoDataUri(string id)
+ {
+  var assetName=id switch{"sidechain-x"=>"sidechain","reverse-fx"=>"reverse","stutter-fx"=>"stutter","reverb-x"=>"logo-reverb-x","delay-x"=>"logo-delay-x","compressor-x"=>"logo-compressor-x",_=>id};
+  try{
+   var resource=System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/"+assetName+".png"));
+   if(resource==null)return null;
+   using var stream=resource.Stream;
+   using var buffer=new MemoryStream();
+   stream.CopyTo(buffer);
+   return buffer.Length>0?"data:image/png;base64,"+Convert.ToBase64String(buffer.ToArray()):null;
+  }catch{return null;}
+ }
  private void OpenProductManual(string id,string name)
  {
   if(!ProductManuals.TryGetValue(id,out var manual)){
@@ -2284,9 +2297,14 @@ public partial class MainWindow : Window
 <style>
 :root{color-scheme:dark;font-family:Segoe UI,system-ui,sans-serif;background:#080b16;color:#e6edf9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#20214d 0%,transparent 55%),#080b16;min-height:100vh}main{max-width:980px;margin:auto;padding:36px 22px 64px}header{border-bottom:1px solid #354266;padding-bottom:24px}small{color:#69deef;letter-spacing:2px;font-weight:600}h1{font-size:clamp(32px,6vw,56px);margin:12px 0;color:#fff;letter-spacing:1px}h2{font-size:21px;color:#75dfef;margin-top:0}p{line-height:1.75;color:#d4deed}nav{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}a{color:#89e8fa;text-decoration:none}a:focus,a:hover{text-decoration:underline}nav a{padding:10px 14px;border:1px solid #36526e;border-radius:10px;background:#141e31}section{scroll-margin:20px;margin:18px 0;padding:24px;background:#11192b;border:1px solid #344360;border-radius:14px;box-shadow:0 6px 24px #0004}footer{margin-top:30px;color:#aab8d0;font-size:13px}.note{font-size:14px;color:#afbdd4}@media print{:root,body{background:white;color:black}section{background:white;border:1px solid #aaa;box-shadow:none;break-inside:avoid}h1,h2,p,small,a,footer,.note{color:black}nav{display:none}}
 table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #344360;vertical-align:top}th{color:#75dfef;background:#17223a}td:first-child{width:30%;font-weight:600;color:#a6eafa}td{overflow-wrap:anywhere}ol{line-height:1.75;padding-left:23px}li{margin:8px 0}.callout{border-left:3px solid #a574ed;padding:8px 14px;background:#1a2038;border-radius:4px}@media print{th,td,td:first-child{color:black;background:white;border-color:#aaa}tr{break-inside:avoid}section{break-inside:auto}.callout{background:white;color:black}}@media(max-width:540px){td,th{padding:9px 5px}section{padding:17px}}
+.manual-logo-heading{margin:12px 0;text-align:center;line-height:1}.manual-logo{display:block;width:auto;height:auto;max-width:min(100%,520px);max-height:210px;object-fit:contain;margin:0 auto}@media print{.manual-logo{max-height:130px}}
 </style></head>
 """);
-   html.Append("<body><main id='top'><header><small>DJ RUSSO · NEON GHOST</small><h1>"+Esc(name)+"</h1><p>"+(italian?"Manuale utente · guida operativa":"User manual · practical guide")+"</p></header>");
+   var manualLogo=ManualLogoDataUri(id);
+   html.Append("<body><main id='top'><header><small>DJ RUSSO · NEON GHOST</small>");
+   if(manualLogo!=null)html.Append("<h1 class='manual-logo-heading'><img class='manual-logo' src='"+manualLogo+"' alt='"+Esc(name)+"'></h1>");
+   else html.Append("<h1>"+Esc(name)+"</h1>");
+   html.Append("<p>"+(italian?"Manuale utente · guida operativa":"User manual · practical guide")+"</p></header>");
    if(Index>1)html.Append("<p class='note'>This manual is currently available in English and Italian. English is shown for the selected HUB language.</p>");
    html.Append("<nav aria-label='"+(italian?"Indice":"Contents")+"'>");
    for(int i=0;i<headings.Length;i++)html.Append("<a href='#section"+i+"'>"+(i+1)+". "+Esc(headings[i])+"</a>");
