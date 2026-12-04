@@ -611,13 +611,15 @@
    </Border>
    <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.7" CornerRadius="13" Margin="0,0,0,10" Padding="16">
  <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0"><StackPanel Margin="0,0,10,0">
-  <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
+  <Grid>
+   <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
+    <Button x:Name="ProductGuideButton" Click="ProductGuide_Click" Width="29" Height="29" Margin="0,-7,0,0" HorizontalAlignment="Right" Padding="4" VerticalAlignment="Top" Cursor="Hand" ToolTip="Open product guide" Background="{DynamicResource CardFillBrush}" Foreground="{DynamicResource FgBrush}" BorderBrush="{DynamicResource AccentBrush}" Style="{StaticResource WindowControlButton}">
+     <Path Data="M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+    </Button>
+  </Grid>
   <Viewbox Height="54" MaxHeight="54" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Stretch" ClipToBounds="False">
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
     <TextBlock x:Name="ProductPanelTitle" Text="METER X" FontSize="32" FontWeight="SemiBold" FontStyle="Italic" TextAlignment="Center" Foreground="{DynamicResource HeadingBrush}"/>
-    <Button x:Name="ProductGuideButton" Click="ProductGuide_Click" Width="29" Height="29" Margin="9,0,0,0" Padding="4" VerticalAlignment="Center" Cursor="Hand" ToolTip="Open product guide" Background="{DynamicResource CardFillBrush}" Foreground="{DynamicResource FgBrush}" BorderBrush="{DynamicResource AccentBrush}" Style="{StaticResource WindowControlButton}">
-     <Path Data="M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-    </Button>
    </StackPanel>
   </Viewbox>
   <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
