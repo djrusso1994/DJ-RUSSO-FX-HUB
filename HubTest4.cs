@@ -131,6 +131,7 @@ public partial class MainWindow{
             particleLabel=new TextBlock{FontWeight=FontWeights.SemiBold};particleLabels.Children.Add(particleLabel);row.Children.Add(particleLabels);
             particleSlider=new ParticleSlider{Minimum=0,Maximum=100,Value=ClickParticles.Intensity,HorizontalAlignment=HorizontalAlignment.Stretch,Style=(Style)FindResource("NeonSliderStyle")};row.Children.Add(particleSlider);
             glassReset.Margin=new Thickness(0,12,0,0);row.Children.Add(glassReset);
+            row.Children.Add(CreateSeasonalSettings());
             particleSlider.ValueChanged+=(_,_)=>{ClickParticles.Intensity=particleSlider.Value;particleValue.Text=Math.Round(particleSlider.Value)+"%";};
             particleSlider.LostMouseCapture+=(_,_)=>SaveVisual();particleSlider.LostKeyboardFocus+=(_,_)=>SaveVisual();
             int musicIndex=settings.Children.IndexOf(StartupMusicCheck);
@@ -191,7 +192,7 @@ public partial class MainWindow{
         SettingsThemeBox.SelectionChanged+=(_,_)=>{RefreshTest4Labels();ApplyGlass();};
         Closed+=(_,_)=>SaveGlass();
         GraphicsProfileChanged+=GlassModal.RefreshProfile;
-        RefreshTest4Labels();ApplyGlass();InitializeAdaptiveGraphics();
+        RefreshTest4Labels();ApplyGlass();InitializeAdaptiveGraphics();InitializeSeasonalEffects();
     }
     private void SaveGlass(){try{Directory.CreateDirectory(Path.GetDirectoryName(GlassPath)!);File.WriteAllText(GlassPath,glassIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch{}}
     private void UpdateGlassValue(){if(glassValue!=null)glassValue.Text=Math.Round(glassIntensity)+"%";}
@@ -206,7 +207,7 @@ public partial class MainWindow{
         StyleRememberCheck(StartupMusicCheck);if(minimizeCheck!=null)StyleRememberCheck(minimizeCheck);
         if(particleLabel!=null)particleLabel.Text=T2("Particle intensity","Intensità particelle","Intensidad de partículas","Intensité des particules","Partikelintensität");
         if(graphicsProfileLabel!=null&&graphicsProfileBox!=null){graphicsProfileLabel.Text=T2("Graphics quality","Qualità grafica","Calidad gráfica","Qualité graphique","Grafikqualität");((ComboBoxItem)graphicsProfileBox.Items[0]).Content=T2("Eco","Eco","Eco","Éco","Eco");((ComboBoxItem)graphicsProfileBox.Items[1]).Content=T2("Balanced","Bilanciato","Equilibrado","Équilibré","Ausgewogen");((ComboBoxItem)graphicsProfileBox.Items[2]).Content="Ultra Liquid Glass";}
-        RefreshGraphicsProfileHelp();RefreshSupportLabels();UpdateGlassValue();RefreshTest6MeterLabels();RefreshSettingsSections();
+        RefreshGraphicsProfileHelp();RefreshSupportLabels();UpdateGlassValue();RefreshTest6MeterLabels();RefreshSettingsSections();RefreshSeasonalLabels();
     }
     private Brush OpaquePanelBrush(){
         var c=(FindResource("PanelBrush") as SolidColorBrush)?.Color??Color.FromRgb(21,26,48);
