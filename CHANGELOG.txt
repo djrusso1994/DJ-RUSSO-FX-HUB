@@ -1,3 +1,9 @@
+v0.8.49 TEST 3 — Bonus & Extras and Version Manager initial integration
+- Install original Neon Ghost FL Studio theme and 3840x2160 wallpaper in the user Themes folder, with a custom folder picker; existing files and active theme are protected.
+- Extras can save the 4K wallpaper separately. FL Studio theme loading and appearance require real host testing.
+- Version Manager shows bundled versions, official release archive and existing backup commands. Historical VST downgrade and restoration remain pending verified version history and receipt integration.
+- Preserve the cumulative TEST 2 documentation, FX SHELL manual and visual changes. Stable v0.8.48 untouched.
+
 v0.8.49 TEST 2 — interaction and security fixes
 - Restore lightweight hover and selection bounce without rebuilding the product list.
 - Unique pitch-note icon in shared diagnostics/dialogs; matching existing vector style.
