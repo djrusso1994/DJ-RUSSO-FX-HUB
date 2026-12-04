@@ -38,6 +38,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
+      - name: Verify approved Minimal Neon Ghost wallpaper
+        shell: pwsh
+        run: |
+          $asset = "Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg"
+          if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) { throw "Approved wallpaper missing. Upload the original 3840x2160 JPEG to Assets before compiling." }
+          if ((Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant() -ne "a63bb27ad6cc54662174dc9dc3366251766e9144c3f4386c4bf4aefe8231740e") { throw "Wallpaper does not match approved Minimal Neon Ghost image." }
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
