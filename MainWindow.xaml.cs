@@ -30,7 +30,7 @@ public partial class MainWindow : Window
 
 
  private record PluginInfo(string id,string name,string category,string status);
- private sealed class PluginCard { public string Id {get;set;}=""; public bool IsSelected {get;set;} public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; public string SelectTip {get;set;}=""; }
+ private sealed class PluginCard : System.ComponentModel.INotifyPropertyChanged { public string Id {get;set;}=""; private bool isSelected; public bool IsSelected {get=>isSelected;set{if(isSelected==value)return;isSelected=value;PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(IsSelected)));}} public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged; public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; public string SelectTip {get;set;}=""; }
  private record EffectPackage(string id,string detector,List<string> effectIds);
  private record EffectManifest(int schemaVersion,List<EffectPackage> packages);
  private EffectManifest manifest=new(1,new());
@@ -330,8 +330,9 @@ public partial class MainWindow : Window
 
      GitHubProjectButton.ToolTip=new[]{"Open the official GitHub repository","Apri il repository ufficiale GitHub","Abrir el repositorio oficial en GitHub","Ouvrir le dépôt GitHub officiel","Offizielles GitHub-Repository öffnen"}[Index];
      SecurityHeading.Text=T2("Security and integrity","Sicurezza e integrità","Seguridad e integridad","Sécurité et intégrité","Sicherheit und Integrität");
-     SecurityExplanation.Text=new[]{"Official GitHub releases. SHA-256 checks file integrity, not malware safety. VirusTotal may have no report.","Release ufficiali GitHub. SHA-256 verifica l'integrità, non l'assenza di malware. VirusTotal potrebbe non avere un rapporto.","Versiones oficiales de GitHub. SHA-256 comprueba la integridad, no la ausencia de malware. Puede que VirusTotal no tenga informe.","Versions officielles GitHub. SHA-256 vérifie l'intégrité, pas l'absence de logiciels malveillants. Le rapport VirusTotal peut être absent.","Offizielle GitHub-Releases. SHA-256 prüft die Integrität, nicht die Malware-Freiheit. Ein VirusTotal-Bericht ist eventuell nicht verfügbar."}[Index];
-     VirusTotalReportButton.Content=new[]{"Open VirusTotal upload","Apri caricamento VirusTotal","Abrir carga de VirusTotal","Ouvrir VirusTotal","VirusTotal-Upload öffnen"}[Index];
+     SecurityExplanation.Text=T2("Select a local installer or plugin to look up its hash on VirusTotal. No files are uploaded automatically; a hash is not a malware verdict.","Seleziona un installer o plugin locale per cercare il suo hash su VirusTotal. Nessun caricamento automatico; l’hash non è un verdetto antivirus.","Selecciona un instalador o plugin local para buscar su hash en VirusTotal. No se suben archivos automáticamente.","Choisissez un installateur ou plugin local pour rechercher son empreinte sur VirusTotal. Aucun envoi automatique.","Lokalen Installer oder Plugin wählen und Hash auf VirusTotal suchen. Kein automatischer Upload.");
+     VirusTotalReportButton.Content=T2("Check local file","Verifica file locale","Comprobar archivo","Vérifier un fichier","Lokale Datei prüfen");
+     VirusTotalUploadButton.Content=T2("Open VirusTotal","Apri VirusTotal","Abrir VirusTotal","Ouvrir VirusTotal","VirusTotal öffnen");
      CopyInstallerHashButton.Content=new[]{"Copy SHA-256","Copia SHA-256","Copiar SHA-256","Copier SHA-256","SHA-256 kopieren"}[Index];
      SourceText.Text=T("source");Subtitle.Text=T("subtitle");
      SetNavIcon(UpdatesButton,T("updates"),"M17,8 A7,7 0 0 0 4,6 M17,3 V8 H12 M3,12 A7,7 0 0 0 16,14 M3,17 V12 H8"); SetNavIcon(DiagnosticsButton,T("diagnostics"),"M1,10 H5 L8,3 L12,17 L15,10 H19");SetNavIcon(BackupButton,T("backup"),"M3,2 H14 L17,5 V18 H3 Z M6,2 V8 H14 V2 M6,18 V12 H14 V18");SetNavIcon(OpenBackupFolderButton,new[]{"OPEN BACKUPS","APRI BACKUP","ABRIR COPIAS","OUVRIR SAUVEGARDES","BACKUPS ÖFFNEN"}[Index],"M2,5 H7 L9,7 H18 V9 M2,5 V17 H16 L19,9 H5 L2,17");OpenBackupFolderButton.ToolTip=new[]{"Open the most recent backup folder","Apri la cartella dell'ultimo backup","Abrir la carpeta de la última copia","Ouvrir le dossier de la dernière sauvegarde","Letzten Backup-Ordner öffnen"}[Index];SetNavIcon(FolderButton,T("folder"),"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9");SetNavIcon(ScanButton,T("scan"),"M8,2 A6,6 0 1 1 7.99,2 Z M12,12 L18,18");
@@ -1168,11 +1169,30 @@ public partial class MainWindow : Window
  private string MeterExePath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","MeterX","DJ RUSSO METER X.exe");
 
  private bool IsShellProduct(string id)=>id=="sidechain-x" || id=="reverse-fx" || id=="stutter-fx";
+ // Animate only the interacted card; do not rebuild all fifteen WPF cards on selection.
+ private void ProductCard_MouseEnter(object sender,System.Windows.Input.MouseEventArgs e){
+  if(sender is FrameworkElement card) BounceProductCard(card,false);
+ }
+ private void BounceProductCard(FrameworkElement card,bool clicked){
+  if(!GraphicsActive || GraphicsProfile==0 || GlassModal.IsBlurred(this))return;
+  if(card.RenderTransform is not TranslateTransform motion || motion.IsFrozen){
+   motion=new TranslateTransform();card.RenderTransform=motion;
+  }
+  var animation=new DoubleAnimationUsingKeyFrames{FillBehavior=FillBehavior.Stop};
+  animation.KeyFrames.Add(new EasingDoubleKeyFrame(0,KeyTime.FromTimeSpan(TimeSpan.Zero)));
+  animation.KeyFrames.Add(new EasingDoubleKeyFrame(clicked?-5:-4,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(115)),new SineEase{EasingMode=EasingMode.EaseOut}));
+  animation.KeyFrames.Add(new EasingDoubleKeyFrame(1,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(225)),new SineEase{EasingMode=EasingMode.EaseInOut}));
+  animation.KeyFrames.Add(new EasingDoubleKeyFrame(0,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360)),new SineEase{EasingMode=EasingMode.EaseOut}));
+  Timeline.SetDesiredFrameRate(animation,GraphicsProfile==2?60:30);
+  motion.BeginAnimation(TranslateTransform.YProperty,animation,HandoffBehavior.SnapshotAndReplace);
+ }
  private void ProductCard_Click(object sender,System.Windows.Input.MouseButtonEventArgs e){
   if(OperationBusy)return;
   if(sender is FrameworkElement el && el.DataContext is PluginCard card){
    selectedProductId=card.Id;
-   Refresh();
+   foreach(var visible in PluginList.Items.OfType<PluginCard>()) visible.IsSelected=visible.Id==selectedProductId;
+   UpdateSelectedProductPanel();
+   BounceProductCard(el,true);
   }
  }
  private bool VstConflict(string id)=>id=="reverb-x"?ReverbInstaller.GetState() is ReverbInstaller.State.Conflict or ReverbInstaller.State.ModifiedManaged:id=="delay-x"?DelayInstaller.GetState() is DelayInstaller.State.Conflict or DelayInstaller.State.ModifiedManaged:id=="compressor-x"?CompressorInstaller.GetState() is CompressorInstaller.State.Conflict or CompressorInstaller.State.ModifiedManaged:id=="eq-x"?EqInstaller.GetState() is EqInstaller.State.Conflict or EqInstaller.State.ModifiedManaged:id=="drive-x"?DriveInstaller.GetState() is DriveInstaller.State.Conflict or DriveInstaller.State.ModifiedManaged:id=="stereo-x"?StereoInstaller.GetState() is StereoInstaller.State.Conflict or StereoInstaller.State.ModifiedManaged:id=="auto-master-x"?AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Conflict or AutoMasterInstaller.State.ModifiedManaged:id=="transient-x"?TransientInstaller.GetState() is TransientInstaller.State.Conflict or TransientInstaller.State.ModifiedManaged:id=="pitch-x"?PitchInstaller.GetState() is PitchInstaller.State.Conflict or PitchInstaller.State.ModifiedManaged:IsShellProduct(id) && ShellInstaller.GetState() is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged;
@@ -1199,6 +1219,10 @@ public partial class MainWindow : Window
   var shellState=ShellInstaller.GetState();
   bool installed=meter?File.Exists(MeterExePath):reverb ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : delay ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : compressor ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :equalizer ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :drive ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :stereo ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :autoMaster ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : transient ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary :pitchTool ? PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary : shell && shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
   ProductPanelTitle.Text=fx.name;
+  var manualTip=T2("Open product guide","Apri guida del plugin","Abrir guía del producto","Ouvrir le guide du produit","Produktanleitung öffnen");
+  ProductGuideButton.ToolTip=manualTip;
+  System.Windows.Automation.AutomationProperties.SetName(ProductGuideButton,manualTip);
+  ProductGuideButton.Visibility=fx.id=="synth-x"||fx.id=="vocal-remover-x"?Visibility.Collapsed:Visibility.Visible;
   var productAsset=Asset(fx.id switch{"sidechain-x"=>"sidechain","reverse-fx"=>theme=="light"?"reverse_light":"reverse","stutter-fx"=>"stutter","reverb-x"=>"logo-reverb-x","delay-x"=>"logo-delay-x","compressor-x"=>"logo-compressor-x",_=>fx.id});
   var comingSoon=!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient && !pitchTool;
   PluginDownloadButton.Visibility=comingSoon?Visibility.Collapsed:Visibility.Visible;
@@ -2183,7 +2207,12 @@ public partial class MainWindow : Window
  Entwickelt von Giuseppe Russo — DJ RUSSO.
  """
  };
- private void Guide_Click(object sender,RoutedEventArgs e)
+ private void Guide_Click(object sender,RoutedEventArgs e)=>ShowDocumentation(null);
+ private void ProductGuide_Click(object sender,RoutedEventArgs e){
+  var product=plugins.FirstOrDefault(p=>p.id==selectedProductId);
+  if(product!=null)ShowDocumentation(product.name);
+ }
+ private void ShowDocumentation(string? selectedSection)
  {
   var dialog=new Window {
    Title=T("guide")+" — "+this.Title,
@@ -2251,7 +2280,8 @@ public partial class MainWindow : Window
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
   var lines=ExpandedGuideLines(GuideTexts[Index],Index);
   var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49";
-  header.Text=T("guide")+" · v"+version+Test2BuildSuffix;
+  header.Text=T2("Documentation Center","Centro documentazione","Centro de documentación","Centre de documentation","Dokumentationszentrum")+" · v"+version+Test2BuildSuffix;
+  guideBody.Children.Add(new TextBlock{Text=T2("Integrated quick guides · full PDF/HTML manuals in preparation","Guide rapide integrate · manuali PDF/HTML completi in preparazione","Guías rápidas · manuales PDF/HTML completos en preparación","Guides rapides · manuels PDF/HTML complets en préparation","Kurzanleitungen · vollständige PDF/HTML-Handbücher in Vorbereitung"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});
   var indexPanel=new StackPanel{Margin=new Thickness(0,0,0,12)};
   var guideGroups=new System.Windows.Controls.Primitives.UniformGrid[4];
   var categoryTitles=new[]{
@@ -2331,6 +2361,9 @@ public partial class MainWindow : Window
    CornerRadius=new CornerRadius(8),Child=guideOverlay
   };
   layout.Children.Add(content);root.Children.Add(layout);frame.Child=root;dialog.Content=frame;
+  if(selectedSection!=null && sectionLinks.TryGetValue(selectedSection.ToUpperInvariant(),out var target)){
+   dialog.Loaded+=(_,_)=>dialog.Dispatcher.BeginInvoke(new Action(()=>navigation.Navigate(target)),System.Windows.Threading.DispatcherPriority.Loaded);
+  }
   GlassModal.ShowDialog(dialog);
  }
 
@@ -2344,38 +2377,36 @@ public partial class MainWindow : Window
      SecurityStatus.Text="SHA-256: "+verifiedInstallerSha256+" • "+new[]{"Copied","Copiato","Copiado","Copié","Kopiert"}[Index];
    }catch(Exception ex){SecurityStatus.Text=ex.Message;}
  }
- private async void VirusTotalReport_Click(object sender,RoutedEventArgs e)
- {
-  VirusTotalReportButton.IsEnabled=false;
-  verifiedInstallerSha256=null;
-  CopyInstallerHashButton.IsEnabled=false;
-  SecurityStatus.Text=new[]{"Retrieving official SHA-256 digest...","Recupero impronta SHA-256 ufficiale...","Obteniendo SHA-256 oficial...","Récupération du SHA-256 officiel...","Offizielle SHA-256-Prüfsumme wird abgerufen..."}[Index];
+ private void VirusTotalUpload_Click(object sender,RoutedEventArgs e){
+  try{Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/home/upload"){UseShellExecute=true});}
+  catch(Exception ex){SecurityStatus.Text=ex.Message;}
+ }
+ private async void VirusTotalReport_Click(object sender,RoutedEventArgs e){
+  if(!VirusTotalReportButton.IsEnabled)return;
+  var picker=new Microsoft.Win32.OpenFileDialog{
+   Title=T2("Select file to check","Seleziona file da verificare","Seleccionar archivo","Sélectionner un fichier","Datei auswählen"),
+   Filter="Installer / VST3 (*.exe;*.vst3;*.zip)|*.exe;*.vst3;*.zip|All files (*.*)|*.*",
+   CheckFileExists=true,Multiselect=false
+  };
+  if(picker.ShowDialog(this)!=true)return;
+  VirusTotalReportButton.IsEnabled=false;CopyInstallerHashButton.IsEnabled=false;verifiedInstallerSha256=null;
+  SecurityStatus.Text=T2("Calculating SHA-256…","Calcolo SHA-256…","Calculando SHA-256…","Calcul SHA-256…","SHA-256 wird berechnet…");
   try{
-   var current=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49";
-   using var response=await UpdateClient.GetAsync("https://api.github.com/repos/djrusso1994/DJ-RUSSO-FX-HUB/releases/tags/v"+current);
-   response.EnsureSuccessStatusCode();
-   using var document=JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-   string? digest=null;
-   foreach(var asset in document.RootElement.GetProperty("assets").EnumerateArray()){
-    var name=asset.GetProperty("name").GetString()??"";
-    if(!name.Equals("DJ_RUSSO_FX_HUB_Setup_v"+current+".exe",StringComparison.OrdinalIgnoreCase))continue;
-    if(asset.TryGetProperty("digest",out var value) && value.ValueKind==JsonValueKind.String){
-     var raw=value.GetString()??"";
-     if(raw.StartsWith("sha256:",StringComparison.OrdinalIgnoreCase))digest=raw.Substring(7);
-    }
-    break;
-   }
-   if(digest==null || digest.Length!=64 || !digest.All(Uri.IsHexDigit)){
-    SecurityStatus.Text=new[]{"SHA-256 digest is not available in GitHub metadata for this version. No scan performed.","Impronta SHA-256 non disponibile nei metadati GitHub per questa versione. Nessuna scansione eseguita.","SHA-256 no disponible en los metadatos de GitHub. No se realizó ningún análisis.","SHA-256 indisponible dans les métadonnées GitHub. Aucune analyse effectuée.","SHA-256 in GitHub-Metadaten nicht verfügbar. Kein Scan durchgeführt."}[Index];
-    return;
-   }
-   verifiedInstallerSha256=digest;
-   CopyInstallerHashButton.IsEnabled=true;
-   SecurityStatus.Text="SHA-256: "+digest+" — "+(new[]{"VirusTotal: manually upload the installer to scan it. No file is uploaded automatically.","VirusTotal: carica manualmente l’installer per analizzarlo. Nessun file viene inviato automaticamente.","VirusTotal: sube manualmente el instalador para analizarlo. No se envían archivos automáticamente.","VirusTotal : téléversez manuellement l’installateur pour l’analyser. Aucun fichier envoyé automatiquement.","VirusTotal: Installationsprogramm manuell zur Prüfung hochladen. Keine automatische Übertragung."}[Index]);
-   Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/home/upload"){UseShellExecute=true});
-  }catch(Exception ex){
-   SecurityStatus.Text=(new[]{"Unable to open report: ","Impossibile aprire il rapporto: ","No se pudo abrir el informe: ","Impossible d’ouvrir le rapport : ","Bericht konnte nicht geöffnet werden: "}[Index])+ex.Message;
-  }finally{VirusTotalReportButton.IsEnabled=true;}
+   var path=picker.FileName;
+   var digest=await System.Threading.Tasks.Task.Run(()=>{
+    using var stream=File.OpenRead(path);
+    return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant();
+   });
+   verifiedInstallerSha256=digest;CopyInstallerHashButton.IsEnabled=true;
+   SecurityStatus.Text=System.IO.Path.GetFileName(path)+"\nSHA-256: "+digest+"\n"+T2(
+    "VirusTotal may not have a report. Use Open VirusTotal to upload manually if desired; no automatic upload.",
+    "VirusTotal potrebbe non avere un rapporto. Usa Apri VirusTotal per il caricamento manuale; nessun invio automatico.",
+    "Puede que no exista un informe. Usa Abrir VirusTotal para subir el archivo manualmente.",
+    "Le rapport peut être absent. Utilisez Ouvrir VirusTotal pour envoyer le fichier manuellement.",
+    "Möglicherweise existiert kein Bericht. Datei bei Bedarf manuell über VirusTotal hochladen.");
+   Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/file/"+digest){UseShellExecute=true});
+  }catch(Exception ex){SecurityStatus.Text=T2("Unable to check file: ","Impossibile verificare il file: ","No se pudo verificar: ","Vérification impossible : ","Prüfung nicht möglich: ")+ex.Message;}
+  finally{VirusTotalReportButton.IsEnabled=true;}
  }
  private (Window window,TextBlock status,System.Windows.Controls.ProgressBar bar,TextBlock details,Button cancel) CreateUpdateProgressDialog(Action onCancel,Func<bool> isCancelled){
      var progressWindow=new Window{

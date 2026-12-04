@@ -1,3 +1,9 @@
+v0.8.49 TEST 2 — interaction and security fixes
+- Restore lightweight hover and selection bounce without rebuilding the product list.
+- Unique pitch-note icon in shared diagnostics/dialogs; matching existing vector style.
+- VirusTotal: local hash report lookup and independent manual upload page, no public release dependency or automatic upload.
+- Documentation Center: open integrated product quick guide directly via book button; full manuals remain planned.
+
 v0.8.49 TEST 1 — local integration candidate (not public)
 - Add PITCH X v1.4.7, SHA-256 verified independent VST3, installation/removal, detection, local verified download and five-language product descriptions.
 - Add SYNTH X planned placeholder; VOCAL REMOVER X remains planned. 13/15 tools; 11 packages.

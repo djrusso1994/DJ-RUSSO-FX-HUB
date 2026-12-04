@@ -346,7 +346,8 @@ internal static class NeonDialog
             Product("DELAY X")?"M2,4 V16 M7,7 V13 M12,8 V12 M17,9 V11":
             Product("COMPRESSOR X")?"M2,18 L10,10 Q12,8 14,7 L19,5 M10,3 V18":
             Product("EQ X")?"M4,2 V6 M4,10 V18 M2,6 H6 V10 H2 Z M10,2 V12 M10,16 V18 M8,12 H12 V16 H8 Z M16,2 V4 M16,8 V18 M14,4 H18 V8 H14 Z":
-            Product("PITCH X")?"M2,9 L5,9 L7,3 L10,15 L13,5 L16,9 L19,9":
+            Product("PITCH X")?"M2,13 H7 V16 H2 Z M8,8 H13 V11 H8 Z M14,3 H19 V6 H14 Z M7,14 L8,9 M13,9 L14,4":
+            Product("SYNTH X")?"M2,4 H18 V16 H2 Z M6,4 V16 M10,4 V16 M14,4 V16 M4,4 V10 H8 V4 M12,4 V10 H16 V4":
             Product("TRANSIENT X")?"M2,16 L5,16 L7,2 L9,9 L12,13 L15,15 L18,16":
             Product("AUTO MASTER X")?"M2,10 L5,10 L7,5 L10,15 L13,7 L15,10 L18,10":
              Product("STEREO X")?"M10,3 L10,17 M8,5 L2,10 L8,15 M12,5 L18,10 L12,15":
