@@ -255,10 +255,21 @@ public partial class MainWindow
         var buttons=new List<Button>();
         var statusText=ExtraText("");body.Children.Add(statusText);
         var upcoming=ExtraText(T2("This category is being prepared. No package is available yet.","Questa categoria è in preparazione. Nessun pacchetto è ancora disponibile.","Esta categoría está en preparación. Aún no hay paquetes.","Cette catégorie est en préparation. Aucun pack disponible.","Diese Kategorie ist in Vorbereitung. Noch kein Paket verfügbar."));
+        // Like Guide and Settings: start collapsed on every visit.
+        int selectedCategory=-1;
+        detailFrame.Visibility=Visibility.Collapsed;
         void Select(int selected)
         {
-            detailTitle.Text=categories[selected].Title+"  ·  "+(categories[selected].Ready?available:soon);
-            detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:upcoming;
+            selectedCategory=selected;
+            if(selected<0){
+                detailContent.Content=null;
+                detailTitle.Text="";
+                detailFrame.Visibility=Visibility.Collapsed;
+            }else{
+                detailTitle.Text=categories[selected].Title+"  ·  "+(categories[selected].Ready?available:soon);
+                detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:upcoming;
+                detailFrame.Visibility=Visibility.Visible;
+            }
             for(int j=0;j<buttons.Count;j++){
                 buttons[j].BorderBrush=(Brush)FindResource(j==selected?"SecondaryBrush":"CardStrokeBrush");
                 buttons[j].BorderThickness=new Thickness(1.5);
@@ -278,7 +289,7 @@ public partial class MainWindow
             panel.Children.Add(ExtraText(item.Description));
             var state=ExtraText(item.Ready?available:soon);state.FontWeight=FontWeights.SemiBold;state.Foreground=(Brush)FindResource(item.Ready?"NeonGreenBrush":"InfoBrush");
             panel.Children.Add(state);
-            button.Content=panel;button.Click+=(_,_)=>Select(index);
+            button.Content=panel;button.Click+=(_,_)=>Select(selectedCategory==index?-1:index);
             LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,icon);
             buttons.Add(button);grid.Children.Add(button);
         }
@@ -293,11 +304,12 @@ public partial class MainWindow
                 if(match)count++;
             }
             statusText.Text=count==0?T2("No matching categories","Nessuna categoria corrispondente","No hay categorías coincidentes","Aucune catégorie correspondante","Keine passende Kategorie"):"";
-            detailFrame.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
+            if(selectedCategory>=0&&buttons[selectedCategory].Visibility!=Visibility.Visible)Select(-1);
+            detailFrame.Visibility=selectedCategory<0?Visibility.Collapsed:Visibility.Visible;
         }
         search.TextChanged+=(_,_)=>Filter();
         body.SizeChanged+=(_,_)=>{int cols=body.ActualWidth>=810?3:body.ActualWidth>=520?2:1;if(grid.Columns!=cols)grid.Columns=cols;};
-        Select(0);Filter();
+        Select(-1);Filter();
     }
 
     private static bool IsFlThemesFolder(string path)
