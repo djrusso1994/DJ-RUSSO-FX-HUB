@@ -481,6 +481,8 @@
    <Button x:Name="FolderButton" Click="OpenFolder_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
    <Button x:Name="SettingsButton" Click="Settings_Click" Style="{StaticResource SettingsNavButton}" Foreground="{DynamicResource FgBrush}"/>
    <Button x:Name="GuideButton" Click="Guide_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
+   <Button x:Name="VersionManagerButton" Click="VersionManager_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
+   <Button x:Name="ExtrasButton" Click="Extras_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
    <Border Height="1" Background="{DynamicResource NeonPinkBrush}" Opacity="0.6" Margin="0,17,0,17"/>
    <Border Margin="0,3,0,0" Padding="8" CornerRadius="13" Background="{DynamicResource SocialSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1.5">
     <StackPanel><TextBlock Text="✦ FOLLOW DJ RUSSO" Foreground="{DynamicResource SocialLabelBrush}" FontWeight="SemiBold" FontSize="12" Margin="3,3,0,9"/>
