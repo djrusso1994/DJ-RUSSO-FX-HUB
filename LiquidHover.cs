@@ -88,19 +88,21 @@ public static class LiquidHover
         private double strength=.25;
         private bool light;
         private Point target=new Point(.5,.5);
-        private readonly DispatcherTimer motion=new(DispatcherPriority.Render);
+        private IDisposable? motion;
+        private long paletteChecked;
+        private void StopMotion(){motion?.Dispose();motion=null;}
         private long lastFrame;
-        public void Stop(){motion.Stop();BeginAnimation(UIElement.OpacityProperty,null);}
+        public void Stop(){StopMotion();BeginAnimation(UIElement.OpacityProperty,null);}
         private void StepMotion()
         {
-            if(!AdornedElement.IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){motion.Stop();return;}
-            if(Window.GetWindow(AdornedElement) is Window owner&&GlassModal.IsBlurred(owner)){motion.Stop();return;}
+            if(!AdornedElement.IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){StopMotion();return;}
+            if(Window.GetWindow(AdornedElement) is Window owner&&GlassModal.IsBlurred(owner)){StopMotion();return;}
             long now=Environment.TickCount64;
             double dt=Math.Clamp(now-lastFrame,1,80);
             lastFrame=now;
             var current=(Point)GetValue(FlowPointProperty);
             var delta=target-current;
-            if(delta.Length<.0015){SetValue(FlowPointProperty,target);motion.Stop();return;}
+            if(delta.Length<.0015){SetValue(FlowPointProperty,target);StopMotion();return;}
             // Frame-rate-independent viscous follow; ~800 ms to settle.
             SetValue(FlowPointProperty,current+delta*(1-Math.Exp(-dt/190.0)));
         }
@@ -160,7 +162,7 @@ public static class LiquidHover
         public Reflection(FrameworkElement element,AdornerLayer layer):base(element)
         {
             Layer=layer;IsHitTestVisible=false;Focusable=false;Opacity=0;
-            motion.Tick+=(_,_)=>StepMotion();
+
         }
         public void Update(Point point,double intensity,bool lightTheme)
         {
@@ -168,14 +170,19 @@ public static class LiquidHover
             target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
             // Keep the normal 25% setting visibly liquid, without making text hazy.
             double nextStrength=Math.Sqrt(Math.Clamp(intensity,0,1));
-            var nextTint=((AdornedElement as FrameworkElement)?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color ?? Color.FromRgb(117,212,239);
+            long now=Environment.TickCount64;
+            // Do not traverse resource dictionaries for every raw mouse report.
+            var nextTint=tint;
+            if(paletteChecked==0||light!=lightTheme||now-paletteChecked>=100){
+                paletteChecked=now;
+                nextTint=((AdornedElement as FrameworkElement)?.TryFindResource("AccentBrush") as SolidColorBrush)?.Color ?? Color.FromRgb(117,212,239);
+            }
             bool appearanceChanged=strength!=nextStrength||light!=lightTheme||tint!=nextTint;
             strength=nextStrength;light=lightTheme;tint=nextTint;
-            if(!motion.IsEnabled&& (target-(Point)GetValue(FlowPointProperty)).Length>=.0015){
+            if(motion==null&& (target-(Point)GetValue(FlowPointProperty)).Length>=.0015){
                 var hub=Application.Current?.MainWindow as MainWindow;
-                motion.Interval=TimeSpan.FromMilliseconds(hub?.GraphicsProfile==2?16:33);
-                lastFrame=Environment.TickCount64;
-                motion.Start();
+                lastFrame=now;
+                motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2?16:33);
             }
             // FlowPoint already has AffectsRender; raw mouse events only set
             // the next target. Keep the TEST 8 cadence and drawing unchanged.

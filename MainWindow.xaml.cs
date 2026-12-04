@@ -1645,7 +1645,16 @@ public partial class MainWindow : Window
  private void Test9LogoLoaded(object sender,RoutedEventArgs e){
    if(sender is not Image logo||logo.Tag is bool)return;logo.Tag=true;
    var scale=new ScaleTransform(1,1);var move=new TranslateTransform();var group=new TransformGroup();group.Children.Add(scale);group.Children.Add(move);logo.RenderTransformOrigin=new Point(.5,.5);logo.RenderTransform=group;
-   void Animate(double x,double y,double z){var time=TimeSpan.FromMilliseconds(420);var ease=new SineEase{EasingMode=EasingMode.EaseOut};move.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(x,time){EasingFunction=ease});move.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(y,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleXProperty,new DoubleAnimation(z,time){EasingFunction=ease});scale.BeginAnimation(ScaleTransform.ScaleYProperty,new DoubleAnimation(z,time){EasingFunction=ease});}
+   double tx=0,ty=0,tz=1;long last=0;IDisposable? motion=null;
+   void Stop(){motion?.Dispose();motion=null;}
+   void Step(){
+     if(!logo.IsVisible||!GraphicsActive||GlassModal.IsBlurred(this)||GraphicsProfile==0){Stop();move.X=move.Y=0;scale.ScaleX=scale.ScaleY=1;return;}
+     long now=Environment.TickCount64;double k=1-Math.Exp(-Math.Clamp(now-last,1,80)/95d);last=now;
+     move.X+=(tx-move.X)*k;move.Y+=(ty-move.Y)*k;scale.ScaleX+=(tz-scale.ScaleX)*k;scale.ScaleY=scale.ScaleX;
+     if(Math.Abs(tx-move.X)+Math.Abs(ty-move.Y)<.025&&Math.Abs(tz-scale.ScaleX)<.0005){move.X=tx;move.Y=ty;scale.ScaleX=scale.ScaleY=tz;Stop();}
+   }
+   void Animate(double x,double y,double z){tx=x;ty=y;tz=z;if(motion!=null)return;last=Environment.TickCount64;motion=UiAnimationClock.Start(Step,GraphicsProfile==2?16:33);}
+   logo.Unloaded+=(_,_)=>Stop();
    logo.MouseMove+=(_,args)=>{if(!GraphicsMotionActive||GraphicsProfile==0||logo.ActualWidth<=0||logo.ActualHeight<=0)return;var pt=args.GetPosition(logo);double factor=GraphicsProfile==2?3:1.5;Animate((pt.X/logo.ActualWidth-.5)*factor,(pt.Y/logo.ActualHeight-.5)*factor,GraphicsProfile==2?1.035:1.018);};
    logo.MouseLeave+=(_,_)=>Animate(0,0,1);
  }

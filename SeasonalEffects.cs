@@ -140,7 +140,7 @@ public partial class MainWindow
         InitializeSeasonalCursors();
         // One scheduler for all HUB windows. No timers run for individual flakes.
         seasonalCheck=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
-        seasonalFrames=new DispatcherTimer(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(50)};
+        seasonalFrames=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};
         seasonalCheck.Tick+=(_,_)=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         seasonalFrames.Tick+=(_,_)=>{
             seasonalRemove.Clear();
@@ -503,7 +503,8 @@ public partial class MainWindow
                 dc.Pop();return;
             }
             var colors=light?Day:Night;
-            for(int i=0;i<Count(w,h);i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86);dc.DrawEllipse(colors[i%4],null,new Point(f.X*w,f.Y*h),size,size);}
+            int winterCount=Count(w,h);
+            for(int i=0;i<winterCount;i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86);dc.DrawEllipse(colors[i%4],null,new Point(f.X*w,f.Y*h),size,size);}
             if(bankAlpha>.001){
                 dc.PushOpacity(bankAlpha);
                 dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));
