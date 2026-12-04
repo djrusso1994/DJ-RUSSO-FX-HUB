@@ -137,6 +137,7 @@ public partial class MainWindow
 #endif
     }
     private void InitializeSeasonalEffects(){
+        InitializeSeasonalCursors();
         // One scheduler for all HUB windows. No timers run for individual flakes.
         seasonalCheck=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
         seasonalFrames=new DispatcherTimer(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(50)};
@@ -185,6 +186,7 @@ public partial class MainWindow
     private void SyncSeasonalWindows(){
         if(seasonalFrames==null)return;
         currentSeason=EffectiveSeason();
+        SyncSeasonalCursor();
         bool active=snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
         // Outside an event there is no render timer, and only a low-frequency date check.
         var checkInterval=TimeSpan.FromSeconds(active?1:30);
@@ -476,7 +478,7 @@ public partial class MainWindow
                 int count=Count(w,h);
                 // Prominent themed icons, not just colored dots. Density remains bounded;
                 // intensity also controls opacity, including at the lowest settings.
-                double amount=Math.Sqrt(intensity/100);
+                double amount=.78*Math.Sqrt(intensity/100);
                 double windowScale=Math.Clamp(Math.Min(w,h)/420,.72,1.12);
                 dc.PushOpacity(amount);
                 for(int i=0;i<count;i++){
@@ -513,7 +515,7 @@ public partial class MainWindow
                 double scale=Math.Clamp(Math.Min(w,h)/450,.65,1.1);
                 for(int b=0;b<bursts;b++){
                     double phase=(effectTime+.38+b*1.9)%5.7;if(phase>2.6)continue;
-                    double t=phase/2.6,alpha=Math.Sin(Math.PI*Math.Sqrt(t))*Math.Sqrt(intensity/100);
+                    double t=phase/2.6,alpha=.78*Math.Sin(Math.PI*Math.Sqrt(t))*Math.Sqrt(intensity/100);
                     if(alpha<=.005)continue;
                     double cx=w*(.22+b*.27),cy=h*(.14+(b%2)*.14);
                     dc.PushOpacity(alpha);
