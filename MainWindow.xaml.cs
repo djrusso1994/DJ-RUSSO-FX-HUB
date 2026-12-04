@@ -332,7 +332,9 @@ public partial class MainWindow : Window
      SecurityHeading.Text=T2("Security and integrity","Sicurezza e integrità","Seguridad e integridad","Sécurité et intégrité","Sicherheit und Integrität");
      SecurityExplanation.Text=T2("Select a local installer or plugin to look up its hash on VirusTotal. No files are uploaded automatically; a hash is not a malware verdict.","Seleziona un installer o plugin locale per cercare il suo hash su VirusTotal. Nessun caricamento automatico; l’hash non è un verdetto antivirus.","Selecciona un instalador o plugin local para buscar su hash en VirusTotal. No se suben archivos automáticamente.","Choisissez un installateur ou plugin local pour rechercher son empreinte sur VirusTotal. Aucun envoi automatique.","Lokalen Installer oder Plugin wählen und Hash auf VirusTotal suchen. Kein automatischer Upload.");
      VirusTotalReportButton.Content=T2("Check local file","Verifica file locale","Comprobar archivo","Vérifier un fichier","Lokale Datei prüfen");
-     VirusTotalUploadButton.Content=T2("Open VirusTotal","Apri VirusTotal","Abrir VirusTotal","Ouvrir VirusTotal","VirusTotal öffnen");
+     VirusTotalUploadButton.Content=T2("Open report","Apri rapporto","Abrir informe","Ouvrir le rapport","Bericht öffnen");
+      VirusTotalManualButton.Content=T2("Manual upload","Caricamento manuale","Subida manual","Envoi manuel","Manuell hochladen");
+      VirusTotalHubButton.Content=T2("Check HUB","Verifica HUB","Comprobar HUB","Vérifier HUB","HUB prüfen");
      CopyInstallerHashButton.Content=new[]{"Copy SHA-256","Copia SHA-256","Copiar SHA-256","Copier SHA-256","SHA-256 kopieren"}[Index];
      SourceText.Text=T("source");Subtitle.Text=T("subtitle");ApplyExtrasLabels();
      SetNavIcon(UpdatesButton,T("updates"),"M17,8 A7,7 0 0 0 4,6 M17,3 V8 H12 M3,12 A7,7 0 0 0 16,14 M3,17 V12 H8"); SetNavIcon(DiagnosticsButton,T("diagnostics"),"M1,10 H5 L8,3 L12,17 L15,10 H19");SetNavIcon(BackupButton,T("backup"),"M3,2 H14 L17,5 V18 H3 Z M6,2 V8 H14 V2 M6,18 V12 H14 V18");SetNavIcon(OpenBackupFolderButton,new[]{"OPEN BACKUPS","APRI BACKUP","ABRIR COPIAS","OUVRIR SAUVEGARDES","BACKUPS ÖFFNEN"}[Index],"M2,5 H7 L9,7 H18 V9 M2,5 V17 H16 L19,9 H5 L2,17");OpenBackupFolderButton.ToolTip=new[]{"Open the most recent backup folder","Apri la cartella dell'ultimo backup","Abrir la carpeta de la última copia","Ouvrir le dossier de la dernière sauvegarde","Letzten Backup-Ordner öffnen"}[Index];SetNavIcon(FolderButton,T("folder"),"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9");SetNavIcon(ScanButton,T("scan"),"M8,2 A6,6 0 1 1 7.99,2 Z M12,12 L18,18");
@@ -1631,7 +1633,7 @@ public partial class MainWindow : Window
  private void CloseScan_Click(object sender,RoutedEventArgs e) => SetAuxiliaryPanel(AuxiliaryPanel.None);
  private void CloseSettings_Click(object sender,RoutedEventArgs e) => SetAuxiliaryPanel(AuxiliaryPanel.None);
  private static readonly string[] ChipNames = { "Neon Wobble", "Ghoststep Rising", "Arcade Drop", "Future Skyline", "Midnight Trance", "Laser Bounce", "Pixel Rush", "Melodic Echo", "Bass Reactor", "Neon Horizon", "Glitch Runner", "Cyber Dreams", "Violet Drop", "Electric City", "Chiptune Anthem", "Retro Rave", "Wobble Reactor", "Starlight Bass", "Digital Hearts", "Ghostly Arps", "Nightdrive X", "Crystal Drop", "Voltage Rush", "Final Level" , "Neon Ghost Theme", "Cyber City", "Pixel Adventure", "Midnight Drive", "Arcade Rush", "Digital Dreams", "Space Explorer", "Bass Pulse", "Crystal Melody", "Retro Racer", "Future World", "DJ Russo Intro", "Moonlit Circuit", "Prism Runner", "Quantum Sunset", "Electric Aurora"};
- private readonly System.Windows.Threading.DispatcherTimer waveTimer=new(){Interval=TimeSpan.FromMilliseconds(50)};
+ private readonly System.Windows.Threading.DispatcherTimer waveTimer=new(System.Windows.Threading.DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};
  private MiniWaveSurface? waveSurface;
  private double[] waveEnvelope=Array.Empty<double>();
  private void MiniWave_SizeChanged(object sender,SizeChangedEventArgs e)=>BuildMiniWave();
@@ -1699,7 +1701,7 @@ public partial class MainWindow : Window
  private void SetChipPlaying(bool playing){ChipPauseIcon.Visibility=playing?Visibility.Visible:Visibility.Collapsed;ChipResumeIcon.Visibility=playing?Visibility.Collapsed:Visibility.Visible;}
  private void InitChipPlayer()
  {
-   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;var interval=TimeSpan.FromMilliseconds(GlassModal.IsBlurred(this)?200:!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if((!chipPaused&&!chipMuted)||waveSurface?.IsSettled==false)UpdateMiniWave();};
+   waveTimer.Tick+=(_,_)=>{if(!GraphicsActive)return;bool blurred=GlassModal.IsBlurred(this);var interval=TimeSpan.FromMilliseconds(blurred?200:!GraphicsMotionActive?160:GraphicsProfile==0?100:GraphicsProfile==2?33:50);if(waveTimer.Interval!=interval)waveTimer.Interval=interval;if(!blurred&&((!chipPaused&&!chipMuted)||waveSurface?.IsSettled==false))UpdateMiniWave();};
    StateChanged+=(_,_)=>{if(WindowState==WindowState.Minimized)waveTimer.Stop();else if(IsVisible)waveTimer.Start();};
    IsVisibleChanged+=(_,_)=>{if(IsVisible && WindowState!=WindowState.Minimized)waveTimer.Start();else waveTimer.Stop();};
    waveTimer.Start();BuildMiniWave();
@@ -2583,6 +2585,12 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    }catch(Exception ex){SecurityStatus.Text=ex.Message;}
  }
  private void VirusTotalUpload_Click(object sender,RoutedEventArgs e){
+  if(!VirusTotalReportButton.IsEnabled)return;
+  if(verifiedInstallerSha256==null){VirusTotalReport_Click(sender,e);return;}
+  try{OpenVirusTotalHash(verifiedInstallerSha256);}catch(Exception ex){SecurityStatus.Text=ex.Message;}
+ }
+ private static void OpenVirusTotalHash(string digest)=>Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/file/"+digest+"/detection"){UseShellExecute=true});
+ private void VirusTotalManualUpload_Click(object sender,RoutedEventArgs e){
   try{Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/home/upload"){UseShellExecute=true});}
   catch(Exception ex){SecurityStatus.Text=ex.Message;}
  }
@@ -2590,28 +2598,36 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
   if(!VirusTotalReportButton.IsEnabled)return;
   var picker=new Microsoft.Win32.OpenFileDialog{
    Title=T2("Select file to check","Seleziona file da verificare","Seleccionar archivo","Sélectionner un fichier","Datei auswählen"),
-   Filter="Installer / VST3 (*.exe;*.vst3;*.zip)|*.exe;*.vst3;*.zip|All files (*.*)|*.*",
+   Filter="Installer / VST3 (*.exe;*.vst3;*.dll;*.zip)|*.exe;*.vst3;*.dll;*.zip|All files (*.*)|*.*",
+   InitialDirectory=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3"),
    CheckFileExists=true,Multiselect=false
   };
   if(picker.ShowDialog(this)!=true)return;
+  await CheckVirusTotalFile(picker.FileName);
+ }
+ private async void VirusTotalHub_Click(object sender,RoutedEventArgs e){
+  if(Environment.ProcessPath is string path)await CheckVirusTotalFile(path);
+ }
+ private async System.Threading.Tasks.Task CheckVirusTotalFile(string path){
+  if(!VirusTotalReportButton.IsEnabled)return;
+  VirusTotalHubButton.IsEnabled=false;
   VirusTotalReportButton.IsEnabled=false;CopyInstallerHashButton.IsEnabled=false;verifiedInstallerSha256=null;
   SecurityStatus.Text=T2("Calculating SHA-256…","Calcolo SHA-256…","Calculando SHA-256…","Calcul SHA-256…","SHA-256 wird berechnet…");
   try{
-   var path=picker.FileName;
    var digest=await System.Threading.Tasks.Task.Run(()=>{
     using var stream=File.OpenRead(path);
     return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)).ToLowerInvariant();
    });
    verifiedInstallerSha256=digest;CopyInstallerHashButton.IsEnabled=true;
    SecurityStatus.Text=System.IO.Path.GetFileName(path)+"\nSHA-256: "+digest+"\n"+T2(
-    "VirusTotal may not have a report. Use Open VirusTotal to upload manually if desired; no automatic upload.",
-    "VirusTotal potrebbe non avere un rapporto. Usa Apri VirusTotal per il caricamento manuale; nessun invio automatico.",
-    "Puede que no exista un informe. Usa Abrir VirusTotal para subir el archivo manualmente.",
-    "Le rapport peut être absent. Utilisez Ouvrir VirusTotal pour envoyer le fichier manuellement.",
+    "VirusTotal may not have a report. Use Manual upload to upload manually if desired; no automatic upload.",
+    "VirusTotal potrebbe non avere un rapporto. Usa Caricamento manuale per inviare il file; nessun invio automatico.",
+    "Puede que no exista un informe. Usa Subida manual para subir el archivo manualmente.",
+    "Le rapport peut être absent. Utilisez Envoi manuel pour envoyer le fichier manuellement.",
     "Möglicherweise existiert kein Bericht. Datei bei Bedarf manuell über VirusTotal hochladen.");
-   Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/file/"+digest){UseShellExecute=true});
+   OpenVirusTotalHash(digest);
   }catch(Exception ex){SecurityStatus.Text=T2("Unable to check file: ","Impossibile verificare il file: ","No se pudo verificar: ","Vérification impossible : ","Prüfung nicht möglich: ")+ex.Message;}
-  finally{VirusTotalReportButton.IsEnabled=true;}
+  finally{VirusTotalReportButton.IsEnabled=true;VirusTotalHubButton.IsEnabled=true;}
  }
  private (Window window,TextBlock status,System.Windows.Controls.ProgressBar bar,TextBlock details,Button cancel) CreateUpdateProgressDialog(Action onCancel,Func<bool> isCancelled){
      var progressWindow=new Window{

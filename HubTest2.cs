@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST18
+#if HUB_049_TEST19
+        " TEST 19";
+#elif HUB_049_TEST18
         " TEST 18";
 #elif HUB_049_TEST17
         " TEST 17";
@@ -148,6 +150,7 @@ public partial class MainWindow
             maximizeStartupCheck=new CheckBox{IsChecked=maximizeOnStartup,Margin=new Thickness(0,0,0,12)};
             welcomeWaveCheck=new CheckBox{IsChecked=welcomeWaveEnabled,Margin=new Thickness(0,0,0,12)};
             foreach(var check in new[]{maximizeStartupCheck,welcomeWaveCheck}){
+                StyleRememberCheck(check);
                 check.SetResourceReference(Control.ForegroundProperty,"FgBrush");
                 check.Checked+=(_,_)=>{maximizeOnStartup=maximizeStartupCheck.IsChecked==true;welcomeWaveEnabled=welcomeWaveCheck.IsChecked==true;SaveStartupDisplay();};
                 check.Unchecked+=(_,_)=>{maximizeOnStartup=maximizeStartupCheck.IsChecked==true;welcomeWaveEnabled=welcomeWaveCheck.IsChecked==true;SaveStartupDisplay();};
@@ -284,7 +287,7 @@ internal static class ClickParticles
 {
     private static bool registered;
     private static readonly ConditionalWeakTable<FrameworkElement,HoverStamp> stamps=new();
-    internal static double Intensity=100;
+    internal static double Intensity=20;
     private sealed class HoverStamp{public long Last; }
     public static void Register(){
         if(registered)return;registered=true;

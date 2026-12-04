@@ -12,7 +12,7 @@ namespace DJRussoFXHub;
 
 public partial class MainWindow
 {
-    private double snowIntensity=65;
+    private double snowIntensity=80;
     private ParticleSlider? christmasSlider;
     private TextBlock? christmasHeading,christmasValue,christmasLabel,christmasStatus;
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;

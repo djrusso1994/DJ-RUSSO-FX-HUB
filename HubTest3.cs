@@ -15,7 +15,7 @@ namespace DJRussoFXHub;
 
 public sealed class NeonProgressBar : ProgressBar
 {
-    private readonly DispatcherTimer frames=new(DispatcherPriority.Render){Interval=TimeSpan.FromMilliseconds(33)};
+    private readonly DispatcherTimer frames=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(33)};
     private readonly System.Diagnostics.Stopwatch clock=new();
     private double displayed;
     private bool completed;
@@ -25,7 +25,7 @@ public sealed class NeonProgressBar : ProgressBar
         Loaded+=(_,_)=>UpdateActivity();
         Unloaded+=(_,_)=>{frames.Stop();clock.Stop();};
         IsVisibleChanged+=(_,_)=>UpdateActivity();
-        frames.Tick+=(_,_)=>{if(Window.GetWindow(this)?.WindowState==WindowState.Minimized||Application.Current.MainWindow?.WindowState==WindowState.Minimized)return;double target=Fraction;bool eco=Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==0;displayed+= (target-displayed)*(eco?1:.28);if(Math.Abs(target-displayed)<.002)displayed=target;InvalidateVisual();};
+        frames.Tick+=(_,_)=>{if(Window.GetWindow(this) is Window window&&(window.WindowState==WindowState.Minimized||GlassModal.IsBlurred(window))||Application.Current.MainWindow?.WindowState==WindowState.Minimized)return;double target=Fraction;bool eco=Application.Current.MainWindow is MainWindow hub&&hub.GraphicsProfile==0;displayed+= (target-displayed)*(eco?1:.28);if(Math.Abs(target-displayed)<.002)displayed=target;InvalidateVisual();};
     }
     private double Fraction=>Maximum>Minimum?Math.Clamp((Value-Minimum)/(Maximum-Minimum),0,1):0;
     private void UpdateActivity(){

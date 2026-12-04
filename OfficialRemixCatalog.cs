@@ -173,26 +173,26 @@ public partial class MainWindow
                 }catch(OperationCanceledException){return;}catch{}
             }
         }
-        var open=ExtraAction("Spotify",(_,_)=>{
+        var open=ExtraAction("Spotify","M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M4,7 Q10,4 16,8 M5,10 Q10,8 15,11 M6,13 Q10,11 14,14",(_,_)=>{
             if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidSpotifyTrack(item.spotify_url)?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify);
         });
-        var youtube=ExtraAction("YouTube",(_,_)=>{if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidRemixYoutube(item.youtube_url)?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube);});
-        var player=ExtraAction(T2("Open Spotify player","Apri player Spotify","Abrir reproductor Spotify","Ouvrir le lecteur Spotify","Spotify-Player öffnen"),(_,_)=>{
+        var youtube=ExtraAction("YouTube","M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>{if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidRemixYoutube(item.youtube_url)?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube);});
+        var player=ExtraAction(T2("Open Spotify player","Apri player Spotify","Abrir reproductor Spotify","Ouvrir le lecteur Spotify","Spotify-Player öffnen"),"M5,2 L17,10 L5,18 Z",(_,_)=>{
             if(list.SelectedItem is RemixItem item)ShowRemixSpotify(owner,item);
         });
         Button? refresh=null;
         Button? download=null,extract=null;
         string? completedZip=null,completedFolder=null;
-        var openFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),(_,_)=>{try{if(completedFolder!=null&&Directory.Exists(completedFolder))Process.Start(new ProcessStartInfo(completedFolder){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}});
+        var openFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{try{if(completedFolder!=null&&Directory.Exists(completedFolder))Process.Start(new ProcessStartInfo(completedFolder){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}});
         Button? deleteZip=null;
-        deleteZip=ExtraAction(T2("Delete ZIP","Elimina ZIP","Eliminar ZIP","Supprimer ZIP","ZIP löschen"),(_,_)=>{
+        deleteZip=ExtraAction(T2("Delete ZIP","Elimina ZIP","Eliminar ZIP","Supprimer ZIP","ZIP löschen"),"M3,5 H17 M7,5 V2 H13 V5 M5,5 L6,18 H14 L15,5 M8,8 V15 M12,8 V15",(_,_)=>{
             if(completedZip==null||!File.Exists(completedZip))return;
             if(NeonDialog.Show(owner,T2("Delete the downloaded ZIP? Extracted files will remain.","Eliminare lo ZIP scaricato? I file estratti resteranno.","¿Eliminar el ZIP? Se conservarán los archivos extraídos.","Supprimer le ZIP ? Les fichiers extraits seront conservés.","ZIP löschen? Entpackte Dateien bleiben erhalten.")+"\n"+completedZip,owner.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
             try{File.Delete(completedZip);deleteZipVisibility();}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}
         });
         void deleteZipVisibility(){deleteZip!.Visibility=Visibility.Collapsed;}
         openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
-        var cancel=ExtraAction(T2("Cancel download","Annulla download","Cancelar descarga","Annuler le téléchargement","Download abbrechen"),(_,_)=>activeDownload?.Cancel());
+        var cancel=ExtraAction(T2("Cancel download","Annulla download","Cancelar descarga","Annuler le téléchargement","Download abbrechen"),"M3,3 L17,17 M17,3 L3,17",(_,_)=>activeDownload?.Cancel());
         cancel.Visibility=Visibility.Collapsed;
         async Task DownloadPack(bool unpack){
             if(activeDownload!=null||closed||list.SelectedItem is not RemixItem item)return;
@@ -244,8 +244,8 @@ public partial class MainWindow
             catch(Exception ex){transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
             finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;extract!.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;if(completedZip!=null){openFolder.Visibility=Visibility.Visible;deleteZip.Visibility=Visibility.Visible;}}
         }
-        download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),async (_,_)=>await DownloadPack(false));
-        extract=ExtraAction(T2("Download and extract ZIP","Scarica ed estrai ZIP","Descargar y extraer ZIP","Télécharger et extraire ZIP","ZIP herunterladen und entpacken"),async (_,_)=>await DownloadPack(true));
+        download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>await DownloadPack(false));
+        extract=ExtraAction(T2("Download and extract ZIP","Scarica ed estrai ZIP","Descargar y extraer ZIP","Télécharger et extraire ZIP","ZIP herunterladen und entpacken"),"M2,3 H18 V17 H2 Z M9,3 V10 M9,5 H12 M9,8 H12 M7,13 H13",async (_,_)=>await DownloadPack(true));
         card.Children.Add(player);card.Children.Add(open);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(openFolder);card.Children.Add(deleteZip);card.Children.Add(transfer);card.Children.Add(cancel);
         var frame=ExtraCard(card);frame.Visibility=Visibility.Collapsed;
         void refreshEnabled(bool enabled){if(refresh!=null)refresh.IsEnabled=enabled&&!loading;}
@@ -271,7 +271,7 @@ public partial class MainWindow
             catch(Exception ex){if(!closed)status.Text=T2("Catalog unavailable: ","Catalogo non disponibile: ","Catálogo no disponible: ","Catalogue indisponible : ","Katalog nicht verfügbar: ")+ex.Message;}
             finally{loading=false;refreshEnabled(true);}
         }
-        refresh=ExtraAction(T2("Refresh catalog","Aggiorna catalogo","Actualizar catálogo","Actualiser le catalogue","Katalog aktualisieren"),async (_,_)=>await Load());
+        refresh=ExtraAction(T2("Refresh catalog","Aggiorna catalogo","Actualizar catálogo","Actualiser le catalogue","Katalog aktualisieren"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",async (_,_)=>await Load());
         panel.Children.Add(refresh);panel.Children.Add(list);panel.Children.Add(frame);
         list.SelectionChanged+=async (_,_)=>{
             int generation=++coverGeneration;cover.Source=null;transfer.Text="";completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
@@ -351,13 +351,13 @@ public partial class MainWindow
         var status=ExtraText("");header.Children.Add(status);
         DockPanel.SetDock(header,Dock.Top);dock.Children.Add(header);
         var actions=new StackPanel();
-        actions.Children.Add(ExtraAction("Spotify",(_,_)=>OpenSocialBrowser(spotify?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify)));
-        actions.Children.Add(ExtraAction("YouTube",(_,_)=>OpenSocialBrowser(youtube?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube)));
+        actions.Children.Add(ExtraAction("Spotify","M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M4,7 Q10,4 16,8 M5,10 Q10,8 15,11 M6,13 Q10,11 14,14",(_,_)=>OpenSocialBrowser(spotify?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify)));
+        actions.Children.Add(ExtraAction("YouTube","M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>OpenSocialBrowser(youtube?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube)));
         DockPanel.SetDock(actions,Dock.Bottom);dock.Children.Add(actions);
         var web=new WebView2();dock.Children.Add(web);window.Content=new System.Windows.Documents.AdornerDecorator{Child=dock};
         bool closed=false,usingYoutube=!spotify;
         window.Closed+=(_,_)=>{closed=true;try{web.Dispose();}catch{}};
-        if(youtube&&spotify)actions.Children.Add(ExtraAction(T2("Switch to YouTube","Passa a YouTube","Cambiar a YouTube","Passer à YouTube","Zu YouTube wechseln"),(_,_)=>{
+        if(youtube&&spotify)actions.Children.Add(ExtraAction(T2("Switch to YouTube","Passa a YouTube","Cambiar a YouTube","Passer à YouTube","Zu YouTube wechseln"),"M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>{
             if(web.CoreWebView2!=null){usingYoutube=true;web.CoreWebView2.Navigate(embedYoutube);}
         }));
         window.Loaded+=async (_,_)=>{

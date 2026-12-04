@@ -34,8 +34,8 @@ public sealed class ParticleSlider:Slider{
     public ParticleSlider(){PreviewMouseMove+=(_,e)=>{if(e.LeftButton==MouseButtonState.Pressed && IsMouseCaptureWithin)ClickParticles.Hover(this);};}
 }
 public partial class MainWindow{
-    private double glassIntensity=25;
-    internal int GraphicsProfile {get;private set;}=1;
+    private double glassIntensity=100;
+    internal int GraphicsProfile {get;private set;}=2;
     private event Action? GraphicsProfileChanged;
     internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized;
     private bool graphicsIdle;
@@ -125,7 +125,7 @@ public partial class MainWindow{
             var profileRow=new DockPanel{LastChildFill=true};
             var profileHelp=CreateGraphicsProfileHelp();DockPanel.SetDock(profileHelp,Dock.Right);profileRow.Children.Add(profileHelp);profileRow.Children.Add(graphicsProfileBox);row.Children.Add(profileRow);
             graphicsProfileBox.SelectionChanged+=(_,_)=>RefreshGraphicsProfileHelp();
-            glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=25;if(particleSlider!=null)particleSlider.Value=100;SaveGlass();SaveVisual();};
+            glassReset=Test2Button("Reset");glassReset.MinWidth=145;glassReset.HorizontalAlignment=HorizontalAlignment.Left;glassReset.Click+=(_,_)=>{glassSlider.Value=100;if(particleSlider!=null)particleSlider.Value=20;if(graphicsProfileBox!=null)graphicsProfileBox.SelectedIndex=2;if(christmasSlider!=null)christmasSlider.Value=80;SaveGlass();SaveVisual();};
             var particleLabels=new DockPanel{Margin=new Thickness(0,12,0,0)};
             particleValue=new TextBlock{FontWeight=FontWeights.SemiBold,TextAlignment=TextAlignment.Right,Text=Math.Round(ClickParticles.Intensity)+"%"};particleValue.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");DockPanel.SetDock(particleValue,Dock.Right);particleLabels.Children.Add(particleValue);
             particleLabel=new TextBlock{FontWeight=FontWeights.SemiBold};particleLabels.Children.Add(particleLabel);row.Children.Add(particleLabels);
