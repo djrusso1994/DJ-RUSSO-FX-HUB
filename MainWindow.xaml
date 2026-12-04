@@ -362,9 +362,30 @@
     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <ControlTemplate.Triggers>
-    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NeonFrame" Property="BorderThickness" Value="3"/></Trigger>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NeonFrame" Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/></Trigger>
     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="NeonFrame" Property="Opacity" Value="0.35"/></Trigger>
    </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <!-- Stable surface: identical Neon Ghost visual vocabulary, without inherited whole-control bounce or hover remeasure. -->
+ <Style x:Key="NeonStableActionButton" TargetType="Button">
+  <Setter Property="local:LiquidHover.Enabled" Value="True"/>
+  <Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+  <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+  <Setter Property="Background" Value="{DynamicResource PanelBrush}"/><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
+  <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderThickness" Value="1.5"/>
+  <Setter Property="Padding" Value="12,8"/><Setter Property="MinHeight" Value="44"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="StableFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="StableFrame" Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="StableFrame" Property="BorderBrush" Value="{DynamicResource NeonCyanBrush}"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="StableFrame" Property="Opacity" Value=".9"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="StableFrame" Property="Opacity" Value=".45"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
  </Style>
  <Style x:Key="WindowControlButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">

@@ -1909,7 +1909,7 @@ public partial class MainWindow : Window
   Metric((total-count).ToString(),new[]{"Not verified","Non verificati","No verificados","Non vérifiés","Nicht verifiziert"}[Index]);
   FitScanColumns(metrics,400);
   ScanVisualResults.Children.Add(metrics);
-  ScanVisualResults.Children.Add(new ProgressBar{Minimum=0,Maximum=Math.Max(1,total),Value=count,Height=7,Foreground=cyan,Background=surface,Margin=new Thickness(3,0,3,8)});
+  ScanVisualResults.Children.Add(new NeonProgressBar{Minimum=0,Maximum=Math.Max(1,total),Value=count,Height=7,Foreground=cyan,Background=surface,Margin=new Thickness(3,0,3,8)});
   var rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
   void Product(string id,string name,bool installed,bool conflict,bool external,string extra=""){
    var grid=new Grid();grid.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});

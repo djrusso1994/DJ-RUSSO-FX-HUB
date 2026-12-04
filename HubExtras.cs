@@ -75,10 +75,9 @@ public partial class MainWindow
         body.Margin = new Thickness(18,16,18,18);
         root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
         // Use the very same implicit scrollbar style and theme resources as the main window.
-        foreach(var key in Resources.Keys)
-            if(Resources[key] is Brush brush)dialog.Resources[key]=brush;
-        if(Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] is Style scrollStyle)
-            dialog.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=scrollStyle;
+        dialog.Resources.MergedDictionaries.Add(Resources);
+        dialog.UseLayoutRounding=true;
+        dialog.SnapsToDevicePixels=true;
         dialog.FontFamily=(FontFamily)FindResource("HubUiFont");
         dialog.Resources["HubUiFont"]=FindResource("HubUiFont");
         outer.Child = root; dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
@@ -90,9 +89,9 @@ public partial class MainWindow
             Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush") };
     private Button ExtraAction(string text, RoutedEventHandler action)
     {
-        var b = new Button { Content=text, Style=(Style)FindResource("NeonActionButton"), Margin=new Thickness(0,0,0,8),
+        var b = new Button { Content=text, Style=(Style)FindResource("NeonStableActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;LiquidHover.SetEnabled(b,true);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);b.MouseEnter+=(_,_)=>ClickParticles.Hover(b);
         return b;
     }
     private Border ExtraCard(StackPanel body)
@@ -195,7 +194,7 @@ public partial class MainWindow
         var shift=new TranslateTransform();
         icon.RenderTransform=shift;
         button.MouseEnter+=(_,_)=>{
-            if(GraphicsProfile==0||!GraphicsMotionActive||Window.GetWindow(button) is not Window owner||GlassModal.IsBlurred(owner))return;
+            if(GraphicsProfile==0||!GraphicsActive||Window.GetWindow(button) is not Window owner||GlassModal.IsBlurred(owner))return;
             var move=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames{FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop};
             foreach(var key in new[]{(0,0d),(100,-3d),(240,0d)})
                 move.KeyFrames.Add(new System.Windows.Media.Animation.EasingDoubleKeyFrame(key.Item2,System.Windows.Media.Animation.KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(key.Item1))));
@@ -225,7 +224,7 @@ public partial class MainWindow
         body.Children.Add(searchLabel);
         var search=new TextBox{MinHeight=34,Margin=new Thickness(0,0,0,12),Padding=new Thickness(9,5,9,5),
             FontFamily=FontFamily,Background=(Brush)FindResource("PanelBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1)};
-        System.Windows.Automation.AutomationProperties.SetName(search,searchLabel.Text);body.Children.Add(search);
+        System.Windows.Automation.AutomationProperties.SetName(search,searchLabel.Text);LiquidHover.SetEnabled(search,true);body.Children.Add(search);
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};
         body.Children.Add(grid);
         var preview=ExtrasWallpaperPreview();
@@ -262,15 +261,15 @@ public partial class MainWindow
             detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:upcoming;
             for(int j=0;j<buttons.Count;j++){
                 buttons[j].BorderBrush=(Brush)FindResource(j==selected?"SecondaryBrush":"CardStrokeBrush");
-                buttons[j].BorderThickness=new Thickness(j==selected?2:1);
+                buttons[j].BorderThickness=new Thickness(1.5);
             }
         }
         for(int i=0;i<categories.Length;i++){
             int index=i;var item=categories[i];
-            var button=new Button{Style=(Style)FindResource("NeonActionButton"),MinHeight=156,
+            var button=new Button{Style=(Style)FindResource("NeonStableActionButton"),MinHeight=156,
                 Margin=new Thickness(0,0,8,8),Padding=new Thickness(10),HorizontalContentAlignment=HorizontalAlignment.Stretch,
                 VerticalContentAlignment=VerticalAlignment.Stretch,Cursor=System.Windows.Input.Cursors.Hand,
-                Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("CardStrokeBrush"),BorderThickness=new Thickness(1)};
+                Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("CardStrokeBrush"),BorderThickness=new Thickness(1.5)};
             var panel=new StackPanel();
             var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(item.Icon),Stroke=(Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,
                 StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Stretch=Stretch.Uniform,Width=32,Height=32,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,8)};

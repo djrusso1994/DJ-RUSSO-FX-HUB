@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST7
+#if HUB_049_TEST8
+        " TEST 8";
+#elif HUB_049_TEST7
         " TEST 7";
 #elif HUB_049_TEST6
         " TEST 6";
@@ -277,7 +279,8 @@ internal static class ClickParticles
         Hover(el);
     }
     internal static void Hover(FrameworkElement el){
-        if(Application.Current.MainWindow is MainWindow hub && (!hub.GraphicsMotionActive||hub.GraphicsProfile==0))return;
+        if(Application.Current.MainWindow is MainWindow hub && (hub.GraphicsProfile==0||!hub.GraphicsActive||(ReferenceEquals(Window.GetWindow(el),hub)&&!hub.GraphicsMotionActive)))return;
+        if(Window.GetWindow(el) is Window window&&GlassModal.IsBlurred(window))return;
         if(Intensity<=0 || Window.GetWindow(el)?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
         if(now-stamp.Last<350)return;stamp.Last=now;

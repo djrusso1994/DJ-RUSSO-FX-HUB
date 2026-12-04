@@ -23,7 +23,7 @@ public partial class MainWindow
     private const string RemixCatalogUrl="https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-REMIX-PACKS/main/catalog.json";
     private const string RemixReleaseBase="https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS/releases/download/";
     private static readonly HttpClient RemixHttp=new(){Timeout=TimeSpan.FromSeconds(60)};
-    private sealed record RemixItem(string id,string title,string artist,string filename,long bytes,string sha256,int? bpm,int wav_count,int midi_count,string cover_url,string download_url,string? spotify_url);
+    private sealed record RemixItem(string id,string title,string artist,string filename,long bytes,string sha256,int? bpm,int wav_count,int midi_count,string cover_url,string download_url,string? spotify_url,string? youtube_url);
     private sealed record RemixDocument(int schema_version,RemixItem[] items);
 
     private static bool ValidRemixAsset(string? url,string extension)
@@ -33,6 +33,8 @@ public partial class MainWindow
             Regex.IsMatch(uri.AbsolutePath,@"^/djrusso1994/DJ-RUSSO-REMIX-PACKS/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9_-]+\."+extension+"$");
     }
     private static bool ValidSpotifyTrack(string? url)=>url!=null&&Regex.IsMatch(url,@"^https://open\.spotify\.com/track/[A-Za-z0-9]{22}$");
+    private static bool ValidRemixYoutube(string? url)=>url!=null&&Regex.IsMatch(url,@"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$");
+    private static string RemixYoutubeSearch(RemixItem item)=>"https://www.youtube.com/results?search_query="+Uri.EscapeDataString(item.artist+" "+item.title);
     private static string RemixSpotifySearch(RemixItem item)=>"https://open.spotify.com/search/"+Uri.EscapeDataString(item.artist+" "+item.title);
     private static bool ValidRemixItem(RemixItem x)=>x!=null&&!string.IsNullOrWhiteSpace(x.title)&&x.title.Length<=250&&
         !string.IsNullOrWhiteSpace(x.artist)&&x.artist.Length<=100&&
@@ -63,8 +65,8 @@ public partial class MainWindow
         card.Children.Add(cover);
         var title=ExtraText("",true);card.Children.Add(title);
         var info=ExtraText("");card.Children.Add(info);
-        var progress=new ProgressBar{Minimum=0,Maximum=100,Height=12,Margin=new Thickness(0,8,0,6),Visibility=Visibility.Collapsed};
-        if(TryFindResource(typeof(ProgressBar)) is Style progressStyle)progress.Style=progressStyle;
+        var progress=new NeonProgressBar{Minimum=0,Maximum=100,Height=12,Margin=new Thickness(0,8,0,6),Visibility=Visibility.Collapsed};
+
         var transfer=ExtraText("");
         var lifetime=new CancellationTokenSource();
         CancellationTokenSource? activeDownload=null;
@@ -73,6 +75,7 @@ public partial class MainWindow
         var open=ExtraAction("Spotify",(_,_)=>{
             if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidSpotifyTrack(item.spotify_url)?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify);
         });
+        var youtube=ExtraAction("YouTube",(_,_)=>{if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidRemixYoutube(item.youtube_url)?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube);});
         var player=ExtraAction(T2("Open Spotify player","Apri player Spotify","Abrir reproductor Spotify","Ouvrir le lecteur Spotify","Spotify-Player öffnen"),(_,_)=>{
             if(list.SelectedItem is RemixItem item)ShowRemixSpotify(owner,item);
         });
@@ -86,7 +89,7 @@ public partial class MainWindow
             if(picker.ShowDialog(owner)!=true)return;
             using var cts=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             activeDownload=cts;download!.IsEnabled=false;list.IsEnabled=false;refreshEnabled(false);
-            progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;
+            progress.ResetAppearance();progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;
             transfer.Text="0%";
             string dest=picker.FileName, temp=dest+"."+Guid.NewGuid().ToString("N")+".part";
             try{
@@ -108,6 +111,7 @@ public partial class MainWindow
                 }
                 if(!Convert.ToHexString(hash.GetHashAndReset()).Equals(item.sha256,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 mismatch.");
                 cts.Token.ThrowIfCancellationRequested();File.Move(temp,dest,true);
+                if(!closed){transfer.Text="100%";await CompleteNeonProgress(progress);}
                 transfer.Text=T2("Download complete · SHA-256 verified","Download completato · SHA-256 verificato","Descarga completa · SHA-256 verificado","Téléchargement terminé · SHA-256 vérifié","Download abgeschlossen · SHA-256 geprüft");
                 if(!closed&&NeonDialog.Show(owner,T2("ZIP saved. Open the destination folder?","ZIP salvato. Aprire la cartella di destinazione?","ZIP guardado. ¿Abrir carpeta?","ZIP enregistré. Ouvrir le dossier ?","ZIP gespeichert. Zielordner öffnen?"),owner.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes)
                     Process.Start(new ProcessStartInfo(System.IO.Path.GetDirectoryName(dest)!){UseShellExecute=true});
@@ -115,7 +119,7 @@ public partial class MainWindow
             catch(Exception ex){transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
             finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;}
         });
-        card.Children.Add(player);card.Children.Add(open);card.Children.Add(download);card.Children.Add(progress);card.Children.Add(transfer);card.Children.Add(cancel);
+        card.Children.Add(player);card.Children.Add(open);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(progress);card.Children.Add(transfer);card.Children.Add(cancel);
         var frame=ExtraCard(card);frame.Visibility=Visibility.Collapsed;
         void refreshEnabled(bool enabled){if(refresh!=null)refresh.IsEnabled=enabled&&!loading;}
         string cache=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"remix-catalog.json");
@@ -146,7 +150,10 @@ public partial class MainWindow
             frame.Visibility=Visibility.Visible;title.Text=item.title;
             info.Text=$"{item.artist} · ZIP · {item.bytes/1048576d:F1} MiB · {item.wav_count} WAV · {item.midi_count} MIDI"+(item.bpm.HasValue?$" · {item.bpm} BPM":"");
             open.Content=ValidSpotifyTrack(item.spotify_url)?T2("Listen on Spotify","Ascolta su Spotify","Escuchar en Spotify","Écouter sur Spotify","Auf Spotify anhören"):T2("Find track on Spotify","Cerca brano su Spotify","Buscar canción en Spotify","Rechercher le titre sur Spotify","Titel auf Spotify suchen");
-            player.Content=ValidSpotifyTrack(item.spotify_url)?T2("Play track on Spotify","Riproduci brano su Spotify","Reproducir canción en Spotify","Lire le titre sur Spotify","Titel auf Spotify abspielen"):T2("Spotify artist player","Player Spotify artista","Reproductor del artista","Lecteur Spotify artiste","Spotify-Künstlerplayer");
+            bool spotify=ValidSpotifyTrack(item.spotify_url),yt=ValidRemixYoutube(item.youtube_url);
+            player.Visibility=spotify||yt?Visibility.Visible:Visibility.Collapsed;
+            player.Content=spotify?T2("Play track on Spotify","Riproduci brano su Spotify","Reproducir canción en Spotify","Lire le titre sur Spotify","Titel auf Spotify abspielen"):"YouTube · "+item.title;
+            youtube.Content=yt?T2("Listen on YouTube","Ascolta su YouTube","Escuchar en YouTube","Écouter sur YouTube","Auf YouTube anhören"):T2("Find track on YouTube","Cerca brano su YouTube","Buscar canción en YouTube","Rechercher le titre sur YouTube","Titel auf YouTube suchen");
             try{
                 var bytes=await RemixHttp.GetByteArrayAsync(item.cover_url,lifetime.Token);
                 if(closed||generation!=coverGeneration||bytes.Length>4*1024*1024)return;
@@ -161,19 +168,28 @@ public partial class MainWindow
 
     private void ShowRemixSpotify(Window owner,RemixItem item)
     {
-        bool track=ValidSpotifyTrack(item.spotify_url);
-        string url=track?item.spotify_url!:SpotifyArtistUrl;
-        string embed=track?url.Replace("/track/","/embed/track/"):SpotifyEmbedUrl;
-        var window=new Window{Owner=owner,Title="Spotify · "+(track?item.title:"DJ RUSSO"),Width=460,Height=track?310:550,MinWidth=320,MinHeight=230,
+        bool spotify=ValidSpotifyTrack(item.spotify_url),youtube=ValidRemixYoutube(item.youtube_url);
+        if(!spotify&&!youtube){OpenSocialBrowser(RemixYoutubeSearch(item),SocialKind.YouTube);return;}
+        string embedSpotify=spotify?item.spotify_url!.Replace("/track/","/embed/track/"):"";
+        string embedYoutube=youtube?"https://www.youtube.com/embed/"+item.youtube_url!.Substring(item.youtube_url.Length-11):"";
+        var window=new Window{Owner=owner,Title=item.title,Width=540,Height=450,MinWidth=320,MinHeight=250,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Background=OpaquePanelBrush(),FontFamily=FontFamily};
+        window.Resources.MergedDictionaries.Add(Resources);
         var dock=new DockPanel{Margin=new Thickness(12)};
-        var open=ExtraAction(track?T2("Listen on Spotify","Ascolta su Spotify","Escuchar en Spotify","Écouter sur Spotify","Auf Spotify anhören"):T2("Find track on Spotify","Cerca brano su Spotify","Buscar canción en Spotify","Rechercher le titre sur Spotify","Titel auf Spotify suchen"),(_,_)=>OpenSocialBrowser(track?url:RemixSpotifySearch(item),SocialKind.Spotify));
-        DockPanel.SetDock(open,Dock.Bottom);dock.Children.Add(open);
-        var status=ExtraText(track?"Spotify":T2("Artist player · Individual track link not yet verified","Player artista · Link della singola traccia non ancora verificato","Reproductor del artista · Enlace pendiente de verificar","Lecteur artiste · Lien du titre non vérifié","Künstlerplayer · Titellink noch nicht geprüft"));
-        DockPanel.SetDock(status,Dock.Top);dock.Children.Add(status);
-        var web=new WebView2();dock.Children.Add(web);window.Content=dock;
-        bool closed=false;
+        var header=new StackPanel();
+        header.Children.Add(ExtraText(item.title,true));
+        var status=ExtraText("");header.Children.Add(status);
+        DockPanel.SetDock(header,Dock.Top);dock.Children.Add(header);
+        var actions=new StackPanel();
+        actions.Children.Add(ExtraAction("Spotify",(_,_)=>OpenSocialBrowser(spotify?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify)));
+        actions.Children.Add(ExtraAction("YouTube",(_,_)=>OpenSocialBrowser(youtube?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube)));
+        DockPanel.SetDock(actions,Dock.Bottom);dock.Children.Add(actions);
+        var web=new WebView2();dock.Children.Add(web);window.Content=new System.Windows.Documents.AdornerDecorator{Child=dock};
+        bool closed=false,usingYoutube=!spotify;
         window.Closed+=(_,_)=>{closed=true;try{web.Dispose();}catch{}};
+        if(youtube&&spotify)actions.Children.Add(ExtraAction(T2("Switch to YouTube","Passa a YouTube","Cambiar a YouTube","Passer à YouTube","Zu YouTube wechseln"),(_,_)=>{
+            if(web.CoreWebView2!=null){usingYoutube=true;web.CoreWebView2.Navigate(embedYoutube);}
+        }));
         window.Loaded+=async (_,_)=>{
             try{
                 var folder=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"SpotifyWebView");
@@ -182,14 +198,22 @@ public partial class MainWindow
                 var core=web.CoreWebView2;
                 core.Settings.AreDevToolsEnabled=false;core.Settings.AreDefaultContextMenusEnabled=false;
                 core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
-                core.NewWindowRequested+=(_,e)=>{e.Handled=true;OpenSocialBrowser(e.Uri,SocialKind.Spotify);};
-                core.NavigationStarting+=(_,e)=>{if(e.Uri.StartsWith("https://open.spotify.com/embed/",StringComparison.Ordinal))return;e.Cancel=true;OpenSocialBrowser(e.Uri,SocialKind.Spotify);};
+                void OpenMedia(string uri){if(IsSocialUrl(uri,SocialKind.Spotify))OpenSocialBrowser(uri,SocialKind.Spotify);else OpenSocialBrowser(uri,SocialKind.YouTube);}
+                core.NewWindowRequested+=(_,e)=>{e.Handled=true;OpenMedia(e.Uri);};
+                core.NavigationStarting+=(_,e)=>{
+                    if(e.Uri==embedSpotify||e.Uri==embedYoutube)return;
+                    e.Cancel=true;OpenMedia(e.Uri);
+                };
                 core.IsDocumentPlayingAudioChanged+=(_,_)=>{if(!closed&&core.IsDocumentPlayingAudio){if(!startupFinished)FinishIntro(false);chipPlayer.Pause();chipTimer.Stop();chipPaused=true;SetChipPlaying(false);}};
-                core.NavigationCompleted+=(_,e)=>{if(!closed&&!e.IsSuccess)status.Text=T2("Player unavailable. Open Spotify.","Player non disponibile. Apri Spotify.","Reproductor no disponible.","Lecteur indisponible.","Player nicht verfügbar.");};
-                core.Navigate(embed);
-            }catch{if(!closed)status.Text=T2("Player unavailable. Open Spotify.","Player non disponibile. Apri Spotify.","Reproductor no disponible.","Lecteur indisponible.","Player nicht verfügbar.");}
+                core.NavigationCompleted+=(_,e)=>{
+                    if(closed||e.IsSuccess)return;
+                    if(!usingYoutube&&youtube){usingYoutube=true;core.Navigate(embedYoutube);return;}
+                    status.Text=T2("Player unavailable. Open the track in your browser.","Player non disponibile. Apri la traccia nel browser.","Reproductor no disponible. Abre la canción en el navegador.","Lecteur indisponible. Ouvrez le titre dans le navigateur.","Player nicht verfügbar. Titel im Browser öffnen.");
+                };
+                core.Navigate(spotify?embedSpotify:embedYoutube);
+            }catch{if(!closed)status.Text=T2("Player unavailable. Open the track in your browser.","Player non disponibile. Apri la traccia nel browser.","Reproductor no disponible. Abre la canción en el navegador.","Lecteur indisponible. Ouvrez le titre dans le navigateur.","Player nicht verfügbar. Titel im Browser öffnen.");}
         };
         foreach(var social in socialPlayers.Values.ToArray())social.Close();
-        window.ShowDialog();
+        GlassModal.ShowDialog(window);
     }
 }
