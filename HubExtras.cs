@@ -192,23 +192,29 @@ public partial class MainWindow
 
     private static string BuildNeonTheme()
     {
-        var palette=new Dictionary<string,string>{
-            ["BackColor"]="#101327",["TextColor"]="#E6EDF9",["Selected"]="#9161E8",["Highlight"]="#59DCEB",
-            ["PRGridback"]="#14192C",["PLGridback"]="#14192A",["EEGridback"]="#18182D",
-            ["Meter0"]="#219C63",["Meter1"]="#45D790",["Meter2"]="#9CDA54",["Meter3"]="#E8D75B",["Meter4"]="#FF9D59",["Meter5"]="#F65E81",
-            ["WaveClr0"]="#53DCEC",["WaveClr1"]="#649AEF",["WaveClr2"]="#8E70E7",["WaveClr3"]="#B768E8",["WaveClr4"]="#E963D7",["WaveClr5"]="#F2B1E4"
-        };
-        var lines=new List<string>{"Lightmode=0","Hue=0","Saturation=0","Lightness=0","OverrideClips=0","BackMode=1"};
-        foreach(var kv in palette)
+        static int Bgr(string hex)
         {
-            var c=(Color)ColorConverter.ConvertFromString(kv.Value);
-            int bgr=unchecked((int)(0xFF000000u|((uint)c.B<<16)|((uint)c.G<<8)|c.R));
-            lines.Add(kv.Key+"="+bgr.ToString(CultureInfo.InvariantCulture));
+            var c=(Color)ColorConverter.ConvertFromString(hex);
+            return unchecked((int)(0xFF000000u|((uint)c.B<<16)|((uint)c.G<<8)|c.R));
         }
-        for(int i=0;i<6;i++)lines.Add("WaveSpc"+i+"="+(i/5.0).ToString("0.00",CultureInfo.InvariantCulture));
-        lines.Add("BackPicFilename="+NeonWallpaperFile);
-        lines.Add("BackHTMLFileName=");
-        return string.Join("\r\n",lines)+"\r\n";
+        var values=new Dictionary<string,string>{
+            ["Hue"]="0",["Saturation"]="-160",["Lightness"]="-240",["Contrast"]="-14",
+            ["Text"]="255",["Lightmode"]="1",["OverrideClips"]="0",["BackMode"]="0",
+            ["BackPicFilename"]=NeonWallpaperFile,["BackHTMLFileName"]="Default.txt"
+        };
+        var palette=new Dictionary<string,string>{
+            ["BackColor"]="#10101C",["TextColor"]="#E5EAF5",["Selected"]="#9855FF",["Highlight"]="#36DFFF",
+            ["Mute"]="#636D88",["Option"]="#36DFFF",["StepEven"]="#303B60",["StepOdd"]="#242C49",
+            ["Meter0"]="#219C63",["Meter1"]="#45D790",["Meter2"]="#9CDA54",["Meter3"]="#E8D75B",["Meter4"]="#FF9D59",["Meter5"]="#F65E81"
+        };
+        foreach(var kv in palette)values[kv.Key]=Bgr(kv.Value).ToString(CultureInfo.InvariantCulture);
+        foreach(var prefix in new[]{"PR","PL","EE"}){
+            values[prefix+"Gridback"]=(Bgr("#20243B") & 0xFFFFFF).ToString(CultureInfo.InvariantCulture);
+            values[prefix+"GridCustom"]="1"; values[prefix+"GridContrast"]="100";
+        }
+        string[] notes={"#36DFFF","#9855FF","#ED52DA","#649AEF","#53DCEC","#B768E8","#E963D7","#F2B1E4","#75E5B8","#E8D75B","#FF9D59","#F65E81","#92B6FF","#C4A4FF","#72D4DD","#E5EAF5"};
+        for(int i=0;i<notes.Length;i++)values["NoteColor"+i]=Bgr(notes[i]).ToString(CultureInfo.InvariantCulture);
+        return "\uFEFF"+string.Join("\r\n",values.Select(kv=>kv.Key+"="+kv.Value))+"\r\n";
     }
     private void RenderNeonWallpaper(Stream output,int width,int height)
     {
