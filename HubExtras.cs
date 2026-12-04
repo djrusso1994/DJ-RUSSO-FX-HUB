@@ -91,7 +91,7 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonStableActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;LiquidHover.SetEnabled(b,true);b.MouseEnter+=(_,_)=>ClickParticles.Hover(b);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b,b);
         return b;
     }
     private Border ExtraCard(StackPanel body)

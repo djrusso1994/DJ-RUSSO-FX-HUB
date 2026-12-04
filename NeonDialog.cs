@@ -309,7 +309,8 @@ internal static class NeonDialog
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
         outer.Child = root;
-        dialog.Content = outer;
+        if(System.Windows.Application.Current?.MainWindow is MainWindow sharedHub)dialog.Resources.MergedDictionaries.Add(sharedHub.Resources);
+        dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
         GlassModal.ShowDialog(dialog);
         return result;
     }
@@ -517,7 +518,8 @@ internal static class NeonDialog
         loading.Children.Add(Label(new[]{"Checking plugins and package integrity…","Controllo plugin e integrità dei pacchetti…","Comprobando plugins e integridad de paquetes…","Vérification des plugins et de l’intégrité des paquets…","Plugins und Paketintegrität werden geprüft…"}[language],secondary,16));
         stack.Children.Add(loading);
         root.Children.Add(scroll);
-        dialog.Content=new Border{Child=root,Background=bg,BorderBrush=accent,
+        dialog.Resources.MergedDictionaries.Add(owner.Resources);
+        dialog.Content=new Border{Child=new System.Windows.Documents.AdornerDecorator{Child=root},Background=bg,BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12),Margin=new Thickness(2)};
         bool loadingReport=true;
         close.IsEnabled=false;x.IsEnabled=false;
@@ -582,6 +584,7 @@ internal static class NeonDialog
         factory.AppendChild(content);
         style.Setters.Add(new Setter(Button.TemplateProperty, new ControlTemplate(typeof(Button)) { VisualTree = factory }));
         button.Style = style;
+        LiquidHover.SetEnabled(button,true);
 
         // Gentle spring on hover; always returns to Y=0. No delayed click or sticky displacement.
         var translation = new TranslateTransform();

@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST8
+#if HUB_049_TEST9
+        " TEST 9";
+#elif HUB_049_TEST8
         " TEST 8";
 #elif HUB_049_TEST7
         " TEST 7";
@@ -210,8 +212,8 @@ public partial class MainWindow
         if(choice==2)return;
         e.Cancel=true;if(choice==1)Dispatcher.BeginInvoke(new Action(HideInTray));
     }
-    private Window Test2Window(string title,double width)=>new Window{Title=title,Owner=this,Width=width,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,AllowsTransparency=true,Background=Brushes.Transparent};
-    private Border Test2Frame(UIElement child)=>new Border{Child=child,Background=OpaquePanelBrush(),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(12)};
+    private Window Test2Window(string title,double width){var dialog=new Window{Title=title,Owner=this,Width=width,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,ShowInTaskbar=false,AllowsTransparency=true,Background=Brushes.Transparent,FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};dialog.Resources.MergedDictionaries.Add(Resources);return dialog;}
+    private Border Test2Frame(UIElement child)=>new Border{Child=new System.Windows.Documents.AdornerDecorator{Child=child},Background=OpaquePanelBrush(),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(12)};
     private TextBlock Test2Text(string text,double size,bool heading=false)=>new TextBlock{Text=text,FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=size,TextWrapping=TextWrapping.Wrap,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush")};
     private Button Test2Button(string label)=>new Button{Content=label,Style=(Style)FindResource("WindowControlButton"),MinHeight=36,Padding=new Thickness(11,5,11,5),Margin=new Thickness(0,5,8,0),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
     // Eleven physical packages, thirteen tools. No simulated progress.

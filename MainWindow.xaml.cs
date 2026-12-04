@@ -2551,7 +2551,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),
    CornerRadius=new CornerRadius(8),Child=guideOverlay
   };
-  layout.Children.Add(content);root.Children.Add(layout);frame.Child=root;dialog.Content=frame;
+  layout.Children.Add(content);root.Children.Add(layout);frame.Child=root;dialog.Content=new System.Windows.Documents.AdornerDecorator{Child=frame};
   if(selectedSection!=null && sectionLinks.TryGetValue(selectedSection.ToUpperInvariant(),out var target)){
    dialog.Loaded+=(_,_)=>dialog.Dispatcher.BeginInvoke(new Action(()=>navigation.Navigate(target)),System.Windows.Threading.DispatcherPriority.Loaded);
   }
@@ -2673,7 +2673,9 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      progressLayout.Children.Add(cancelButton);
      progressStack.Children.Add(progressLayout);
      progressRoot.Child=progressStack;
-     progressWindow.Content=progressRoot;
+     progressWindow.Resources.MergedDictionaries.Add(Resources);
+      LiquidHover.SetEnabled(cancelButton,true);
+      progressWindow.Content=new System.Windows.Documents.AdornerDecorator{Child=progressRoot};
      progressWindow.Closing+=(_,e)=>{if(!!isCancelled() && cancelButton.IsEnabled){e.Cancel=true;onCancel();cancelButton.IsEnabled=false;}};
      return (progressWindow,progressStatus,progressBar,progressDetails,cancelButton);
  }
@@ -2705,7 +2707,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      content.SetResourceReference(Border.BorderBrushProperty,"AccentBrush");
      content.Visibility=Visibility.Visible;
      content.BeginAnimation(UIElement.OpacityProperty,null);
-     dialog.Content=content;auxiliaryWindow=dialog;auxiliaryPanel=panel;
+     var auxiliaryAdorner=new System.Windows.Documents.AdornerDecorator{Child=content};dialog.Content=auxiliaryAdorner;auxiliaryWindow=dialog;auxiliaryPanel=panel;
      ProductDashboard.Visibility=Visibility.Visible;
      SettingsButton.Tag=panel==AuxiliaryPanel.Settings?"Selected":null;
      ScanButton.Tag=panel==AuxiliaryPanel.Scan?"Selected":null;
@@ -2730,7 +2732,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      try{GlassModal.ShowDialog(dialog);}
      finally{
          if(panel==AuxiliaryPanel.Settings)ResetSettingsSections();
-         content.Visibility=Visibility.Collapsed;dialog.Content=null;
+         content.Visibility=Visibility.Collapsed;auxiliaryAdorner.Child=null;dialog.Content=null;
          content.Margin=oldMargin;original.Children.Insert(Math.Min(originalIndex,original.Children.Count),content);
          auxiliaryWindow=null;auxiliaryPanel=AuxiliaryPanel.None;SettingsButton.Tag=null;ScanButton.Tag=null;
      }

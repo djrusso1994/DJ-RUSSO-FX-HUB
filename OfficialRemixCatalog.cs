@@ -80,15 +80,32 @@ public partial class MainWindow
             if(list.SelectedItem is RemixItem item)ShowRemixSpotify(owner,item);
         });
         Button? refresh=null;
-        Button? download=null;
+        Button? download=null,extract=null;
+        string? completedZip=null,completedFolder=null;
+        var openFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),(_,_)=>{try{if(completedFolder!=null&&Directory.Exists(completedFolder))Process.Start(new ProcessStartInfo(completedFolder){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}});
+        Button? deleteZip=null;
+        deleteZip=ExtraAction(T2("Delete ZIP","Elimina ZIP","Eliminar ZIP","Supprimer ZIP","ZIP löschen"),(_,_)=>{
+            if(completedZip==null||!File.Exists(completedZip))return;
+            if(NeonDialog.Show(owner,T2("Delete the downloaded ZIP? Extracted files will remain.","Eliminare lo ZIP scaricato? I file estratti resteranno.","¿Eliminar el ZIP? Se conservarán los archivos extraídos.","Supprimer le ZIP ? Les fichiers extraits seront conservés.","ZIP löschen? Entpackte Dateien bleiben erhalten.")+"\n"+completedZip,owner.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+            try{File.Delete(completedZip);deleteZipVisibility();}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}
+        });
+        void deleteZipVisibility(){deleteZip!.Visibility=Visibility.Collapsed;}
+        openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
         var cancel=ExtraAction(T2("Cancel download","Annulla download","Cancelar descarga","Annuler le téléchargement","Download abbrechen"),(_,_)=>activeDownload?.Cancel());
         cancel.Visibility=Visibility.Collapsed;
-        download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),async (_,_)=>{
+        async Task DownloadPack(bool unpack){
             if(activeDownload!=null||closed||list.SelectedItem is not RemixItem item)return;
             var picker=new Microsoft.Win32.SaveFileDialog{FileName=item.filename,DefaultExt=".zip",Filter="ZIP (*.zip)|*.zip",OverwritePrompt=true,AddExtension=true};
             if(picker.ShowDialog(owner)!=true)return;
+            string? extractionParent=null;
+            if(unpack){
+                var folderPicker=new Microsoft.Win32.OpenFolderDialog{Title=T2("Choose extraction folder","Scegli cartella di estrazione","Elegir carpeta de extracción","Choisir le dossier d’extraction","Entpackordner wählen"),Multiselect=false,InitialDirectory=System.IO.Path.GetDirectoryName(picker.FileName)};
+                if(folderPicker.ShowDialog(owner)!=true)return;
+                extractionParent=folderPicker.FolderName;
+            }
+            completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
             using var cts=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-            activeDownload=cts;download!.IsEnabled=false;list.IsEnabled=false;refreshEnabled(false);
+            activeDownload=cts;download!.IsEnabled=false;extract!.IsEnabled=false;list.IsEnabled=false;refreshEnabled(false);
             progress.ResetAppearance();progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;
             transfer.Text="0%";
             string dest=picker.FileName, temp=dest+"."+Guid.NewGuid().ToString("N")+".part";
@@ -111,15 +128,24 @@ public partial class MainWindow
                 }
                 if(!Convert.ToHexString(hash.GetHashAndReset()).Equals(item.sha256,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 mismatch.");
                 cts.Token.ThrowIfCancellationRequested();File.Move(temp,dest,true);
+                completedZip=dest;completedFolder=System.IO.Path.GetDirectoryName(dest);
+                if(unpack){
+                    progress.ResetAppearance();progress.Value=0;
+                    string extracting=T2("Extracting","Estrazione","Extrayendo","Extraction","Entpacken");
+                    transfer.Text=extracting+" 0%";
+                    var report=new Progress<int>(p=>{if(!closed&&activeDownload==cts){progress.Value=p;transfer.Text=extracting+" "+p+"%";}});
+                    completedFolder=await Task.Run(()=>ExtractRemixZip(dest,extractionParent!,item.id,report,cts.Token),cts.Token);
+                }
                 if(!closed){transfer.Text="100%";await CompleteNeonProgress(progress);}
                 transfer.Text=T2("Download complete · SHA-256 verified","Download completato · SHA-256 verificato","Descarga completa · SHA-256 verificado","Téléchargement terminé · SHA-256 vérifié","Download abgeschlossen · SHA-256 geprüft");
-                if(!closed&&NeonDialog.Show(owner,T2("ZIP saved. Open the destination folder?","ZIP salvato. Aprire la cartella di destinazione?","ZIP guardado. ¿Abrir carpeta?","ZIP enregistré. Ouvrir le dossier ?","ZIP gespeichert. Zielordner öffnen?"),owner.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)==MessageBoxResult.Yes)
-                    Process.Start(new ProcessStartInfo(System.IO.Path.GetDirectoryName(dest)!){UseShellExecute=true});
+                if(unpack)transfer.Text=T2("Download and extraction complete","Download ed estrazione completati","Descarga y extracción completas","Téléchargement et extraction terminés","Download und Entpacken abgeschlossen");
             }catch(OperationCanceledException){transfer.Text=T2("Download canceled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen");}
             catch(Exception ex){transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
-            finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;}
-        });
-        card.Children.Add(player);card.Children.Add(open);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(progress);card.Children.Add(transfer);card.Children.Add(cancel);
+            finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;extract!.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;if(completedZip!=null){openFolder.Visibility=Visibility.Visible;deleteZip.Visibility=Visibility.Visible;}}
+        }
+        download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),async (_,_)=>await DownloadPack(false));
+        extract=ExtraAction(T2("Download and extract ZIP","Scarica ed estrai ZIP","Descargar y extraer ZIP","Télécharger et extraire ZIP","ZIP herunterladen und entpacken"),async (_,_)=>await DownloadPack(true));
+        card.Children.Add(player);card.Children.Add(open);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(openFolder);card.Children.Add(deleteZip);card.Children.Add(transfer);card.Children.Add(cancel);
         var frame=ExtraCard(card);frame.Visibility=Visibility.Collapsed;
         void refreshEnabled(bool enabled){if(refresh!=null)refresh.IsEnabled=enabled&&!loading;}
         string cache=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"remix-catalog.json");
@@ -145,7 +171,7 @@ public partial class MainWindow
         refresh=ExtraAction(T2("Refresh catalog","Aggiorna catalogo","Actualizar catálogo","Actualiser le catalogue","Katalog aktualisieren"),async (_,_)=>await Load());
         panel.Children.Add(refresh);panel.Children.Add(list);panel.Children.Add(frame);
         list.SelectionChanged+=async (_,_)=>{
-            int generation=++coverGeneration;cover.Source=null;transfer.Text="";
+            int generation=++coverGeneration;cover.Source=null;transfer.Text="";completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
             if(list.SelectedItem is not RemixItem item){frame.Visibility=Visibility.Collapsed;return;}
             frame.Visibility=Visibility.Visible;title.Text=item.title;
             info.Text=$"{item.artist} · ZIP · {item.bytes/1048576d:F1} MiB · {item.wav_count} WAV · {item.midi_count} MIDI"+(item.bpm.HasValue?$" · {item.bpm} BPM":"");
@@ -164,6 +190,47 @@ public partial class MainWindow
         panel.Loaded+=async (_,_)=>{if(loaded||closed)return;loaded=true;await Load();};
         owner.Closed+=(_,_)=>{closed=true;lifetime.Cancel();};
         return panel;
+    }
+
+    // Extract into an isolated, newly created staging folder. Never overwrite existing files.
+    private static string ExtractRemixZip(string zip,string parent,string id,IProgress<int> progress,CancellationToken token)
+    {
+        string final=System.IO.Path.Combine(parent,id);
+        for(int i=2;Directory.Exists(final)||File.Exists(final);i++)final=System.IO.Path.Combine(parent,id+"-"+i);
+        string staging=System.IO.Path.Combine(parent,".remix-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(staging);
+        try{
+            using var archive=System.IO.Compression.ZipFile.OpenRead(zip);
+            if(archive.Entries.Count>20000)throw new IOException("Too many archive entries.");
+            long total=0,done=0;
+            foreach(var entry in archive.Entries){total=checked(total+entry.Length);if(total>8L*1024*1024*1024)throw new IOException("Archive exceeds extraction limit.");}
+            string prefix=System.IO.Path.GetFullPath(staging)+System.IO.Path.DirectorySeparatorChar;
+            var buffer=new byte[65536];int last=-1;
+            foreach(var entry in archive.Entries){
+                token.ThrowIfCancellationRequested();
+                string relative=entry.FullName.Replace('\\','/');
+                if(relative.StartsWith("/")||relative.Contains(':')||relative.Split('/').Any(s=>s==".."||s=="."||s.EndsWith(" ")||s.EndsWith(".")))throw new IOException("Unsafe archive path.");
+                if(((entry.ExternalAttributes>>16)&0xF000)==0xA000)throw new IOException("Symbolic link in archive.");
+                string target=System.IO.Path.GetFullPath(System.IO.Path.Combine(staging,relative));
+                if(!target.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))throw new IOException("Unsafe archive path.");
+                if(relative.EndsWith("/")){Directory.CreateDirectory(target);continue;}
+                Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target)!);
+                using var input=entry.Open();
+                using var output=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.None);
+                long written=0;int n;
+                while((n=input.Read(buffer,0,buffer.Length))>0){
+                    token.ThrowIfCancellationRequested();written+=n;done+=n;
+                    if(written>entry.Length||done>total)throw new IOException("Invalid archive length.");
+                    output.Write(buffer,0,n);
+                    int percent=total==0?100:(int)(done*100/total);
+                    if(percent!=last){last=percent;progress.Report(percent);}
+                }
+                if(written!=entry.Length)throw new IOException("Incomplete archive entry.");
+            }
+            token.ThrowIfCancellationRequested();
+            Directory.Move(staging,final);
+            progress.Report(100);return final;
+        }catch{try{Directory.Delete(staging,true);}catch{}throw;}
     }
 
     private void ShowRemixSpotify(Window owner,RemixItem item)
