@@ -17,6 +17,7 @@ public partial class MainWindow
     private const string NeonThemeName = "DJ RUSSO Neon Ghost";
     private const string NeonThemeFile = NeonThemeName + ".flstheme";
     private const string NeonWallpaperFile = "DJ_RUSSO_Neon_Ghost_4K.jpg";
+    private const string NeonFlWallpaperFile = "DJ_RUSSO_Neon_Ghost_FL.jpg";
     private const string NeonThumbnailFile = "thm" + NeonThemeName + ".jpg";
     private string DefaultFlThemes => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         "Image-Line", "FL Studio", "Settings", "Themes");
@@ -91,7 +92,7 @@ public partial class MainWindow
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonActionButton"), Margin=new Thickness(0,0,0,8),
             BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
-        b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b);
+        b.Click+=action;LiquidHover.SetEnabled(b,true);
         return b;
     }
     private Border ExtraCard(StackPanel body)
@@ -153,11 +154,11 @@ public partial class MainWindow
                         "Données FL Studio introuvables. Ouvrez FL Studio ou choisissez son dossier Themes.",
                         "FL-Studio-Benutzerdaten fehlen. Öffnen Sie FL Studio oder wählen Sie den Themes-Ordner."),dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);return;
                 }
-                if(NeonDialog.Show(dialog,T2("Install only the new theme files? Other themes and the active theme will not be modified.",
-                    "Installare soltanto i nuovi file del tema? Gli altri temi e quello attivo non verranno modificati.",
-                    "¿Instalar solo los archivos nuevos? No se modificará el tema activo.",
-                    "Installer uniquement les nouveaux fichiers ? Le thème actif ne sera pas modifié.",
-                    "Nur die neuen Theme-Dateien installieren? Das aktive Theme bleibt unverändert.")+"\n\n"+path,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+                if(NeonDialog.Show(dialog,T2("Install or update the DJ RUSSO theme? Existing DJ RUSSO theme files are backed up before an upgrade. Other themes will not be modified.",
+                    "Installare o aggiornare il tema DJ RUSSO? Prima di un aggiornamento viene creato un backup. Gli altri temi non verranno modificati.",
+                    "¿Instalar o actualizar el tema DJ RUSSO? Se crea una copia antes de actualizar. No se modificarán otros temas.",
+                    "Installer ou mettre à jour le thème DJ RUSSO ? Une sauvegarde précède la mise à jour. Les autres thèmes restent inchangés.",
+                    "DJ RUSSO Theme installieren oder aktualisieren? Vor dem Update wird eine Sicherung erstellt. Andere Themes bleiben unverändert.")+"\n\n"+path,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
                 InstallNeonTheme(path);
                 Refresh();
                 NeonDialog.Show(dialog,T2("Theme installed. Open FL Studio > Options > Theme (F10), choose DJ RUSSO Neon Ghost and click Accept. Reopen FL Studio if the theme list is not refreshed.",
@@ -189,10 +190,10 @@ public partial class MainWindow
         GlassModal.ShowDialog(dialog);
     }
 
-    private void EnableExtrasMotion(Button button)
+    private void EnableExtrasMotion(Button button, FrameworkElement icon)
     {
         var shift=new TranslateTransform();
-        button.RenderTransform=shift;
+        icon.RenderTransform=shift;
         button.MouseEnter+=(_,_)=>{
             if(GraphicsProfile==0||!GraphicsMotionActive||Window.GetWindow(button) is not Window owner||GlassModal.IsBlurred(owner))return;
             var move=new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames{FillBehavior=System.Windows.Media.Animation.FillBehavior.Stop};
@@ -236,7 +237,7 @@ public partial class MainWindow
             (Title:"Sample Packs",Description:T2("Original drums, loops and effects","Batterie, loop ed effetti originali","Baterías, loops y efectos originales","Batteries, boucles et effets originaux","Eigene Drums, Loops und Effekte"),Icon:"M1,10 H3 M5,6 V14 M8,2 V18 M11,5 V15 M14,3 V17 M17,7 V13 M19,10 H20",Ready:false),
             (Title:"FL Studio Templates",Description:T2("Production project templates","Progetti di produzione","Proyectos de producción","Projets de production","Produktionsvorlagen"),Icon:"M3,2 H13 L17,6 V18 H3 Z M13,2 V6 H17 M6,9 H14 M6,12 H14 M6,15 H11",Ready:false),
             (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:false),
-            (Title:"MIDI Collection",Description:T2("Original melodies and chords","Melodie e accordi originali","Melodías y acordes originales","Mélodies et accords originaux","Eigene Melodien und Akkorde"),Icon:"M2,3 H18 V17 H2 Z M6,3 V17 M10,3 V17 M14,3 V17 M5,3 V10 H7 V3 M13,3 V10 H15 V3",Ready:false)
+            (Title:"Official Remix Packs",Description:T2("Official DJ RUSSO remix stems and MIDI","Remix pack ufficiali DJ RUSSO, stems e MIDI","Packs oficiales DJ RUSSO, stems y MIDI","Packs remix officiels DJ RUSSO, stems et MIDI","Offizielle DJ RUSSO Remix-Packs, Stems und MIDI"),Icon:"M10,1 A9,9 0 1 1 9.99,1 Z M10,7 A3,3 0 1 1 9.99,7 Z M5,5 L7,7 M13,13 L15,15",Ready:false)
         };
         var detailTitle=ExtraText("",true);
         var detail=new StackPanel();var detailFrame=ExtraCard(detail);
@@ -244,6 +245,7 @@ public partial class MainWindow
         var detailContent=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch};
         detail.Children.Add(detailContent);
         var themeFrame=ExtraCard(themeCard);var wallpaperFrame=ExtraCard(wallpaperCard);
+        var remixFrame=BuildOfficialRemixCatalog();
         if(preview!=null)
         {
             foreach(var panel in new[]{themeCard,wallpaperCard}){
@@ -257,7 +259,7 @@ public partial class MainWindow
         void Select(int selected)
         {
             detailTitle.Text=categories[selected].Title+"  ·  "+(categories[selected].Ready?available:soon);
-            detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:upcoming;
+            detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:upcoming;
             for(int j=0;j<buttons.Count;j++){
                 buttons[j].BorderBrush=(Brush)FindResource(j==selected?"SecondaryBrush":"CardStrokeBrush");
                 buttons[j].BorderThickness=new Thickness(j==selected?2:1);
@@ -278,7 +280,7 @@ public partial class MainWindow
             var state=ExtraText(item.Ready?available:soon);state.FontWeight=FontWeights.SemiBold;state.Foreground=(Brush)FindResource(item.Ready?"NeonGreenBrush":"InfoBrush");
             panel.Children.Add(state);
             button.Content=panel;button.Click+=(_,_)=>Select(index);
-            LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button);
+            LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,icon);
             buttons.Add(button);grid.Children.Add(button);
         }
         body.Children.Add(detailFrame);
@@ -308,7 +310,28 @@ public partial class MainWindow
     {
         var pack=Path.Combine(path,"DJ RUSSO Themes");
         Directory.CreateDirectory(pack);
-        var files=new[]{Path.Combine(pack,NeonThemeFile),Path.Combine(pack,NeonWallpaperFile),Path.Combine(pack,NeonThumbnailFile),Path.Combine(path,"DJ RUSSO Themes.ini")};
+        var files=new[]{Path.Combine(pack,NeonThemeFile),Path.Combine(pack,NeonFlWallpaperFile),Path.Combine(pack,NeonThumbnailFile),Path.Combine(path,"DJ RUSSO Themes.ini")};
+        // Upgrade our previous package only after creating a backup; preserve other themes.
+        if(File.Exists(files[0])&&File.Exists(files[3])&&File.Exists(Path.Combine(pack,NeonWallpaperFile))&&!File.Exists(files[1]))
+        {
+            string previous=File.ReadAllText(files[0]);
+            if(previous.Contains("BackPicFilename="+NeonWallpaperFile,StringComparison.Ordinal))
+            {
+                string backup=Path.Combine(Path.GetDirectoryName(PrefPath)!,"ThemeBackups",DateTime.Now.ToString("yyyyMMdd-HHmmssfff"));
+                Directory.CreateDirectory(backup);
+                foreach(var file in new[]{files[0],files[2],files[3],Path.Combine(pack,NeonWallpaperFile)})
+                    if(File.Exists(file))File.Copy(file,Path.Combine(backup,Path.GetFileName(file)),false);
+                try{
+                    using(var stream=new FileStream(files[1],FileMode.CreateNew,FileAccess.Write,FileShare.None))
+                        RenderNeonWallpaper(stream,1600,900);
+                    File.WriteAllText(files[0],previous.Replace("BackPicFilename="+NeonWallpaperFile,"BackPicFilename="+NeonFlWallpaperFile),new UTF8Encoding(true));
+                    return;
+                }catch{
+                    try{File.Delete(files[1]);File.Copy(Path.Combine(backup,NeonThemeFile),files[0],true);}catch{}
+                    throw;
+                }
+            }
+        }
         if(files.Any(p=>File.Exists(p)||Directory.Exists(p)))
             throw new IOException(T2("One or more theme files already exist. Move or back them up before reinstalling; nothing was overwritten.",
                 "Uno o più file del tema esistono già. Spostali o salvali prima di reinstallare: nessun file è stato sovrascritto.",
@@ -322,7 +345,7 @@ public partial class MainWindow
                 using var stream=new FileStream(file,FileMode.CreateNew,FileAccess.Write,FileShare.None);
                 created.Add(file);write(stream);
             }
-            WriteNew(files[1],s=>RenderNeonWallpaper(s,3840,2160));
+            WriteNew(files[1],s=>RenderNeonWallpaper(s,1600,900));
             WriteNew(files[2],s=>RenderNeonWallpaper(s,352,192));
             WriteNew(files[0],s=>{var bytes=new UTF8Encoding(false).GetBytes(BuildNeonTheme());s.Write(bytes,0,bytes.Length);});
             WriteNew(files[3],s=>{var bytes=Encoding.UTF8.GetBytes("[Ini]\r\nVersion=1\r\n");s.Write(bytes,0,bytes.Length);});
@@ -342,7 +365,7 @@ public partial class MainWindow
         var values=new Dictionary<string,string>{
             ["Hue"]="0",["Saturation"]="-192",["Lightness"]="-235",["Contrast"]="-12",
             ["Text"]="255",["Lightmode"]="1",["OverrideClips"]="0",["BackMode"]="0",
-            ["BackPicFilename"]=NeonWallpaperFile,["BackHTMLFileName"]="Default.txt"
+            ["BackPicFilename"]=NeonFlWallpaperFile,["BackHTMLFileName"]="Default.txt"
         };
         var palette=new Dictionary<string,string>{
             ["BackColor"]="#090C12",["TextColor"]="#F4F4F4",["Selected"]="#65548C",["Highlight"]="#719AB5",
