@@ -171,14 +171,12 @@ jobs:
             Write-Host "Installer $phase smoke test passed."
           }
 
-      - name: Record installer integrity and Authenticode status
+      - name: Log installer integrity and signature status
         shell: pwsh
         run: |
           $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST1.exe'
           $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$sha  $($setup.Name)" | Set-Content -Encoding ascii 'installer-output/SHA256SUMS.txt'
           $sig = Get-AuthenticodeSignature -LiteralPath $setup.FullName
-          "Authenticode status: $($sig.Status)" | Set-Content -Encoding utf8 'installer-output/Authenticode.txt'
           Write-Host "Installer SHA-256: $sha; Authenticode: $($sig.Status)"
 
       - name: Upload installer artifact
@@ -187,8 +185,6 @@ jobs:
           name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST1
           path: |
             installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST1.exe
-            installer-output/SHA256SUMS.txt
-            installer-output/Authenticode.txt
           if-no-files-found: error
 
       - name: Create ZIP
