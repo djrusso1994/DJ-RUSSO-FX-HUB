@@ -5,7 +5,11 @@
 # DJ RUSSO FX HUB
 ### NEON GHOST · WINTER UPDATE
 
-**Install, manage and update DJ RUSSO audio tools in one place.**
+<img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />
+
+**Install, manage, update and explore DJ RUSSO audio tools in one place.**
+
+*Happy holidays and happy music making!*
 
 [![Download FX HUB v0.8.49](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
@@ -16,6 +20,8 @@
 ![Suite progress: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
+
+[Download](#download-and-install) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [Support](#release-history-and-support)
 
 </div>
 
@@ -36,16 +42,23 @@
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.49 — Winter Update
+## Winter Update highlights
 
-- **PITCH X v1.4.7:** vocal pitch correction, Auto Correct, Graph Editor, formants, harmonies and 100 presets. Available as an individual VST3 and through the HUB.
-- **Neon Ghost Winter Update:** retained seasonal animation, lightweight vector glow, adaptive rendering, optimized mouse and popup responsiveness, and the original graphics controls.
-- **Performance Analyzer & Auto Optimizer:** automatic diagnostics and manual recording, CPU/GPU/memory measurements, local ZIP export, validated graphics recommendations, preference backup and restore. Callback timings are diagnostic measurements, not guaranteed displayed FPS.
-- **Official Remix Packs:** nine original stems/MIDI packs, cover thumbnails, direct track selection, detachable YouTube player, verified ZIP download/extraction, transfer speed and ETA, and remix submission by email.
-- **Bonus & Extras:** Neon Ghost FL Studio theme, original 4K wallpaper and additional content categories.
-- **Installation and downloads:** one elevated VST batch worker, individual package progress, cancellable package downloads and SHA-256 integrity verification.
-- **Documentation and Version Manager:** integrated product guides, FX SHELL coverage for all three effects, five interface languages, bundled version list, official release archive and backup shortcuts. Historical automatic VST replacement is not enabled.
-- **Release polish:** production installer and version labels, calendar-driven seasonal effects, and developer-only seasonal previews excluded from the standard build.
+> **Released 5 December 2026.** The Winter Update combines the new PITCH X plugin, a dedicated performance analyzer, calendar-based seasonal visuals and a creative resource library with the existing DJ RUSSO suite.
+
+| ❄ Winter visuals | 🎛 Audio production |
+|---|---|
+| Calendar-driven snow and seasonal effects, themed cursors and adjustable intensity | PITCH X v1.4.7, 100 factory presets and automatic/manual vocal correction |
+| **Performance** | **Creative extras** |
+| Optimized Liquid Glass, vector glow, adaptive animation and diagnostics | Nine official Remix Packs, floating YouTube previews, FL Studio theme and original 4K wallpaper |
+| **Package management** | **Documentation** |
+| Single elevated VST batch worker, individual progress and cancellable downloads | Integrated product guides, Version Manager, backup shortcuts and five interface languages |
+
+### Neon Ghost · seasonal experience
+
+The HUB automatically follows the local calendar, including Christmas, New Year, Valentine's Day, Easter, summer and Halloween. Seasonal overlays and cursors complement the original Neon Ghost design. Seasonal effect intensity is adjustable in Settings; internal developer previews are not exposed in the public build.
+
+The rendering engine reuses drawing resources, retains snow sprites, uses lighter vector halos on large surfaces, adapts effect cadence and reduces redundant theme/background work. Popup rendering, rapid mouse movement and catalog interactions were refined on the developer's Windows systems. Graphics quality remains configurable rather than guaranteeing identical performance on every PC.
 
 ## Audio tools & individual downloads
 
@@ -190,21 +203,96 @@ Actual PITCH X v1.4.7 screenshots captured by the developer in FL Studio. Click 
 
 [**Browse the official Remix Pack catalog**](https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS)
 
-Access nine tracks in Bonus & Extras, preview the original song in the floating YouTube player, download the verified stems/MIDI ZIP, and submit your remix by email. Read the license included with each pack before publishing. The original Neon Ghost FL Studio theme and 4K wallpaper are also available through Bonus & Extras.
+Create your own versions of DJ RUSSO tracks with official stems and MIDI resources. The catalog displays cover thumbnails, pack details and direct track selection. Listen before downloading: the original track opens in a movable, resizable YouTube mini player, isolated from the main HUB process. Video availability is subject to YouTube's embedding rules.
+
+<details>
+<summary><b>Explore all nine original tracks</b></summary>
+
+| Official track | Original on YouTube |
+|---|---|
+| All Right In The Summer (feat. Martina Dogà) | [Listen](https://youtu.be/llpVYB0FLSM) |
+| Alone With You | [Listen](https://youtu.be/o_wJPo1jB_E) |
+| Bye (feat. Martina Dogà) | [Listen](https://youtu.be/IHuAO3d6pTE) |
+| Caro Nonno (feat. Martina Dogà) | [Listen](https://youtu.be/BVP5DCVoVG4) |
+| Change Your Life (feat. Martina Dogà) | [Listen](https://youtu.be/pNueGAswVBs) |
+| Northern Lights (feat. Martina Dogà) | [Listen](https://youtu.be/njSi9rLlQh8) |
+| Ok (feat. Mr Emme & Silvius) | [Listen](https://youtu.be/VWA4WVSdYKI) |
+| T.V.B (Bounce Mix) | [Listen](https://youtu.be/m0PUOA_ARBg) |
+| The Friend (feat. TezixZ) (Reloaded) | [Listen](https://youtu.be/_WmRw8ZXmEo) |
+
+</details>
+
+**Download workflow:** verified ZIP files, waveform-style progress, transferred size, download speed, estimated remaining time, cancellation, extraction and folder access.
+
+**Submit your remix:** the HUB prepares an email with the selected track in the subject and fields for your artist name, remix title, private listening/download link and social links. Read the license included with each pack before publishing or distributing your remix; submission is not automatic permission for commercial use.
+
+### FL Studio theme & wallpaper
+
+<p align="center"><a href="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg"><img src="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg" width="760" alt="Original DJ RUSSO Neon Ghost 4K wallpaper" /></a></p>
+
+Install the original **DJ RUSSO Neon Ghost** FL Studio theme from Bonus & Extras, choose the FL Studio Themes folder and preserve existing theme files. Save the original 3840 × 2160 wallpaper separately. Select the theme from FL Studio's own settings after installation.
+
+## Performance Analyzer & Auto Optimizer
+
+Available from the HUB's performance settings and diagnostics, the standalone Analyzer measures performance locally rather than sending your reports to a server.
+
+| Mode | Purpose |
+|---|---|
+| Automatic analysis | 41 diagnostic phases covering startup, themes, graphics profiles, sliders, effects, rapid synthetic mouse input, UI activity and simulated installation |
+| Manual recording | Reproduce real mouse movement, popup lag or installation/removal for up to 10 minutes |
+| Graphics optimization | Compare measured candidate configurations, retain the current configuration when no sufficient improvement is found, or save a validated recommendation |
+| Restore graphics | Restore the saved pre-optimization graphics preferences |
+| Export | Save a local ZIP report with measurements, diagnostic traces and a graphics recommendation |
+
+Automatic analysis temporarily locks HUB input, mutes audio and restarts the HUB for comparable scenarios. The Analyzer remains a separate application. Real mouse input can be captured in manual mode.
+
+Measurements include CPU, GPU engine utilization (when available), process memory, WPF callback intervals, dispatcher latency and input-to-render callback timing. These measurements are not direct monitor-presented FPS. Automatic installation tests simulate workload; they do not prove every real installation case.
+
+### Graphics and personalization
+
+| Profile | Intended use |
+|---|---|
+| Eco | Lower graphical overhead for older or resource-constrained systems |
+| Balanced | Everyday use with a balance of appearance and responsiveness |
+| Ultra Liquid Glass | Full Neon Ghost visual experience with adjustable effects |
+
+Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern**. Personalize Liquid Glass, particles and seasonal intensity; inspect system performance meters and use the optional local optimizer when needed.
 
 ## Main features
 
-- Individual and bulk installation/removal, VST detection, catalog search and filters.
-- Guided HUB updates, cancellable individual plugin downloads, local diagnostics, Auto Optimizer, backups, interactive guide and Version Manager.
-- Five interface languages (English default on fresh installation) and three themes: Neon Ghost, Dark Professional and Light Modern.
-- Original startup music (Wave Pt. II), optional mini chip player and notification-area controls.
+### Installation, updates & version management
+
+- Browse, search and filter the full catalog, with installed, missing and conflict indicators.
+- Install or remove packages individually or in a batch. Shared FX SHELL installs all three included effects through one VST3 module.
+- Bulk VST operations use one elevated worker with per-package progress. Download individual packages without installing the complete suite; stop an active transfer and clean up its temporary file.
+- Detect VSTs, verify package integrity, inspect installation reports and open the standard VST3 folder.
+- Check for official HUB updates through GitHub Releases. Version Manager displays installed HUB and bundled tool versions, opens the release archive and provides backup shortcuts. Automatic historical VST replacement and automatic VST updates are not enabled.
+
+### Documentation & accessibility
+
+- Integrated Documentation Center and interactive guide, with product controls, practical workflows and installation instructions; FX SHELL documentation covers Sidechain X, Reverse FX and Stutter FX.
+- Five HUB languages: English (default on fresh installs), Italian, Spanish, French and German.
+- Consistent Neon Ghost vector icons, localized controls, redesigned dialogs and section-based settings and guide navigation.
+- Notification-area controls, optional original startup music **Wave Pt. II**, and the Neon Chip Player.
+
+### Social & creator support
+
+The Social section includes Spotify, YouTube, Beatport, TikTok and Apple Music integrations. The Remix Pack preview is specifically YouTube-based. Online players depend on their respective services and may require an internet connection or account.
+
+The project includes voluntary creator support via [Patreon](https://www.patreon.com/DjRusso). Support is optional.
+
+### Development roadmap
+
+**13 of 15 audio tools available (86.7%).** SYNTH X and VOCAL REMOVER X are listed as coming soon, not downloadable products. Standalone PDF manual downloads and automatic historical VST replacement are not presented as finished features.
 
 ## Compatibility and security
 
 - Windows x64. FL Studio is the primary tested host; other VST3 hosts are not fully validated.
 - Close your DAW before plugin installation/removal and back up your projects.
 - HUB updates require user confirmation and verified integrity metadata; when unavailable, the official release opens in your browser. Automatic VST3 updates are not enabled.
-- SHA-256 verifies file integrity, not malware safety. Optional manual VirusTotal uploads share the installer with that service; review its privacy terms.
+- SHA-256 verifies file integrity, not malware safety. VirusTotal hash lookup does not automatically upload files. Optional manual uploads share the selected file with that service; review its privacy terms.
+- The YouTube preview uses WebView2 in a dedicated process; availability depends on the installed runtime and YouTube. Keep Windows and WebView2 up to date.
+- Performance reports are local until you choose to export or share them.
 
 ## Release history and support
 
@@ -213,6 +301,8 @@ Access nine tracks in Bonus & Extras, preview the original song in the floating 
 ---
 
 <div align="center">
+
+❄ **Happy holidays from DJ RUSSO** ❄
 
 **Created by DJ RUSSO** · [Official downloads](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases)
 
