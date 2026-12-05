@@ -16,6 +16,7 @@ public static class LiquidHover
         "Enabled", typeof(bool), typeof(LiquidHover), new PropertyMetadata(false, Changed));
     public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty,value);
     public static bool GetEnabled(DependencyObject target) => (bool)target.GetValue(EnabledProperty);
+    private static readonly System.Collections.Generic.List<Reflection> activeReflections=new();
     private static readonly DependencyProperty ReflectionProperty = DependencyProperty.RegisterAttached(
         "Reflection", typeof(Reflection), typeof(LiquidHover), new PropertyMetadata(null));
 
@@ -43,16 +44,20 @@ public static class LiquidHover
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity ?? .25;
         if(intensity<=0)return;
+        hub?.NoteSeasonalHover();
         var reflection=element.GetValue(ReflectionProperty) as Reflection;
         if(reflection==null)
         {
             var layer=AdornerLayer.GetAdornerLayer(element);
             if(layer==null)return;
             reflection=new Reflection(element,layer);
-            element.SetValue(ReflectionProperty,reflection);layer.Add(reflection);
+            element.SetValue(ReflectionProperty,reflection);layer.Add(reflection);activeReflections.Add(reflection);
         }
         reflection.Update(point,intensity,hub?.LiquidHoverLightTheme==true);
         HubPerformanceTrace.Mark("hover.glass.enter");reflection.FadeIn();
+        // Bound only obsolete fading overlays, never the active pointer highlight.
+        int fading=0;var window=Window.GetWindow(element);
+        for(int i=activeReflections.Count-1;i>=0;i--){var old=activeReflections[i];if(!old.Fading||!ReferenceEquals(old.Owner,window))continue;if(++fading>4&&old.AdornedElement is FrameworkElement stale){Remove(stale);HubPerformanceTrace.Mark("hover.glass.retire-stale");}}
     }
     internal static void DiagnosticMove(FrameworkElement element,double fraction)
         =>DiagnosticMoveAt(element,new Point(element.ActualWidth*fraction,element.ActualHeight*.45));
@@ -99,7 +104,7 @@ public static class LiquidHover
     private static void Remove(FrameworkElement element)
     {
         if(element.GetValue(ReflectionProperty) is not Reflection reflection)return;
-        element.ClearValue(ReflectionProperty);
+        element.ClearValue(ReflectionProperty);activeReflections.Remove(reflection);
         reflection.Stop();
         reflection.Layer.Remove(reflection);
     }
@@ -107,6 +112,9 @@ public static class LiquidHover
     private sealed class Reflection : AnimatedDrawingAdorner
     {
         public AdornerLayer Layer {get;}
+        public Window? Owner {get;}
+        public bool Fading {get;private set;}
+        private int fadeGeneration;
         private Point flowPoint=new(.5,.5);
         private double strength=.25;
         private bool light;
@@ -115,11 +123,11 @@ public static class LiquidHover
         private long paletteChecked;
         private void StopMotion(){motion?.Dispose();motion=null;}
         private long lastFrame;
-        public void Stop(){StopMotion();BeginAnimation(UIElement.OpacityProperty,null);}
+        public void Stop(){fadeGeneration++;StopMotion();BeginAnimation(UIElement.OpacityProperty,null);}
         private void StepMotion()
         {
-            if(!AdornedElement.IsVisible || Window.GetWindow(AdornedElement)?.WindowState==WindowState.Minimized){StopMotion();return;}
-            if(Window.GetWindow(AdornedElement) is Window owner&&GlassModal.IsBlurred(owner)){StopMotion();return;}
+            if(!AdornedElement.IsVisible || Owner?.WindowState==WindowState.Minimized){StopMotion();return;}
+            if(Owner is Window owner&&GlassModal.IsBlurred(owner)){StopMotion();return;}
             long now=Environment.TickCount64;
             double dt=Math.Clamp(now-lastFrame,1,80);
             lastFrame=now;
@@ -184,7 +192,7 @@ public static class LiquidHover
         }
         public Reflection(FrameworkElement element,AdornerLayer layer):base(element)
         {
-            Layer=layer;IsHitTestVisible=false;Focusable=false;Opacity=0;
+            Layer=layer;Owner=Window.GetWindow(element);IsHitTestVisible=false;Focusable=false;Opacity=0;
 
         }
         public void Update(Point point,double intensity,bool lightTheme)
@@ -230,13 +238,13 @@ public static class LiquidHover
             }
             shape.Freeze();return shape;
         }
-        public void FadeIn()=>BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(460)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);
+        public void FadeIn(){Fading=false;fadeGeneration++;BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(460)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);}
         public void FadeOut(Action completed)
         {
             // Keep the full fade; the pointer has left, so the old highlight need not chase it.
-            StopMotion();
+            if(Fading)return;Fading=true;int generation=++fadeGeneration;StopMotion();
             var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(780)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}};
-            animation.Completed+=(_,_)=>completed();
+            animation.Completed+=(_,_)=>{if(generation==fadeGeneration&&Fading)completed();};
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);
         }
         protected override void DrawFrame(DrawingContext dc)

@@ -77,7 +77,7 @@ public partial class MainWindow{
                 if(r.Width>=MinWidth && r.Height>=MinHeight && SystemParameters.VirtualScreenWidth>=r.Width && SystemParameters.VirtualScreenHeight>=r.Height && r.IntersectsWith(new Rect(SystemParameters.VirtualScreenLeft,SystemParameters.VirtualScreenTop,SystemParameters.VirtualScreenWidth,SystemParameters.VirtualScreenHeight))){
                     WindowStartupLocation=WindowStartupLocation.Manual;Left=r.Left;Top=r.Top;Width=r.Width;Height=r.Height;
                 }
-                if(plugins.Exists(x=>x.id==p[5])){selectedProductId=p[5];Refresh();}
+                if(plugins.Exists(x=>x.id==p[5])&&selectedProductId!=p[5]){selectedProductId=p[5];foreach(var card in catalogCards)card.IsSelected=card.Id==selectedProductId;UpdateSelectedProductPanel();}
             }
         }catch{}
         if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode is "eco" or "ui-eco" or "ui-install-eco"?0:HubPerformanceTrace.Mode=="ui-balanced"?1:2;glassIntensity=100;ClickParticles.Intensity=20;}
@@ -262,7 +262,15 @@ public partial class MainWindow{
         // Rasterize the static ambient layers once per intensity/theme change.
         // Keep the original colors, alpha and normalized geometry.
         var visual=new DrawingVisual();
-        const int width=3840,height=2304;
+        // Static soft gradients are rasterized at native monitor resolution,
+        // not an unconditional 4K bitmap on a Full HD PC. Keep 4K on 4K displays.
+        int width=3840,height=2304;
+        try{
+            var screens=System.Windows.Forms.Screen.AllScreens;
+            width=Math.Clamp(screens.Max(x=>x.Bounds.Width),1280,7680);
+            height=Math.Max(Math.Clamp(screens.Max(x=>x.Bounds.Height),720,4320),(int)Math.Ceiling(width*.6));
+        }catch{}
+        HubPerformanceTrace.Metric("glass.background.pixel.count",(double)width*height);
         using(var dc=visual.RenderOpen()){
             dc.PushTransform(new ScaleTransform(width/1000d,height/600d));
             dc.DrawDrawing(group);

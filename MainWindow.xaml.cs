@@ -301,14 +301,40 @@ public partial class MainWindow : Window
  private readonly System.Collections.Generic.Dictionary<string,(long Length,long Stamp,bool Good)> payloadUiCache=new(StringComparer.OrdinalIgnoreCase);
  // Cache only the availability hint in the UI. Actual installation and elevated
  // worker continue to validate the payload and target with their original checks.
+ private readonly HashSet<string> payloadUiPending=new(StringComparer.OrdinalIgnoreCase);
+ private readonly System.Threading.SemaphoreSlim payloadUiGate=new(1,1);
+ private bool payloadUiRefreshQueued;
+ private async System.Threading.Tasks.Task VerifyUiPayloadAsync(string file,long length,long stamp,Func<bool> verify){
+  bool good=false;
+  await payloadUiGate.WaitAsync().ConfigureAwait(false);
+  try{
+   good=await System.Threading.Tasks.Task.Run(()=>{using var trace=HubPerformanceTrace.Measure("payload.ui.verify.worker");return verify();}).ConfigureAwait(false);
+  }catch(Exception ex){HubPerformanceTrace.Error("payload.ui.verify",ex);}
+  finally{payloadUiGate.Release();}
+  if(Dispatcher.HasShutdownStarted)return;
+  await Dispatcher.InvokeAsync(()=>{
+   payloadUiPending.Remove(file);
+   payloadUiCache[file]=(length,stamp,good);
+   if(payloadUiRefreshQueued||payloadUiPending.Count!=0)return;
+   payloadUiRefreshQueued=true;
+   Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,new Action(()=>{
+    payloadUiRefreshQueued=false;if(!ready||Dispatcher.HasShutdownStarted)return;
+    UpdateBulkInstallAvailability();UpdateSelectedProductPanel();
+   }));
+  },System.Windows.Threading.DispatcherPriority.Background);
+ }
  private bool UiPayload(string file,Func<bool> verify){
   try{
    var info=new FileInfo(file);if(!info.Exists)return false;
    long length=info.Length,stamp=info.LastWriteTimeUtc.Ticks;
    if(payloadUiCache.TryGetValue(file,out var cached)&&cached.Length==length&&cached.Stamp==stamp)return cached.Good;
-   using var trace=HubPerformanceTrace.Measure("payload.ui.verify");
-   bool good=verify();payloadUiCache[file]=(length,stamp,good);return good;
+   if(payloadUiPending.Add(file))_=VerifyUiPayloadAsync(file,length,stamp,verify);
+   return false;
   }catch{return false;}
+ }
+ private void UpdateBulkInstallAvailability(){
+     var shellState=ShellInstaller.GetState();
+     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && UiPayload(ShellInstaller.PayloadPath,ShellInstaller.HasExpectedPayload)) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && UiPayload(ReverbInstaller.PayloadPath,ReverbInstaller.HasExpectedPayload)) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && UiPayload(DelayInstaller.PayloadPath,DelayInstaller.HasExpectedPayload)) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && UiPayload(CompressorInstaller.PayloadPath,CompressorInstaller.HasExpectedPayload)) || (EqInstaller.GetState()==EqInstaller.State.Missing && UiPayload(EqInstaller.PayloadPath,EqInstaller.HasExpectedPayload)) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && UiPayload(DriveInstaller.PayloadPath,DriveInstaller.HasExpectedPayload)) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && UiPayload(StereoInstaller.PayloadPath,StereoInstaller.HasExpectedPayload)) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && UiPayload(AutoMasterInstaller.PayloadPath,AutoMasterInstaller.HasExpectedPayload)) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && UiPayload(TransientInstaller.PayloadPath,TransientInstaller.HasExpectedPayload)) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && UiPayload(PitchInstaller.PayloadPath,PitchInstaller.HasExpectedPayload)) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
  }
  private void Refresh(bool refreshLabels=true)
  {
@@ -382,7 +408,7 @@ public partial class MainWindow : Window
      // Explain disabled actions in the selected language.
      ShellInstallButton.ToolTip=BulkHintLabels[Index];
      ShellRemoveButton.ToolTip=BulkHintLabels[Index];
-     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && UiPayload(ShellInstaller.PayloadPath,ShellInstaller.HasExpectedPayload)) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && UiPayload(ReverbInstaller.PayloadPath,ReverbInstaller.HasExpectedPayload)) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && UiPayload(DelayInstaller.PayloadPath,DelayInstaller.HasExpectedPayload)) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && UiPayload(CompressorInstaller.PayloadPath,CompressorInstaller.HasExpectedPayload)) || (EqInstaller.GetState()==EqInstaller.State.Missing && UiPayload(EqInstaller.PayloadPath,EqInstaller.HasExpectedPayload)) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && UiPayload(DriveInstaller.PayloadPath,DriveInstaller.HasExpectedPayload)) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && UiPayload(StereoInstaller.PayloadPath,StereoInstaller.HasExpectedPayload)) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && UiPayload(AutoMasterInstaller.PayloadPath,AutoMasterInstaller.HasExpectedPayload)) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && UiPayload(TransientInstaller.PayloadPath,TransientInstaller.HasExpectedPayload)) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && UiPayload(PitchInstaller.PayloadPath,PitchInstaller.HasExpectedPayload)) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
+     UpdateBulkInstallAvailability();
      ShellRemoveButton.IsEnabled=shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || PitchInstaller.GetState()==PitchInstaller.State.Managed || File.Exists(MeterExePath);
      // Selected-product controls are updated after the card list is rebuilt.
      bool shellVerified=shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
@@ -681,7 +707,7 @@ public partial class MainWindow : Window
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"install",successfulStatuses:new[]{BulkStatus("installed"),BulkStatus("already")});
-  }finally{Refresh();}
+  }finally{Refresh(false);}
  }
  private void RemoveShell_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
@@ -785,7 +811,7 @@ public partial class MainWindow : Window
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"remove",successfulStatuses:new[]{BulkStatus("removed")});
-  }finally{Refresh();}
+  }finally{Refresh(false);}
  }
  private int RunElevated(string operation)
  {

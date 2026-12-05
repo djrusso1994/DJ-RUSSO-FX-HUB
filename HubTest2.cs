@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST27
+#if HUB_049_TEST28
+        " TEST 28";
+#elif HUB_049_TEST27
         " TEST 27";
 #elif HUB_049_TEST26
         " TEST 26";
@@ -336,6 +338,7 @@ internal static class ClickParticles
         if(Intensity<=0 || window?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
         if(now-stamp.Last<350)return;stamp.Last=now;
+        (Application.Current.MainWindow as MainWindow)?.NoteSeasonalHover();
         var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
         try{
             var owner=window??Application.Current.MainWindow;
