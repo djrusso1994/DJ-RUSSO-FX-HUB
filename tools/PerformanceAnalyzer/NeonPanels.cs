@@ -34,7 +34,7 @@ internal sealed class NeonLog:Control{
     private int MaxFirst=>Math.Max(0,wrapped.Count-VisibleCount);
     private void Rewrap(){wrapped.Clear();int width=Math.Max(20,Width-29);foreach(string line in lines){if(line.Length==0){wrapped.Add("");continue;}string remaining=line;while(remaining.Length>0){int length=remaining.Length;if(TextRenderer.MeasureText(remaining,Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width>width){int lo=1,hi=remaining.Length;while(lo<hi){int mid=(lo+hi+1)/2;if(TextRenderer.MeasureText(remaining[..mid],Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width<=width)lo=mid;else hi=mid-1;}length=lo;int space=remaining.LastIndexOf(' ',length-1);if(space>length/2)length=space+1;}wrapped.Add(remaining[..length].TrimEnd());remaining=remaining[length..].TrimStart();}}first=follow?MaxFirst:Math.Min(first,MaxFirst);Invalidate();}
     protected override void OnResize(EventArgs e){base.OnResize(e);Rewrap();}
-    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);if(CanFocus)Focus();}
+    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);}
     protected override void OnMouseWheel(MouseEventArgs e){base.OnMouseWheel(e);first=Math.Clamp(first-e.Delta/120*3,0,MaxFirst);follow=first==MaxFirst;Invalidate();}
     protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.X>Width-14&&MaxFirst>0){first=(int)(MaxFirst*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));follow=first==MaxFirst;Invalidate();}}
     protected override void OnPaint(PaintEventArgs e){
@@ -77,6 +77,27 @@ internal sealed class NeonSummary:Control{
             using var brush=new SolidBrush(panel);g.FillRectangle(brush,rect);using var pen=new Pen(Color.FromArgb(140,accent));g.DrawRectangle(pen,rect);
             TextRenderer.DrawText(g,vals[i],strong,new Rectangle(rect.X,rect.Y+S(8),rect.Width,S(26)),i==2&&errors==0?green:fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g,names[i],small,new Rectangle(rect.X,rect.Y+S(36),rect.Width,S(24)),cyan,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
+        }
+    }
+}
+internal sealed class NeonStatusStrip:Control{
+    private bool it,automatic;private Color panel,fg,cyan;
+    internal NeonStatusStrip(){DoubleBuffered=true;}
+    internal void SetState(bool italian,bool auto,Color p,Color f,Color c){it=italian;automatic=auto;panel=p;fg=f;cyan=c;Invalidate();}
+    protected override void OnPaint(PaintEventArgs e){
+        var g=e.Graphics;g.Clear(Parent?.BackColor??BackColor);g.SmoothingMode=SmoothingMode.AntiAlias;
+        string[] labels=automatic?(it?new[]{"HUB bloccato","Audio in muto","Riavvii auto"}:new[]{"HUB locked","Audio muted","Auto restarts"}):(it?new[]{"Registrazione","Audio in muto"}:new[]{"Recording","Audio muted"});
+        int gap=6,cols=Width>420*DeviceDpi/96?labels.Length:2,rows=(labels.Length+cols-1)/cols,cell=Math.Max(1,(Width-gap*(cols-1))/cols),h=Math.Max(1,(Height-gap*(rows-1))/rows);
+        for(int i=0;i<labels.Length;i++){
+            int x=(i%cols)*(cell+gap),y=(i/cols)*(h+gap);
+            var r=new Rectangle(x,y,cell-1,h-1);using var brush=new SolidBrush(panel);g.FillRectangle(brush,r);using var border=new Pen(Color.FromArgb(110,cyan));g.DrawRectangle(border,r);
+            using var pen=new Pen(cyan,1.6f){StartCap=LineCap.Round,EndCap=LineCap.Round};
+            float a=x+9,b=y+h/2f-7;
+            if(i==1){g.DrawLines(pen,new[]{new PointF(a,b+5),new PointF(a+4,b+5),new PointF(a+9,b+1),new PointF(a+9,b+13),new PointF(a+4,b+9),new PointF(a,b+9),new PointF(a,b+5)});g.DrawLine(pen,a+12,b+4,a+17,b+10);g.DrawLine(pen,a+17,b+4,a+12,b+10);}
+            else if(i==2){g.DrawArc(pen,a,b,15,15,25,285);g.DrawLines(pen,new[]{new PointF(a,b),new PointF(a,b+6),new PointF(a+6,b+6)});}
+            else if(automatic){g.DrawRectangle(pen,a,b+6,13,9);g.DrawArc(pen,a+3,b,7,10,180,180);}
+            else{g.DrawEllipse(pen,a,b,14,14);g.DrawEllipse(pen,a+4,b+4,6,6);}
+            TextRenderer.DrawText(g,labels[i],Font,new Rectangle(x+31,y,Math.Max(1,cell-36),h),fg,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
         }
     }
 }

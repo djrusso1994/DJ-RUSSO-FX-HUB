@@ -445,11 +445,12 @@ public partial class MainWindow : Window
 
  private void SettingsThemeBox_SelectionChanged(object sender,SelectionChangedEventArgs e){
   if(!ready)return;theme=SettingsThemeBox.SelectedIndex switch {1=>"dark",2=>"light",_=>"neon"};
-  SavePrefs();ApplyTheme();Refresh();
+  SavePrefs();ApplyTheme();Refresh(false);
  }
  private void SavePrefs(){if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(PrefPath)!);File.WriteAllText(PrefPath,JsonSerializer.Serialize(new{language=lang,theme,startupMusic,languageInstallId}));}catch{}}
  private void ApplyTheme(){
   using var trace=HubPerformanceTrace.Measure("theme.apply");
+  InvalidateGlassResources();
   var light=theme=="light"; var dark=theme=="dark";
   var bg=light?"#EDF1F8":dark?"#11141B":"#090C19";
   var panel=light?"#FFFFFF":dark?"#222936":"#151A30";

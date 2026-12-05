@@ -25,6 +25,22 @@ public partial class MainWindow
         try
         {
             await Task.Delay(6000);
+            if(HubPerformanceTrace.Mode=="ui-mouse-opt-sliders"){
+                await TraceModal("optimizer.sliders",()=>Settings_Click(this,new RoutedEventArgs()),true);
+                HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
+            }
+            if(HubPerformanceTrace.Mode.StartsWith("ui-mouse-opt-",StringComparison.Ordinal)){
+                var fields=HubPerformanceTrace.Mode.Split('-');
+                if(fields.Length<8||!int.TryParse(fields[4],out int profile)||!int.TryParse(fields[5],out int glass)||!int.TryParse(fields[6],out int particles)||!int.TryParse(fields[7],out int seasonal))throw new InvalidOperationException("Invalid optimizer configuration");
+                await TraceStage("optimizer.configure",async ()=>{
+                    ApplyDiagnosticGraphics(fields[3],profile,glass,particles,seasonal);
+                    await Task.Delay(1400);
+                    HubPerformanceTrace.Mark("optimizer.configuration.applied");
+                });
+                await TraceStage("optimizer.mouse.a",()=>TraceRapidMouse(this,6,8));
+                await TraceStage("optimizer.mouse.b",()=>TraceRapidMouse(this,6,8));
+                HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
+            }
             if(HubPerformanceTrace.MouseStress){
                 if(HubPerformanceTrace.Mode=="ui-mouse-no-glow"){
                     foreach(var control in TraceVisuals<FrameworkElement>(this))if(control.Effect is System.Windows.Media.Effects.DropShadowEffect)control.Effect=null;
@@ -127,7 +143,31 @@ public partial class MainWindow
                     if(closed()||HubPerformanceTrace.CancelRequested)break;
                     expand();await Task.Delay(200);
                 }
-            if(!closed()&&!HubPerformanceTrace.CancelRequested){await TraceScroll(dialog);if(settings)await TraceStage("mouse.rapid.settings",()=>TraceRapidMouse(dialog,3));}
+            if(!closed()&&!HubPerformanceTrace.CancelRequested){
+                await TraceScroll(dialog);
+                if(settings&&HubPerformanceTrace.Mode=="ui-mouse-opt-sliders"){
+                    foreach(var name in new[]{"neon","dark","light"}){
+                        if(closed()||HubPerformanceTrace.CancelRequested)break;
+                        await TraceStage("optimizer.theme."+name,async ()=>{
+                            ApplyDiagnosticGraphics(name,2,100,20,80);await Task.Delay(250);
+                            foreach(int profile in new[]{0,1,2}){if(HubPerformanceTrace.CancelRequested)break;if(graphicsProfileBox!=null)graphicsProfileBox.SelectedIndex=profile;await Task.Delay(180);}
+                        });
+                    }
+                    ApplyDiagnosticGraphics("neon",2,100,20,80);
+                    foreach(var pair in new[]{("glass",glassSlider),("particles",particleSlider),("seasonal",christmasSlider)}){
+                        if(pair.Item2==null){HubPerformanceTrace.Mark("optimizer.slider.missing."+pair.Item1);continue;}
+                        var slider=pair.Item2;
+                        await TraceStage("optimizer.slider."+pair.Item1,async ()=>{
+                            foreach(int value in new[]{0,25,50,75,100,75,50,25,0,100}){
+                                if(closed()||HubPerformanceTrace.CancelRequested)break;
+                                slider.Value=value;ClickParticles.Hover(slider);await Task.Delay(190);
+                            }
+                        });
+                    }
+                    ApplyDiagnosticGraphics("neon",2,100,20,80);
+                }
+                if(settings)await TraceStage("mouse.rapid.settings",()=>TraceRapidMouse(dialog,3));
+            }
         }
         catch(Exception ex){HubPerformanceTrace.Error("ui.modal.drive",ex);}
         finally
@@ -142,6 +182,22 @@ public partial class MainWindow
             }
             if(!closed())HubPerformanceTrace.Mark("ui.modal.close-timeout");
         }
+    }
+
+    private void ApplyDiagnosticGraphics(string name,int profile,int glass,int particles,int seasonal){
+        if(!HubPerformanceTrace.Auto)return;
+        if(name is not ("neon" or "dark" or "light"))throw new InvalidOperationException("Unknown theme");
+        int idx=name=="dark"?1:name=="light"?2:0;
+        if(SettingsThemeBox.SelectedIndex!=idx)SettingsThemeBox.SelectedIndex=idx;
+        if(theme!=name){theme=name;ApplyTheme();Refresh(false);RefreshTest4Labels();ApplyGlass();}
+        if(graphicsProfileBox==null||glassSlider==null||particleSlider==null||christmasSlider==null)throw new InvalidOperationException("Graphics controls unavailable");
+        graphicsProfileBox.SelectedIndex=Math.Clamp(profile,0,2);
+        glassSlider.Value=Math.Clamp(glass,0,100);particleSlider.Value=Math.Clamp(particles,0,100);christmasSlider.Value=Math.Clamp(seasonal,0,100);
+        ApplyGlass();SyncSeasonalWindows();
+        HubPerformanceTrace.Metric("optimizer.profile",GraphicsProfile);
+        HubPerformanceTrace.Metric("optimizer.glass",glassIntensity);
+        HubPerformanceTrace.Metric("optimizer.particles",ClickParticles.Intensity);
+        HubPerformanceTrace.Metric("optimizer.seasonal",snowIntensity);
     }
 
     // Controlled pointer-like activity, not OS-wide mouse injection.

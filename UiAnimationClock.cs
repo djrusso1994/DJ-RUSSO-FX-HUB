@@ -4,7 +4,7 @@ using System.Windows.Threading;
 
 namespace DJRussoFXHub;
 
-// One input-priority clock for transient UI motion. Input is not queued
+// One background-priority clock for transient UI motion. Input is not queued
 // behind a separate render-priority timer for every hovered control.
 internal static class UiAnimationClock
 {
@@ -28,7 +28,7 @@ internal static class UiAnimationClock
         var job=new Job(tick,Math.Max(16,milliseconds));
         jobs.Add(job);
         if(timer==null){
-            timer=new DispatcherTimer(DispatcherPriority.Input){Interval=TimeSpan.FromMilliseconds(16)};
+            timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(16)};
             timer.Tick+=(_,_)=>Advance();
         }
         if(!timer.IsEnabled)timer.Start();
@@ -38,6 +38,7 @@ internal static class UiAnimationClock
         using var trace=HubPerformanceTrace.Measure("animation.clock");
         long now=Environment.TickCount64;
         frame.Clear();frame.AddRange(jobs);
+        HubPerformanceTrace.Metric("animation.jobs",frame.Count);
         try{
             foreach(var job in frame){
                 if(!job.Active||now<job.Due)continue;

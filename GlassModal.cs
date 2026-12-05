@@ -82,7 +82,7 @@ internal static class GlassModal
         // The cached owner is already blurred. Bound its physical pixel area
         // on 4K displays while keeping the foreground popup at native DPI.
         double pixels=size.Width*dpi.DpiScaleX*size.Height*dpi.DpiScaleY;
-        double scale=pixels>4_000_000?Math.Max(.67,Math.Sqrt(4_000_000/pixels)):1;
+        double scale=pixels>4_000_000?Math.Max(.60,Math.Sqrt(3_200_000/pixels)):1;
         state.ModalCache=new BitmapCache{RenderAtScale=scale,SnapsToDevicePixels=true,EnableClearType=false};
         HubPerformanceTrace.Metric("modal.cache.scale",scale);
         surface.SetCurrentValue(UIElement.CacheModeProperty,state.ModalCache);
@@ -256,7 +256,7 @@ internal static class GlassModal
                     foreach(double ms in intervals){max=Math.Max(max,ms);if(ms>25)over25++;if(ms>50)over50++;}
                     var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                     System.IO.Directory.CreateDirectory(directory);
-                    var report=FormattableString.Invariant($"TEST32 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
+                    var report=FormattableString.Invariant($"TEST33 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
                     // A single bounded local log; no titles, paths or diagnostic report data.
                     var path=System.IO.Path.Combine(directory,"modal-timing.txt");
                     if(System.IO.File.Exists(path)&&new System.IO.FileInfo(path).Length>32768)System.IO.File.Delete(path);

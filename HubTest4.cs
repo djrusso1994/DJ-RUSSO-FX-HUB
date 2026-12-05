@@ -85,6 +85,7 @@ public partial class MainWindow{
                 if(plugins.Exists(x=>x.id==p[5])&&selectedProductId!=p[5]){selectedProductId=p[5];foreach(var card in catalogCards)card.IsSelected=card.Id==selectedProductId;UpdateSelectedProductPanel();}
             }
         }catch{}
+        try{var pending=Path.Combine(Path.GetDirectoryName(PrefPath)!,"optimizer-particles.txt");if(double.TryParse(File.ReadAllText(pending),System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out var amount)&&double.IsFinite(amount))ClickParticles.Intensity=Math.Clamp(amount,0,100);}catch{}
         if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode is "eco" or "ui-eco" or "ui-install-eco" or "ui-mouse-eco"?0:HubPerformanceTrace.Mode=="ui-balanced"?1:2;glassIntensity=100;ClickParticles.Intensity=HubPerformanceTrace.Skip("particles")?0:20;}
         HubPerformanceTrace.Metric("graphics.profile",GraphicsProfile);HubPerformanceTrace.Metric("graphics.glass",glassIntensity);HubPerformanceTrace.Metric("graphics.particles",ClickParticles.Intensity);
         void SaveVisual(){
@@ -93,6 +94,7 @@ public partial class MainWindow{
                 var r=RestoreBounds;if(r.IsEmpty)return;
                 var ci=System.Globalization.CultureInfo.InvariantCulture;
                 File.WriteAllLines(VisualPrefs,new[]{ClickParticles.Intensity.ToString(ci),r.Left.ToString(ci),r.Top.ToString(ci),r.Width.ToString(ci),r.Height.ToString(ci),selectedProductId});
+                File.Delete(Path.Combine(Path.GetDirectoryName(PrefPath)!,"optimizer-particles.txt"));
             }catch{}
         }
         Closed+=(_,_)=>SaveVisual();
@@ -228,10 +230,15 @@ public partial class MainWindow{
     }
     private ImageBrush? ambientCache;
     private double ambientCacheLevel=-1;
+    private double lastGlassLevel=-1;
+    private string? lastGlassTheme;
+    private void InvalidateGlassResources(){lastGlassTheme=null;}
     private void ApplyGlass(){
         using var trace=HubPerformanceTrace.Measure("glass.background.apply");
         if(GlassRoot==null)return;
         var neon=theme=="neon";double level=neon?glassIntensity/100:0;
+        if(lastGlassTheme==theme&&lastGlassLevel==level)return;
+        lastGlassTheme=theme;lastGlassLevel=level;
         if(!neon){GlassRoot.Background=null;ambientCache=null;ambientCacheLevel=-1;return;}
         byte Alpha(double amount)=>(byte)Math.Clamp(255-amount*level,0,255);
         LinearGradientBrush Glass(Color a,Color b,Color c,double highlight){

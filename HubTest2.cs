@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -18,7 +19,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST32
+#if HUB_049_TEST33
+        " TEST 33";
+#elif HUB_049_TEST32
         " TEST 32";
 #elif HUB_049_TEST31
         " TEST 31";
@@ -363,6 +366,16 @@ internal static class ClickParticles
         var pen=new Pen(FrozenParticleBrush(color,opacity),width);pen.Freeze();return pen;
     }
     private static readonly Brush ParticleCore=FrozenParticleBrush(Colors.White,.8);
+    // Keep the same line/glow colors and fade, without a separate opacity group
+    // for every moving particle. Quantize only alpha to 32 levels.
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Pen,Pen?[]> fadedPens=new();
+    private static readonly Brush[] fadedCores=Enumerable.Range(0,33).Select(i=>(Brush)FrozenParticleBrush(Colors.White,.8*i/32d)).ToArray();
+    private static Pen FadedPen(Pen original,int alpha){
+        var cache=fadedPens.GetValue(original,_=>new Pen?[33]);
+        if(cache[alpha]!=null)return cache[alpha]!;
+        var brush=(SolidColorBrush)original.Brush.Clone();brush.Opacity*=alpha/32d;brush.Freeze();
+        var pen=new Pen(brush,original.Thickness);pen.Freeze();cache[alpha]=pen;return pen;
+    }
     // Reuse the same frozen pens across hover bursts instead of allocating
     // two brushes and two pens for every particle on each pointer entry.
     private static (Color A,Color B) paletteKey;
@@ -423,11 +436,10 @@ internal static class ClickParticles
             foreach(var p in dots){
                 double alpha=Math.Max(0,1-t/p.life);if(alpha<=0)continue;
                 Point q=p.start+p.direction*t;Point tail=q-p.direction*.15;
-                dc.PushOpacity(alpha);
-                dc.DrawLine(p.glow,tail,q);
-                dc.DrawLine(p.line,tail,q);
-                dc.DrawEllipse(ParticleCore,null,q,p.radius*.5,p.radius*.5);
-                dc.Pop();
+                int opacity=Math.Clamp((int)Math.Round(alpha*32),0,32);if(opacity==0)continue;
+                dc.DrawLine(FadedPen(p.glow,opacity),tail,q);
+                dc.DrawLine(FadedPen(p.line,opacity),tail,q);
+                dc.DrawEllipse(fadedCores[opacity],null,q,p.radius*.5,p.radius*.5);
             }
         }
     }
