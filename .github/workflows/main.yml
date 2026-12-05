@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - TEST 24 Windows Build
+name: DJ RUSSO FX HUB - TEST 25 Windows Build
 
 on:
   workflow_dispatch: {}
@@ -82,7 +82,7 @@ jobs:
       - name: Upload standalone performance analyzer
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_HUB_Performance_Analyzer_TEST24
+          name: DJ_RUSSO_HUB_Performance_Analyzer_TEST25
           path: analyzer-output/DJRussoHubPerformanceAnalyzer.exe
           if-no-files-found: error
 
@@ -170,13 +170,13 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer\\DJ_RUSSO_FX_HUB.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
-          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST24.exe")) { throw "Installer output missing." }
+          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST25.exe")) { throw "Installer output missing." }
 
       - name: Smoke-test fresh installation and in-place update
         shell: pwsh
         timeout-minutes: 8
         run: |
-          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST24.exe").Path
+          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST25.exe").Path
           $dest = Join-Path $env:RUNNER_TEMP ("FXHub-Installer-Smoke-" + [Guid]::NewGuid().ToString("N"))
           $identity = Join-Path $dest "language-install-id.txt"
           foreach ($phase in @("fresh","update")) {
@@ -200,7 +200,7 @@ jobs:
       - name: Log installer integrity and signature status
         shell: pwsh
         run: |
-          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST24.exe'
+          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST25.exe'
           $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $sig = Get-AuthenticodeSignature -LiteralPath $setup.FullName
           Write-Host "Installer SHA-256: $sha; Authenticode: $($sig.Status)"
@@ -208,9 +208,9 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST24
+          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST25
           path: |
-            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST24.exe
+            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST25.exe
           if-no-files-found: error
 
       - name: Create ZIP

@@ -287,11 +287,21 @@ public partial class MainWindow : Window
  }
  // Debounce search so filesystem checks, SHA-256 validation and WPF cards are not rebuilt for each keystroke.
  private readonly System.Windows.Threading.DispatcherTimer searchDebounce=new(){Interval=TimeSpan.FromMilliseconds(250)};
- private void ApplySearchDebounce(object? sender,EventArgs e){searchDebounce.Stop();if(ready){Refresh();AnimateProductResults();}}
+ private List<PluginCard> catalogCards=new();
+ private void ApplyCatalogFilter(){
+  using var trace=HubPerformanceTrace.Measure("catalog.filter");
+  var term=ProductSearch?.Text?.Trim()??"";
+  var filter=ProductFilter?.SelectedIndex??0;
+  var visible=catalogCards.Where(card=>(term.Length==0 || plugins.Any(p=>p.id==card.Id && (p.name.Contains(term,StringComparison.OrdinalIgnoreCase)||p.category.Contains(term,StringComparison.OrdinalIgnoreCase)))) && (filter==0 || (filter==1 && card.BadgeSymbol=="✓") || (filter==2 && card.BadgeSymbol=="✕") || (filter==3 && card.BadgeSymbol=="…"))).ToList();
+  foreach(var card in visible)card.IsSelected=card.Id==selectedProductId;
+  if(!PluginList.Items.Cast<PluginCard>().SequenceEqual(visible))PluginList.ItemsSource=visible;
+ }
+ private void ApplySearchDebounce(object? sender,EventArgs e){searchDebounce.Stop();if(ready){ApplyCatalogFilter();AnimateProductResults();}}
 
- private void Refresh()
+ private void Refresh(bool refreshLabels=true)
  {
   using var trace=HubPerformanceTrace.Measure("catalog.refresh");
+     if(refreshLabels){
      SetNavIcon(PerformanceAnalyzerButton,lang=="it"?"ANALISI PRESTAZIONI":"PERFORMANCE ANALYZER","M2,15 H5 L8,6 L12,17 L15,9 H18 M2,2 V18 H19");PerformanceAnalyzerButton.ToolTip=lang=="it"?"Registra problemi ed esporta un report ZIP":"Record issues and export a ZIP report";
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
      RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
@@ -347,6 +357,7 @@ public partial class MainWindow : Window
      ShellInstallButton.Content=BulkInstallLabels[Index]; ShellRemoveButton.Content=BulkRemoveLabels[Index];
      StatusText.Text=T("ready");
      ((ComboBoxItem)SettingsThemeBox.Items[0]).Content=T("neon");((ComboBoxItem)SettingsThemeBox.Items[1]).Content=T("dark");((ComboBoxItem)SettingsThemeBox.Items[2]).Content=T("light");
+     }
      var shellState=ShellInstaller.GetState();
      var shellStatusKey=shellState switch {
          ShellInstaller.State.Managed=>"shellManaged",
@@ -386,9 +397,8 @@ public partial class MainWindow : Window
              Footer=fx.id=="meter-x"? (VersionDisplay("meter-x")+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+VersionDisplay(fx.id)
          });
      }
-     var term=ProductSearch?.Text?.Trim()??"";
-     var filter=ProductFilter?.SelectedIndex??0;
-     PluginList.ItemsSource=cards.Where(card=>(term.Length==0 || plugins.Any(p=>p.id==card.Id && (p.name.Contains(term,StringComparison.OrdinalIgnoreCase)||p.category.Contains(term,StringComparison.OrdinalIgnoreCase)))) && (filter==0 || (filter==1 && (card.BadgeSymbol=="✓")) || (filter==2 && card.BadgeSymbol=="✕") || (filter==3 && card.BadgeSymbol=="…"))).ToList();
+     catalogCards=cards;
+     ApplyCatalogFilter();
      if(DashboardText!=null)DashboardText.Text=$"{T("products")}: {cards.Count}    •    {T("installedShort")}: {cards.Count(q=>q.BadgeSymbol=="✓")}    •    {T("comingSoonShort")}: {cards.Count(q=>q.BadgeSymbol=="…")}";
      UpdateSelectedProductPanel();
      UpdateMeterUi();
@@ -785,7 +795,7 @@ public partial class MainWindow : Window
      NeonDialog.Show(T(key),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
  }
  private void ProductSearch_Changed(object sender,System.Windows.Controls.TextChangedEventArgs e){if(ready){searchDebounce.Stop();searchDebounce.Start();}}
- private void ProductFilter_Changed(object sender,SelectionChangedEventArgs e){if(ready){searchDebounce.Stop();Refresh();AnimateProductResults();}}
+ private void ProductFilter_Changed(object sender,SelectionChangedEventArgs e){if(ready){searchDebounce.Stop();ApplyCatalogFilter();AnimateProductResults();}}
  private string BackupDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","Backups");
  private void Backup_Click(object sender,RoutedEventArgs e){
   // Preserve the existing snapshot contents. Only its destination is selected by the user.
@@ -1198,7 +1208,7 @@ public partial class MainWindow : Window
   if(OperationBusy)return;
   if(sender is FrameworkElement el && el.DataContext is PluginCard card){
    selectedProductId=card.Id;
-   foreach(var visible in PluginList.Items.OfType<PluginCard>()) visible.IsSelected=visible.Id==selectedProductId;
+   foreach(var visible in catalogCards) visible.IsSelected=visible.Id==selectedProductId;
    UpdateSelectedProductPanel();
    BounceProductCard(el,true);
   }
@@ -1888,7 +1898,7 @@ public partial class MainWindow : Window
          else if(VstExternal("pitch-x"))detail+="\nPITCH X: "+ExternalLabel;
          if(state==ShellInstaller.State.Conflict || state==ShellInstaller.State.ModifiedManaged)
              detail+="\n"+T(state==ShellInstaller.State.ModifiedManaged?"shellModified":"shellOther");
-         Refresh();
+         Refresh(false);
          ScanResultsHeading.Text=headline;
          var missingNames=plugins.Where(p=>released.Contains(p.id)&&!found.Contains(p.id)).Select(p=>p.name).ToArray();
          if(missingNames.Length>0)detail+="\n"+T2("Not detected: ","Non rilevati: ","No detectados: ","Non détectés : ","Nicht erkannt: ")+string.Join(", ",missingNames);

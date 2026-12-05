@@ -16,7 +16,7 @@ public partial class MainWindow
     private ParticleSlider? christmasSlider;
     private TextBlock? christmasHeading,christmasValue,christmasLabel,christmasStatus;
     private DispatcherTimer? seasonalCheck,seasonalFrames,seasonalSave;
-    private bool seasonalEnding;
+    private bool seasonalEnding,seasonalFirstRenderReady;
     private readonly Dictionary<Window,ChristmasSnow> seasonalLayers=new();
     private readonly List<Window> seasonalRemove=new();
     private string SeasonalPrefs=>System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"seasonal-effects.txt");
@@ -173,7 +173,8 @@ public partial class MainWindow
         }
         GlassModal.OwnerBlurChanged+=QueueSeasonalSync;
         Activated+=(_,_)=>QueueSeasonalSync(this);
-        Loaded+=(_,_)=>{seasonalCheck.Start();SyncSeasonalWindows();};
+        Loaded+=(_,_)=>seasonalCheck.Start();
+        ContentRendered+=(_,_)=>{if(seasonalFirstRenderReady)return;seasonalFirstRenderReady=true;Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{if(!closed)SyncSeasonalWindows();}));};
         IsVisibleChanged+=(_,_)=>SyncSeasonalWindows();
         StateChanged+=(_,_)=>SyncSeasonalWindows();
         Closed+=(_,_)=>{closed=true;GlassModal.OwnerBlurChanged-=QueueSeasonalSync;seasonalCheck.Stop();seasonalFrames.Stop();seasonalSave?.Stop();SaveSeasonalPrefs();ClearSeasonalLayers();};
@@ -187,7 +188,7 @@ public partial class MainWindow
     }
     private void SyncSeasonalWindows(){
         using var trace=HubPerformanceTrace.Measure("seasonal.sync");
-        if(seasonalFrames==null)return;
+        if(seasonalFrames==null||!seasonalFirstRenderReady)return;
         currentSeason=EffectiveSeason();
         SyncSeasonalCursor();
         bool active=!HubPerformanceTrace.Skip("seasonal")&&snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
