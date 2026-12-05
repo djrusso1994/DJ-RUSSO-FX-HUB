@@ -26,12 +26,17 @@ public partial class App : Application
             Environment.Exit(TransientInstaller.RunElevatedWorker(e.Args[0]));
         if (e.Args.Length == 1 && PitchInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(PitchInstaller.RunElevatedWorker(e.Args[0]));
+        if(e.Args.Length>0&&e.Args[0]=="--remix-preview"){
+            base.OnStartup(e);ShutdownMode=ShutdownMode.OnMainWindowClose;
+            if(!RemixPreviewWindow.TryOpen(e.Args))Shutdown(2);return;
+        }
         HubPerformanceTrace.Start();
         if(HubPerformanceTrace.Enabled){
             DispatcherUnhandledException+=(_,args)=>HubPerformanceTrace.Error("dispatcher.unhandled",args.Exception);
             AppDomain.CurrentDomain.UnhandledException+=(_,args)=>{if(args.ExceptionObject is Exception ex)HubPerformanceTrace.Error("app.unhandled",ex);HubPerformanceTrace.Stop();};
         }
         base.OnStartup(e);
+        var window=new MainWindow();MainWindow=window;window.Show();
     }
     protected override void OnExit(ExitEventArgs e){HubPerformanceTrace.Stop();base.OnExit(e);}
 }
