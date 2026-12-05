@@ -36,6 +36,7 @@ internal static class HubPerformanceTrace
     private static int gc0,gc1,gc2;
     private static long allocated;
     private static string? tracePath;
+    private static int lastMarker;
     private static readonly System.Collections.Generic.Dictionary<int,double> threadCpu=new();
     internal static void Start()
     {
@@ -158,6 +159,9 @@ internal static class HubPerformanceTrace
                     Metric("layout.events",Interlocked.Exchange(ref layoutCount,0));
                     lastSampleTime=now;lastCpuMs=cpu;allocated=bytes;
                     gc0=GC.CollectionCount(0);gc1=GC.CollectionCount(1);gc2=GC.CollectionCount(2);
+                }
+                if(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".mark")){
+                    try{if(int.TryParse(File.ReadAllText(tracePath+".mark"),out int mark)&&mark>lastMarker){lastMarker=mark;Metric("user.issue.marker",mark);}}catch{}
                 }
                 Drain();
                 if(now>=(Mode=="manual"?180000:45000)||(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".stop")))Stop();

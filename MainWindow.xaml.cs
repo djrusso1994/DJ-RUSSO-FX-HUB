@@ -34,7 +34,7 @@ public partial class MainWindow : Window
  private record EffectPackage(string id,string detector,List<string> effectIds);
  private record EffectManifest(int schemaVersion,List<EffectPackage> packages);
  private EffectManifest manifest=new(1,new());
- private void LoadManifest(){try{var file=Path.Combine(AppContext.BaseDirectory,"effect-packages.json");var m=JsonSerializer.Deserialize<EffectManifest>(File.ReadAllText(file),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});if(m?.schemaVersion==1 && m.packages!=null)manifest=m;}catch{}}
+ private void LoadManifest(){try{var file=Path.Combine(AppContext.BaseDirectory,"effect-packages.json");var m=JsonSerializer.Deserialize<EffectManifest>(File.ReadAllText(file),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});if(m?.schemaVersion==1 && m.packages!=null)manifest=m;else HubPerformanceTrace.Mark("manifest.invalid");}catch(Exception ex){HubPerformanceTrace.Error("manifest.load",ex);}}
  private string selectedProductId="meter-x"; private List<PluginInfo> plugins=new(); private string lang="en"; private string theme="neon"; private bool ready;
  private readonly Dictionary<string,string[]> translations=new() {
   ["guide"]=["GUIDE / README","GUIDA / LEGGIMI","GUÍA / LÉEME","GUIDE / LISEZ-MOI","HILFE / LIESMICH"],

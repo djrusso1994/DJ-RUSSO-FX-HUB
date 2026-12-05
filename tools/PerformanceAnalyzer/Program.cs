@@ -13,11 +13,12 @@ internal sealed class Analyzer:Form
 {
     private readonly TextBox path=new(){Dock=DockStyle.Fill};
     private readonly TextBox log=new(){Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Font=new Font("Consolas",10)};
-    private readonly Button auto=new(){AutoSize=true},manual=new(){AutoSize=true},browse=new(){AutoSize=true},open=new(){AutoSize=true,Enabled=false},stop=new(){AutoSize=true,Enabled=false},copy=new(){AutoSize=true,Enabled=false};
+    private readonly Button auto=new(){AutoSize=true},manual=new(){AutoSize=true},browse=new(){AutoSize=true},open=new(){AutoSize=true,Enabled=false},stop=new(){AutoSize=true,Enabled=false},copy=new(){AutoSize=true,Enabled=false},mark=new(){AutoSize=true,Enabled=false};
     private readonly ComboBox language=new(){DropDownStyle=ComboBoxStyle.DropDownList,Width=125};
     private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=new Size(780,0)};
     private bool it,running;private int waitPid;
-    private string? output,zipPath,stopFile;
+    private string? output,zipPath,stopFile,markerFile;
+    private int markerCount;
     private string L(string en,string italian)=>it?italian:en;
     private readonly Color bg=Color.FromArgb(13,16,30),panel=Color.FromArgb(26,31,53),fg=Color.FromArgb(237,241,255),accent=Color.FromArgb(163,106,255),cyan=Color.FromArgb(125,239,255);
     public Analyzer(string[] args){
@@ -31,8 +32,8 @@ internal sealed class Analyzer:Form
         var top=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true};heading.ForeColor=cyan;top.Controls.Add(heading);language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;top.Controls.Add(language);grid.Controls.Add(top);
         intro.Margin=new Padding(0,6,0,14);grid.Controls.Add(intro);
         var picker=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2};picker.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));picker.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));picker.Controls.Add(path);picker.Controls.Add(browse);grid.Controls.Add(picker);
-        var buttons=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Padding=new Padding(0,8,0,8)};buttons.Controls.AddRange(new Control[]{auto,manual,stop,open,copy});grid.Controls.Add(buttons);grid.Controls.Add(log);Controls.Add(grid);
-        foreach(var b in new[]{auto,manual,browse,open,stop,copy}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);}
+        var buttons=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Padding=new Padding(0,8,0,8)};buttons.Controls.AddRange(new Control[]{auto,manual,mark,stop,open,copy});grid.Controls.Add(buttons);grid.Controls.Add(log);Controls.Add(grid);
+        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);}
         foreach(var c in new Control[]{path,log,language}){c.BackColor=panel;c.ForeColor=fg;}
         if(string.IsNullOrEmpty(path.Text)){
             var local=Path.Combine(AppContext.BaseDirectory,"DJRussoFXHub.exe");
@@ -44,6 +45,7 @@ internal sealed class Analyzer:Form
         browse.Click+=(_,_)=>{using var d=new OpenFileDialog{Filter="DJ RUSSO FX HUB|DJRussoFXHub.exe",CheckFileExists=true};if(d.ShowDialog(this)==DialogResult.OK)path.Text=d.FileName;};
         auto.Click+=async (_,_)=>await Run(true);manual.Click+=async (_,_)=>await Run(false);
         stop.Click+=(_,_)=>{if(stopFile!=null)try{File.WriteAllText(stopFile,"stop");stop.Enabled=false;Say(L("Finishing recording…","Termine registrazione…"));}catch(Exception){Say(L("Unable to signal stop; recording ends automatically.","Impossibile fermare; la registrazione termina automaticamente."));}};
+        mark.Click+=(_,_)=>{if(markerFile!=null)try{File.WriteAllText(markerFile,(++markerCount).ToString(CultureInfo.InvariantCulture));Say(L("Issue marked: ","Problema segnato: ")+markerCount);}catch{Say(L("Unable to mark issue.","Impossibile segnare il problema."));}};
         open.Click+=(_,_)=>{if(output!=null)Process.Start(new ProcessStartInfo(output){UseShellExecute=true});};
         copy.Click+=(_,_)=>{if(zipPath!=null)try{var files=new System.Collections.Specialized.StringCollection();files.Add(zipPath);Clipboard.SetFileDropList(files);Say(L("ZIP copied to clipboard.","ZIP copiato negli appunti."));}catch{Say(L("Clipboard unavailable.","Appunti non disponibili."));}};
         FormClosing+=(_,e)=>{if(running){e.Cancel=true;Say(L("Finish the recording before closing.","Termina la registrazione prima di chiudere."));}};
@@ -53,7 +55,7 @@ internal sealed class Analyzer:Form
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         intro.Text=L("Local-only diagnostic recording. No automatic uploads. Close HUB before testing; automatic mode restarts it several times. Review the ZIP before sharing.","Registrazione diagnostica solo locale. Nessun invio automatico. Chiudi l'HUB prima del test; la modalità automatica lo riavvia più volte. Controlla lo ZIP prima di condividerlo.");
-        auto.Text=L("Automatic startup test","Test automatico avvio");manual.Text=L("Record issue / bug","Registra problema / bug");stop.Text=L("Stop & export","Termina ed esporta");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");
+        auto.Text=L("Automatic startup test","Test automatico avvio");manual.Text=L("Record issue / bug","Registra problema / bug");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");
     }
     private void Say(string s)=>log.AppendText(s+Environment.NewLine);
     private sealed record Row(double Time,string Kind,string Name,double Value);
@@ -83,6 +85,7 @@ internal sealed class Analyzer:Form
             if(waitPid>0){try{using var prior=Process.GetProcessById(waitPid);await Task.WhenAny(prior.WaitForExitAsync(),Task.Delay(5000));}catch(ArgumentException){}waitPid=0;}
             if(HubRunning()){Say(L("Close HUB completely, including its tray icon, and retry.","Chiudi completamente l'HUB, anche dall'area di notifica, e riprova."));return;}
             Directory.CreateDirectory(data);output=root;
+            SaveInventory(data,exe,"before");
             string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat"}:new[]{"manual"};
             foreach(string mode in modes){
                 if(HubRunning()){Say(L("HUB still running; comparison stopped safely.","HUB ancora aperto: confronto interrotto per sicurezza."));break;}
@@ -92,9 +95,9 @@ internal sealed class Analyzer:Form
                 psi.Environment["DJR_HUB_TRACE_FILE"]=file;psi.Environment["DJR_HUB_TRACE_MODE"]=mode;
                 using var proc=Process.Start(psi)??throw new InvalidOperationException("HUB launch failed.");
                 var deadline=Stopwatch.StartNew();
-                if(!automatic){stopFile=file+".stop";stop.Enabled=true;}
+                if(!automatic){stopFile=file+".stop";markerFile=file+".mark";markerCount=0;stop.Enabled=mark.Enabled=true;}
                 while(!proc.HasExited&&!File.Exists(file+".done")&&deadline.Elapsed.TotalSeconds<(automatic?45:185))await Task.Delay(200);
-                stop.Enabled=false;stopFile=null;
+                stop.Enabled=mark.Enabled=false;stopFile=markerFile=null;
                 if(automatic&&!proc.HasExited)await Task.WhenAny(proc.WaitForExitAsync(),Task.Delay(3000));
                 var rows=Read(file);var result=Analyze(mode,rows,proc.HasExited?proc.ExitCode:null);results.Add(result);
                 Say($"{mode}: p95 {N(result.P95)} ms | >33 ms {N(result.Slow)}% | UI p95 {N(result.Queue95)} ms | {L("errors","errori")} {rows.Count(x=>x.Kind=="error")}");
@@ -102,11 +105,12 @@ internal sealed class Analyzer:Form
                 if(automatic&&(!proc.HasExited||!result.Complete||proc.ExitCode!=0)){Say(L("Incomplete/crashed test: partial report saved. HUB will not be force-closed.","Test incompleto/crash: report parziale salvato. Nessuna chiusura forzata dell'HUB."));break;}
                 if(automatic)await Task.Delay(750);
             }
+            SaveInventory(data,exe,"after");
             Export(data,root,results,automatic);
         }catch(Exception ex){
             Say(L("Diagnostic error: ","Errore diagnostico: ")+ex.GetType().Name);
             try{if(Directory.Exists(data))Export(data,root,results,automatic);}catch{Say(L("ZIP export failed.","Esportazione ZIP fallita."));}
-        }finally{stopFile=null;running=false;stop.Enabled=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=true;}
+        }finally{stopFile=markerFile=null;running=false;stop.Enabled=mark.Enabled=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=true;}
     }
     private void Export(string data,string root,List<Result> results,bool automatic){
         SaveSummary(data,results,automatic);
@@ -115,11 +119,37 @@ internal sealed class Analyzer:Form
         if(File.Exists(zipPath))File.Delete(zipPath);
         using(var archive=ZipFile.Open(zipPath,ZipArchiveMode.Create)){
             foreach(var file in Directory.EnumerateFiles(data).Where(p=>p.EndsWith(".tsv",StringComparison.OrdinalIgnoreCase)||p.EndsWith(".txt",StringComparison.OrdinalIgnoreCase))){
-                try{archive.CreateEntryFromFile(file,Path.GetFileName(file),CompressionLevel.Optimal);}
-                catch(IOException){using var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);using var target=archive.CreateEntry(Path.GetFileName(file),CompressionLevel.Optimal).Open();stream.CopyTo(target);}
+                using var stream=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
+                using var target=archive.CreateEntry(Path.GetFileName(file),CompressionLevel.Optimal).Open();stream.CopyTo(target);
             }
         }
         Say(L("ZIP report ready: ","Report ZIP pronto: ")+zipPath);open.Enabled=copy.Enabled=true;
+    }
+    private void SaveInventory(string folder,string exe,string phase){
+        // Read-only inventory of known HUB components, not user VST collections or paths.
+        var sb=new StringBuilder("HUB component inventory ("+phase+")\r\n");
+        try{
+            sb.AppendLine("HUB file version: "+FileVersionInfo.GetVersionInfo(exe).FileVersion);
+            var app=Path.GetDirectoryName(Path.GetFullPath(exe))!;
+            foreach(var name in new[]{"plugins.json","effect-packages.json","plugin-updates.json","DJRussoHubPerformanceAnalyzer.exe"})
+                sb.AppendLine(name+": "+(File.Exists(Path.Combine(app,name))?"present":"missing"));
+            var vst=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
+            foreach(var id in new[]{"FX SHELL","SIDECHAIN X","REVERSE FX","STUTTER FX","VOCAL FX","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","PITCH X","SYNTH X"}){
+                string name="DJ RUSSO "+id+".vst3";
+                string candidate=Path.Combine(vst,name);
+                sb.AppendLine(id+" | installed name: "+(File.Exists(candidate)||Directory.Exists(candidate)?"present":"not found")+" | bundled name: "+(File.Exists(Path.Combine(app,"Payload",name))?"present":"not found"));
+            }
+            sb.AppendLine("METER X installed name: "+(File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","MeterX","DJ RUSSO METER X.exe"))?"present":"not found"));
+            sb.AppendLine("Presence is not a binary integrity or DAW compatibility test.");
+            using var cpu=Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
+            sb.AppendLine("CPU model: "+(cpu?.GetValue("ProcessorNameString") as string??"unavailable"));
+            using var adapters=Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
+            if(adapters!=null)foreach(string key in adapters.GetSubKeyNames().Where(x=>x.Length==4&&x.All(char.IsDigit))){
+                using var adapter=adapters.OpenSubKey(key);
+                if(adapter?.GetValue("DriverDesc") is string desc)sb.AppendLine("Display adapter: "+desc+" | driver: "+(adapter.GetValue("DriverVersion") as string??"unknown"));
+            }
+        }catch(Exception ex){sb.AppendLine("Inventory incomplete: "+ex.GetType().Name);}
+        File.WriteAllText(Path.Combine(folder,"INVENTORY_"+phase+".txt"),sb.ToString(),Encoding.UTF8);
     }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
         var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 22\r\n");
@@ -132,6 +162,7 @@ internal sealed class Analyzer:Form
             if(early.Length>0)sb.AppendLine($"  first 1.3 s: n={early.Length} >33.3ms={N(100d*early.Count(x=>x>33.3)/early.Length)}% p95={N(Percentile(early,.95))}ms");
             foreach(var g in r.Rows.Where(x=>x.Kind=="scope").GroupBy(x=>x.Name).OrderByDescending(g=>g.Sum(x=>x.Value)))sb.AppendLine($"  {g.Key}: n={g.Count()} total={N(g.Sum(x=>x.Value))} ms p95={N(Percentile(g.Select(x=>x.Value),.95))} ms max={N(g.Max(x=>x.Value))} ms");
             foreach(var g in r.Rows.Where(x=>x.Kind=="metric").GroupBy(x=>x.Name))sb.AppendLine($"  {g.Key}: avg={N(g.Average(x=>x.Value))} max={N(g.Max(x=>x.Value))}");
+            foreach(var m in r.Rows.Where(x=>x.Name=="user.issue.marker"))sb.AppendLine($"  USER ISSUE #{m.Value:F0} at {N(m.Time)} ms");
             sb.AppendLine(L("Errors (type and HResult only):","Errori (solo tipo e HResult):"));
             foreach(var err in r.Rows.Where(x=>x.Kind=="error").Take(100))sb.AppendLine($"  t={N(err.Time)} ms {err.Name} 0x{unchecked((uint)(int)err.Value):X8}");
             sb.AppendLine(L("Worst frame intervals and nearby activity (correlation, not causation):","Peggiori intervalli e attività vicine (correlazione, non causalità):"));
