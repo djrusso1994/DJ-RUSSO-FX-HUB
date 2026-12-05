@@ -28,6 +28,7 @@ internal sealed class RemixPreviewWindow:Window{
     private WebView2? browser;
     private bool closed;
     private const string Host="djrussofxhub.example";
+    private const double FrameRadius=12;
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     private void ApplyNativeFrame(Color background){
@@ -43,7 +44,9 @@ internal sealed class RemixPreviewWindow:Window{
                 DwmSetWindowAttribute(hwnd,34,ref none,4);
                 int caption=background.R|(background.G<<8)|(background.B<<16);
                 DwmSetWindowAttribute(hwnd,35,ref caption,4);
-                int corners=2;
+                // WindowChrome supplies the single DPI-aware native rounded region.
+                // Do not ask DWM to apply a second, differently sized corner mask.
+                int corners=1;
                 DwmSetWindowAttribute(hwnd,33,ref corners,4);
             }
         }catch{}
@@ -73,12 +76,19 @@ internal sealed class RemixPreviewWindow:Window{
         WindowStartupLocation=WindowStartupLocation.CenterScreen;WindowStyle=WindowStyle.None;
         AllowsTransparency=false;ResizeMode=ResizeMode.CanResize;ShowInTaskbar=true;
         Background=new SolidColorBrush(bg);Foreground=new SolidColorBrush(fg);
-        WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
+        WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(FrameRadius),UseAeroCaptionButtons=false});
         SourceInitialized+=(_,_)=>ApplyNativeFrame(bg);
-        var outer=new Border{BorderBrush=new SolidColorBrush(accent),BorderThickness=new Thickness(1),Padding=new Thickness(14),Background=new SolidColorBrush(bg)};
+        Loaded+=(_,_)=>ApplyNativeFrame(bg);
+        UseLayoutRounding=true;SnapsToDevicePixels=true;
+        // Match the WPF outline to the same radius used by the native HWND.
+        // The standard WebView2 is an HWND child: WPF Clip alone cannot round it.
+        // Keep the entire video surface inset from the native rounded frame.
+        var outer=new Border{CornerRadius=new CornerRadius(FrameRadius),BorderBrush=new SolidColorBrush(accent),BorderThickness=new Thickness(1),Padding=new Thickness(14),Background=new SolidColorBrush(bg),SnapsToDevicePixels=true};
         var root=new DockPanel();outer.Child=root;Content=outer;
-        var header=new DockPanel{Margin=new Thickness(0,0,0,12),Background=new SolidColorBrush(panel)};
-        DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
+        var header=new DockPanel{Background=new SolidColorBrush(panel)};
+        var headerFrame=new Border{CornerRadius=new CornerRadius(7),Background=new SolidColorBrush(panel),Margin=new Thickness(0,0,0,12),Child=header};
+        header.Background=Brushes.Transparent;
+        DockPanel.SetDock(headerFrame,Dock.Top);root.Children.Add(headerFrame);
         var close=new Button{Width=36,Height=34,Margin=new Thickness(8,3,3,3),Background=new SolidColorBrush(panel),Foreground=new SolidColorBrush(cyan),BorderBrush=new SolidColorBrush(accent),Content=new System.Windows.Shapes.Path{Data=Geometry.Parse("M3,3 L15,15 M15,3 L3,15"),Stroke=new SolidColorBrush(cyan),StrokeThickness=2,Width=16,Height=16,Stretch=Stretch.Uniform},ToolTip=L("Close player","Chiudi player","Cerrar reproductor","Fermer le lecteur","Player schließen")};
         LiquidHover.SetEnabled(close,false);close.Click+=(_,_)=>Close();DockPanel.SetDock(close,Dock.Right);header.Children.Add(close);
         var heading=new TextBlock{Text="DJ RUSSO · "+track,TextWrapping=TextWrapping.Wrap,FontSize=16,FontWeight=FontWeights.SemiBold,Foreground=new SolidColorBrush(cyan),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,6,6,6)};
@@ -94,7 +104,9 @@ internal sealed class RemixPreviewWindow:Window{
         };
         status=new TextBlock{Text=L("Loading YouTube…","Caricamento YouTube…","Cargando YouTube…","Chargement YouTube…","YouTube wird geladen…"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,8),Foreground=new SolidColorBrush(cyan)};
         DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);
-        playerArea=new Grid{Background=Brushes.Black,MinHeight=200};root.Children.Add(playerArea);
+        playerArea=new Grid{Background=Brushes.Black,MinHeight=200};
+        var videoFrame=new Border{BorderBrush=new SolidColorBrush(accent){Opacity=.32},BorderThickness=new Thickness(1),Background=Brushes.Black,Padding=new Thickness(1),Child=playerArea,SnapsToDevicePixels=true};
+        root.Children.Add(videoFrame);
         parentWatch.Tick+=(_,_)=>{if(!ParentAlive())Close();};
         Loaded+=async (_,_)=>{parentWatch.Start();await InitializePlayer();};
         Closed+=(_,_)=>{closed=true;parentWatch.Stop();var old=browser;browser=null;try{old?.Dispose();}catch{}};
