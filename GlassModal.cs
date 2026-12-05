@@ -132,6 +132,7 @@ internal static class GlassModal
         });
     }
     private static void Activate(Window owner,State state){
+        using var trace=HubPerformanceTrace.Measure("modal.blur.activate");
         if(state.Count<=0)return;
         state.PendingActivation=false;
         EnableOwnerCache(owner,state);
@@ -186,6 +187,7 @@ internal static class GlassModal
     internal static bool IsTopModal(Window dialog)=>modals.Count>0&&ReferenceEquals(modals[modals.Count-1],dialog);
     public static bool? ShowDialog(Window dialog,bool animate=true,bool canClose=true)
     {
+        HubPerformanceTrace.Mark("modal.open.request");
         var owner=CurrentOwner(dialog.Owner);
         if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
         using var blur=Blur(owner,deferActivation:animate);
@@ -227,7 +229,7 @@ internal static class GlassModal
         EventHandler? opened=null;
         opened=(_,_)=>{
             dialog.ContentRendered-=opened;
-            firstRenderMs=openClock.Elapsed.TotalMilliseconds;
+            firstRenderMs=openClock.Elapsed.TotalMilliseconds;HubPerformanceTrace.Metric("modal.first-render.ms",firstRenderMs);HubPerformanceTrace.Mark("modal.rendered");
             if(openingContent!=null){
                 sampleClock.Start();sampling=true;CompositionTarget.Rendering+=frame;sampleTimer.Start();
                 FadeIn(dialog);
@@ -237,7 +239,7 @@ internal static class GlassModal
         dialog.ContentRendered+=opened;
         try{return dialog.ShowDialog();}
         finally{
-            startBlur.Stop();StopSample();
+            HubPerformanceTrace.Mark("modal.closed");startBlur.Stop();StopSample();
             dialog.ContentRendered-=opened;
             if(openingContent!=null)openingContent.BeginAnimation(UIElement.OpacityProperty,null);
             modals.Remove(dialog);
@@ -247,7 +249,7 @@ internal static class GlassModal
                     foreach(double ms in intervals){max=Math.Max(max,ms);if(ms>25)over25++;if(ms>50)over50++;}
                     var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                     System.IO.Directory.CreateDirectory(directory);
-                    var report=FormattableString.Invariant($"TEST20 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
+                    var report=FormattableString.Invariant($"TEST21 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
                     // A single bounded local log; no titles, paths or diagnostic report data.
                     var path=System.IO.Path.Combine(directory,"modal-timing.txt");
                     if(System.IO.File.Exists(path)&&new System.IO.FileInfo(path).Length>32768)System.IO.File.Delete(path);

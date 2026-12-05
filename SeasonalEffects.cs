@@ -89,12 +89,13 @@ public partial class MainWindow
         }catch{}
     }
     private void SaveSeasonalPrefs(){
+        if(HubPerformanceTrace.Auto)return;
         try{Directory.CreateDirectory(System.IO.Path.GetDirectoryName(SeasonalPrefs)!);
             File.WriteAllText(SeasonalPrefs,"1|"+snowIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }catch{}
     }
     private FrameworkElement CreateSeasonalSettings(){
-        ReadSeasonalPrefs();
+        ReadSeasonalPrefs();if(HubPerformanceTrace.Auto)snowIntensity=80;HubPerformanceTrace.Metric("graphics.seasonal",snowIntensity);
         var body=new StackPanel{Margin=new Thickness(0,16,0,0)};
         christmasHeading=new TextBlock{FontSize=16,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,6)};
         christmasHeading.SetResourceReference(TextBlock.ForegroundProperty,"SecondaryBrush");
@@ -143,6 +144,7 @@ public partial class MainWindow
         seasonalFrames=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};
         seasonalCheck.Tick+=(_,_)=>{RefreshSeasonalLabels();SyncSeasonalWindows();};
         seasonalFrames.Tick+=(_,_)=>{
+            using var trace=HubPerformanceTrace.Measure("seasonal.tick");
             seasonalRemove.Clear();
             foreach(var pair in seasonalLayers){
                 if(!pair.Key.IsVisible||pair.Key.WindowState==WindowState.Minimized||GlassModal.IsBlurred(pair.Key)){
@@ -184,10 +186,11 @@ public partial class MainWindow
         }return null;
     }
     private void SyncSeasonalWindows(){
+        using var trace=HubPerformanceTrace.Measure("seasonal.sync");
         if(seasonalFrames==null)return;
         currentSeason=EffectiveSeason();
         SyncSeasonalCursor();
-        bool active=snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
+        bool active=!HubPerformanceTrace.Skip("seasonal")&&snowIntensity>0&&GraphicsProfile>0&&currentSeason!=Season.None&&GraphicsActive;
         // Outside an event there is no render timer, and only a low-frequency date check.
         var checkInterval=TimeSpan.FromSeconds(active?1:30);
         if(seasonalCheck!=null&&seasonalCheck.Interval!=checkInterval)seasonalCheck.Interval=checkInterval;

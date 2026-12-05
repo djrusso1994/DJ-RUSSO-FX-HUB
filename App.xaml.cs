@@ -25,6 +25,8 @@ public partial class App : Application
             Environment.Exit(TransientInstaller.RunElevatedWorker(e.Args[0]));
         if (e.Args.Length == 1 && PitchInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(PitchInstaller.RunElevatedWorker(e.Args[0]));
+        HubPerformanceTrace.Start();
         base.OnStartup(e);
     }
+    protected override void OnExit(ExitEventArgs e){HubPerformanceTrace.Stop();base.OnExit(e);}
 }

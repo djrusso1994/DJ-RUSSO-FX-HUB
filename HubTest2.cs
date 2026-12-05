@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST20
+#if HUB_049_TEST21
+        " TEST 21";
+#elif HUB_049_TEST20
         " TEST 20";
 #elif HUB_049_TEST19
         " TEST 19";
@@ -304,6 +306,7 @@ internal static class ClickParticles
         Hover(el);
     }
     internal static void Hover(FrameworkElement el){
+        using var trace=HubPerformanceTrace.Measure("particles.hover.schedule");
         var window=Window.GetWindow(el);
         if(Application.Current.MainWindow is MainWindow hub && (hub.GraphicsProfile==0||!hub.GraphicsActive||(ReferenceEquals(window,hub)&&!hub.GraphicsMotionActive)))return;
         if(window!=null&&GlassModal.IsBlurred(window))return;

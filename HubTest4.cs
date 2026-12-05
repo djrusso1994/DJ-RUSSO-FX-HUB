@@ -80,7 +80,10 @@ public partial class MainWindow{
                 if(plugins.Exists(x=>x.id==p[5])){selectedProductId=p[5];Refresh();}
             }
         }catch{}
+        if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode=="eco"?0:2;glassIntensity=100;ClickParticles.Intensity=20;}
+        HubPerformanceTrace.Metric("graphics.profile",GraphicsProfile);HubPerformanceTrace.Metric("graphics.glass",glassIntensity);HubPerformanceTrace.Metric("graphics.particles",ClickParticles.Intensity);
         void SaveVisual(){
+            if(HubPerformanceTrace.Auto)return;
             try{
                 var r=RestoreBounds;if(r.IsEmpty)return;
                 var ci=System.Globalization.CultureInfo.InvariantCulture;
@@ -216,6 +219,7 @@ public partial class MainWindow{
     private ImageBrush? ambientCache;
     private double ambientCacheLevel=-1;
     private void ApplyGlass(){
+        using var trace=HubPerformanceTrace.Measure("glass.background.apply");
         if(GlassRoot==null)return;
         var neon=theme=="neon";double level=neon?glassIntensity/100:0;
         if(!neon){GlassRoot.Background=null;ambientCache=null;ambientCacheLevel=-1;return;}

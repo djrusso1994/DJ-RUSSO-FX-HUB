@@ -35,6 +35,7 @@ internal static class UiAnimationClock
         return job;
     }
     private static void Advance(){
+        using var trace=HubPerformanceTrace.Measure("animation.clock");
         long now=Environment.TickCount64;
         frame.Clear();frame.AddRange(jobs);
         try{

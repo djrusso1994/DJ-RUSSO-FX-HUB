@@ -135,7 +135,8 @@ public partial class MainWindow : Window
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string languageInstallId="";
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();InitializeComponent();InitializeSecurityActions();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;LoadPlugins();LoadManifest();ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();InitializeTest3();ContentRendered+=StartPluginWelcomeWave;InitializeTest4();if(maximizeOnStartup)WindowState=WindowState.Maximized;MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";StateChanged+=(_,_)=>MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>await CheckHubReleaseAsync(false);}
+ public MainWindow(){using var initTrace=HubPerformanceTrace.Measure("startup.constructor");searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();HubPerformanceTrace.Mark("startup.xaml.begin");InitializeComponent();HubPerformanceTrace.Mark("startup.xaml.end");HubPerformanceTrace.Attach(this);InitializeSecurityActions();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;HubPerformanceTrace.Mark("startup.catalog.begin");LoadPlugins();LoadManifest();HubPerformanceTrace.Mark("startup.catalog.end");ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();if(HubPerformanceTrace.Auto)welcomeWaveEnabled=true;InitializeTest3();ContentRendered+=StartPluginWelcomeWave;InitializeTest4();if(maximizeOnStartup)WindowState=WindowState.Maximized;MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";StateChanged+=(_,_)=>MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>{if(!HubPerformanceTrace.Auto)await CheckHubReleaseAsync(false);};if(HubPerformanceTrace.Auto)ContentRendered+=StartTraceAutoClose;}
+ private void StartTraceAutoClose(object? sender,EventArgs e){ContentRendered-=StartTraceAutoClose;var timer=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(10)};timer.Tick+=(_,_)=>{timer.Stop();if(!OperationBusy){HubPerformanceTrace.Mark("auto.close");allowExit=true;Close();}};Closed+=(_,_)=>timer.Stop();timer.Start();}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -290,6 +291,7 @@ public partial class MainWindow : Window
 
  private void Refresh()
  {
+  using var trace=HubPerformanceTrace.Measure("catalog.refresh");
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
      RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");
@@ -398,6 +400,7 @@ public partial class MainWindow : Window
  }
  private void SavePrefs(){try{Directory.CreateDirectory(Path.GetDirectoryName(PrefPath)!);File.WriteAllText(PrefPath,JsonSerializer.Serialize(new{language=lang,theme,startupMusic,languageInstallId}));}catch{}}
  private void ApplyTheme(){
+  using var trace=HubPerformanceTrace.Measure("theme.apply");
   var light=theme=="light"; var dark=theme=="dark";
   var bg=light?"#EDF1F8":dark?"#11141B":"#090C19";
   var panel=light?"#FFFFFF":dark?"#222936":"#151A30";
@@ -1176,6 +1179,7 @@ public partial class MainWindow : Window
   if(sender is FrameworkElement card) BounceProductCard(card,false);
  }
  private void BounceProductCard(FrameworkElement card,bool clicked){
+  using var trace=HubPerformanceTrace.Measure("card.bounce.schedule");
   if(!GraphicsActive || GraphicsProfile==0 || GlassModal.IsBlurred(this))return;
   if(card.RenderTransform is not TranslateTransform motion || motion.IsFrozen){
    motion=new TranslateTransform();card.RenderTransform=motion;
@@ -1661,6 +1665,7 @@ public partial class MainWindow : Window
    logo.MouseLeave+=(_,_)=>Animate(0,0,1);
  }
  private void UpdateMiniWave(){
+  using var trace=HubPerformanceTrace.Measure("music.waveform");
   if(waveSurface==null)return;
   int center=(int)(chipPlayer.Position.TotalSeconds/.12);
   waveSurface.Update(waveEnvelope,center,!chipPaused&&!chipMuted,GraphicsProfile==0);

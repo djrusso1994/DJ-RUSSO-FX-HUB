@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - TEST 20 Windows Build
+name: DJ RUSSO FX HUB - TEST 21 Windows Build
 
 on:
   workflow_dispatch: {}
@@ -69,6 +69,18 @@ jobs:
           }
           dotnet publish $project.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true @testFlags -o "$env:GITHUB_WORKSPACE/publish"
           if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
+
+      - name: Build standalone performance analyzer
+        shell: pwsh
+        run: |
+          dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o "$env:GITHUB_WORKSPACE/analyzer-output"
+          if ($LASTEXITCODE -ne 0) { throw "Performance analyzer publish failed." }
+      - name: Upload standalone performance analyzer
+        uses: actions/upload-artifact@v6
+        with:
+          name: DJ_RUSSO_HUB_Performance_Analyzer_TEST21
+          path: analyzer-output/DJRussoHubPerformanceAnalyzer.exe
+          if-no-files-found: error
 
       - name: Verify bundled plugin payloads
         shell: pwsh
@@ -154,13 +166,13 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer\\DJ_RUSSO_FX_HUB.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
-          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST20.exe")) { throw "Installer output missing." }
+          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST21.exe")) { throw "Installer output missing." }
 
       - name: Smoke-test fresh installation and in-place update
         shell: pwsh
         timeout-minutes: 8
         run: |
-          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST20.exe").Path
+          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST21.exe").Path
           $dest = Join-Path $env:RUNNER_TEMP ("FXHub-Installer-Smoke-" + [Guid]::NewGuid().ToString("N"))
           $identity = Join-Path $dest "language-install-id.txt"
           foreach ($phase in @("fresh","update")) {
@@ -184,7 +196,7 @@ jobs:
       - name: Log installer integrity and signature status
         shell: pwsh
         run: |
-          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST20.exe'
+          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST21.exe'
           $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $sig = Get-AuthenticodeSignature -LiteralPath $setup.FullName
           Write-Host "Installer SHA-256: $sha; Authenticode: $($sig.Status)"
@@ -192,9 +204,9 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST20
+          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST21
           path: |
-            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST20.exe
+            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST21.exe
           if-no-files-found: error
 
       - name: Create ZIP

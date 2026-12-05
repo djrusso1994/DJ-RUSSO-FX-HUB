@@ -22,6 +22,7 @@ internal abstract class AnimatedDrawingAdorner : Adorner
         => index == 0 && drawing != null ? drawing : throw new ArgumentOutOfRangeException(nameof(index));
     protected void Redraw()
     {
+        using var trace=HubPerformanceTrace.Measure(GetType().Name switch{"Reflection"=>"glass.reflection.draw","ChristmasSnow"=>"seasonal.draw","PerimeterSpark"=>"particles.hover.draw","Burst"=>"particles.completion.draw",_=>"adorner.draw"});
         using var dc = drawing.RenderOpen();
         DrawFrame(dc);
     }
