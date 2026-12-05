@@ -140,7 +140,12 @@ public partial class MainWindow
                 if(el.IsVisible&&el.IsEnabled){
                     if(!ReferenceEquals(previous,el)){if(previous!=null)LiquidHover.DiagnosticLeave(previous);ClickParticles.Hover(el);previous=el;transitions++;}
                     using(HubPerformanceTrace.Measure("mouse.synthetic.dispatch")){
-                        LiquidHover.DiagnosticMove(el,(ticks%6)/5d);
+                        double fraction=(ticks%6)/5d;
+                        // Local WPF hit-testing also exercises traversal of the visible surface.
+                        using(HubPerformanceTrace.Measure("mouse.synthetic.hit-test")){
+                            try{var pt=el.TransformToAncestor(window).Transform(new Point(el.ActualWidth*fraction,el.ActualHeight*.45));if(pt.X>=0&&pt.Y>=0&&pt.X<window.ActualWidth&&pt.Y<window.ActualHeight)window.InputHitTest(pt);}catch(InvalidOperationException){}
+                        }
+                        LiquidHover.DiagnosticMove(el,fraction);
                         if(el is RoundedProductBorder card)card.InvalidateVisual();
                     }
                 }

@@ -298,6 +298,18 @@ public partial class MainWindow : Window
  }
  private void ApplySearchDebounce(object? sender,EventArgs e){searchDebounce.Stop();if(ready){ApplyCatalogFilter();AnimateProductResults();}}
 
+ private readonly System.Collections.Generic.Dictionary<string,(long Length,long Stamp,bool Good)> payloadUiCache=new(StringComparer.OrdinalIgnoreCase);
+ // Cache only the availability hint in the UI. Actual installation and elevated
+ // worker continue to validate the payload and target with their original checks.
+ private bool UiPayload(string file,Func<bool> verify){
+  try{
+   var info=new FileInfo(file);if(!info.Exists)return false;
+   long length=info.Length,stamp=info.LastWriteTimeUtc.Ticks;
+   if(payloadUiCache.TryGetValue(file,out var cached)&&cached.Length==length&&cached.Stamp==stamp)return cached.Good;
+   using var trace=HubPerformanceTrace.Measure("payload.ui.verify");
+   bool good=verify();payloadUiCache[file]=(length,stamp,good);return good;
+  }catch{return false;}
+ }
  private void Refresh(bool refreshLabels=true)
  {
   using var trace=HubPerformanceTrace.Measure("catalog.refresh");
@@ -370,7 +382,7 @@ public partial class MainWindow : Window
      // Explain disabled actions in the selected language.
      ShellInstallButton.ToolTip=BulkHintLabels[Index];
      ShellRemoveButton.ToolTip=BulkHintLabels[Index];
-     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()) || (EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && PitchInstaller.HasExpectedPayload()) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
+     ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && UiPayload(ShellInstaller.PayloadPath,ShellInstaller.HasExpectedPayload)) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && UiPayload(ReverbInstaller.PayloadPath,ReverbInstaller.HasExpectedPayload)) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && UiPayload(DelayInstaller.PayloadPath,DelayInstaller.HasExpectedPayload)) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && UiPayload(CompressorInstaller.PayloadPath,CompressorInstaller.HasExpectedPayload)) || (EqInstaller.GetState()==EqInstaller.State.Missing && UiPayload(EqInstaller.PayloadPath,EqInstaller.HasExpectedPayload)) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && UiPayload(DriveInstaller.PayloadPath,DriveInstaller.HasExpectedPayload)) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && UiPayload(StereoInstaller.PayloadPath,StereoInstaller.HasExpectedPayload)) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && UiPayload(AutoMasterInstaller.PayloadPath,AutoMasterInstaller.HasExpectedPayload)) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && UiPayload(TransientInstaller.PayloadPath,TransientInstaller.HasExpectedPayload)) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && UiPayload(PitchInstaller.PayloadPath,PitchInstaller.HasExpectedPayload)) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
      ShellRemoveButton.IsEnabled=shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || PitchInstaller.GetState()==PitchInstaller.State.Managed || File.Exists(MeterExePath);
      // Selected-product controls are updated after the card list is rebuilt.
      bool shellVerified=shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
@@ -500,12 +512,13 @@ public partial class MainWindow : Window
  private static readonly string[] MeterInstallLabels={"INSTALL","INSTALLA","INSTALAR","INSTALLER","INSTALLIEREN"};
  private string BundledMeterPath=>Path.Combine(AppContext.BaseDirectory,"Payload","DJ RUSSO METER X.exe");
  private bool InstallMeterFile(out string detail){
+  using var trace=HubPerformanceTrace.Measure("install.meter.total");
   detail="";
   if(File.Exists(MeterExePath)){detail="METER X: "+BulkStatus("already");return true;}
   if(!File.Exists(BundledMeterPath)){detail="METER X: "+BulkStatus("missing");return false;}
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(MeterExePath)!);
-   File.Copy(BundledMeterPath,MeterExePath,false);
+   using(HubPerformanceTrace.Measure("install.meter.copy"))File.Copy(BundledMeterPath,MeterExePath,false);
    detail="METER X: "+BulkStatus("installed");return true;
   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);detail="METER X: "+ex.Message;return false;}
  }
@@ -776,6 +789,7 @@ public partial class MainWindow : Window
  }
  private int RunElevated(string operation)
  {
+     using var trace=HubPerformanceTrace.Measure("operation.elevated.total");
      try
      {
          var exe=Environment.ProcessPath;
@@ -784,6 +798,7 @@ public partial class MainWindow : Window
          using var worker=Process.Start(psi);
          if(worker==null)return 8;
          worker.WaitForExit();
+         HubPerformanceTrace.Metric("operation.elevated.exit",worker.ExitCode);
          return worker.ExitCode;
      }
      catch(System.ComponentModel.Win32Exception ex) when(ex.NativeErrorCode == 1223) { return 9; }
@@ -1207,9 +1222,10 @@ public partial class MainWindow : Window
  private void ProductCard_Click(object sender,System.Windows.Input.MouseButtonEventArgs e){
   if(OperationBusy)return;
   if(sender is FrameworkElement el && el.DataContext is PluginCard card){
+   bool changed=selectedProductId!=card.Id;
    selectedProductId=card.Id;
    foreach(var visible in catalogCards) visible.IsSelected=visible.Id==selectedProductId;
-   UpdateSelectedProductPanel();
+   if(changed)UpdateSelectedProductPanel();
    BounceProductCard(el,true);
   }
  }
@@ -1263,7 +1279,7 @@ public partial class MainWindow : Window
   MeterPanelInstallButton.Content=meter?(new[]{"INSTALL METER X","INSTALLA METER X","INSTALAR METER X","INSTALLER METER X","METER X INSTALLIEREN"}[Index]):shell?(new[]{"INSTALL FX SHELL","INSTALLA FX SHELL","INSTALAR FX SHELL","INSTALLER FX SHELL","FX SHELL INSTALLIEREN"}[Index]):reverb?(new[]{"INSTALL REVERB X","INSTALLA REVERB X","INSTALAR REVERB X","INSTALLER REVERB X","REVERB X INSTALLIEREN"}[Index]):delay?new[]{"INSTALL DELAY X","INSTALLA DELAY X","INSTALAR DELAY X","INSTALLER DELAY X","DELAY X INSTALLIEREN"}[Index]:compressor?new[]{"INSTALL COMPRESSOR X","INSTALLA COMPRESSOR X","INSTALAR COMPRESSOR X","INSTALLER COMPRESSOR X","COMPRESSOR X INSTALLIEREN"}[Index]:equalizer?new[]{"INSTALL EQ X","INSTALLA EQ X","INSTALAR EQ X","INSTALLER EQ X","EQ X INSTALLIEREN"}[Index]:drive?new[]{"INSTALL DRIVE X","INSTALLA DRIVE X","INSTALAR DRIVE X","INSTALLER DRIVE X","DRIVE X INSTALLIEREN"}[Index]:stereo?new[]{"INSTALL STEREO X","INSTALLA STEREO X","INSTALAR STEREO X","INSTALLER STEREO X","STEREO X INSTALLIEREN"}[Index]:autoMaster?new[]{"INSTALL AUTO MASTER X","INSTALLA AUTO MASTER X","INSTALAR AUTO MASTER X","INSTALLER AUTO MASTER X","AUTO MASTER X INSTALLIEREN"}[Index]:transient?new[]{"INSTALL TRANSIENT X","INSTALLA TRANSIENT X","INSTALAR TRANSIENT X","INSTALLER TRANSIENT X","TRANSIENT X INSTALLIEREN"}[Index]:pitchTool?new[]{"INSTALL PITCH X","INSTALLA PITCH X","INSTALAR PITCH X","INSTALLER PITCH X","PITCH X INSTALLIEREN"}[Index]:(new[]{"COMING SOON","IN ARRIVO","PRÓXIMAMENTE","À VENIR","DEMNÄCHST"}[Index]);
   MeterPanelRemoveButton.Content=meter?(new[]{"REMOVE METER X","RIMUOVI METER X","ELIMINAR METER X","SUPPRIMER METER X","METER X ENTFERNEN"}[Index]):reverb?(new[]{"REMOVE REVERB X","RIMUOVI REVERB X","ELIMINAR REVERB X","SUPPRIMER REVERB X","REVERB X ENTFERNEN"}[Index]):delay?new[]{"REMOVE DELAY X","RIMUOVI DELAY X","ELIMINAR DELAY X","SUPPRIMER DELAY X","DELAY X ENTFERNEN"}[Index]:compressor?new[]{"REMOVE COMPRESSOR X","RIMUOVI COMPRESSOR X","ELIMINAR COMPRESSOR X","SUPPRIMER COMPRESSOR X","COMPRESSOR X ENTFERNEN"}[Index]:equalizer?new[]{"REMOVE EQ X","RIMUOVI EQ X","ELIMINAR EQ X","SUPPRIMER EQ X","EQ X ENTFERNEN"}[Index]:drive?new[]{"REMOVE DRIVE X","RIMUOVI DRIVE X","ELIMINAR DRIVE X","SUPPRIMER DRIVE X","DRIVE X ENTFERNEN"}[Index]:stereo?new[]{"REMOVE STEREO X","RIMUOVI STEREO X","ELIMINAR STEREO X","SUPPRIMER STEREO X","STEREO X ENTFERNEN"}[Index]:autoMaster?new[]{"REMOVE AUTO MASTER X","RIMUOVI AUTO MASTER X","ELIMINAR AUTO MASTER X","SUPPRIMER AUTO MASTER X","AUTO MASTER X ENTFERNEN"}[Index]:transient?new[]{"REMOVE TRANSIENT X","RIMUOVI TRANSIENT X","ELIMINAR TRANSIENT X","SUPPRIMER TRANSIENT X","TRANSIENT X ENTFERNEN"}[Index]:pitchTool?new[]{"REMOVE PITCH X","RIMUOVI PITCH X","ELIMINAR PITCH X","SUPPRIMER PITCH X","PITCH X ENTFERNEN"}[Index]:(new[]{"REMOVE FX SHELL","RIMUOVI FX SHELL","ELIMINAR FX SHELL","SUPPRIMER FX SHELL","FX SHELL ENTFERNEN"}[Index]);
   MeterPanelLaunchButton.Content=new[]{"▶  LAUNCH","▶  AVVIA","▶  INICIAR","▶  LANCER","▶  STARTEN"}[Index];
-  MeterPanelInstallButton.IsEnabled=meter?(!installed && File.Exists(BundledMeterPath)):shell?(shellState==ShellInstaller.State.Missing && ShellInstaller.HasExpectedPayload()):reverb?(ReverbInstaller.GetState()==ReverbInstaller.State.Missing && ReverbInstaller.HasExpectedPayload()):delay?(DelayInstaller.GetState()==DelayInstaller.State.Missing && DelayInstaller.HasExpectedPayload()):compressor?(CompressorInstaller.GetState()==CompressorInstaller.State.Missing && CompressorInstaller.HasExpectedPayload()):equalizer?(EqInstaller.GetState()==EqInstaller.State.Missing && EqInstaller.HasExpectedPayload()):drive?(DriveInstaller.GetState()==DriveInstaller.State.Missing && DriveInstaller.HasExpectedPayload()):stereo?(StereoInstaller.GetState()==StereoInstaller.State.Missing && StereoInstaller.HasExpectedPayload()):autoMaster?(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && AutoMasterInstaller.HasExpectedPayload()):transient?(TransientInstaller.GetState()==TransientInstaller.State.Missing && TransientInstaller.HasExpectedPayload()):pitchTool?(PitchInstaller.GetState()==PitchInstaller.State.Missing && PitchInstaller.HasExpectedPayload()):false;
+  MeterPanelInstallButton.IsEnabled=meter?(!installed && File.Exists(BundledMeterPath)):shell?(shellState==ShellInstaller.State.Missing && UiPayload(ShellInstaller.PayloadPath,ShellInstaller.HasExpectedPayload)):reverb?(ReverbInstaller.GetState()==ReverbInstaller.State.Missing && UiPayload(ReverbInstaller.PayloadPath,ReverbInstaller.HasExpectedPayload)):delay?(DelayInstaller.GetState()==DelayInstaller.State.Missing && UiPayload(DelayInstaller.PayloadPath,DelayInstaller.HasExpectedPayload)):compressor?(CompressorInstaller.GetState()==CompressorInstaller.State.Missing && UiPayload(CompressorInstaller.PayloadPath,CompressorInstaller.HasExpectedPayload)):equalizer?(EqInstaller.GetState()==EqInstaller.State.Missing && UiPayload(EqInstaller.PayloadPath,EqInstaller.HasExpectedPayload)):drive?(DriveInstaller.GetState()==DriveInstaller.State.Missing && UiPayload(DriveInstaller.PayloadPath,DriveInstaller.HasExpectedPayload)):stereo?(StereoInstaller.GetState()==StereoInstaller.State.Missing && UiPayload(StereoInstaller.PayloadPath,StereoInstaller.HasExpectedPayload)):autoMaster?(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && UiPayload(AutoMasterInstaller.PayloadPath,AutoMasterInstaller.HasExpectedPayload)):transient?(TransientInstaller.GetState()==TransientInstaller.State.Missing && UiPayload(TransientInstaller.PayloadPath,TransientInstaller.HasExpectedPayload)):pitchTool?(PitchInstaller.GetState()==PitchInstaller.State.Missing && UiPayload(PitchInstaller.PayloadPath,PitchInstaller.HasExpectedPayload)):false;
   if(VstConflict(fx.id)){
    MeterPanelInstallButton.Content=new[]{"RESOLVE CONFLICT","RISOLVI CONFLITTO","RESOLVER CONFLICTO","RÉSOUDRE LE CONFLIT","KONFLIKT LÖSEN"}[Index];
    MeterPanelInstallButton.IsEnabled=true;

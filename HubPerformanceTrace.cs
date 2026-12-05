@@ -32,6 +32,13 @@ internal static class HubPerformanceTrace
     private static Timer? timer;
     private static Dispatcher? dispatcher;
     private static int pending,count,layoutCount,mouseMoves;
+    private static long inputStarted;
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct IoCounters { public ulong ReadOperations,WriteOperations,OtherOperations,ReadBytes,WriteBytes,OtherBytes; }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",SetLastError=true)]
+    [return:System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool GetProcessIoCounters(IntPtr processHandle,out IoCounters counters);
+    private static IoCounters? previousIo;
     private static long lastRender=-1;
     private static double lastRenderMs;
     private static long lastCpuMs;
@@ -109,10 +116,13 @@ internal static class HubPerformanceTrace
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseWheelEvent,new MouseWheelEventHandler((_,_)=>Mark("input.wheel")),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseDownEvent,new MouseButtonEventHandler((_,_)=>Mark("input.pointer")),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseMoveEvent,new MouseEventHandler((_,_)=>Interlocked.Increment(ref mouseMoves)),true);
+        InputManager.Current.PreProcessInput+=MeasureInputBegin;InputManager.Current.PostProcessInput+=MeasureInputEnd;
         if(Auto)InputManager.Current.PreProcessInput+=BlockAutomaticInput;
         CompositionTarget.Rendering+=Rendering;
-        hub.Closed+=(_,_)=>{CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;};
+        hub.Closed+=(_,_)=>{CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;InputManager.Current.PreProcessInput-=MeasureInputBegin;InputManager.Current.PostProcessInput-=MeasureInputEnd;};
     }
+    private static void MeasureInputBegin(object sender,PreProcessInputEventArgs e){if(!Auto&&e.StagingItem.Input is MouseEventArgs m&&m.RoutedEvent==Mouse.PreviewMouseMoveEvent)inputStarted=Stopwatch.GetTimestamp();}
+    private static void MeasureInputEnd(object sender,ProcessInputEventArgs e){if(!Auto&&inputStarted!=0&&e.StagingItem.Input is MouseEventArgs m&&m.RoutedEvent==Mouse.PreviewMouseMoveEvent){var start=inputStarted;inputStarted=0;Add("scope","mouse.real.route",Stopwatch.GetElapsedTime(start).TotalMilliseconds);}}
     private static void BlockAutomaticInput(object sender,PreProcessInputEventArgs e)
     {
         // Automatic tests must not be mixed with menu/hover interaction.
@@ -166,6 +176,10 @@ internal static class HubPerformanceTrace
                     Metric("gc.gen0",GC.CollectionCount(0)-gc0);Metric("gc.gen1",GC.CollectionCount(1)-gc1);Metric("gc.gen2",GC.CollectionCount(2)-gc2);
                     Metric("layout.events",Interlocked.Exchange(ref layoutCount,0));
                     Metric("mouse.real.moves",Interlocked.Exchange(ref mouseMoves,0));
+                    if(GetProcessIoCounters(process.Handle,out var io)){
+                        if(previousIo is IoCounters prior){double dt=Math.Max(1,now-lastSampleTime)/1000d;Metric("io.process.read.mb.s",((double)io.ReadBytes-prior.ReadBytes)/1048576d/dt);Metric("io.process.write.mb.s",((double)io.WriteBytes-prior.WriteBytes)/1048576d/dt);Metric("io.process.read.ops.s",((double)io.ReadOperations-prior.ReadOperations)/dt);Metric("io.process.write.ops.s",((double)io.WriteOperations-prior.WriteOperations)/dt);}
+                        previousIo=io;
+                    }
                     lastSampleTime=now;lastCpuMs=cpu;allocated=bytes;
                     gc0=GC.CollectionCount(0);gc1=GC.CollectionCount(1);gc2=GC.CollectionCount(2);
                 }

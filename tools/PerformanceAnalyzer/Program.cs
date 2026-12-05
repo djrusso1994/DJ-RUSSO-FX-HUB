@@ -76,7 +76,7 @@ internal sealed class Analyzer:Form
             }
         };
         Say(L("Automatic: hands off the HUB. Startup A/B and read-only interface tests run by themselves.","Automatico: non interagire con l'HUB. I test avvio A/B e interfaccia in sola lettura si eseguono da soli."));
-        Say(L("Manual: reproduce a performance issue or bug, then stop and export; maximum 10 minutes.","Manuale: riproduci un rallentamento o bug, poi termina ed esporta; massimo 10 minuti."));
+        Say(L("Manual: reproduce mouse lag, installation or removal (only if you choose), then stop and export; maximum 10 minutes.","Manuale: riproduci il lag del mouse, l’installazione o rimozione (solo se lo desideri), poi termina ed esporta; massimo 10 minuti."));
         progress.SetPalette(bg,panel,fg,accent,cyan);
         Shown+=async (_,_)=>{try{int dark=bg.GetBrightness()<.5?1:0;if(DwmSetWindowAttribute(Handle,20,ref dark,4)!=0)DwmSetWindowAttribute(Handle,19,ref dark,4);}catch{}FitToScreen(true);LayoutAnalyzer();if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
     }
@@ -146,7 +146,7 @@ internal sealed class Analyzer:Form
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         if(!running&&!reportReady)remaining.Text=L("Ready for analysis","Pronto per l’analisi");
-        intro.Text=L("Local-only diagnostic recording. No automatic uploads. Close HUB before testing; automatic mode restarts it several times. Review the ZIP before sharing.","Registrazione diagnostica solo locale. Nessun invio automatico. Chiudi l'HUB prima del test; la modalità automatica lo riavvia più volte. Controlla lo ZIP prima di condividerlo.");
+        intro.Text=L("Automatic: 17 read-only comparisons including mouse stress and temporary package copies. Manual: use the HUB normally, including installing plugins if you choose. ZIP is local; no automatic uploads.","Automatico: 17 prove in sola lettura, incluso stress del mouse e copie temporanee dei pacchetti. Manuale: usa l’HUB normalmente, anche per installare plugin se lo desideri. ZIP locale, nessun invio automatico.");
         auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / installation","Registra problema / installazione");details.Text=L("Show details","Mostra dettagli");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");saveZip.Text=L("Save ZIP as…","Salva ZIP come…");finish.Text=L("Close & reopen HUB","Chiudi e riapri HUB");
     }
     private void SaveReportCopy(){
@@ -368,6 +368,8 @@ internal sealed class Analyzer:Form
             foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-")&&!x.Mode.StartsWith("ui-install-")&&x.Mode!="ui-ultra"&&x.Mode!="ui-ultra-repeat"&&x.Complete&&x.ExitCode==0&&x.Rows.Any(y=>y.Name=="ui.complete")&&x.Frames>=30).OrderByDescending(x=>slow-x.Slow))
                 sb.AppendLine($"{r.Mode}: {N(slow-r.Slow)} pp | {N(p95-r.P95)} ms p95 improvement");
         }
+        sb.AppendLine("\r\n"+L("Mouse simulation uses local hit-tests and hover rendering; actual hardware pointer input is recorded only in manual mode. I/O counters measure process transfers, not physical disk utilization.","La simulazione del mouse usa hit-test locali e rendering hover; l’input reale viene registrato solo in modalità manuale. I contatori I/O misurano i trasferimenti del processo, non l’utilizzo fisico del disco."));
+        foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-install-"))){sb.AppendLine($"{r.Mode}: simulated bytes={N(r.Rows.Where(x=>x.Name==\"install.sim.bytes\").Sum(x=>x.Value))}, success={N(r.Rows.Where(x=>x.Name==\"install.sim.success\").Select(x=>x.Value).DefaultIfEmpty(double.NaN).Last())}");}
         File.WriteAllText(Path.Combine(folder,"REPORT.txt"),sb.ToString(),Encoding.UTF8);
     }
 }
