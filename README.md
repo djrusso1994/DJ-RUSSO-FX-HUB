@@ -119,10 +119,10 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 ## FX HUB plugin gallery
 
 <p align="center">
-  <a href="screenshots/suite-showcase-v0.8.47-11slides.gif"><img src="screenshots/suite-showcase-v0.8.47-11slides.gif" alt="DJ RUSSO FX suite — eleven real interface slides including TRANSIENT X" width="960" /></a>
+  <a href="screenshots/suite-showcase-v0.8.49-12slides.gif"><img src="screenshots/suite-showcase-v0.8.49-12slides.gif" alt="DJ RUSSO FX suite — twelve real interface slides including PITCH X" width="960" /></a>
 </p>
 
-<p align="center"><em>Audio tools showcase · Eleven real interface slides · Original suite presentation from v0.8.47, including STEREO X v1.2.0, AUTO MASTER X v1.4.0 and TRANSIENT X v1.2.2 (HUB capture from v0.8.43)</em></p>
+<p align="center"><em>Audio tools showcase · Twelve real interface slides · PITCH X v1.4.7 joins the original eleven-slide suite presentation (earlier HUB capture from v0.8.43)</em></p>
 
 
 | SIDECHAIN X · FX SHELL v3.0.3 | REVERSE FX · FX SHELL v3.0.3 |
@@ -174,7 +174,17 @@ Automatic pitch correction, manual Graph Editor, formants, harmonies and 100 pre
 
 [**Download PITCH X v1.4.7**](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/3d44e2bbc21ac25c79565c78bdf01447906209cb/Payload/DJ%20RUSSO%20PITCH%20X.vst3)
 
-*The image above is the official logo. The existing animated showcase contains earlier plugin interface captures.*
+<p align="center"><a href="screenshots/pitch-x-main.png"><img src="screenshots/pitch-x-main.png" width="960" alt="PITCH X v1.4.7 — automatic vocal correction applied in FL Studio" /></a></p>
+
+| Real-time vocal analysis | Before / after correction |
+|:---:|:---:|
+| [![Vocal analysis](screenshots/pitch-x-analysis.png)](screenshots/pitch-x-analysis.png) | [![Correction results](screenshots/pitch-x-comparison.png)](screenshots/pitch-x-comparison.png) |
+| **Graph Editor — manual pitch editing** | **Formant — experimental spectral envelope** |
+| [![Graph Editor](screenshots/pitch-x-graph.png)](screenshots/pitch-x-graph.png) | [![Formant controls](screenshots/pitch-x-formant.png)](screenshots/pitch-x-formant.png) |
+| **100 factory presets** | **Neon Ghost settings** |
+| [![Preset browser](screenshots/pitch-x-presets.png)](screenshots/pitch-x-presets.png) | [![Settings](screenshots/pitch-x-settings.png)](screenshots/pitch-x-settings.png) |
+
+Actual PITCH X v1.4.7 screenshots captured by the developer in FL Studio. Click any image to enlarge it.
 
 ## Official Remix Packs & Bonus Content
 
