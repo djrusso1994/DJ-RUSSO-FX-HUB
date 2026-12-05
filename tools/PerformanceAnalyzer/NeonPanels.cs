@@ -25,14 +25,15 @@ internal sealed class NeonViewport:Panel{
     protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);if(MaxOffset<=0)return;int h=Math.Max(22,Height*Height/Math.Max(1,extent));int y=(Height-h)*offset/MaxOffset;using var pen=new Pen(Color.FromArgb(160,Accent),Math.Max(2,DeviceDpi/48f)){StartCap=LineCap.Round,EndCap=LineCap.Round};int x=(ContentWidth+Width)/2;e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.DrawLine(pen,x,y+3,x,y+h-3);}
 }
 internal sealed class NeonLog:Control{
-    private readonly List<string> lines=new();private int first;private bool follow=true;
+    private readonly List<string> lines=new(),wrapped=new();private int first;private bool follow=true;
     internal Color Accent=Color.MediumPurple;
     internal NeonLog(){DoubleBuffered=true;TabStop=true;AccessibleName="Diagnostic log";}
-    internal void AppendText(string text){foreach(var line in text.TrimEnd('\r','\n').Split('\n'))lines.Add(line.TrimEnd('\r'));if(lines.Count>2000)lines.RemoveRange(0,lines.Count-2000);if(follow)first=Math.Max(0,lines.Count-VisibleCount);Invalidate();}
+    internal void AppendText(string text){foreach(var line in text.TrimEnd('\r','\n').Split('\n'))lines.Add(line.TrimEnd('\r'));if(lines.Count>2000)lines.RemoveRange(0,lines.Count-2000);Rewrap();}
     private int RowHeight=>Math.Max(14,Font.Height+Math.Max(4,DeviceDpi/24));
     private int VisibleCount=>Math.Max(1,(Height-16)/RowHeight);
-    private int MaxFirst=>Math.Max(0,lines.Count-VisibleCount);
-    protected override void OnResize(EventArgs e){base.OnResize(e);first=follow?MaxFirst:Math.Min(first,MaxFirst);Invalidate();}
+    private int MaxFirst=>Math.Max(0,wrapped.Count-VisibleCount);
+    private void Rewrap(){wrapped.Clear();int width=Math.Max(20,Width-29);foreach(string line in lines){if(line.Length==0){wrapped.Add("");continue;}string remaining=line;while(remaining.Length>0){int length=remaining.Length;if(TextRenderer.MeasureText(remaining,Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width>width){int lo=1,hi=remaining.Length;while(lo<hi){int mid=(lo+hi+1)/2;if(TextRenderer.MeasureText(remaining[..mid],Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width<=width)lo=mid;else hi=mid-1;}length=lo;int space=remaining.LastIndexOf(' ',length-1);if(space>length/2)length=space+1;}wrapped.Add(remaining[..length].TrimEnd());remaining=remaining[length..].TrimStart();}}first=follow?MaxFirst:Math.Min(first,MaxFirst);Invalidate();}
+    protected override void OnResize(EventArgs e){base.OnResize(e);Rewrap();}
     protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);if(CanFocus)Focus();}
     protected override void OnMouseWheel(MouseEventArgs e){base.OnMouseWheel(e);first=Math.Clamp(first-e.Delta/120*3,0,MaxFirst);follow=first==MaxFirst;Invalidate();}
     protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.X>Width-14&&MaxFirst>0){first=(int)(MaxFirst*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));follow=first==MaxFirst;Invalidate();}}
@@ -40,11 +41,11 @@ internal sealed class NeonLog:Control{
         var g=e.Graphics;g.Clear(BackColor);if(Width<4||Height<4)return;
         using var border=new Pen(Color.FromArgb(140,Accent));g.DrawRectangle(border,0,0,Width-1,Height-1);
         int row=RowHeight,pad=8,shown=VisibleCount;
-        for(int i=0;i<shown&&first+i<lines.Count;i++){
-            string line=lines[first+i];Color ink=line.Contains("error",StringComparison.OrdinalIgnoreCase)||line.Contains("errori",StringComparison.OrdinalIgnoreCase)?ForeColor:ForeColor;
+        for(int i=0;i<shown&&first+i<wrapped.Count;i++){
+            string line=wrapped[first+i];Color ink=ForeColor;
             TextRenderer.DrawText(g,line,Font,new Rectangle(pad,pad+i*row,Math.Max(1,Width-2*pad-9),row),ink,TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter);
         }
-        if(MaxFirst>0){int h=Math.Max(16,Height*shown/Math.Max(1,lines.Count));int y=(Height-h)*first/MaxFirst;using var p=new Pen(Color.FromArgb(180,Accent),3){StartCap=LineCap.Round,EndCap=LineCap.Round};g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawLine(p,Width-6,y+3,Width-6,y+h-3);}
+        if(MaxFirst>0){int h=Math.Max(16,Height*shown/Math.Max(1,wrapped.Count));int y=(Height-h)*first/MaxFirst;using var p=new Pen(Color.FromArgb(180,Accent),3){StartCap=LineCap.Round,EndCap=LineCap.Round};g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawLine(p,Width-6,y+3,Width-6,y+h-3);}
     }
 }
 internal sealed class NeonSummary:Control{

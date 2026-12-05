@@ -560,147 +560,120 @@ public partial class MainWindow : Window
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
   try{RunBulkProgress(false,step=>{
-
-  step("FX SHELL");
-  var state=ShellInstaller.GetState();
-  if(state==ShellInstaller.State.Missing){
-   if(!ShellInstaller.HasExpectedPayload())messages.Add("FX SHELL: "+T("payloadBad"));
-   else{
-    var result=RunElevated(ShellInstaller.InstallArgument);
-    if(result==0){
-     try{ShellInstaller.SaveReceipt();messages.Add("FX SHELL: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")");
-   }
-  }else if(state==ShellInstaller.State.Managed || state==ShellInstaller.State.ExternalSameBinary)
-    messages.Add("FX SHELL: "+BulkStatus("already"));
-  else messages.Add("FX SHELL: "+T("shellConflict"));
+  // Preflight under the original user identity. Do not select external or changed files.
+  int requested=0;var outcomes=new string?[10];
+  ShellInstaller.InvalidateStateCache();var state0=ShellInstaller.GetState();
+  if(state0==ShellInstaller.State.Missing){if(ShellInstaller.HasExpectedPayload())requested|=1<<0;else outcomes[0]="FX SHELL: "+T("payloadBad");}
+  else if(state0 is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary)outcomes[0]="FX SHELL: "+BulkStatus("already");
+  else outcomes[0]="FX SHELL: "+T("shellConflict");
+  ReverbInstaller.InvalidateStateCache();var state1=ReverbInstaller.GetState();
+  if(state1==ReverbInstaller.State.Missing){if(ReverbInstaller.HasExpectedPayload())requested|=1<<1;else outcomes[1]="REVERB X: "+T("payloadBad");}
+  else if(state1 is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary)outcomes[1]="REVERB X: "+BulkStatus("already");
+  else outcomes[1]="REVERB X: "+BulkStatus("conflict");
+  DelayInstaller.InvalidateStateCache();var state2=DelayInstaller.GetState();
+  if(state2==DelayInstaller.State.Missing){if(DelayInstaller.HasExpectedPayload())requested|=1<<2;else outcomes[2]="DELAY X: "+T("payloadBad");}
+  else if(state2 is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary)outcomes[2]="DELAY X: "+BulkStatus("already");
+  else outcomes[2]="DELAY X: "+BulkStatus("conflict");
+  CompressorInstaller.InvalidateStateCache();var state3=CompressorInstaller.GetState();
+  if(state3==CompressorInstaller.State.Missing){if(CompressorInstaller.HasExpectedPayload())requested|=1<<3;else outcomes[3]="COMPRESSOR X: "+T("payloadBad");}
+  else if(state3 is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary)outcomes[3]="COMPRESSOR X: "+BulkStatus("already");
+  else outcomes[3]="COMPRESSOR X: "+BulkStatus("conflict");
+  EqInstaller.InvalidateStateCache();var state4=EqInstaller.GetState();
+  if(state4==EqInstaller.State.Missing){if(EqInstaller.HasExpectedPayload())requested|=1<<4;else outcomes[4]="EQ X: "+T("payloadBad");}
+  else if(state4 is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary)outcomes[4]="EQ X: "+BulkStatus("already");
+  else outcomes[4]="EQ X: "+BulkStatus("conflict");
+  DriveInstaller.InvalidateStateCache();var state5=DriveInstaller.GetState();
+  if(state5==DriveInstaller.State.Missing){if(DriveInstaller.HasExpectedPayload())requested|=1<<5;else outcomes[5]="DRIVE X: "+T("payloadBad");}
+  else if(state5 is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary)outcomes[5]="DRIVE X: "+BulkStatus("already");
+  else outcomes[5]="DRIVE X: "+BulkStatus("conflict");
+  StereoInstaller.InvalidateStateCache();var state6=StereoInstaller.GetState();
+  if(state6==StereoInstaller.State.Missing){if(StereoInstaller.HasExpectedPayload())requested|=1<<6;else outcomes[6]="STEREO X: "+T("payloadBad");}
+  else if(state6 is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary)outcomes[6]="STEREO X: "+BulkStatus("already");
+  else outcomes[6]="STEREO X: "+BulkStatus("conflict");
+  AutoMasterInstaller.InvalidateStateCache();var state7=AutoMasterInstaller.GetState();
+  if(state7==AutoMasterInstaller.State.Missing){if(AutoMasterInstaller.HasExpectedPayload())requested|=1<<7;else outcomes[7]="AUTO MASTER X: "+T("payloadBad");}
+  else if(state7 is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary)outcomes[7]="AUTO MASTER X: "+BulkStatus("already");
+  else outcomes[7]="AUTO MASTER X: "+BulkStatus("conflict");
+  TransientInstaller.InvalidateStateCache();var state8=TransientInstaller.GetState();
+  if(state8==TransientInstaller.State.Missing){if(TransientInstaller.HasExpectedPayload())requested|=1<<8;else outcomes[8]="TRANSIENT X: "+T("payloadBad");}
+  else if(state8 is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)outcomes[8]="TRANSIENT X: "+BulkStatus("already");
+  else outcomes[8]="TRANSIENT X: "+BulkStatus("conflict");
+  PitchInstaller.InvalidateStateCache();var state9=PitchInstaller.GetState();
+  if(state9==PitchInstaller.State.Missing){if(PitchInstaller.HasExpectedPayload())requested|=1<<9;else outcomes[9]="PITCH X: "+T("payloadBad");}
+  else if(state9 is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)outcomes[9]="PITCH X: "+BulkStatus("already");
+  else outcomes[9]="PITCH X: "+BulkStatus("conflict");
+  step(T2("VST3 batch • processing","VST3 • elaborazione multipla","VST3 • proceso múltiple","VST3 • traitement groupé","VST3 • Stapelverarbeitung"));
+  int batchExit=requested==0?BulkVstWorker.ResultFlag:RunElevated((BulkVstWorker.Install)+" "+requested.ToString(System.Globalization.CultureInfo.InvariantCulture));
+  HubPerformanceTrace.Metric("operation.bulk.requested",System.Numerics.BitOperations.PopCount((uint)requested));
+  if((requested&(1<<0))!=0){
+   int code=BulkVstWorker.Decode(batchExit,0);
+   if(code==0){try{ShellInstaller.SaveReceipt();outcomes[0]="FX SHELL: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[0]="FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[0]="FX SHELL: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[0]??"FX SHELL: "+T("ioError"));
   step("REVERB X");
-  var reverbState=ReverbInstaller.GetState();
-  if(reverbState==ReverbInstaller.State.Missing){
-   if(!ReverbInstaller.HasExpectedPayload())messages.Add("REVERB X: "+T("payloadBad"));
-   else{
-    var reverbResult=RunElevated(ReverbInstaller.InstallArgument);
-    if(reverbResult==0){
-     try{ReverbInstaller.SaveReceipt();messages.Add("REVERB X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("REVERB X: "+T(reverbResult==9?"cancelled":"ioError")+" ("+reverbResult+")");
-   }
-  }else if(reverbState is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary)
-   messages.Add("REVERB X: "+BulkStatus("already"));
-  else messages.Add("REVERB X: "+BulkStatus("conflict"));
+  if((requested&(1<<1))!=0){
+   int code=BulkVstWorker.Decode(batchExit,1);
+   if(code==0){try{ReverbInstaller.SaveReceipt();outcomes[1]="REVERB X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[1]="REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[1]="REVERB X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[1]??"REVERB X: "+T("ioError"));
   step("DELAY X");
-  var delayState=DelayInstaller.GetState();
-  if(delayState==DelayInstaller.State.Missing){
-   if(!DelayInstaller.HasExpectedPayload())messages.Add("DELAY X: "+T("payloadBad"));
-   else{
-    var delayResult=RunElevated(DelayInstaller.InstallArgument);
-    if(delayResult==0){
-     try{DelayInstaller.SaveReceipt();messages.Add("DELAY X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("DELAY X: "+T(delayResult==9?"cancelled":"ioError")+" ("+delayResult+")");
-   }
-  }else if(delayState is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary)
-   messages.Add("DELAY X: "+BulkStatus("already"));
-  else messages.Add("DELAY X: "+BulkStatus("conflict"));
+  if((requested&(1<<2))!=0){
+   int code=BulkVstWorker.Decode(batchExit,2);
+   if(code==0){try{DelayInstaller.SaveReceipt();outcomes[2]="DELAY X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[2]="DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[2]="DELAY X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[2]??"DELAY X: "+T("ioError"));
   step("COMPRESSOR X");
-  var compressorState=CompressorInstaller.GetState();
-  if(compressorState==CompressorInstaller.State.Missing){
-   if(!CompressorInstaller.HasExpectedPayload())messages.Add("COMPRESSOR X: "+T("payloadBad"));
-   else{
-    var compressorResult=RunElevated(CompressorInstaller.InstallArgument);
-    if(compressorResult==0){
-     try{CompressorInstaller.SaveReceipt();messages.Add("COMPRESSOR X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("COMPRESSOR X: "+T(compressorResult==9?"cancelled":"ioError")+" ("+compressorResult+")");
-   }
-  }else if(compressorState is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary)
-   messages.Add("COMPRESSOR X: "+BulkStatus("already"));
-  else messages.Add("COMPRESSOR X: "+BulkStatus("conflict"));
+  if((requested&(1<<3))!=0){
+   int code=BulkVstWorker.Decode(batchExit,3);
+   if(code==0){try{CompressorInstaller.SaveReceipt();outcomes[3]="COMPRESSOR X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[3]="COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[3]="COMPRESSOR X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[3]??"COMPRESSOR X: "+T("ioError"));
   step("EQ X");
-  var eqState=EqInstaller.GetState();
-  if(eqState==EqInstaller.State.Missing){
-   if(!EqInstaller.HasExpectedPayload())messages.Add("EQ X: "+T("payloadBad"));
-   else{
-    var eqResult=RunElevated(EqInstaller.InstallArgument);
-    if(eqResult==0){
-     try{EqInstaller.SaveReceipt();messages.Add("EQ X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("EQ X: "+T(eqResult==9?"cancelled":"ioError")+" ("+eqResult+")");
-   }
-  }else if(eqState is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary)
-   messages.Add("EQ X: "+BulkStatus("already"));
-  else messages.Add("EQ X: "+BulkStatus("conflict"));
+  if((requested&(1<<4))!=0){
+   int code=BulkVstWorker.Decode(batchExit,4);
+   if(code==0){try{EqInstaller.SaveReceipt();outcomes[4]="EQ X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[4]="EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[4]="EQ X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[4]??"EQ X: "+T("ioError"));
   step("DRIVE X");
-  var driveState=DriveInstaller.GetState();
-  if(driveState==DriveInstaller.State.Missing){
-   if(!DriveInstaller.HasExpectedPayload())messages.Add("DRIVE X: "+T("payloadBad"));
-   else{
-    var driveResult=RunElevated(DriveInstaller.InstallArgument);
-    if(driveResult==0){
-     try{DriveInstaller.SaveReceipt();messages.Add("DRIVE X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("DRIVE X: "+T(driveResult==9?"cancelled":"ioError")+" ("+driveResult+")");
-   }
-  }else if(driveState is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary)
-   messages.Add("DRIVE X: "+BulkStatus("already"));
-  else messages.Add("DRIVE X: "+BulkStatus("conflict"));
+  if((requested&(1<<5))!=0){
+   int code=BulkVstWorker.Decode(batchExit,5);
+   if(code==0){try{DriveInstaller.SaveReceipt();outcomes[5]="DRIVE X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[5]="DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[5]="DRIVE X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[5]??"DRIVE X: "+T("ioError"));
   step("STEREO X");
-  var stereoState=StereoInstaller.GetState();
-  if(stereoState==StereoInstaller.State.Missing){
-   if(!StereoInstaller.HasExpectedPayload())messages.Add("STEREO X: "+T("payloadBad"));
-   else{
-    var stereoResult=RunElevated(StereoInstaller.InstallArgument);
-    if(stereoResult==0){
-     try{StereoInstaller.SaveReceipt();messages.Add("STEREO X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("STEREO X: "+T(stereoResult==9?"cancelled":"ioError")+" ("+stereoResult+")");
-   }
-  }else if(stereoState is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary)
-   messages.Add("STEREO X: "+BulkStatus("already"));
-  else messages.Add("STEREO X: "+BulkStatus("conflict"));
+  if((requested&(1<<6))!=0){
+   int code=BulkVstWorker.Decode(batchExit,6);
+   if(code==0){try{StereoInstaller.SaveReceipt();outcomes[6]="STEREO X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[6]="STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[6]="STEREO X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[6]??"STEREO X: "+T("ioError"));
   step("AUTO MASTER X");
-  var autoMasterState=AutoMasterInstaller.GetState();
-  if(autoMasterState==AutoMasterInstaller.State.Missing){
-   if(!AutoMasterInstaller.HasExpectedPayload())messages.Add("AUTO MASTER X: "+T("payloadBad"));
-   else{
-    var autoMasterResult=RunElevated(AutoMasterInstaller.InstallArgument);
-    if(autoMasterResult==0){
-     try{AutoMasterInstaller.SaveReceipt();messages.Add("AUTO MASTER X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("AUTO MASTER X: "+T(autoMasterResult==9?"cancelled":"ioError")+" ("+autoMasterResult+")");
-   }
-  }else if(autoMasterState is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary)
-   messages.Add("AUTO MASTER X: "+BulkStatus("already"));
-  else messages.Add("AUTO MASTER X: "+BulkStatus("conflict"));
+  if((requested&(1<<7))!=0){
+   int code=BulkVstWorker.Decode(batchExit,7);
+   if(code==0){try{AutoMasterInstaller.SaveReceipt();outcomes[7]="AUTO MASTER X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[7]="AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[7]="AUTO MASTER X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[7]??"AUTO MASTER X: "+T("ioError"));
   step("TRANSIENT X");
-  var transientState=TransientInstaller.GetState();
-  if(transientState==TransientInstaller.State.Missing){
-   if(!TransientInstaller.HasExpectedPayload())messages.Add("TRANSIENT X: "+T("payloadBad"));
-   else{
-    var transientResult=RunElevated(TransientInstaller.InstallArgument);
-    if(transientResult==0){
-     try{TransientInstaller.SaveReceipt();messages.Add("TRANSIENT X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
-   }
-  }else if(transientState is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)
-   messages.Add("TRANSIENT X: "+BulkStatus("already"));
-  else messages.Add("TRANSIENT X: "+BulkStatus("conflict"));
+  if((requested&(1<<8))!=0){
+   int code=BulkVstWorker.Decode(batchExit,8);
+   if(code==0){try{TransientInstaller.SaveReceipt();outcomes[8]="TRANSIENT X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[8]="TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[8]="TRANSIENT X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[8]??"TRANSIENT X: "+T("ioError"));
   step("PITCH X");
-  var pitchState=PitchInstaller.GetState();
-  if(pitchState==PitchInstaller.State.Missing){
-   if(!PitchInstaller.HasExpectedPayload())messages.Add("PITCH X: "+T("payloadBad"));
-   else{
-    var pitchResult=RunElevated(PitchInstaller.InstallArgument);
-    if(pitchResult==0){
-     try{PitchInstaller.SaveReceipt();messages.Add("PITCH X: "+BulkStatus("installed"));}
-     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-    }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
-   }
-  }else if(pitchState is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)
-   messages.Add("PITCH X: "+BulkStatus("already"));
-  else messages.Add("PITCH X: "+BulkStatus("conflict"));
+  if((requested&(1<<9))!=0){
+   int code=BulkVstWorker.Decode(batchExit,9);
+   if(code==0){try{PitchInstaller.SaveReceipt();outcomes[9]="PITCH X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[9]="PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[9]="PITCH X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[9]??"PITCH X: "+T("ioError"));
   step("METER X");
   InstallMeterFile(out var meterDetail);messages.Add(meterDetail);
   },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("installed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("already"),StringComparison.Ordinal)));}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("HUB: "+ex.Message);}
@@ -721,87 +694,100 @@ public partial class MainWindow : Window
      "DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove")!=MessageBoxResult.Yes)return;
   var messages=new List<string>();
   try{RunBulkProgress(true,step=>{
-
-  step("FX SHELL");
-  if(ShellInstaller.GetState()==ShellInstaller.State.Managed){
-   var result=RunElevated(ShellInstaller.RemoveArgument);
-   if(result==0){
-    try{ShellInstaller.DeleteReceipt();messages.Add("FX SHELL: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")");
-  }else messages.Add("FX SHELL: "+BulkStatus("notManaged"));
+  // Preflight under the original user identity. Do not select external or changed files.
+  int requested=0;var outcomes=new string?[10];
+  ShellInstaller.InvalidateStateCache();var state0=ShellInstaller.GetState();
+  if(state0==ShellInstaller.State.Managed)requested|=1<<0;else outcomes[0]="FX SHELL: "+BulkStatus("notManaged");
+  ReverbInstaller.InvalidateStateCache();var state1=ReverbInstaller.GetState();
+  if(state1==ReverbInstaller.State.Managed)requested|=1<<1;else outcomes[1]="REVERB X: "+BulkStatus("notManaged");
+  DelayInstaller.InvalidateStateCache();var state2=DelayInstaller.GetState();
+  if(state2==DelayInstaller.State.Managed)requested|=1<<2;else outcomes[2]="DELAY X: "+BulkStatus("notManaged");
+  CompressorInstaller.InvalidateStateCache();var state3=CompressorInstaller.GetState();
+  if(state3==CompressorInstaller.State.Managed)requested|=1<<3;else outcomes[3]="COMPRESSOR X: "+BulkStatus("notManaged");
+  EqInstaller.InvalidateStateCache();var state4=EqInstaller.GetState();
+  if(state4==EqInstaller.State.Managed)requested|=1<<4;else outcomes[4]="EQ X: "+BulkStatus("notManaged");
+  DriveInstaller.InvalidateStateCache();var state5=DriveInstaller.GetState();
+  if(state5==DriveInstaller.State.Managed)requested|=1<<5;else outcomes[5]="DRIVE X: "+BulkStatus("notManaged");
+  StereoInstaller.InvalidateStateCache();var state6=StereoInstaller.GetState();
+  if(state6==StereoInstaller.State.Managed)requested|=1<<6;else outcomes[6]="STEREO X: "+BulkStatus("notManaged");
+  AutoMasterInstaller.InvalidateStateCache();var state7=AutoMasterInstaller.GetState();
+  if(state7==AutoMasterInstaller.State.Managed)requested|=1<<7;else outcomes[7]="AUTO MASTER X: "+BulkStatus("notManaged");
+  TransientInstaller.InvalidateStateCache();var state8=TransientInstaller.GetState();
+  if(state8==TransientInstaller.State.Managed)requested|=1<<8;else outcomes[8]="TRANSIENT X: "+BulkStatus("notManaged");
+  PitchInstaller.InvalidateStateCache();var state9=PitchInstaller.GetState();
+  if(state9==PitchInstaller.State.Managed)requested|=1<<9;else outcomes[9]="PITCH X: "+BulkStatus("notManaged");
+  step(T2("VST3 batch • processing","VST3 • elaborazione multipla","VST3 • proceso múltiple","VST3 • traitement groupé","VST3 • Stapelverarbeitung"));
+  int batchExit=requested==0?BulkVstWorker.ResultFlag:RunElevated((BulkVstWorker.Remove)+" "+requested.ToString(System.Globalization.CultureInfo.InvariantCulture));
+  HubPerformanceTrace.Metric("operation.bulk.requested",System.Numerics.BitOperations.PopCount((uint)requested));
+  if((requested&(1<<0))!=0){
+   int code=BulkVstWorker.Decode(batchExit,0);
+   if(code==0){try{ShellInstaller.DeleteReceipt();outcomes[0]="FX SHELL: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[0]="FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[0]="FX SHELL: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[0]??"FX SHELL: "+T("ioError"));
   step("REVERB X");
-  if(ReverbInstaller.GetState()==ReverbInstaller.State.Managed){
-   var reverbResult=RunElevated(ReverbInstaller.RemoveArgument);
-   if(reverbResult==0){
-    try{ReverbInstaller.DeleteReceipt();messages.Add("REVERB X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("REVERB X: "+T(reverbResult==9?"cancelled":"ioError")+" ("+reverbResult+")");
-  }else messages.Add("REVERB X: "+BulkStatus("notManaged"));
+  if((requested&(1<<1))!=0){
+   int code=BulkVstWorker.Decode(batchExit,1);
+   if(code==0){try{ReverbInstaller.DeleteReceipt();outcomes[1]="REVERB X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[1]="REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[1]="REVERB X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[1]??"REVERB X: "+T("ioError"));
   step("DELAY X");
-  if(DelayInstaller.GetState()==DelayInstaller.State.Managed){
-   var delayResult=RunElevated(DelayInstaller.RemoveArgument);
-   if(delayResult==0){
-    try{DelayInstaller.DeleteReceipt();messages.Add("DELAY X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("DELAY X: "+T(delayResult==9?"cancelled":"ioError")+" ("+delayResult+")");
-  }else messages.Add("DELAY X: "+BulkStatus("notManaged"));
+  if((requested&(1<<2))!=0){
+   int code=BulkVstWorker.Decode(batchExit,2);
+   if(code==0){try{DelayInstaller.DeleteReceipt();outcomes[2]="DELAY X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[2]="DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[2]="DELAY X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[2]??"DELAY X: "+T("ioError"));
   step("COMPRESSOR X");
-  if(CompressorInstaller.GetState()==CompressorInstaller.State.Managed){
-   var compressorResult=RunElevated(CompressorInstaller.RemoveArgument);
-   if(compressorResult==0){
-    try{CompressorInstaller.DeleteReceipt();messages.Add("COMPRESSOR X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("COMPRESSOR X: "+T(compressorResult==9?"cancelled":"ioError")+" ("+compressorResult+")");
-  }else messages.Add("COMPRESSOR X: "+BulkStatus("notManaged"));
+  if((requested&(1<<3))!=0){
+   int code=BulkVstWorker.Decode(batchExit,3);
+   if(code==0){try{CompressorInstaller.DeleteReceipt();outcomes[3]="COMPRESSOR X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[3]="COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[3]="COMPRESSOR X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[3]??"COMPRESSOR X: "+T("ioError"));
   step("EQ X");
-  if(EqInstaller.GetState()==EqInstaller.State.Managed){
-   var eqResult=RunElevated(EqInstaller.RemoveArgument);
-   if(eqResult==0){
-    try{EqInstaller.DeleteReceipt();messages.Add("EQ X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("EQ X: "+T(eqResult==9?"cancelled":"ioError")+" ("+eqResult+")");
-  }else messages.Add("EQ X: "+BulkStatus("notManaged"));
+  if((requested&(1<<4))!=0){
+   int code=BulkVstWorker.Decode(batchExit,4);
+   if(code==0){try{EqInstaller.DeleteReceipt();outcomes[4]="EQ X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[4]="EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[4]="EQ X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[4]??"EQ X: "+T("ioError"));
   step("DRIVE X");
-  if(DriveInstaller.GetState()==DriveInstaller.State.Managed){
-   var driveResult=RunElevated(DriveInstaller.RemoveArgument);
-   if(driveResult==0){
-    try{DriveInstaller.DeleteReceipt();messages.Add("DRIVE X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("DRIVE X: "+T(driveResult==9?"cancelled":"ioError")+" ("+driveResult+")");
-  }else messages.Add("DRIVE X: "+BulkStatus("notManaged"));
+  if((requested&(1<<5))!=0){
+   int code=BulkVstWorker.Decode(batchExit,5);
+   if(code==0){try{DriveInstaller.DeleteReceipt();outcomes[5]="DRIVE X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[5]="DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[5]="DRIVE X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[5]??"DRIVE X: "+T("ioError"));
   step("STEREO X");
-  if(StereoInstaller.GetState()==StereoInstaller.State.Managed){
-   var stereoResult=RunElevated(StereoInstaller.RemoveArgument);
-   if(stereoResult==0){
-    try{StereoInstaller.DeleteReceipt();messages.Add("STEREO X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("STEREO X: "+T(stereoResult==9?"cancelled":"ioError")+" ("+stereoResult+")");
-  }else messages.Add("STEREO X: "+BulkStatus("notManaged"));
+  if((requested&(1<<6))!=0){
+   int code=BulkVstWorker.Decode(batchExit,6);
+   if(code==0){try{StereoInstaller.DeleteReceipt();outcomes[6]="STEREO X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[6]="STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[6]="STEREO X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[6]??"STEREO X: "+T("ioError"));
   step("AUTO MASTER X");
-  if(AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed){
-   var autoMasterResult=RunElevated(AutoMasterInstaller.RemoveArgument);
-   if(autoMasterResult==0){
-    try{AutoMasterInstaller.DeleteReceipt();messages.Add("AUTO MASTER X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("AUTO MASTER X: "+T(autoMasterResult==9?"cancelled":"ioError")+" ("+autoMasterResult+")");
-  }else messages.Add("AUTO MASTER X: "+BulkStatus("notManaged"));
+  if((requested&(1<<7))!=0){
+   int code=BulkVstWorker.Decode(batchExit,7);
+   if(code==0){try{AutoMasterInstaller.DeleteReceipt();outcomes[7]="AUTO MASTER X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[7]="AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[7]="AUTO MASTER X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[7]??"AUTO MASTER X: "+T("ioError"));
   step("TRANSIENT X");
-  if(TransientInstaller.GetState()==TransientInstaller.State.Managed){
-   var transientResult=RunElevated(TransientInstaller.RemoveArgument);
-   if(transientResult==0){
-    try{TransientInstaller.DeleteReceipt();messages.Add("TRANSIENT X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
-  }else messages.Add("TRANSIENT X: "+BulkStatus("notManaged"));
+  if((requested&(1<<8))!=0){
+   int code=BulkVstWorker.Decode(batchExit,8);
+   if(code==0){try{TransientInstaller.DeleteReceipt();outcomes[8]="TRANSIENT X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[8]="TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[8]="TRANSIENT X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[8]??"TRANSIENT X: "+T("ioError"));
   step("PITCH X");
-  if(PitchInstaller.GetState()==PitchInstaller.State.Managed){
-   var pitchResult=RunElevated(PitchInstaller.RemoveArgument);
-   if(pitchResult==0){
-    try{PitchInstaller.DeleteReceipt();messages.Add("PITCH X: "+BulkStatus("removed"));}
-    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
-   }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
-  }else messages.Add("PITCH X: "+BulkStatus("notManaged"));
+  if((requested&(1<<9))!=0){
+   int code=BulkVstWorker.Decode(batchExit,9);
+   if(code==0){try{PitchInstaller.DeleteReceipt();outcomes[9]="PITCH X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[9]="PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
+   else outcomes[9]="PITCH X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
+  }
+  messages.Add(outcomes[9]??"PITCH X: "+T("ioError"));
   step("METER X");
   if(File.Exists(MeterExePath)){
    try{File.Delete(MeterExePath);messages.Add("METER X: "+BulkStatus("removed"));}

@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST31
+#if HUB_049_TEST32
+        " TEST 32";
+#elif HUB_049_TEST31
         " TEST 31";
 #elif HUB_049_TEST30
         " TEST 30";
@@ -304,7 +306,7 @@ public partial class MainWindow
                         using var progressTrace=HubPerformanceTrace.Measure("operation.bulk.progress.ui");
                         int done=started++;HubPerformanceTrace.Metric("operation.bulk.step",done+1);
                         UpdateBar(done);percent.Text=(done*100/11)+"%";count.Text=done+" / 11";current.Text=name;
-                        icon.Content=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
+                        icon.Content=NeonDialog.CreateProductIcon(name.StartsWith("VST3",StringComparison.Ordinal)?"FX SHELL":name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
                             });
                         });}finally{if(lastPackage!=null)HubPerformanceTrace.Mark(lastPackage+".end");}
                     });

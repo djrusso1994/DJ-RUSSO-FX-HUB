@@ -26,6 +26,10 @@ public partial class MainWindow
         {
             await Task.Delay(6000);
             if(HubPerformanceTrace.MouseStress){
+                if(HubPerformanceTrace.Mode=="ui-mouse-no-glow"){
+                    foreach(var control in TraceVisuals<FrameworkElement>(this))if(control.Effect is System.Windows.Media.Effects.DropShadowEffect)control.Effect=null;
+                    HubPerformanceTrace.Mark("diagnostic.glow.disabled");
+                }
                 HubPerformanceTrace.Mark("ui.cycle.1.begin");
                 await TraceStage("mouse.idle",()=>Task.Delay(3000));
                 await TraceStage("mouse.stress.60",()=>TraceRapidMouse(this,6,16));
@@ -179,7 +183,7 @@ public partial class MainWindow
                         previous=el;transitions++;
                         if(el!=null){ClickParticles.Hover(el);LiquidHover.DiagnosticEnter(el,window.TranslatePoint(point,el));}
                     }
-                    if(el!=null){hits++;LiquidHover.DiagnosticMoveAt(el,window.TranslatePoint(point,el));if(el is RoundedProductBorder card)card.InvalidateVisual();}
+                    if(el!=null){hits++;LiquidHover.DiagnosticMoveAt(el,window.TranslatePoint(point,el));}
                 }
                 ticks++;await Task.Delay(interval);
             }

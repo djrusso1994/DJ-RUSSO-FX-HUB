@@ -275,6 +275,10 @@ public partial class MainWindow{
             width=Math.Clamp(screens.Max(x=>x.Bounds.Width),1280,7680);
             height=Math.Max(Math.Clamp(screens.Max(x=>x.Bounds.Height),720,4320),(int)Math.Ceiling(width*.6));
         }catch{}
+        // Soft static ambient gradients need no native-resolution raster. UI text,
+        // vector borders, logos and interactive highlights remain at native DPI.
+        double rasterScale=Math.Min(1,1920d/Math.Max(width,height));
+        width=Math.Max(1,(int)Math.Round(width*rasterScale));height=Math.Max(1,(int)Math.Round(height*rasterScale));
         HubPerformanceTrace.Metric("glass.background.pixel.count",(double)width*height);
         using(var dc=visual.RenderOpen()){
             dc.PushTransform(new ScaleTransform(width/1000d,height/600d));

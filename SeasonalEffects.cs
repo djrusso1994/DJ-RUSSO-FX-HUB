@@ -28,7 +28,9 @@ public partial class MainWindow
         // Reserve headroom for pointer interaction and package progress. Retain all
         // particles, opacity and time-based motion; only background cadence changes.
         bool busy=OperationBusy||Environment.TickCount64<seasonalInteractionUntil;
-        int ms=GraphicsProfile==2&&RenderCapability.Tier>=0x20000?(busy?40:33):50;
+        var dpi=VisualTreeHelper.GetDpi(this);
+        bool large=ActualWidth*dpi.DpiScaleX*ActualHeight*dpi.DpiScaleY>4_000_000;
+        int ms=GraphicsProfile==2&&RenderCapability.Tier>=0x20000?(busy?(large?48:40):33):50;
         var interval=TimeSpan.FromMilliseconds(ms);
         if(seasonalFrames.Interval!=interval){seasonalFrames.Interval=interval;HubPerformanceTrace.Metric("seasonal.interval.ms",ms);}
     }
@@ -241,6 +243,8 @@ public partial class MainWindow
         private readonly ContainerVisual winterVisuals=new(){Opacity=0};
         private readonly DrawingVisual[] winterParticles=new DrawingVisual[320];
         private readonly double[] winterRadii=new double[320];
+        private readonly Vector[] winterOffsets=new Vector[320];
+        private readonly bool[] winterPositionReady=new bool[320];
         private int winterVisible;
         private bool winterPaletteLight;
         private bool winterPaletteReady;
@@ -263,7 +267,9 @@ public partial class MainWindow
                     dc.DrawImage(sprites[i%4],new Rect(-radius,-radius,2*radius,2*radius));
                     winterRadii[i]=radius;
                 }
-                visual.Offset=new Vector(f.X*w,f.Y*h);
+                // Avoid issuing retained-visual property updates for subpixel changes.
+                var next=new Vector(f.X*w,f.Y*h);var delta=next-winterOffsets[i];
+                if(!winterPositionReady[i]||delta.LengthSquared>=.0225){visual.Offset=next;winterOffsets[i]=next;winterPositionReady[i]=true;}
                 if(i>=winterVisible)visual.Opacity=1;
             }
             for(int i=count;i<winterVisible;i++)winterParticles[i].Opacity=0;
