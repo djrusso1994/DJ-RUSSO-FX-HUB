@@ -26,6 +26,10 @@ public partial class App : Application
         if (e.Args.Length == 1 && PitchInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(PitchInstaller.RunElevatedWorker(e.Args[0]));
         HubPerformanceTrace.Start();
+        if(HubPerformanceTrace.Enabled){
+            DispatcherUnhandledException+=(_,args)=>HubPerformanceTrace.Error("dispatcher.unhandled",args.Exception);
+            AppDomain.CurrentDomain.UnhandledException+=(_,args)=>{if(args.ExceptionObject is Exception ex)HubPerformanceTrace.Error("app.unhandled",ex);HubPerformanceTrace.Stop();};
+        }
         base.OnStartup(e);
     }
     protected override void OnExit(ExitEventArgs e){HubPerformanceTrace.Stop();base.OnExit(e);}

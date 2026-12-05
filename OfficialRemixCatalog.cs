@@ -183,12 +183,12 @@ public partial class MainWindow
         Button? refresh=null;
         Button? download=null,extract=null;
         string? completedZip=null,completedFolder=null;
-        var openFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{try{if(completedFolder!=null&&Directory.Exists(completedFolder))Process.Start(new ProcessStartInfo(completedFolder){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}});
+        var openFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{try{if(completedFolder!=null&&Directory.Exists(completedFolder))Process.Start(new ProcessStartInfo(completedFolder){UseShellExecute=true});}catch(Exception ex){HubPerformanceTrace.Error("remix",ex);NeonDialog.Show(owner,ex.Message,owner.Title);}});
         Button? deleteZip=null;
         deleteZip=ExtraAction(T2("Delete ZIP","Elimina ZIP","Eliminar ZIP","Supprimer ZIP","ZIP löschen"),"M3,5 H17 M7,5 V2 H13 V5 M5,5 L6,18 H14 L15,5 M8,8 V15 M12,8 V15",(_,_)=>{
             if(completedZip==null||!File.Exists(completedZip))return;
             if(NeonDialog.Show(owner,T2("Delete the downloaded ZIP? Extracted files will remain.","Eliminare lo ZIP scaricato? I file estratti resteranno.","¿Eliminar el ZIP? Se conservarán los archivos extraídos.","Supprimer le ZIP ? Les fichiers extraits seront conservés.","ZIP löschen? Entpackte Dateien bleiben erhalten.")+"\n"+completedZip,owner.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-            try{File.Delete(completedZip);deleteZipVisibility();}catch(Exception ex){NeonDialog.Show(owner,ex.Message,owner.Title);}
+            try{File.Delete(completedZip);deleteZipVisibility();}catch(Exception ex){HubPerformanceTrace.Error("remix",ex);NeonDialog.Show(owner,ex.Message,owner.Title);}
         });
         void deleteZipVisibility(){deleteZip!.Visibility=Visibility.Collapsed;}
         openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
@@ -241,7 +241,7 @@ public partial class MainWindow
                 transfer.Text=T2("Download complete · SHA-256 verified","Download completato · SHA-256 verificato","Descarga completa · SHA-256 verificado","Téléchargement terminé · SHA-256 vérifié","Download abgeschlossen · SHA-256 geprüft");
                 if(unpack)transfer.Text=T2("Download and extraction complete","Download ed estrazione completati","Descarga y extracción completas","Téléchargement et extraction terminés","Download und Entpacken abgeschlossen");
             }catch(OperationCanceledException){transfer.Text=T2("Download canceled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen");}
-            catch(Exception ex){transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
+            catch(Exception ex){HubPerformanceTrace.Error("remix",ex);transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
             finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;extract!.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;if(completedZip!=null){openFolder.Visibility=Visibility.Visible;deleteZip.Visibility=Visibility.Visible;}}
         }
         download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>await DownloadPack(false));
@@ -268,7 +268,7 @@ public partial class MainWindow
                 _=LoadThumbnails(entries,generation);
                 status.Text=entries.Length+" · "+(offline?T2("Offline catalog","Catalogo offline","Catálogo sin conexión","Catalogue hors ligne","Offline-Katalog"):T2("Online catalog","Catalogo online","Catálogo en línea","Catalogue en ligne","Online-Katalog"));
             }catch(OperationCanceledException){}
-            catch(Exception ex){if(!closed)status.Text=T2("Catalog unavailable: ","Catalogo non disponibile: ","Catálogo no disponible: ","Catalogue indisponible : ","Katalog nicht verfügbar: ")+ex.Message;}
+            catch(Exception ex){HubPerformanceTrace.Error("remix",ex);if(!closed)status.Text=T2("Catalog unavailable: ","Catalogo non disponibile: ","Catálogo no disponible: ","Catalogue indisponible : ","Katalog nicht verfügbar: ")+ex.Message;}
             finally{loading=false;refreshEnabled(true);}
         }
         refresh=ExtraAction(T2("Refresh catalog","Aggiorna catalogo","Actualizar catálogo","Actualiser le catalogue","Katalog aktualisieren"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",async (_,_)=>await Load());

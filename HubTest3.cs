@@ -92,12 +92,12 @@ public partial class MainWindow
             progressDialog.Show();
             if(root!=null)root.IsEnabled=false;
             await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Render);
-            int code=await Task.Run(work);
+            int code=await Task.Run(work);HubPerformanceTrace.Metric("operation.exit.code",code);
             try{if(code==0){status.Text="100%";await CompleteNeonProgress(bar);}}
             finally{finished=true;progressDialog.Close();progressDialog=null;}
             if(code==0)NeonToast.Show(this,T2("Operation completed successfully","Operazione completata","Operación completada","Opération terminée","Vorgang abgeschlossen"));
             return (code,null);
-        }catch(Exception ex){return (8,ex);}
+        }catch(Exception ex){HubPerformanceTrace.Error("operation",ex);return (8,ex);}
         finally{
             finished=true;if(progressDialog!=null)progressDialog.Close();
             PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;

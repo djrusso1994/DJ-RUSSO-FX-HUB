@@ -495,6 +495,7 @@
   <Border.Effect><DropShadowEffect Color="#AF2AFF" BlurRadius="13" ShadowDepth="0" Opacity="0.4"/></Border.Effect>
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,4,8,4"><StackPanel Margin="12,26,12,12">
    <Button x:Name="DiagnosticsButton" Content="◈   DIAGNOSTICS" Click="Diagnostics_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
+   <Button x:Name="PerformanceAnalyzerButton" Click="PerformanceAnalyzer_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
    <Button x:Name="BackupButton" Content="▣   CREATE BACKUP" Click="Backup_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>
    <Button x:Name="OpenBackupFolderButton" Content="▣   OPEN BACKUP FOLDER" Click="OpenBackupFolder_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}" ToolTip="Open the last backup folder / Apri la cartella dell’ultimo backup"/>
    <Button x:Name="UpdatesButton" Click="CheckUpdates_Click" Style="{StaticResource NavNeonButton}" Foreground="{DynamicResource FgBrush}"/>

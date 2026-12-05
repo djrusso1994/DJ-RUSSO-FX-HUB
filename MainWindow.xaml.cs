@@ -135,7 +135,7 @@ public partial class MainWindow : Window
  private string VstDir=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");
  private string languageInstallId="";
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
- public MainWindow(){using var initTrace=HubPerformanceTrace.Measure("startup.constructor");searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();HubPerformanceTrace.Mark("startup.xaml.begin");InitializeComponent();HubPerformanceTrace.Mark("startup.xaml.end");HubPerformanceTrace.Attach(this);InitializeSecurityActions();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;HubPerformanceTrace.Mark("startup.catalog.begin");LoadPlugins();LoadManifest();HubPerformanceTrace.Mark("startup.catalog.end");ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();if(HubPerformanceTrace.Auto)welcomeWaveEnabled=true;InitializeTest3();ContentRendered+=StartPluginWelcomeWave;InitializeTest4();if(maximizeOnStartup)WindowState=WindowState.Maximized;MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";StateChanged+=(_,_)=>MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>{if(!HubPerformanceTrace.Auto)await CheckHubReleaseAsync(false);};if(HubPerformanceTrace.Auto)ContentRendered+=StartTraceAutoClose;}
+ public MainWindow(){using var initTrace=HubPerformanceTrace.Measure("startup.constructor");searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();HubPerformanceTrace.Mark("startup.xaml.begin");InitializeComponent();HubPerformanceTrace.Mark("startup.xaml.end");HubPerformanceTrace.Attach(this);InitializeSecurityActions();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;HubPerformanceTrace.Mark("startup.catalog.begin");LoadPlugins();LoadManifest();HubPerformanceTrace.Mark("startup.catalog.end");if(HubPerformanceTrace.Auto)theme="neon";ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();if(HubPerformanceTrace.Auto)welcomeWaveEnabled=true;InitializeTest3();ContentRendered+=StartPluginWelcomeWave;InitializeTest4();if(maximizeOnStartup)WindowState=WindowState.Maximized;MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";StateChanged+=(_,_)=>MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>{if(!HubPerformanceTrace.Auto)await CheckHubReleaseAsync(false);};if(HubPerformanceTrace.Auto)ContentRendered+=StartTraceAutoClose;}
  private void StartTraceAutoClose(object? sender,EventArgs e){ContentRendered-=StartTraceAutoClose;var timer=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(10)};timer.Tick+=(_,_)=>{timer.Stop();if(!OperationBusy){HubPerformanceTrace.Mark("auto.close");allowExit=true;Close();}};Closed+=(_,_)=>timer.Stop();timer.Start();}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
@@ -225,8 +225,8 @@ public partial class MainWindow : Window
  private void MinimizeWindow_Click(object sender,RoutedEventArgs e){if(minimizeToTray)HideInTray();else WindowState=WindowState.Minimized;}
  private void MaximizeWindow_Click(object sender,RoutedEventArgs e)=>ToggleWindowMaximized();
  private void CloseWindow_Click(object sender,RoutedEventArgs e)=>Close();
- private void Social_Click(object sender,RoutedEventArgs e){if(sender is Button b && b.Tag is string url){try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(ex.Message,"DJ RUSSO FX HUB");}}}
- private void LoadPlugins(){try {var path=Path.Combine(AppContext.BaseDirectory,"plugins.json");plugins=JsonSerializer.Deserialize<List<PluginInfo>>(File.ReadAllText(path),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??new();}catch(Exception ex){StatusText.Text=ex.Message;}}
+ private void Social_Click(object sender,RoutedEventArgs e){if(sender is Button b && b.Tag is string url){try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(ex.Message,"DJ RUSSO FX HUB");}}}
+ private void LoadPlugins(){try {var path=Path.Combine(AppContext.BaseDirectory,"plugins.json");plugins=JsonSerializer.Deserialize<List<PluginInfo>>(File.ReadAllText(path),new JsonSerializerOptions{PropertyNameCaseInsensitive=true})??new();}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);StatusText.Text=ex.Message;}}
  // Frozen, shared WPF bitmaps avoid repeated decoding and per-card allocations.
  private static readonly Dictionary<string,BitmapImage?> assetCache=new(StringComparer.OrdinalIgnoreCase);
  private static BitmapImage? Asset(string name){
@@ -292,6 +292,7 @@ public partial class MainWindow : Window
  private void Refresh()
  {
   using var trace=HubPerformanceTrace.Measure("catalog.refresh");
+     SetNavIcon(PerformanceAnalyzerButton,lang=="it"?"ANALISI PRESTAZIONI":"PERFORMANCE ANALYZER","M2,15 H5 L8,6 L12,17 L15,9 H18 M2,2 V18 H19");PerformanceAnalyzerButton.ToolTip=lang=="it"?"Registra problemi ed esporta un report ZIP":"Record issues and export a ZIP report";
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
      RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");
@@ -398,7 +399,7 @@ public partial class MainWindow : Window
   if(!ready)return;theme=SettingsThemeBox.SelectedIndex switch {1=>"dark",2=>"light",_=>"neon"};
   SavePrefs();ApplyTheme();Refresh();
  }
- private void SavePrefs(){try{Directory.CreateDirectory(Path.GetDirectoryName(PrefPath)!);File.WriteAllText(PrefPath,JsonSerializer.Serialize(new{language=lang,theme,startupMusic,languageInstallId}));}catch{}}
+ private void SavePrefs(){if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(PrefPath)!);File.WriteAllText(PrefPath,JsonSerializer.Serialize(new{language=lang,theme,startupMusic,languageInstallId}));}catch{}}
  private void ApplyTheme(){
   using var trace=HubPerformanceTrace.Measure("theme.apply");
   var light=theme=="light"; var dark=theme=="dark";
@@ -496,7 +497,7 @@ public partial class MainWindow : Window
    Directory.CreateDirectory(Path.GetDirectoryName(MeterExePath)!);
    File.Copy(BundledMeterPath,MeterExePath,false);
    detail="METER X: "+BulkStatus("installed");return true;
-  }catch(Exception ex){detail="METER X: "+ex.Message;return false;}
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);detail="METER X: "+ex.Message;return false;}
  }
  private void InstallShell_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
@@ -519,7 +520,7 @@ public partial class MainWindow : Window
     var result=RunElevated(ShellInstaller.InstallArgument);
     if(result==0){
      try{ShellInstaller.SaveReceipt();messages.Add("FX SHELL: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")");
    }
   }else if(state==ShellInstaller.State.Managed || state==ShellInstaller.State.ExternalSameBinary)
@@ -533,7 +534,7 @@ public partial class MainWindow : Window
     var reverbResult=RunElevated(ReverbInstaller.InstallArgument);
     if(reverbResult==0){
      try{ReverbInstaller.SaveReceipt();messages.Add("REVERB X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("REVERB X: "+T(reverbResult==9?"cancelled":"ioError")+" ("+reverbResult+")");
    }
   }else if(reverbState is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary)
@@ -547,7 +548,7 @@ public partial class MainWindow : Window
     var delayResult=RunElevated(DelayInstaller.InstallArgument);
     if(delayResult==0){
      try{DelayInstaller.SaveReceipt();messages.Add("DELAY X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("DELAY X: "+T(delayResult==9?"cancelled":"ioError")+" ("+delayResult+")");
    }
   }else if(delayState is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary)
@@ -561,7 +562,7 @@ public partial class MainWindow : Window
     var compressorResult=RunElevated(CompressorInstaller.InstallArgument);
     if(compressorResult==0){
      try{CompressorInstaller.SaveReceipt();messages.Add("COMPRESSOR X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("COMPRESSOR X: "+T(compressorResult==9?"cancelled":"ioError")+" ("+compressorResult+")");
    }
   }else if(compressorState is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary)
@@ -575,7 +576,7 @@ public partial class MainWindow : Window
     var eqResult=RunElevated(EqInstaller.InstallArgument);
     if(eqResult==0){
      try{EqInstaller.SaveReceipt();messages.Add("EQ X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("EQ X: "+T(eqResult==9?"cancelled":"ioError")+" ("+eqResult+")");
    }
   }else if(eqState is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary)
@@ -589,7 +590,7 @@ public partial class MainWindow : Window
     var driveResult=RunElevated(DriveInstaller.InstallArgument);
     if(driveResult==0){
      try{DriveInstaller.SaveReceipt();messages.Add("DRIVE X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("DRIVE X: "+T(driveResult==9?"cancelled":"ioError")+" ("+driveResult+")");
    }
   }else if(driveState is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary)
@@ -603,7 +604,7 @@ public partial class MainWindow : Window
     var stereoResult=RunElevated(StereoInstaller.InstallArgument);
     if(stereoResult==0){
      try{StereoInstaller.SaveReceipt();messages.Add("STEREO X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("STEREO X: "+T(stereoResult==9?"cancelled":"ioError")+" ("+stereoResult+")");
    }
   }else if(stereoState is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary)
@@ -617,7 +618,7 @@ public partial class MainWindow : Window
     var autoMasterResult=RunElevated(AutoMasterInstaller.InstallArgument);
     if(autoMasterResult==0){
      try{AutoMasterInstaller.SaveReceipt();messages.Add("AUTO MASTER X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("AUTO MASTER X: "+T(autoMasterResult==9?"cancelled":"ioError")+" ("+autoMasterResult+")");
    }
   }else if(autoMasterState is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary)
@@ -631,7 +632,7 @@ public partial class MainWindow : Window
     var transientResult=RunElevated(TransientInstaller.InstallArgument);
     if(transientResult==0){
      try{TransientInstaller.SaveReceipt();messages.Add("TRANSIENT X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
    }
   }else if(transientState is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary)
@@ -645,7 +646,7 @@ public partial class MainWindow : Window
     var pitchResult=RunElevated(PitchInstaller.InstallArgument);
     if(pitchResult==0){
      try{PitchInstaller.SaveReceipt();messages.Add("PITCH X: "+BulkStatus("installed"));}
-     catch(Exception ex){messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
     }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
    }
   }else if(pitchState is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)
@@ -653,7 +654,7 @@ public partial class MainWindow : Window
   else messages.Add("PITCH X: "+BulkStatus("conflict"));
   step("METER X");
   InstallMeterFile(out var meterDetail);messages.Add(meterDetail);
-  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("installed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("already"),StringComparison.Ordinal)));}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
+  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("installed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("already"),StringComparison.Ordinal)));}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"install",successfulStatuses:new[]{BulkStatus("installed"),BulkStatus("already")});
@@ -677,7 +678,7 @@ public partial class MainWindow : Window
    var result=RunElevated(ShellInstaller.RemoveArgument);
    if(result==0){
     try{ShellInstaller.DeleteReceipt();messages.Add("FX SHELL: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("FX SHELL: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("FX SHELL: "+T(result==9?"cancelled":"ioError")+" ("+result+")");
   }else messages.Add("FX SHELL: "+BulkStatus("notManaged"));
   step("REVERB X");
@@ -685,7 +686,7 @@ public partial class MainWindow : Window
    var reverbResult=RunElevated(ReverbInstaller.RemoveArgument);
    if(reverbResult==0){
     try{ReverbInstaller.DeleteReceipt();messages.Add("REVERB X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("REVERB X: "+T(reverbResult==9?"cancelled":"ioError")+" ("+reverbResult+")");
   }else messages.Add("REVERB X: "+BulkStatus("notManaged"));
   step("DELAY X");
@@ -693,7 +694,7 @@ public partial class MainWindow : Window
    var delayResult=RunElevated(DelayInstaller.RemoveArgument);
    if(delayResult==0){
     try{DelayInstaller.DeleteReceipt();messages.Add("DELAY X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("DELAY X: "+T(delayResult==9?"cancelled":"ioError")+" ("+delayResult+")");
   }else messages.Add("DELAY X: "+BulkStatus("notManaged"));
   step("COMPRESSOR X");
@@ -701,7 +702,7 @@ public partial class MainWindow : Window
    var compressorResult=RunElevated(CompressorInstaller.RemoveArgument);
    if(compressorResult==0){
     try{CompressorInstaller.DeleteReceipt();messages.Add("COMPRESSOR X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("COMPRESSOR X: "+T(compressorResult==9?"cancelled":"ioError")+" ("+compressorResult+")");
   }else messages.Add("COMPRESSOR X: "+BulkStatus("notManaged"));
   step("EQ X");
@@ -709,7 +710,7 @@ public partial class MainWindow : Window
    var eqResult=RunElevated(EqInstaller.RemoveArgument);
    if(eqResult==0){
     try{EqInstaller.DeleteReceipt();messages.Add("EQ X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("EQ X: "+T(eqResult==9?"cancelled":"ioError")+" ("+eqResult+")");
   }else messages.Add("EQ X: "+BulkStatus("notManaged"));
   step("DRIVE X");
@@ -717,7 +718,7 @@ public partial class MainWindow : Window
    var driveResult=RunElevated(DriveInstaller.RemoveArgument);
    if(driveResult==0){
     try{DriveInstaller.DeleteReceipt();messages.Add("DRIVE X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("DRIVE X: "+T(driveResult==9?"cancelled":"ioError")+" ("+driveResult+")");
   }else messages.Add("DRIVE X: "+BulkStatus("notManaged"));
   step("STEREO X");
@@ -725,7 +726,7 @@ public partial class MainWindow : Window
    var stereoResult=RunElevated(StereoInstaller.RemoveArgument);
    if(stereoResult==0){
     try{StereoInstaller.DeleteReceipt();messages.Add("STEREO X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("STEREO X: "+T(stereoResult==9?"cancelled":"ioError")+" ("+stereoResult+")");
   }else messages.Add("STEREO X: "+BulkStatus("notManaged"));
   step("AUTO MASTER X");
@@ -733,7 +734,7 @@ public partial class MainWindow : Window
    var autoMasterResult=RunElevated(AutoMasterInstaller.RemoveArgument);
    if(autoMasterResult==0){
     try{AutoMasterInstaller.DeleteReceipt();messages.Add("AUTO MASTER X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("AUTO MASTER X: "+T(autoMasterResult==9?"cancelled":"ioError")+" ("+autoMasterResult+")");
   }else messages.Add("AUTO MASTER X: "+BulkStatus("notManaged"));
   step("TRANSIENT X");
@@ -741,7 +742,7 @@ public partial class MainWindow : Window
    var transientResult=RunElevated(TransientInstaller.RemoveArgument);
    if(transientResult==0){
     try{TransientInstaller.DeleteReceipt();messages.Add("TRANSIENT X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("TRANSIENT X: "+T(transientResult==9?"cancelled":"ioError")+" ("+transientResult+")");
   }else messages.Add("TRANSIENT X: "+BulkStatus("notManaged"));
   step("PITCH X");
@@ -749,15 +750,15 @@ public partial class MainWindow : Window
    var pitchResult=RunElevated(PitchInstaller.RemoveArgument);
    if(pitchResult==0){
     try{PitchInstaller.DeleteReceipt();messages.Add("PITCH X: "+BulkStatus("removed"));}
-    catch(Exception ex){messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
+    catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message);}
    }else messages.Add("PITCH X: "+T(pitchResult==9?"cancelled":"ioError")+" ("+pitchResult+")");
   }else messages.Add("PITCH X: "+BulkStatus("notManaged"));
   step("METER X");
   if(File.Exists(MeterExePath)){
    try{File.Delete(MeterExePath);messages.Add("METER X: "+BulkStatus("removed"));}
-   catch(Exception ex){messages.Add("METER X: "+ex.Message);}
+   catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("METER X: "+ex.Message);}
   }else messages.Add("METER X: "+BulkStatus("notInstalled"));
-  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("removed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notManaged"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notInstalled"),StringComparison.Ordinal)));}catch(Exception ex){messages.Add("HUB: "+ex.Message);}
+  },()=>messages.All(s=>s.EndsWith(": "+BulkStatus("removed"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notManaged"),StringComparison.Ordinal)||s.EndsWith(": "+BulkStatus("notInstalled"),StringComparison.Ordinal)));}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);messages.Add("HUB: "+ex.Message);}
   // Present the completed operation before rebuilding the product cards.
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"remove",successfulStatuses:new[]{BulkStatus("removed")});
@@ -818,7 +819,7 @@ public partial class MainWindow : Window
    File.WriteAllText(Path.Combine(dir,"README.txt"),"DJ RUSSO FX HUB local snapshot. Do not copy files to protected VST3 locations manually. FX SHELL binary is not included; installer receipt is informational only.");
    try{Directory.CreateDirectory(preferenceDirectory);File.WriteAllText(lastDestinationFile,selected);File.WriteAllText(Path.Combine(preferenceDirectory,"last-backup-created.txt"),dir);}catch{}
    NeonDialog.Show(this,(new[]{"Backup created:\n","Backup creato:\n","Copia de seguridad creada:\n","Sauvegarde créée :\n","Sicherung erstellt:\n"}[Index])+dir,"FX HUB",MessageBoxButton.OK,MessageBoxImage.Information);
-  }catch(Exception ex){NeonDialog.Show(this,ex.Message,"Backup",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(this,ex.Message,"Backup",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private void OpenBackupFolder_Click(object sender,RoutedEventArgs e){
   try{
@@ -843,7 +844,7 @@ public partial class MainWindow : Window
     Arguments="\"" + folder + "\"",
     UseShellExecute=true
    });
-  }catch(Exception ex){NeonDialog.Show(this,ex.Message,"Backup",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(this,ex.Message,"Backup",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private static string BundledVersion(string id){
   if(id=="reverb-x")return ReverbInstaller.VersionLabel;
@@ -1011,7 +1012,7 @@ public partial class MainWindow : Window
    warning:new[]{"diagShellConflict","diagShellModified","diagFlMissing"}.Select(k=>Readable(T(k))).ToArray(),
    bad:new[]{"diagVstMissing","diagPackageInvalid"}.Select(k=>Readable(T(k))).ToArray());
   }));
-  }catch(Exception ex){NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(this,ex.Message,T("diagTitle"),MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{DiagnosticsButton.IsEnabled=true;}
  }
  private static readonly System.Net.Http.HttpClient UpdateClient = CreateUpdateClient();
@@ -1150,7 +1151,7 @@ public partial class MainWindow : Window
      }catch(OperationCanceledException){
        try{if(File.Exists(partial))File.Delete(partial);}catch{}
        StatusText.Text=new[]{"Download cancelled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen"}[Index];
-     }catch(Exception ex){
+     }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
        try{if(File.Exists(partial))File.Delete(partial);}catch{}
        NeonDialog.Show(this,(new[]{"Update not completed: ","Aggiornamento non completato: ","Actualización incompleta: ","Mise à jour incomplète : ","Update nicht abgeschlossen: "}[Index])+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
      }finally{
@@ -1161,7 +1162,7 @@ public partial class MainWindow : Window
        UpdatesButton.IsEnabled=true;
        StatusText.Text=T("ready");
      }
-   }catch(Exception ex){if(interactive)NeonDialog.Show(this,(new[]{"Could not check GitHub: ","Impossibile controllare GitHub: ","No se pudo consultar GitHub: ","Impossible de vérifier GitHub : ","GitHub konnte nicht geprüft werden: "}[Index])+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
+   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);if(interactive)NeonDialog.Show(this,(new[]{"Could not check GitHub: ","Impossibile controllare GitHub: ","No se pudo consultar GitHub: ","Impossible de vérifier GitHub : ","GitHub konnte nicht geprüft werden: "}[Index])+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private void OpenFolder_Click(object sender,RoutedEventArgs e){var path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"VST3");if(Directory.Exists(path))Process.Start(new ProcessStartInfo{FileName=path,UseShellExecute=true});else NeonDialog.Show(T("missingfolder")+path);}
 
@@ -1214,7 +1215,7 @@ public partial class MainWindow : Window
    "Eine andere oder geänderte VST3-Datei ist vorhanden. DAW schließen, Plugin sichern und vor erneutem Versuch aus dem VST3-Ordner verschieben. Keine Dateien werden automatisch geändert. VST3-Ordner öffnen?"
   }[Index];
   if(NeonDialog.Show(this,message+"\n\n"+VstDir,ConflictLabel,MessageBoxButton.YesNo,MessageBoxImage.Warning)==MessageBoxResult.Yes){
-   try{Process.Start(new ProcessStartInfo(VstDir){UseShellExecute=true});}catch(Exception ex){NeonDialog.Show(this,ex.Message,ConflictLabel);}
+   try{Process.Start(new ProcessStartInfo(VstDir){UseShellExecute=true});}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(this,ex.Message,ConflictLabel);}
   }
  }
  private void UpdateSelectedProductPanel(){
@@ -1291,7 +1292,7 @@ public partial class MainWindow : Window
    PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
-  }catch(Exception ex){
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
    NeonDialog.Show(this,new[]{"Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: "}[Index]+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
   }finally{
    pluginDownloadInProgress=false;
@@ -1377,7 +1378,7 @@ public partial class MainWindow : Window
      var downloadNotice=new[]{"New package available: use Download package. Installation is manual.","Nuovo pacchetto disponibile: usa Scarica pacchetto. Installazione manuale.","Nuevo paquete disponible: usa Descargar paquete. Instalación manual.","Nouveau paquet disponible : utilisez Télécharger le paquet. Installation manuelle.","Neues Paket verfügbar: Paket herunterladen. Manuelle Installation."}[Index];
      var message=$"{displayName}\n{labels[0]}: v{installedVersion}  •  {labels[1]}: v{version}\n{(newer?(downloadable?downloadNotice:labels[2]):labels[3])}";
      NeonToast.Show(this,message);
-   }catch(Exception ex){
+   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
      NeonDialog.Show(this,(new[]{"Plugin update check failed: ","Controllo aggiornamenti plugin non riuscito: ","Error al buscar actualizaciones: ","Échec de la recherche de mises à jour : ","Plugin-Update-Prüfung fehlgeschlagen: "}[Index])+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
    }finally{pluginCheckBusy=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;PluginUpdatesButton.IsEnabled=true;}
  }
@@ -1622,7 +1623,7 @@ public partial class MainWindow : Window
  }
  private void MeterLaunch_Click(object sender,RoutedEventArgs e){
   try{if(File.Exists(MeterExePath))Process.Start(new ProcessStartInfo{FileName=MeterExePath,WorkingDirectory=Path.GetDirectoryName(MeterExePath)!,UseShellExecute=true});}
-  catch(Exception ex){NeonDialog.Show(this,ex.Message,"METER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(this,ex.Message,"METER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private async void MeterRemove_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
@@ -1897,7 +1898,7 @@ public partial class MainWindow : Window
 
      }
      catch(Exception ex)
-     {
+     {HubPerformanceTrace.Error("hub.caught",ex);
          ScanResultsHeading.Text=new[]{"SCAN ERROR","ERRORE DURANTE LA SCANSIONE","ERROR DE ESCANEO","ERREUR D’ANALYSE","SCANFEHLER"}[Index];
          ScanVisualResults.Children.Clear();
          ScanResultsDetails.Visibility=Visibility.Visible;
@@ -2419,7 +2420,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    string file=Path.Combine(folder,(shell?"fx-shell":requestedId)+".html");
    File.WriteAllText(file,html.ToString(),new System.Text.UTF8Encoding(false));
    Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
-  }catch(Exception ex){
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
    NeonDialog.Show(this,T2("Unable to open the HTML manual: ","Impossibile aprire il manuale HTML: ","No se pudo abrir el manual HTML: ","Impossible d’ouvrir le manuel HTML : ","HTML-Handbuch konnte nicht geöffnet werden: ")+ex.Message,name,MessageBoxButton.OK,MessageBoxImage.Warning);
   }
  }
@@ -2523,7 +2524,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     link.RequestNavigate+=(_,args)=>{
      args.Handled=true;
      try{Process.Start(new ProcessStartInfo(args.Uri.AbsoluteUri){UseShellExecute=true});}
-     catch(Exception ex){NeonDialog.Show(dialog,ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
+     catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);NeonDialog.Show(dialog,ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
     };
     var linkText=new TextBlock{TextWrapping=TextWrapping.Wrap,FontSize=14,Margin=new Thickness(0,0,0,4)};
     linkText.Inlines.Add(link);
@@ -2587,17 +2588,17 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    try{
      Clipboard.SetText(verifiedInstallerSha256);
      SecurityStatus.Text="SHA-256: "+verifiedInstallerSha256+" • "+new[]{"Copied","Copiato","Copiado","Copié","Kopiert"}[Index];
-   }catch(Exception ex){SecurityStatus.Text=ex.Message;}
+   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);SecurityStatus.Text=ex.Message;}
  }
  private void VirusTotalUpload_Click(object sender,RoutedEventArgs e){
   if(!VirusTotalReportButton.IsEnabled)return;
   if(verifiedInstallerSha256==null){VirusTotalReport_Click(sender,e);return;}
-  try{OpenVirusTotalHash(verifiedInstallerSha256);}catch(Exception ex){SecurityStatus.Text=ex.Message;}
+  try{OpenVirusTotalHash(verifiedInstallerSha256);}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);SecurityStatus.Text=ex.Message;}
  }
  private static void OpenVirusTotalHash(string digest)=>Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/file/"+digest+"/detection"){UseShellExecute=true});
  private void VirusTotalManualUpload_Click(object sender,RoutedEventArgs e){
   try{Process.Start(new ProcessStartInfo("https://www.virustotal.com/gui/home/upload"){UseShellExecute=true});}
-  catch(Exception ex){SecurityStatus.Text=ex.Message;}
+  catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);SecurityStatus.Text=ex.Message;}
  }
  private async void VirusTotalReport_Click(object sender,RoutedEventArgs e){
   if(!VirusTotalReportButton.IsEnabled)return;
@@ -2631,7 +2632,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     "Le rapport peut être absent. Utilisez Envoi manuel pour envoyer le fichier manuellement.",
     "Möglicherweise existiert kein Bericht. Datei bei Bedarf manuell über VirusTotal hochladen.");
    OpenVirusTotalHash(digest);
-  }catch(Exception ex){SecurityStatus.Text=T2("Unable to check file: ","Impossibile verificare il file: ","No se pudo verificar: ","Vérification impossible : ","Prüfung nicht möglich: ")+ex.Message;}
+  }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);SecurityStatus.Text=T2("Unable to check file: ","Impossibile verificare il file: ","No se pudo verificar: ","Vérification impossible : ","Prüfung nicht möglich: ")+ex.Message;}
   finally{VirusTotalReportButton.IsEnabled=true;VirusTotalHubButton.IsEnabled=true;}
  }
  private (Window window,TextBlock status,System.Windows.Controls.ProgressBar bar,TextBlock details,Button cancel) CreateUpdateProgressDialog(Action onCancel,Func<bool> isCancelled){

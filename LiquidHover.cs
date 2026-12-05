@@ -48,7 +48,7 @@ public static class LiquidHover
             element.SetValue(ReflectionProperty,reflection);layer.Add(reflection);
         }
         reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
-        reflection.FadeIn();
+        HubPerformanceTrace.Mark("hover.glass.enter");reflection.FadeIn();
     }
     private static void Move(object sender, MouseEventArgs e)
     {

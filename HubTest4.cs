@@ -124,7 +124,7 @@ public partial class MainWindow{
             graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsBalancedTemplate")});
             graphicsProfileBox.Items.Add(new ComboBoxItem{ContentTemplate=(DataTemplate)FindResource("GraphicsUltraTemplate")});
             graphicsProfileBox.SelectedIndex=GraphicsProfile;
-            graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;GraphicsProfileChanged?.Invoke();try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
+            graphicsProfileBox.SelectionChanged+=(_,_)=>{if(graphicsProfileBox.SelectedIndex<0)return;GraphicsProfile=graphicsProfileBox.SelectedIndex;GraphicsProfileChanged?.Invoke();HubPerformanceTrace.Metric("graphics.profile",GraphicsProfile);if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(GraphicsProfilePath)!);File.WriteAllText(GraphicsProfilePath,GraphicsProfile.ToString());}catch{}};
             var profileRow=new DockPanel{LastChildFill=true};
             var profileHelp=CreateGraphicsProfileHelp();DockPanel.SetDock(profileHelp,Dock.Right);profileRow.Children.Add(profileHelp);profileRow.Children.Add(graphicsProfileBox);row.Children.Add(profileRow);
             graphicsProfileBox.SelectionChanged+=(_,_)=>RefreshGraphicsProfileHelp();
@@ -197,7 +197,7 @@ public partial class MainWindow{
         GraphicsProfileChanged+=GlassModal.RefreshProfile;
         RefreshTest4Labels();ApplyGlass();InitializeAdaptiveGraphics();InitializeSeasonalEffects();
     }
-    private void SaveGlass(){try{Directory.CreateDirectory(Path.GetDirectoryName(GlassPath)!);File.WriteAllText(GlassPath,glassIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch{}}
+    private void SaveGlass(){if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(GlassPath)!);File.WriteAllText(GlassPath,glassIntensity.ToString(System.Globalization.CultureInfo.InvariantCulture));}catch{}}
     private void UpdateGlassValue(){if(glassValue!=null)glassValue.Text=Math.Round(glassIntensity)+"%";}
     private void RefreshTest4Labels(){
         if(glassLabel==null)return;

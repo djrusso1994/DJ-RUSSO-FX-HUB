@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST21
+#if HUB_049_TEST22
+        " TEST 22";
+#elif HUB_049_TEST21
         " TEST 21";
 #elif HUB_049_TEST20
         " TEST 20";
@@ -129,7 +131,7 @@ public partial class MainWindow
     private CheckBox? minimizeCheck, maximizeStartupCheck, welcomeWaveCheck;
     private bool maximizeOnStartup=true, welcomeWaveEnabled=true;
     private string StartupPrefsPath => Path.Combine(Path.GetDirectoryName(PrefPath)!, "startup-display.txt");
-    private void SaveStartupDisplay(){try{Directory.CreateDirectory(Path.GetDirectoryName(StartupPrefsPath)!);File.WriteAllText(StartupPrefsPath,(maximizeOnStartup?"1":"0")+"|"+(welcomeWaveEnabled?"1":"0"));}catch{}}
+    private void SaveStartupDisplay(){if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(StartupPrefsPath)!);File.WriteAllText(StartupPrefsPath,(maximizeOnStartup?"1":"0")+"|"+(welcomeWaveEnabled?"1":"0"));}catch{}}
     private string TrayPath => Path.Combine(Path.GetDirectoryName(PrefPath)!, "tray-settings.txt");
     private string T2(params string[] values) => values[Index];
 
@@ -189,6 +191,7 @@ public partial class MainWindow
         minimizeToTray=minimizeCheck.IsChecked==true;closePreference=closeModeBox.SelectedIndex;SaveTrayPreference();
     }
     private void SaveTrayPreference(){
+        if(HubPerformanceTrace.Auto)return;
         try{Directory.CreateDirectory(Path.GetDirectoryName(TrayPath)!);File.WriteAllText(TrayPath,closePreference+"|"+(minimizeToTray?"1":"0"));}catch{}
     }
     private void RefreshTrayPreferences(){
