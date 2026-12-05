@@ -1,0 +1,26 @@
+name: Update Pitch X screenshot gallery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'screenshots/pitch-x-gallery-v0.8.49.zip'
+permissions:
+  contents: write
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python -m pip install Pillow==11.3.0
+      - run: python tools/build-suite-showcase-049.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: suite-showcase-v0.8.49
+          path: screenshots/suite-showcase-v0.8.49-12slides.gif
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md screenshots/pitch-x-*.png screenshots/suite-showcase-v0.8.49-12slides.gif
+          git rm screenshots/pitch-x-gallery-v0.8.49.zip
+          git commit -m "docs: add Pitch X gallery and twelve-slide suite showcase [skip ci]"
+          git push origin HEAD:main
