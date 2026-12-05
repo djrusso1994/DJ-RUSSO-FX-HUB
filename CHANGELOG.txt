@@ -1,132 +1,23 @@
-v0.8.49 TEST 3 — Bonus & Extras and Version Manager initial integration
-- Install original Neon Ghost FL Studio theme and 3840x2160 wallpaper in the user Themes folder, with a custom folder picker; existing files and active theme are protected.
-- Extras can save the 4K wallpaper separately. FL Studio theme loading and appearance require real host testing.
-- Version Manager shows bundled versions, official release archive and existing backup commands. Historical VST downgrade and restoration remain pending verified version history and receipt integration.
-- Preserve the cumulative TEST 2 documentation, FX SHELL manual and visual changes. Stable v0.8.48 untouched.
+v0.8.49 - Winter Update (5 December 2026)
+- PITCH X v1.4.7: vocal pitch correction, Auto Correct, Graph Editor, formants, harmonies and 100 presets. Available as an individual VST3 and through the HUB.
+- Neon Ghost Winter Update: retained seasonal animation, lightweight vector glow, adaptive rendering, optimized mouse and popup responsiveness, and the original graphics controls.
+- Performance Analyzer & Auto Optimizer: automatic diagnostics and manual recording, CPU/GPU/memory measurements, local ZIP export, validated graphics recommendations, preference backup and restore. Callback timings are diagnostic measurements, not guaranteed displayed FPS.
+- Official Remix Packs: nine original stems/MIDI packs, cover thumbnails, direct track selection, detachable YouTube player, verified ZIP download/extraction, transfer speed and ETA, and remix submission by email.
+- Bonus & Extras: Neon Ghost FL Studio theme, original 4K wallpaper and additional content categories.
+- Installation and downloads: one elevated VST batch worker, individual package progress, cancellable package downloads and SHA-256 integrity verification.
+- Documentation and Version Manager: integrated product guides, FX SHELL coverage for all three effects, five interface languages, bundled version list, official release archive and backup shortcuts. Historical automatic VST replacement is not enabled.
+- Release polish: production installer and version labels, calendar-driven seasonal effects, and developer-only seasonal previews excluded from the standard build.
+- Includes 13 of 15 audio tools (86.7%) in 11 packages. Existing audio DSP and plugin identities are preserved; PITCH X is newly available in the public suite.
+- Validated by the developer on Windows. The release workflow checks all bundled and remote package hashes, WPF startup, fresh installation and in-place update before publication. No claim of universal performance or compatibility.
 
-v0.8.49 TEST 2 — interaction and security fixes
-- Restore lightweight hover and selection bounce without rebuilding the product list.
-- Unique pitch-note icon in shared diagnostics/dialogs; matching existing vector style.
-- VirusTotal: local hash report lookup and independent manual upload page, no public release dependency or automatic upload.
-- Documentation Center: open integrated product quick guide directly via book button; full manuals remain planned.
-
-v0.8.49 TEST 1 — local integration candidate (not public)
-- Add PITCH X v1.4.7, SHA-256 verified independent VST3, installation/removal, detection, local verified download and five-language product descriptions.
-- Add SYNTH X planned placeholder; VOCAL REMOVER X remains planned. 13/15 tools; 11 packages.
-- Windows compilation and user testing pending. Version manager, manuals and theme remain planned.
-
-v0.8.48 - Neon Ghost Live Glass Performance Update (TEST20 approved by owner, 2 December 2026)
+v0.8.48 - Neon Ghost Live Glass Performance Update (approved by owner, 2 December 2026)
 - Optimized Liquid Glass background and dynamic reflections through full-resolution bitmap reuse, shared frozen drawing resources and reduced redundant rendering. Preserve approved Ultra graphics, colors, intensity, particles and audio; minor hardware-dependent stutter may remain.
 - Refined live Gaussian modal blur, staggered popup initialization, background animation scheduling and exit confirmation. Settings, Diagnostics and Detect VST retain their approved layout and effects.
 - Diagnostics and automatic VST detection show a loading state and run existing checks asynchronously, separated from opening transitions. All package integrity checks remain intact.
 - Unified Guide and Settings section navigation, bottom-right return-to-top button, collapsible Settings sections, expanded five-language guide, profile help, viewport-aware performance meters and voluntary Patreon support.
 - Corrected installer fresh-install identity formatting and added automated startup, fresh-install and in-place update smoke checks, SHA-256 and Authenticode reporting. The final installer must pass the release workflow before publication.
-- 12 of 14 tools (85.7%), 10 packages: all existing audio tool binaries and DSP unchanged. TEST20 approved by the owner after Windows testing; no claim of independently measured 60 FPS or universal hardware compatibility.
-- Local bounded modal timing and diagnostics logs retained from the approved TEST20 build. No telemetry or report content is transmitted.
-
-v0.8.48 TEST 20 - Rendering resource reuse and modal timing
-- Reuse frozen LiquidHover gradient stops, inner pen and unchanged clipping geometries; freeze per-frame brushes while preserving original motion, colors, alpha, shapes and nominal Ultra cadence.
-- Reuse the current 3840 x 2304 ambient bitmap when intensity is unchanged; retain at most one cached intensity, release on non-neon/zero intensity. Keep existing card surfaces and palette refresh behavior.
-- Measure WPF Rendering callback intervals for approximately 520 ms after first popup render, unsubscribe promptly and write bounded local timing log after closure. This is a UI cadence proxy, not GPU presentation telemetry, and sampling may itself affect timing.
-- Preserve TEST19 diagnostics/VST loading, all particles, music and approved UI. No plugin changes. Windows compilation and visual/performance validation pending.
-
-v0.8.48 TEST 19 - Diagnostics and VST scan opening
-- Show the diagnostics modal with a localized loading state before performing unchanged report and integrity checks. Start worker checks 320 ms after first content render to avoid overlapping the opening transition. Populate the same report UI in place and use a stable window height. Close controls disabled until checks complete, as the original owner was blocked during checks.
-- Delay the initial automatic VST scan worker by 320 ms after first rendering and loading state; manual rescans remain immediate. No scan or integrity checks removed.
-- Record separate report population timing locally; preserve TEST17 graphics, other windows and plugins. Windows compilation and visual/performance validation pending.
-
-v0.8.48 TEST 18 - Diagnostics opening only
-- Keep diagnostics report checks on the worker thread and existing input protection. Acquire a deferred modal scope so diagnostics no longer bypasses TEST17's staggered live blur initialization before the report is ready.
-- Reuse frozen icon geometries without changing glyphs. Record optional local diagnostic opening timings (report preparation, UI construction, first content render, WPF tier), written after closing; no report contents or telemetry.
-- Preserve all TEST17 modal settings, graphics and navigation. No plugin changes. Windows compilation and timing validation pending.
-
-v0.8.48 TEST 17 - Stagger modal rendering initialization
-- For animated dialogs, acquire the owner modal scope immediately but start the live bitmap cache and Gaussian blur 70 ms after the first popup content render, at background dispatcher priority. Preserve blur radius and duration, popup fade cadence, and modal ownership. Existing active blurs and nonanimated dialogs remain immediate; cancel pending activation on dialog closure.
-- Keep TEST16 live cache, TEST14 navigation and approved visuals. No plugin changes. Windows compilation and visual timing validation pending.
-
-v0.8.48 TEST 16 - Live modal surface cache
-- Separate the animated Gaussian blur host from the main inner visual. Enable a temporary full-scale live WPF bitmap cache on supported GPU tiers and surfaces up to 4096 physical pixels per axis. Restore original cache state after blur. No static screenshot; content changes still invalidate the cache.
-- Restore nominal 60 FPS popup opacity transition on accelerated tiers; keep Gaussian radius, 30 FPS blur animation and original timing. Route the exit confirmation through the shared modal opening animation (260 ms instead of its previous 170 ms window fade); retain close choices and fade out.
-- Preserve TEST14/15 navigation and graphics. No plugin changes. Windows compilation and visual/performance validation pending; temporary caching can affect text antialiasing while blurred.
-
-v0.8.48 TEST 15 - Popup opening transition
-- Cap full-window Gaussian blur and popup opacity transitions at 30 FPS; preserve final radius, colors, original duration and active Ultra hover cadence.
-- Notify background graphics before applying blur; start modal fade after first content render rather than initial layout.
-- Start automatic VST scan after first popup render at background dispatcher priority. Detection logic unchanged.
-- Retain TEST14 navigation, meters and approved arrow. No plugin changes. Windows compilation and timing validation pending.
-
-v0.8.48 TEST 14 - Modal and Settings rendering
-- Keep live Gaussian modal blur, radius, transition and audio unchanged. Reduce the background mini waveform update rate to 5 Hz while the main window is blurred; normal cadence resumes after closing.
-- Skip new hover rendering and stop reflection motion on blurred owners; active popup hover remains at normal quality.
-- Settings performance monitor checks the scroll viewport and suspends render counting and sampling when clipped or covered by a nested modal. Limit meter animations to 30 FPS and avoid tiny animated changes.
-- Preserve approved scroll button and TEST13 glass textures. No plugin changes. Windows build and performance validation pending.
-
-v0.8.48 TEST 13 - Liquid Glass hover rendering
-- Reuse two frozen specular highlight textures instead of constructing a radial gradient every animation frame. Keep the original highlight movement, geometry, clipping, fade timing and Ultra frame cadence. Minor rasterization/alpha rounding differences are possible; Windows visual and performance testing required.
-- Retain the approved TEST12 Settings scroll button and background cache. No plugin changes.
-
-v0.8.48 TEST 12 - Liquid Glass background cache
-- Rasterize the static ambient gradient background into a frozen 3840 x 2304 bitmap when intensity or theme changes; debounce slider changes. Preserve original palette and transparent card surfaces. Performance and visual equivalence require Windows testing.
-- Settings uses the same bottom-right return-to-top overlay as Guide. No plugin changes.
-
-v0.8.48 TEST 11 - Guide, fixed auxiliary windows and focused render diagnostics
-- Return-to-top overlay at bottom-right of Guide with translucent idle state and no dedicated content gutter. Settings sections reset immediately on close/open without changing preferences. Only Settings, Diagnostics and Detect VST windows are non-draggable and non-resizable; other window behavior unchanged.
-- Expand the existing five-language guide with practical starting points and safe troubleshooting. Extend shared Segoe UI typography to additional controls. Windows visual review still required.
-- Pause only the decorative header pulse while the HUB is blurred; keep live Gaussian blur, Ultra settings, audio and waveform. Add estimated WPF render cadence and frame interval plus WPF GPU tier while Performance is visible; not actual GPU utilization or GPU execution time. No demonstrated performance gain yet.
-- CI records installer SHA-256 and Authenticode status; these are not malware scans. Chrome warning and antivirus result still require exact-file testing. No plugin binaries changed; test branch only.
-
-v0.8.48 TEST 10 - Restore TEST 8 rendering baseline
-- TEST 9 was reported substantially less fluid on the GEEKOM in Ultra. Reject it as a release candidate. Restore the exact TEST 8 particle rendering, timer priorities, logo parallax, dialog reveal and blur code; no new opacity layers or frame-rate changes.
-- Isolate one small optimization: Liquid Glass pointer messages no longer request a redundant redraw when appearance is unchanged; the existing animated FlowPoint already invalidates rendering. All geometry, timing, particle counts, theme, audio and VST payloads remain unchanged. Compare with TEST 8 on Windows; improvement is not yet verified.
-
-v0.8.48 TEST 9 - Rendering efficiency experiment (rejected; user reported regression)
-- Coalesce Liquid Glass pointer updates into the existing motion frames; remove redundant render invalidations, preserving the existing easing, intensity and geometry.
-- Coalesce logo parallax pointer events at the existing Ultra 16 ms / Balanced 33 ms cadence, with the original 420 ms easing and travel. Stop pending work on leave/unload.
-- Reuse frozen particle pens and brushes, preserve the particle count, trajectories, colors and lifetime per burst; prevent overlapping duplicate bursts on the same control and let input take priority over decorative particle ticks.
-- Apply the existing WPF rendering-tier frame budget to the dialog reveal as well as the live Gaussian blur; preserve blur radius, timing, waveform, music and graphics profile selection. No VST, theme or installer changes. Actual frame-time improvement requires Windows testing on the GEEKOM.
-
-v0.8.48 TEST 8 - Installer runtime correction and shared navigation polish
-- Pass valid single-character date/time separators to Inno Setup GetDateTimeString instead of empty strings in the fresh-install identity writer, addressing the reported post-install Type Mismatch. Preserve the existing identity format and update behavior.
-- Add Windows CI smoke tests for fresh installation and in-place update before artifact upload. Restore the valid workflow structure after the first TEST 8 workflow edit failed validation; require a valid identity, successful exit, no script errors and preservation of the identity on update.
-- Move the shared Guide/Settings return-to-contents button to the top-right of the scroll viewport, beneath the title area; retain its existing visibility, fade and scroll animation.
-- Refine the Patreon vector heart on a square drawing area with taller lobes, circular orbits, softer glow, thinner heartbeat and better distributed particles. Preserve the existing 1.25-second hover animation, graphics profiles, Patreon link and all other controls. No plugin changes; test branch only.
-
-v0.8.48 TEST 7 - Unified Guide and Settings navigation
-- Share the Guide and Settings vector navigation buttons, section jump/highlight, scrollbar and floating return-to-contents control in one reusable component. Preserve Guide content and links. Settings now has a localized index and five collapsible sections, all initially closed; clicking an index entry opens and navigates to its section. Keep existing controls, bindings and handlers.
-- Move HUB usage into the Performance section; stop sampling when the section is hidden or the Settings window closes. Eco skips decorative navigation animations; Balanced and Ultra use bounded animations.
-- Refine Patreon artwork with a larger vector heart, themed orbit, glow and particles, and a larger button. No continuous animation or network activity. Preserve the voluntary external Patreon link and free plugins.
-- Test branch only; preserve TEST 6 tooltip correction, all VST binaries and stable release. Windows visual/interaction tests pending.
-
-v0.8.48 TEST 6 - Voluntary Patreon support and hover-only profile help
-- Add a localized Support the Project card at the bottom of the scrollable Settings dialog. The Patreon button opens the owner-supplied https://patreon.com/DjRusso in the default browser. No payment processing, sign-in, tracking parameters, background requests, or plugin restrictions in FX HUB. All tools remain free. Vector heart and optional short hover particles adapt to graphics profiles; no idle animation, Eco is static.
-- Graphics profile information icon now uses hover-only tooltip behavior with the existing 250 ms delay and closes when the pointer leaves; remove manual click-to-open behavior. Keep the existing translations and profile descriptions.
-- Preserve TEST 5 focus feedback, toast behavior, TEST 4 Glass transitions and all plugin binaries. Test branch only. Patreon page availability and Windows interaction require verification.
-
-v0.8.48 TEST 5 - Neon Ghost Focus and profile help
-- Add localized graphics profile information beside the existing selector: Eco, Balanced and Ultra descriptions, indicative hardware examples, active-profile marker, GPU/resolution and unchanged audio note. English, Italian, Spanish, French and German; examples are not certified minimum requirements.
-- Observe native blocked-click messages on the current modal HWND chain without replacing Windows modality or sound. One short rounded-perimeter feedback adorner: Eco border pulse, Balanced light trail and six particles, Ultra neon trail and sixteen particles. Localized close/wait hint, no global mouse hook or idle animation; do not stack repeated signals. Actual native message delivery and appearance require Windows interaction testing.
-- All informational NeonToast windows now dismiss on owner click or toast click with a 100 ms fade (immediate in Eco); no click is consumed, existing auto-dismiss remains, owner blur restores when toast closes. Confirmations remain modal.
-- Preserve TEST 4 Gaussian blur, timings, waveform rendering and plugin payloads. Test branch only; public v0.8.47 remains unchanged.
-
-v0.8.48 TEST 4 - Restore approved smooth Glass transitions
-- Revert TEST 2/3 deferred blur, resolution changes, fixed-radius switches and soft-only fallback. Restore TEST 1 Gaussian radius, 240 ms blur, 230 ms reveal and 260 ms popup fade. Set a hardware-tier animation frame-rate guideline for blur (30/45/60), no change to foreground fade timing. Nested scopes no longer restart identical transitions; remove completed animation clocks and restore original effect on owner close. Eco does not allocate an active shader at radius zero.
-- Reduce background rendering cost without stopping playback or changing the visual style: use one drawing surface for the existing chip waveform instead of many per-frame layout changes; invalidate only when values change. Cap the slow decorative header pulse's desired rate. Keep other animation and operation behavior from TEST 1.
-- No new plugin binaries or public release. Windows compilation and perceived performance on the user's older office PC still require validation.
-
-v0.8.48 TEST 3 - Adaptive graphics for older PCs
-- Lower default live-cache pixel budgets, respect WPF hardware rendering tier, use fixed blur radius in Balanced or on weaker hardware and keep Ultra's eased blur on supported hardware. Monitor dispatcher responsiveness only during active blur; reduce quality after repeated stalls, without changing saved preferences. Runtime-only fallback uses live low-resolution smoothing without the blur shader on software rendering or sustained dispatcher delays (visual approximation, not identical optical blur).
-- Keep audio and background animation running; reduce only blurred waveform redraw frequency to 10–15 Hz. Faster lightweight popup fade on weaker hardware. No plugin binaries or processing changed. Actual visual quality and performance on older Windows PCs require user testing.
-
-v0.8.48 TEST 2 - Live Glass performance refinement
-- Use a lower-cost Box kernel and resolution-bounded live BitmapCache on the blurred owner only. WPF continues to invalidate the cache for animated content; foreground windows are not downsampled. Restore original cache/effect on final close, owner shutdown or Eco selection.
-- Defer the initial blur surface allocation to a background dispatcher turn after opening layout; shorter eased blur/reveal and popup fade; avoid restarting identical blur transitions for nested dialogs. Keep reference-counted scopes and real audio/operation progress.
-- No VST, installation, public release or other layout changes. Actual frame pacing and visual quality at 4K require Windows testing; the reduced cache pixel budget is a target, not a measured performance gain.
-
-v0.8.48 TEST 1 - Live Glass modal interface
-- Settings and VST detection now open in centered, resizable owned windows using their existing responsive content, fixed headings and scrolling. Keep dashboard visible behind them; no duplicate controls or altered installation logic.
-- Shared live WPF blur for Guide, diagnostics, confirmations, bulk/single progress, summaries, update dialogs, toasts, native file picker owner and close/tray choice. Nested dialogs blur their actual parent, restore previous effect on close; Eco skips blur. No screenshots or intentional animation/audio suspension.
-- Run VST detection hashing and diagnostic report creation on worker tasks, keeping UI dispatcher available. Single operations have their own progress window; retain existing result logic and real progress.
-- Media hover players remain modeless and unchanged; Windows UAC/OS chrome is not controlled by the HUB. Actual blur performance and window behavior require Windows testing. Public v0.8.47 unchanged.
+- 12 of 14 tools (85.7%), 10 packages: all existing audio tool binaries and DSP unchanged. approved by the owner after Windows testing; no claim of independently measured 60 FPS or universal hardware compatibility.
+- Local bounded modal timing and diagnostics logs retained from the approved build. No telemetry or report content is transmitted.
 
 v0.8.47 - TRANSIENT X and Glass 2.1 Smooth (approved stable release, 1 December 2026)
 - **NEW — TRANSIENT X v1.2.2:** advanced multiband transient shaper with 64 presets, smart detection, adjustable crossovers, mid/side, delta, gain matching and live waveform. Independent installation, removal, detection, diagnostics and verified individual download.

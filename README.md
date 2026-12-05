@@ -3,21 +3,19 @@
 <img src="Assets/hub.png" alt="DJ RUSSO FX HUB logo" width="140" />
 
 # DJ RUSSO FX HUB
-### NEON GHOST
+### NEON GHOST · WINTER UPDATE
 
 **Install, manage and update DJ RUSSO audio tools in one place.**
 
-[![Download FX HUB v0.8.48](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.48-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.48) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+[![Download FX HUB v0.8.49](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.48](docs/badges/v0.8.48/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.49](docs/badges/v0.8.49/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-**Public stable: v0.8.48 · Local candidate: v0.8.49 TEST 1 (not released)**
+**v0.8.49 · Winter Update · 13 audio tools in 11 packages**
 
-![Test candidate suite: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
+![Suite progress: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
 
-**TEST 1: 13/15 tools · 86.7% · 12 VST effects + METER X standalone**
-
-![Local candidate v0.8.49](docs/badges/v0.8.49/release-badge.svg)
+**12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
 </div>
 
@@ -31,25 +29,27 @@
 
 ## Download and install
 
-[**Download FX HUB v0.8.48 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.48/DJ_RUSSO_FX_HUB_Setup_v0.8.48.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
+[**Download FX HUB v0.8.49 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.49/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
 1. Download and run the official Setup EXE. Choose English, Italian, Spanish, French or German.
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
 
-## What's new in v0.8.48
+## What's new in v0.8.49 — Winter Update
 
-- **Live Liquid Glass:** optimized full-resolution ambient background caching, shared reflection resources and adaptive rendering while retaining the approved Neon Ghost visuals and intensity controls.
-- **Popup transitions:** live Gaussian blur, staggered initialization, improved modal focus feedback and smoother Settings, Diagnostics, Detect VST and exit dialogs.
-- **Diagnostics and Detect VST:** localized loading states and asynchronous checks, with existing package integrity verification preserved.
-- **Settings and interactive guide:** unified section navigation, bottom-right return-to-top control, collapsible Settings sections, expanded five-language guide, performance meters and voluntary Patreon support.
-- **Installer and security:** corrected install identity handling; automated fresh-install/update smoke checks and installer SHA-256 reporting.
-- **Audio tools:** the same 12 tools in 10 packages, including TRANSIENT X v1.2.2; plugin binaries and DSP are unchanged.
+- **PITCH X v1.4.7:** vocal pitch correction, Auto Correct, Graph Editor, formants, harmonies and 100 presets. Available as an individual VST3 and through the HUB.
+- **Neon Ghost Winter Update:** retained seasonal animation, lightweight vector glow, adaptive rendering, optimized mouse and popup responsiveness, and the original graphics controls.
+- **Performance Analyzer & Auto Optimizer:** automatic diagnostics and manual recording, CPU/GPU/memory measurements, local ZIP export, validated graphics recommendations, preference backup and restore. Callback timings are diagnostic measurements, not guaranteed displayed FPS.
+- **Official Remix Packs:** nine original stems/MIDI packs, cover thumbnails, direct track selection, detachable YouTube player, verified ZIP download/extraction, transfer speed and ETA, and remix submission by email.
+- **Bonus & Extras:** Neon Ghost FL Studio theme, original 4K wallpaper and additional content categories.
+- **Installation and downloads:** one elevated VST batch worker, individual package progress, cancellable package downloads and SHA-256 integrity verification.
+- **Documentation and Version Manager:** integrated product guides, FX SHELL coverage for all three effects, five interface languages, bundled version list, official release archive and backup shortcuts. Historical automatic VST replacement is not enabled.
+- **Release polish:** production installer and version labels, calendar-driven seasonal effects, and developer-only seasonal previews excluded from the standard build.
 
 ## Audio tools & individual downloads
 
-The ten public packages below are included in stable FX HUB; TEST 1 additionally includes the verified PITCH X v1.4.7 binary (local only). Download individual Windows x64 binaries if you prefer manual installation.
+All eleven packages below are included in FX HUB v0.8.49. Download individual Windows x64 binaries if you prefer manual installation.
 
 | Tool | Version | Description | Format | Download |
 |---|---|---|---|---|
@@ -62,22 +62,21 @@ The ten public packages below are included in stable FX HUB; TEST 1 additionally
 | **STEREO X** | 1.2.0 | Stereo imaging and phase monitoring | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/f99f2130c7893b2e391b6b870d57d2060203692a/Payload/DJ%20RUSSO%20STEREO%20X.vst3) |
 | **AUTO MASTER X** | 1.4.0 | Automatic mastering and reference matching | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/464a747d3ba3976bf0267c0753d4ca5b008a508d/Payload/DJ%20RUSSO%20AUTO%20MASTER%20X.vst3) |
 | **TRANSIENT X** | 1.2.2 | Multiband transient shaping and 64 presets | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/6460336950cc69d89d815a4c098e21655dc37f/Payload/DJ%20RUSSO%20TRANSIENT%20X.vst3) |
+| **PITCH X** | 1.4.7 | Vocal pitch correction, graph editing, formants and harmonies | VST3 | [Download VST3](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/3d44e2bbc21ac25c79565c78bdf01447906209cb/Payload/DJ%20RUSSO%20PITCH%20X.vst3) |
 | **METER X** | 1.2.6 | Standalone audio monitoring | Portable EXE | [Download EXE](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/2c6dcfef8ebd5da832bb40d1bb2bfb782e4b8d1a/Payload/DJ%20RUSSO%20METER%20X.exe) |
 
 **Manual installation:** close your DAW, back up any existing plugin, then copy the downloaded `.vst3` file to `C:\Program Files\Common Files\VST3` (administrator permission may be required). Rescan your plugins in your DAW. METER X is a standalone Windows executable and does not belong in the VST3 folder.
 
 FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are raw binaries pinned to verified commits, not setup installers.
 
-**TEST 1 coming soon:** SYNTH X and VOCAL REMOVER X.
-
-**PITCH X v1.4.7 (TEST 1):** Vocal pitch correction, automatic analysis, manual graph editing, formants and harmonies. Included locally; no public download link until release approval.
+**Coming soon:** SYNTH X and VOCAL REMOVER X.
 
 ---
 
-## FX HUB interface — v0.8.48
+## FX HUB interface — previous v0.8.48 captures
 
 <details>
-<summary>Explore the new Neon Ghost interface — 10 real screenshots</summary>
+<summary>Explore the Neon Ghost interface — 10 real v0.8.48 screenshots</summary>
 
 ### Dashboard
 
@@ -167,10 +166,26 @@ Automatic mastering with three analysis modes, seven-band adaptive EQ, reference
 | [![Presets](screenshots/transient-x-presets.png)](screenshots/transient-x-presets.png) | [![Settings](screenshots/transient-x-settings.png)](screenshots/transient-x-settings.png) |
 
 
+### PITCH X v1.4.7 — Vocal Pitch Correction
+
+<p align="center"><img src="Assets/pitch-x.png" width="220" alt="PITCH X official logo" /></p>
+
+Automatic pitch correction, manual Graph Editor, formants, harmonies and 100 presets. Included in FX HUB and available as a verified individual VST3.
+
+[**Download PITCH X v1.4.7**](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/3d44e2bbc21ac25c79565c78bdf01447906209cb/Payload/DJ%20RUSSO%20PITCH%20X.vst3)
+
+*The image above is the official logo. The existing animated showcase contains earlier plugin interface captures.*
+
+## Official Remix Packs & Bonus Content
+
+[**Browse the official Remix Pack catalog**](https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS)
+
+Access nine tracks in Bonus & Extras, preview the original song in the floating YouTube player, download the verified stems/MIDI ZIP, and submit your remix by email. Read the license included with each pack before publishing. The original Neon Ghost FL Studio theme and 4K wallpaper are also available through Bonus & Extras.
+
 ## Main features
 
 - Individual and bulk installation/removal, VST detection, catalog search and filters.
-- Guided HUB updates, individual plugin downloads, local diagnostics, backups and interactive guide.
+- Guided HUB updates, cancellable individual plugin downloads, local diagnostics, Auto Optimizer, backups, interactive guide and Version Manager.
 - Five interface languages (English default on fresh installation) and three themes: Neon Ghost, Dark Professional and Light Modern.
 - Original startup music (Wave Pt. II), optional mini chip player and notification-area controls.
 

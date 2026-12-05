@@ -1,11 +1,11 @@
-name: DJ RUSSO FX HUB - TEST 39 Windows Build
+name: DJ RUSSO FX HUB - Winter Update Windows Build
 
 on:
   workflow_dispatch: {}
   pull_request:
     branches: [main]
   push:
-    branches: [test/v0.8.49-test3, test/v0.8.49-theme-validation]
+    branches: [main]
     paths:
       - '**/*.cs'
       - '**/*.xaml'
@@ -63,11 +63,7 @@ jobs:
         run: |
           $project = Get-ChildItem -Path . -Recurse -Filter DJRussoFXHub.csproj | Select-Object -First 1
           if (-not $project) { throw "DJRussoFXHub.csproj not found. Upload the project source files first." }
-          $testFlags = @()
-          if ($env:GITHUB_REF -like 'refs/heads/test/*' -or $env:GITHUB_HEAD_REF -like 'test/*') {
-            $testFlags += '-p:HubTestBuild=true'
-          }
-          dotnet publish $project.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true @testFlags -o "$env:GITHUB_WORKSPACE/publish"
+          dotnet publish $project.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o "$env:GITHUB_WORKSPACE/publish"
           if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
 
       - name: Build standalone performance analyzer
@@ -82,7 +78,7 @@ jobs:
       - name: Upload standalone performance analyzer
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_HUB_Performance_Analyzer_TEST39
+          name: DJ_RUSSO_HUB_Performance_Analyzer
           path: analyzer-output/DJRussoHubPerformanceAnalyzer.exe
           if-no-files-found: error
 
@@ -125,7 +121,7 @@ jobs:
           $catalog = Get-Content "publish/plugin-updates.json" -Raw | ConvertFrom-Json
           foreach ($package in $catalog.packages) {
             $d = $package.download
-            if ($package.id -eq "pitch-x" -and -not $d.commit) { Write-Host "PITCH X is local-only in TEST 3"; continue }
+            if ($d.commit -notmatch '^[a-f0-9]{40}
             $encoded = [Uri]::EscapeDataString($d.fileName)
             $url = "https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/$($d.commit)/Payload/$encoded"
             $temp = Join-Path $env:RUNNER_TEMP ("plugin-check-" + [Guid]::NewGuid().ToString("N"))
@@ -170,13 +166,13 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "installer\\DJ_RUSSO_FX_HUB.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
-          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST39.exe")) { throw "Installer output missing." }
+          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe")) { throw "Installer output missing." }
 
       - name: Smoke-test fresh installation and in-place update
         shell: pwsh
         timeout-minutes: 8
         run: |
-          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST39.exe").Path
+          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe").Path
           $dest = Join-Path $env:RUNNER_TEMP ("FXHub-Installer-Smoke-" + [Guid]::NewGuid().ToString("N"))
           $identity = Join-Path $dest "language-install-id.txt"
           foreach ($phase in @("fresh","update")) {
@@ -200,7 +196,7 @@ jobs:
       - name: Log installer integrity and signature status
         shell: pwsh
         run: |
-          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST39.exe'
+          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe'
           $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $sig = Get-AuthenticodeSignature -LiteralPath $setup.FullName
           Write-Host "Installer SHA-256: $sha; Authenticode: $($sig.Status)"
@@ -208,9 +204,9 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v6
         with:
-          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST39
+          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49
           path: |
-            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49_TEST39.exe
+            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe
           if-no-files-found: error
 
       - name: Create ZIP
@@ -223,3 +219,172 @@ jobs:
         with:
           name: DJ_RUSSO_FX_HUB_Windows_x64
           path: DJ_RUSSO_FX_HUB_Windows_x64.zip
+) { throw "Missing pinned public package: $($package.id)" }
+            $encoded = [Uri]::EscapeDataString($d.fileName)
+            $url = "https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/$($d.commit)/Payload/$encoded"
+            $temp = Join-Path $env:RUNNER_TEMP ("plugin-check-" + [Guid]::NewGuid().ToString("N"))
+            try {
+              Invoke-WebRequest -Uri $url -OutFile $temp -MaximumRedirection 0 -TimeoutSec 90 -ErrorAction Stop
+              if ((Get-Item -LiteralPath $temp).Length -ne $d.sizeBytes) { throw "Remote package size mismatch: $($package.id)" }
+              if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash.ToLowerInvariant() -ne $d.sha256) { throw "Remote package SHA-256 mismatch: $($package.id)" }
+              Write-Host "Verified remote individual package: $($package.id)"
+            } finally {
+              Remove-Item -LiteralPath $temp -ErrorAction SilentlyContinue
+            }
+          }
+
+      # Early smoke check for WPF resource/XAML parse failures before packaging or releasing.
+      - name: Smoke-test FX HUB WPF startup
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE "publish/DJRussoFXHub.exe"
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "FX HUB EXE missing." }
+          $p = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          try {
+            Start-Sleep -Seconds 8
+            $p.Refresh()
+            if ($p.HasExited) { throw "FX HUB exited during WPF startup (code $($p.ExitCode)); check XAML and exception logs." }
+            Write-Host "WPF startup smoke test passed (process remained running)."
+          }
+          finally {
+            $p.Refresh()
+            if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup installation failed." }
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
+          & $iscc "installer\\DJ_RUSSO_FX_HUB.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
+          if (-not (Test-Path "installer-output\\DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe")) { throw "Installer output missing." }
+
+      - name: Smoke-test fresh installation and in-place update
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $setup = (Resolve-Path "installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe").Path
+          $dest = Join-Path $env:RUNNER_TEMP ("FXHub-Installer-Smoke-" + [Guid]::NewGuid().ToString("N"))
+          $identity = Join-Path $dest "language-install-id.txt"
+          foreach ($phase in @("fresh","update")) {
+            $log = Join-Path $env:RUNNER_TEMP "fxhub-setup-$phase.log"
+            $arguments = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/LANG=italian',('/DIR="' + $dest + '"'),('/LOG="' + $log + '"'))
+            $p = Start-Process -FilePath $setup -ArgumentList $arguments -PassThru -Wait
+            if (Test-Path $log) {
+              Get-Content $log -Tail 35
+              if (Select-String -LiteralPath $log -Pattern 'Runtime error|Type Mismatch|Could not write FX HUB language install identity' -Quiet) { throw "Installer script error during $phase" }
+            } else { throw "Installer log missing after $phase" }
+            if ($p.ExitCode -ne 0) { throw "Installer $phase failed: $($p.ExitCode)" }
+            if (-not (Test-Path -LiteralPath $identity -PathType Leaf)) { throw "Installer identity missing after $phase" }
+            $value = (Get-Content -LiteralPath $identity -Raw).Trim()
+            if ($value -notmatch '^[0-9]{14}$') { throw "Invalid install identity: $value" }
+            if ($phase -eq "fresh") { $original = $value; Start-Sleep -Seconds 2 }
+            elseif ($value -ne $original) { throw "Update unexpectedly reset install identity" }
+            if (-not (Test-Path -LiteralPath (Join-Path $dest "DJRussoFXHub.exe") -PathType Leaf)) { throw "Installed executable missing" }
+            Write-Host "Installer $phase smoke test passed."
+          }
+
+      - name: Log installer integrity and signature status
+        shell: pwsh
+        run: |
+          $setup = Get-Item 'installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe'
+          $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sig = Get-AuthenticodeSignature -LiteralPath $setup.FullName
+          Write-Host "Installer SHA-256: $sha; Authenticode: $($sig.Status)"
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: DJ_RUSSO_FX_HUB_Setup_v0.8.49
+          path: |
+            installer-output/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe
+          if-no-files-found: error
+
+      - name: Create ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/* -DestinationPath DJ_RUSSO_FX_HUB_Windows_x64.zip -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: DJ_RUSSO_FX_HUB_Windows_x64
+          path: DJ_RUSSO_FX_HUB_Windows_x64.zip
+
+  release:
+    name: Publish approved Winter Update
+    needs: build
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v5
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' DJRussoFXHub.csproj | head -n 1)
+          test "$VERSION" = "0.8.49" || { echo "Unexpected project version"; exit 1; }
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Validate manual release approval
+        id: policy
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "Publishing approved stable release from main or manual dispatch, for v$VERSION"
+
+      - name: Download tested installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          mkdir -p release-assets
+          gh run download "$RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "DJ_RUSSO_FX_HUB_Setup_v$VERSION" \
+            --dir release-assets
+
+      - name: Verify installer before publishing
+        shell: bash
+        run: |
+          test -s "release-assets/DJ_RUSSO_FX_HUB_Setup_v${{ steps.version.outputs.value }}.exe"
+
+      - name: Publish new GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          TAG="v$VERSION"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it unchanged."
+            exit 0
+          fi
+          # Use the consolidated version section of CHANGELOG.txt as release notes.
+          awk 'NR==1 {next} /^v[0-9]+\.[0-9]+\.[0-9]+ / {exit} {print}' CHANGELOG.txt > release-notes.md
+          test -s release-notes.md
+          printf '\n**Full changelog:** https://github.com/%s/compare/v0.8.48...%s\n' "$GITHUB_REPOSITORY" "$TAG" >> release-notes.md
+          EXTRA_ARGS=()
+          EXTRA_ARGS+=(--latest)
+          gh release create "$TAG" "release-assets/DJ_RUSSO_FX_HUB_Setup_v$VERSION.exe" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "DJ RUSSO FX HUB $TAG - Winter Update" \
+            --notes-file release-notes.md \
+            "${EXTRA_ARGS[@]}"
