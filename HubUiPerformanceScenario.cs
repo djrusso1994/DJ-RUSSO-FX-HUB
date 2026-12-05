@@ -131,27 +131,46 @@ public partial class MainWindow
 
     // Controlled pointer-like activity, not OS-wide mouse injection.
     private static async Task TraceRapidMouse(Window window,int seconds){
-        var targets=TraceVisuals<FrameworkElement>(window).Where(e=>e.IsVisible&&e.IsEnabled&&e.ActualWidth>20&&e.ActualHeight>10&&(LiquidHover.GetEnabled(e)||e is RoundedProductBorder)).Take(60).ToArray();
-        if(targets.Length==0){HubPerformanceTrace.Mark("mouse.synthetic.no-target");return;}
-        var sw=System.Diagnostics.Stopwatch.StartNew();int ticks=0,transitions=0;FrameworkElement? previous=null;
+        // Resolve local points from the real visual tree. Cross the space between
+        // controls as a fast pointer sweep and resolve each hit through WPF.
+        var points=new List<Point>();
+        foreach(var el in TraceVisuals<FrameworkElement>(window).Where(e=>e.IsVisible&&e.IsEnabled&&e.ActualWidth>20&&e.ActualHeight>10&&(LiquidHover.GetEnabled(e)||e is RoundedProductBorder)).Take(100)){
+            try{
+                var transform=el.TransformToAncestor(window);
+                foreach(var fraction in new[]{.22,.78}){
+                    var point=transform.Transform(new Point(el.ActualWidth*fraction,el.ActualHeight*.45));
+                    if(point.X>=0&&point.Y>=0&&point.X<window.ActualWidth&&point.Y<window.ActualHeight)points.Add(point);
+                }
+            }catch(InvalidOperationException){}
+        }
+        if(points.Count==0){HubPerformanceTrace.Mark("mouse.synthetic.no-target");return;}
+        var sw=System.Diagnostics.Stopwatch.StartNew();int ticks=0,transitions=0,hits=0;FrameworkElement? previous=null;
         try{
             while(sw.Elapsed.TotalSeconds<seconds&&!HubPerformanceTrace.CancelRequested&&window.IsVisible){
-                var el=targets[(ticks/6)%targets.Length];
-                if(el.IsVisible&&el.IsEnabled){
-                    if(!ReferenceEquals(previous,el)){if(previous!=null)LiquidHover.DiagnosticLeave(previous);ClickParticles.Hover(el);previous=el;transitions++;}
-                    using(HubPerformanceTrace.Measure("mouse.synthetic.dispatch")){
-                        double fraction=(ticks%6)/5d;
-                        // Local WPF hit-testing also exercises traversal of the visible surface.
-                        using(HubPerformanceTrace.Measure("mouse.synthetic.hit-test")){
-                            try{var pt=el.TransformToAncestor(window).Transform(new Point(el.ActualWidth*fraction,el.ActualHeight*.45));if(pt.X>=0&&pt.Y>=0&&pt.X<window.ActualWidth&&pt.Y<window.ActualHeight)window.InputHitTest(pt);}catch(InvalidOperationException){}
-                        }
-                        LiquidHover.DiagnosticMove(el,fraction);
-                        if(el is RoundedProductBorder card)card.InvalidateVisual();
+                int segment=ticks/4%points.Count;double f=(ticks%4)/4d;
+                var point=points[segment]+(points[(segment+1)%points.Count]-points[segment])*f;
+                FrameworkElement? el=null;
+                using(HubPerformanceTrace.Measure("mouse.synthetic.hit-test")){
+                    var hit=window.InputHitTest(point) as DependencyObject;
+                    while(hit!=null&&hit is Visual){
+                        if(hit is FrameworkElement candidate&&candidate.IsEnabled&&candidate.IsVisible&&(LiquidHover.GetEnabled(candidate)||candidate is RoundedProductBorder)){el=candidate;break;}
+                        hit=VisualTreeHelper.GetParent(hit);
                     }
+                }
+                using(HubPerformanceTrace.Measure("mouse.synthetic.dispatch")){
+                    if(!ReferenceEquals(previous,el)){
+                        if(previous!=null)LiquidHover.DiagnosticLeave(previous);
+                        previous=el;transitions++;
+                        if(el!=null){ClickParticles.Hover(el);LiquidHover.DiagnosticEnter(el,window.TranslatePoint(point,el));}
+                    }
+                    if(el!=null){hits++;LiquidHover.DiagnosticMoveAt(el,window.TranslatePoint(point,el));if(el is RoundedProductBorder card)card.InvalidateVisual();}
                 }
                 ticks++;await Task.Delay(8);
             }
-        }finally{if(previous!=null)LiquidHover.DiagnosticLeave(previous);HubPerformanceTrace.Metric("mouse.synthetic.updates",ticks);HubPerformanceTrace.Metric("mouse.synthetic.transitions",transitions);HubPerformanceTrace.Metric("mouse.synthetic.updates.per.second",ticks/Math.Max(.001,sw.Elapsed.TotalSeconds));}
+        }finally{
+            if(previous!=null)LiquidHover.DiagnosticLeave(previous);
+            HubPerformanceTrace.Metric("mouse.synthetic.updates",ticks);HubPerformanceTrace.Metric("mouse.synthetic.hits",hits);HubPerformanceTrace.Metric("mouse.synthetic.transitions",transitions);HubPerformanceTrace.Metric("mouse.synthetic.updates.per.second",ticks/Math.Max(.001,sw.Elapsed.TotalSeconds));
+        }
     }
     private void TraceInstallSimulation(){
         var packages=new[]{("FX SHELL",ShellInstaller.PayloadPath),("REVERB X",ReverbInstaller.PayloadPath),("DELAY X",DelayInstaller.PayloadPath),("COMPRESSOR X",CompressorInstaller.PayloadPath),("EQ X",EqInstaller.PayloadPath),("DRIVE X",DriveInstaller.PayloadPath),("STEREO X",StereoInstaller.PayloadPath),("AUTO MASTER X",AutoMasterInstaller.PayloadPath),("TRANSIENT X",TransientInstaller.PayloadPath),("PITCH X",PitchInstaller.PayloadPath),("METER X",BundledMeterPath)};

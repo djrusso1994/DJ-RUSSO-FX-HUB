@@ -28,6 +28,7 @@ internal static class DelayInstaller
 
     public static string? Sha256OrNull(string file)
     {
+        using var trace=HubPerformanceTrace.Measure("sha256.delay");
         try
         {
             using var stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);

@@ -281,16 +281,22 @@ public partial class MainWindow
             var count=Test2Text("0 / 11",12);count.Margin=new Thickness(0,10,0,0);stack.Children.Add(count);
             stack.Children.Add(Test2Text(T2("Processed packages • see final report for results","Pacchetti elaborati • gli esiti saranno nel riepilogo","Paquetes procesados • consulte el informe final","Paquets traités • voir le rapport final","Bearbeitete Pakete • Ergebnisse im Abschlussbericht"),12));
             dlg.Content=Test2Frame(stack);
-            bool finished=false;Exception? failure=null;int started=0;
+            bool finished=false;Exception? failure=null;int started=0;string? lastPackage=null;
             dlg.Closing+=(_,e)=>{if(!finished)e.Cancel=true;};
             dlg.Loaded+=async (_,_)=>{
                 try{
-                    await Task.Run(()=>operation(name=>Dispatcher.Invoke(()=>{
+                    await Task.Run(()=>{
+                        try{operation(name=>{
+                            if(lastPackage!=null)HubPerformanceTrace.Mark(lastPackage+".end");
+                            lastPackage="operation.package."+name.ToLowerInvariant().Replace(" ","-");HubPerformanceTrace.Mark(lastPackage+".begin");
+                            Dispatcher.Invoke(()=>{
                         using var progressTrace=HubPerformanceTrace.Measure("operation.bulk.progress.ui");
                         int done=started++;HubPerformanceTrace.Metric("operation.bulk.step",done+1);
                         UpdateBar(done);percent.Text=(done*100/11)+"%";count.Text=done+" / 11";current.Text=name;
                         icon.Content=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
-                    })));
+                            });
+                        });}finally{if(lastPackage!=null)HubPerformanceTrace.Mark(lastPackage+".end");}
+                    });
                     UpdateBar(11);percent.Text="100%";count.Text="11 / 11";
                     current.Text=T2("Processing complete","Elaborazione completata","Procesamiento completo","Traitement terminé","Bearbeitung abgeschlossen");
                     if(allSuccessful())await CompleteNeonProgress(bar);else await Task.Delay(350);

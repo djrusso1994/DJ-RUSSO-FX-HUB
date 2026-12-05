@@ -55,16 +55,17 @@ public static class LiquidHover
         HubPerformanceTrace.Mark("hover.glass.enter");reflection.FadeIn();
     }
     internal static void DiagnosticMove(FrameworkElement element,double fraction)
-    {
+        =>DiagnosticMoveAt(element,new Point(element.ActualWidth*fraction,element.ActualHeight*.45));
+    internal static void DiagnosticEnter(FrameworkElement element,Point point){
+        if(HubPerformanceTrace.UiScenario&&element.IsVisible&&element.IsEnabled&&GetEnabled(element))EnterAt(element,point);
+    }
+    internal static void DiagnosticMoveAt(FrameworkElement element,Point point){
         using var trace=HubPerformanceTrace.Measure("mouse.glass.synthetic");
         if(!HubPerformanceTrace.UiScenario||!element.IsVisible||!element.IsEnabled||!GetEnabled(element))return;
-        var point=new Point(element.ActualWidth*fraction,element.ActualHeight*.45);
-        if(element.GetValue(ReflectionProperty) is Reflection reflection)
-        {
+        if(element.GetValue(ReflectionProperty) is Reflection reflection){
             var hub=Application.Current?.MainWindow as MainWindow;
             reflection.Update(point,hub?.LiquidHoverIntensity??0,hub?.LiquidHoverLightTheme==true);
-        }
-        else EnterAt(element,point);
+        }else EnterAt(element,point);
     }
     internal static void DiagnosticLeave(FrameworkElement element)
     {

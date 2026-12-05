@@ -73,7 +73,9 @@ internal static class HubPerformanceTrace
     private static void Add(string kind,string name,double value)
     {
         if(!enabled)return;
-        if(Interlocked.Increment(ref count)>150000)return;
+        int n=Interlocked.Increment(ref count);
+        if(n==500001)queue.Enqueue((clock.Elapsed.TotalMilliseconds,"event","trace.limit.reached",0));
+        if(n>500000&&name!="trace.end")return;
         queue.Enqueue((clock.Elapsed.TotalMilliseconds,kind,name,value));
     }
     internal static void Mark(string name)=>Add("event",name,0);

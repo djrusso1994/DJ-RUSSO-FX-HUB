@@ -42,7 +42,7 @@ internal sealed class Analyzer:Form
         StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(780,570);MinimumSize=new Size(360,300);
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=fg;
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);ShowIcon=true;}catch{}
-        heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
+        heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);progress.Font=new Font("Segoe UI",12,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
         intro.AutoSize=false;intro.MaximumSize=Size.Empty;
         language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;
         foreach(var c in new Control[]{heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log})viewport.Controls.Add(c);
@@ -262,7 +262,7 @@ internal sealed class Analyzer:Form
             UpdateProgress(displayedPercent,L("Exporting report…","Esportazione report…"),L("Creating ZIP","Creazione ZIP"));
             SaveInventory(data,exe,"after");
             Export(data,root,results,automatic);
-            interrupted=cancelRun||completed<modes.Length;
+            interrupted=(automatic&&cancelRun)||completed<modes.Length;
         }catch(Exception ex){
             Say(L("Diagnostic error: ","Errore diagnostico: ")+ex.GetType().Name);
             try{if(Directory.Exists(data))Export(data,root,results,automatic);}catch{Say(L("ZIP export failed.","Esportazione ZIP fallita."));}
@@ -369,7 +369,7 @@ internal sealed class Analyzer:Form
                 sb.AppendLine($"{r.Mode}: {N(slow-r.Slow)} pp | {N(p95-r.P95)} ms p95 improvement");
         }
         sb.AppendLine("\r\n"+L("Mouse simulation uses local hit-tests and hover rendering; actual hardware pointer input is recorded only in manual mode. I/O counters measure process transfers, not physical disk utilization.","La simulazione del mouse usa hit-test locali e rendering hover; l’input reale viene registrato solo in modalità manuale. I contatori I/O misurano i trasferimenti del processo, non l’utilizzo fisico del disco."));
-        foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-install-"))){sb.AppendLine($"{r.Mode}: simulated bytes={N(r.Rows.Where(x=>x.Name==\"install.sim.bytes\").Sum(x=>x.Value))}, success={N(r.Rows.Where(x=>x.Name==\"install.sim.success\").Select(x=>x.Value).DefaultIfEmpty(double.NaN).Last())}");}
+        foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-install-"))){var bytes=r.Rows.Where(x=>x.Name=="install.sim.bytes").Sum(x=>x.Value);var success=r.Rows.Where(x=>x.Name=="install.sim.success").Select(x=>x.Value).DefaultIfEmpty(double.NaN).Last();sb.AppendLine($"{r.Mode}: simulated bytes={N(bytes)}, success={N(success)}");}
         File.WriteAllText(Path.Combine(folder,"REPORT.txt"),sb.ToString(),Encoding.UTF8);
     }
 }

@@ -28,6 +28,7 @@ internal static class ReverbInstaller
 
     public static string? Sha256OrNull(string file)
     {
+        using var trace=HubPerformanceTrace.Measure("sha256.reverb");
         try
         {
             using var stream = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.Read);

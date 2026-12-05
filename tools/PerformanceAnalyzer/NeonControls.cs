@@ -46,7 +46,7 @@ internal sealed class NeonActionButton:Button
             case "flag":g.DrawLines(pen,new[]{P(2,16),P(2,1),P(15,1),P(12,6),P(15,10),P(2,10)});break;
             default:g.DrawLines(pen,new[]{P(1,15),P(1,2),P(7,2),P(9,5),P(16,5),P(16,15),P(1,15)});break;
         }
-        TextRenderer.DrawText(g,Text,Font,new Rectangle(36,0,Math.Max(0,Width-45),Height),textColor,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g,Text,Font,new Rectangle(36,0,Math.Max(0,Width-45),Height),textColor,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis);
     }
 }
 
