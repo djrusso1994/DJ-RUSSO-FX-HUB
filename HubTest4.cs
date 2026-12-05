@@ -25,7 +25,7 @@ public sealed class RoundedProductBorder:Border{
             int layers=hub?.GraphicsProfile==0?0:active?3:1;
             if(layers>0&&(!glowPensReady||glowColor!=color||glowActive!=active)){
                 glowColor=color;glowActive=active;glowPensReady=true;
-                var brush=new SolidColorBrush(color){Opacity=active?.026:.015};brush.Freeze();
+                var brush=new SolidColorBrush(color){Opacity=active ? .026 : .015};brush.Freeze();
                 for(int i=1;i<=3;i++){var pen=new Pen(brush,i*1.5);pen.Freeze();glowPens[i]=pen;}
             }
             for(int i=layers;i>=1;i--)dc.DrawRoundedRectangle(null,glowPens[i],new Rect(1,1,ActualWidth-2,ActualHeight-2),CornerRadius.TopLeft,CornerRadius.TopLeft);
