@@ -75,7 +75,7 @@ internal sealed class NeonProgress:Control
         int numberWidth=TextRenderer.MeasureText("100%",Font).Width+Math.Max(12,DeviceDpi/8);
         var label=new Rectangle(4,0,Math.Max(0,Width-numberWidth-12),header);
         var number=new Rectangle(Math.Max(0,Width-numberWidth-4),0,Math.Min(numberWidth,Width),header);
-        TextRenderer.DrawText(g,caption,Font,label,fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g,caption,Font,label,fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
         TextRenderer.DrawText(g,target+"%",Font,number,cyan,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
         var r=new Rectangle(2,header+2,Width-5,Math.Max(3,Height-header-5));
         if(r.Width<4||r.Height<4)return;

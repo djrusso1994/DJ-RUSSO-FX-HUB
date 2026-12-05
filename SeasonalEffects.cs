@@ -258,10 +258,8 @@ public partial class MainWindow
             for(int i=0;i<count;i++){
                 var f=flakes[i];double radius=f.Size*(profile==2?1:.86)*4/3;
                 var visual=winterParticles[i];
-                if(visual==null){
-                    // Preallocated visual tree: normally created in the constructor.
-                    continue;
-                }
+                if(visual==null){visual=new DrawingVisual();winterParticles[i]=visual;}
+                if(i>=winterVisible)winterVisuals.Children.Add(visual);
                 if(paletteChanged||winterRadii[i]!=radius){
                     using var dc=visual.RenderOpen();
                     dc.DrawImage(sprites[i%4],new Rect(-radius,-radius,2*radius,2*radius));
@@ -270,9 +268,8 @@ public partial class MainWindow
                 // Avoid issuing retained-visual property updates for subpixel changes.
                 var next=new Vector(f.X*w,f.Y*h);var delta=next-winterOffsets[i];
                 if(!winterPositionReady[i]||delta.LengthSquared>=.0225){visual.Offset=next;winterOffsets[i]=next;winterPositionReady[i]=true;}
-                if(i>=winterVisible)visual.Opacity=1;
             }
-            for(int i=count;i<winterVisible;i++)winterParticles[i].Opacity=0;
+            for(int i=winterVisible-1;i>=count;i--)winterVisuals.Children.Remove(winterParticles[i]);
             winterVisible=count;
             if(winterVisuals.Opacity!=1)winterVisuals.Opacity=1;
         }
@@ -422,10 +419,7 @@ public partial class MainWindow
             this.layer=layer;IsHitTestVisible=false;Focusable=false;ClipToBounds=true;
             if(winterRetained){
                 AddBehind(winterVisuals);
-                for(int i=0;i<winterParticles.Length;i++){
-                    var particle=new DrawingVisual{Opacity=0};
-                    winterParticles[i]=particle;winterVisuals.Children.Add(particle);
-                }
+                // Allocate only visible sprites; detached sprites are reused when intensity rises.
             }
             for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
         }

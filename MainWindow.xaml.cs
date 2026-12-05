@@ -444,7 +444,7 @@ public partial class MainWindow : Window
  private void SettingsLanguageBox_SelectionChanged(object sender,SelectionChangedEventArgs e){if(!ready||SettingsLanguageBox.SelectedItem is not ComboBoxItem item)return;lang=item.Tag?.ToString()??"en";SavePrefs();Refresh();}
 
  private void SettingsThemeBox_SelectionChanged(object sender,SelectionChangedEventArgs e){
-  if(!ready)return;theme=SettingsThemeBox.SelectedIndex switch {1=>"dark",2=>"light",_=>"neon"};
+  if(!ready)return;var next=SettingsThemeBox.SelectedIndex switch {1=>"dark",2=>"light",_=>"neon"};if(next==theme)return;theme=next;
   SavePrefs();ApplyTheme();Refresh(false);
  }
  private void SavePrefs(){if(HubPerformanceTrace.Auto)return;try{Directory.CreateDirectory(Path.GetDirectoryName(PrefPath)!);File.WriteAllText(PrefPath,JsonSerializer.Serialize(new{language=lang,theme,startupMusic,languageInstallId}));}catch{}}

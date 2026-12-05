@@ -28,24 +28,47 @@ internal sealed class NeonLog:Control{
     private readonly List<string> lines=new(),wrapped=new();private int first;private bool follow=true;
     internal Color Accent=Color.MediumPurple;
     internal NeonLog(){DoubleBuffered=true;TabStop=true;AccessibleName="Diagnostic log";}
-    internal void AppendText(string text){foreach(var line in text.TrimEnd('\r','\n').Split('\n'))lines.Add(line.TrimEnd('\r'));if(lines.Count>2000)lines.RemoveRange(0,lines.Count-2000);Rewrap();}
+    private int Pad=>Math.Max(8,DeviceDpi/10);
+    private int TextWidth=>Math.Max(1,Width-Pad*3);
     private int RowHeight=>Math.Max(14,Font.Height+Math.Max(4,DeviceDpi/24));
-    private int VisibleCount=>Math.Max(1,(Height-16)/RowHeight);
+    private int VisibleCount=>Math.Max(1,(Height-Pad*2)/RowHeight);
     private int MaxFirst=>Math.Max(0,wrapped.Count-VisibleCount);
-    private void Rewrap(){wrapped.Clear();int width=Math.Max(20,Width-29);foreach(string line in lines){if(line.Length==0){wrapped.Add("");continue;}string remaining=line;while(remaining.Length>0){int length=remaining.Length;if(TextRenderer.MeasureText(remaining,Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width>width){int lo=1,hi=remaining.Length;while(lo<hi){int mid=(lo+hi+1)/2;if(TextRenderer.MeasureText(remaining[..mid],Font,Size.Empty,TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine).Width<=width)lo=mid;else hi=mid-1;}length=lo;int space=remaining.LastIndexOf(' ',length-1);if(space>length/2)length=space+1;}wrapped.Add(remaining[..length].TrimEnd());remaining=remaining[length..].TrimStart();}}first=follow?MaxFirst:Math.Min(first,MaxFirst);Invalidate();}
+    private const TextFormatFlags Flags=TextFormatFlags.NoPadding|TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter;
+    internal void ClearLog(){lines.Clear();wrapped.Clear();first=0;follow=true;Invalidate();}
+    internal void AppendText(string text){
+        foreach(var line in text.TrimEnd('\r','\n').Split('\n')){
+            var item=line.TrimEnd('\r');lines.Add(item);WrapLine(item);
+        }
+        if(lines.Count>1000){lines.RemoveRange(0,lines.Count-1000);Rewrap();}
+        if(follow)first=MaxFirst;else first=Math.Min(first,MaxFirst);Invalidate();
+    }
+    private void WrapLine(string line){
+        if(line.Length==0){wrapped.Add("");return;}
+        string tail=line;int width=Math.Max(1,TextWidth-4);
+        while(tail.Length>0){
+            int length=tail.Length;
+            if(TextRenderer.MeasureText(tail,Font,Size.Empty,Flags).Width>width){
+                int lo=1,hi=tail.Length;
+                while(lo<hi){int mid=(lo+hi+1)/2;if(TextRenderer.MeasureText(tail[..mid],Font,Size.Empty,Flags).Width<=width)lo=mid;else hi=mid-1;}
+                length=lo;int space=tail.LastIndexOf(' ',length-1);if(space>length/2)length=space+1;
+            }
+            wrapped.Add(tail[..length].TrimEnd());tail=tail[length..].TrimStart();
+        }
+    }
+    private void Rewrap(){wrapped.Clear();foreach(var line in lines)WrapLine(line);first=follow?MaxFirst:Math.Min(first,MaxFirst);Invalidate();}
     protected override void OnResize(EventArgs e){base.OnResize(e);Rewrap();}
-    protected override void OnMouseEnter(EventArgs e){base.OnMouseEnter(e);}
+    protected override void OnFontChanged(EventArgs e){base.OnFontChanged(e);if(lines!=null)Rewrap();}
     protected override void OnMouseWheel(MouseEventArgs e){base.OnMouseWheel(e);first=Math.Clamp(first-e.Delta/120*3,0,MaxFirst);follow=first==MaxFirst;Invalidate();}
-    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.X>Width-14&&MaxFirst>0){first=(int)(MaxFirst*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));follow=first==MaxFirst;Invalidate();}}
+    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);Focus();if(e.X>Width-Pad&&MaxFirst>0){first=(int)(MaxFirst*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));follow=first==MaxFirst;Invalidate();}}
+    protected override bool IsInputKey(Keys keyData)=>keyData==Keys.Up||keyData==Keys.Down||keyData==Keys.PageUp||keyData==Keys.PageDown||base.IsInputKey(keyData);
+    protected override void OnKeyDown(KeyEventArgs e){base.OnKeyDown(e);int delta=e.KeyCode switch{Keys.Up=>-1,Keys.Down=>1,Keys.PageUp=>-VisibleCount,Keys.PageDown=>VisibleCount,_=>0};if(delta!=0){first=Math.Clamp(first+delta,0,MaxFirst);follow=first==MaxFirst;Invalidate();e.Handled=true;}}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(BackColor);if(Width<4||Height<4)return;
         using var border=new Pen(Color.FromArgb(140,Accent));g.DrawRectangle(border,0,0,Width-1,Height-1);
-        int row=RowHeight,pad=8,shown=VisibleCount;
-        for(int i=0;i<shown&&first+i<wrapped.Count;i++){
-            string line=wrapped[first+i];Color ink=ForeColor;
-            TextRenderer.DrawText(g,line,Font,new Rectangle(pad,pad+i*row,Math.Max(1,Width-2*pad-9),row),ink,TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.EndEllipsis|TextFormatFlags.VerticalCenter);
-        }
-        if(MaxFirst>0){int h=Math.Max(16,Height*shown/Math.Max(1,wrapped.Count));int y=(Height-h)*first/MaxFirst;using var p=new Pen(Color.FromArgb(180,Accent),3){StartCap=LineCap.Round,EndCap=LineCap.Round};g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawLine(p,Width-6,y+3,Width-6,y+h-3);}
+        int row=RowHeight,pad=Pad,shown=VisibleCount;
+        for(int i=0;i<shown&&first+i<wrapped.Count;i++)
+            TextRenderer.DrawText(g,wrapped[first+i],Font,new Rectangle(pad,pad+i*row,TextWidth,row),ForeColor,Flags);
+        if(MaxFirst>0){int h=Math.Max(16,Height*shown/Math.Max(1,wrapped.Count));int y=(Height-h)*first/MaxFirst;using var pen=new Pen(Color.FromArgb(180,Accent),3){StartCap=LineCap.Round,EndCap=LineCap.Round};g.SmoothingMode=SmoothingMode.AntiAlias;g.DrawLine(pen,Width-Pad/2,y+3,Width-Pad/2,y+h-3);}
     }
 }
 internal sealed class NeonSummary:Control{
@@ -90,7 +113,7 @@ internal sealed class NeonStatusStrip:Control{
         int gap=6,cols=Width>420*DeviceDpi/96?labels.Length:2,rows=(labels.Length+cols-1)/cols,cell=Math.Max(1,(Width-gap*(cols-1))/cols),h=Math.Max(1,(Height-gap*(rows-1))/rows);
         for(int i=0;i<labels.Length;i++){
             int x=(i%cols)*(cell+gap),y=(i/cols)*(h+gap);
-            var r=new Rectangle(x,y,cell-1,h-1);using var brush=new SolidBrush(panel);g.FillRectangle(brush,r);using var border=new Pen(Color.FromArgb(110,cyan));g.DrawRectangle(border,r);
+            var r=new Rectangle(x,y,Math.Max(2,cell-2),Math.Max(2,h-2));int d=Math.Max(2,Math.Min(12,Math.Min(r.Width,r.Height)));using var shape=new GraphicsPath();shape.AddArc(r.Left,r.Top,d,d,180,90);shape.AddArc(r.Right-d,r.Top,d,d,270,90);shape.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);shape.AddArc(r.Left,r.Bottom-d,d,d,90,90);shape.CloseFigure();using var brush=new SolidBrush(panel);g.FillPath(brush,shape);using var border=new Pen(Color.FromArgb(110,cyan));g.DrawPath(border,shape);
             using var pen=new Pen(cyan,1.6f){StartCap=LineCap.Round,EndCap=LineCap.Round};
             float a=x+9,b=y+h/2f-7;
             if(i==1){g.DrawLines(pen,new[]{new PointF(a,b+5),new PointF(a+4,b+5),new PointF(a+9,b+1),new PointF(a+9,b+13),new PointF(a+4,b+9),new PointF(a,b+9),new PointF(a,b+5)});g.DrawLine(pen,a+12,b+4,a+17,b+10);g.DrawLine(pen,a+17,b+4,a+12,b+10);}

@@ -77,7 +77,7 @@ internal sealed partial class Analyzer{
             // Do not permanently disable effects or choose Eco. Prefer original theme
             // and then Ultra. Require an improvement in the combined score AND no
             // substantial regression in either p95 input latency or slow callbacks.
-            var eligible=measures.Where(x=>x.Choice.Profile>0&&x.Choice.Glass>0&&x.Choice.Particles>0&&x.Choice.Seasonal>0&&
+            var eligible=measures.Where(x=>x.Choice.Theme==optimizerOriginal.Theme&&x.Choice.Profile>0&&x.Choice.Glass>0&&x.Choice.Particles>0&&x.Choice.Seasonal>0&&
                 x.Rate>=baseline.Rate*.80&&x.Latency<=baseline.Latency*1.10+1&&x.Slow<=baseline.Slow+1.5&&x.Score<=baseline.Score*.85)
                 .OrderByDescending(x=>x.Choice.Theme==optimizerOriginal.Theme).ThenByDescending(x=>x.Choice.Quality).ThenBy(x=>x.Score).ToList();
             // If already smooth, keep the current preferences rather than degrading quality.
