@@ -42,7 +42,7 @@ public partial class MainWindow
                 psi.ArgumentList.Add("--wait-pid");psi.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 using var launched=Process.Start(psi)??throw new InvalidOperationException(L("Unable to start the analyzer.","Impossibile avviare l'Analyzer."));
                 dialog.Close();
-                Dispatcher.BeginInvoke(new Action(()=>{allowExit=true;Close();}));
+                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,new Action(()=>{allowExit=true;Application.Current.Shutdown();}));
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
         var actions=new System.Windows.Controls.StackPanel();

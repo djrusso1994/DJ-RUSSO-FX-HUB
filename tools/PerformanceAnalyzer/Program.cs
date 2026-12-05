@@ -103,7 +103,7 @@ internal sealed class Analyzer:Form
             auto.Visible=manual.Visible=setup;
             mark.Visible=running&&!TopMost;stop.Visible=running;
             saveZip.Visible=open.Visible=copy.Visible=finishedView&&reportReady;
-            finish.Visible=finishedView;details.Visible=finishedView;
+            finish.Visible=finishedView;details.Visible=finishedView;auto.Visible=setup||finishedView&&!reportReady;manual.Visible=setup||finishedView&&!reportReady;
             log.Visible=running||finishedView&&showDetails;
             progress.Visible=remaining.Visible=!setup;
             heading.AutoSize=false;heading.AutoEllipsis=true;
@@ -118,7 +118,7 @@ internal sealed class Analyzer:Form
                 intro.Bounds=new Rectangle(x,y,w,ih);y+=ih+gap;
             }
             if(setup){int bh=S(42),bw=Math.Min(S(125),w/3);path.Bounds=new Rectangle(x,y+(bh-path.PreferredHeight)/2,Math.Max(1,w-bw-gap),path.PreferredHeight);browse.Bounds=new Rectangle(x+w-bw,y,bw,bh);y+=bh+gap;}
-            var actions=setup?new[]{auto,manual}:running?(TopMost?new[]{stop}:new[]{mark,stop}):reportReady?new[]{saveZip,open,copy,details,finish}:new[]{details,finish};
+            var actions=setup?new[]{auto,manual}:running?(TopMost?new[]{stop}:new[]{mark,stop}):reportReady?new[]{saveZip,open,copy,details,finish}:new[]{auto,manual,details,finish};
             int cols=w>=S(560)?2:1,cell=(w-(cols-1)*gap)/cols,h=S(43),idx=0;
             foreach(var button in actions){
                 button.MinimumSize=Size.Empty;
@@ -164,10 +164,11 @@ internal sealed class Analyzer:Form
         bool all=!interrupted&&complete==expected;
         bool hasZip=zipPath!=null&&File.Exists(zipPath);
         reportReady=hasZip;finishedView=true;showDetails=false;details.Text=L("Show details","Mostra dettagli");
-        string status=all&&hasZip?L("Done — report ready","Fatto — report pronto"):hasZip?L("Finished — partial report","Terminato — report parziale"):L("Finished — ZIP unavailable","Terminato — ZIP non disponibile");
+        if(results.Count==0&&!hasZip){auto.Text=L("Retry automatic analysis","Riprova analisi automatica");manual.Text=L("Retry manual recording","Riprova registrazione manuale");}
+        string status=results.Count==0&&!hasZip?L("Analysis not started","Analisi non avviata"):all&&hasZip?L("Done — report ready","Fatto — report pronto"):hasZip?L("Finished — partial report","Terminato — report parziale"):L("Finished — ZIP unavailable","Terminato — ZIP non disponibile");
         string metrics=L("Elapsed: ","Tempo impiegato: ")+Duration(elapsed)+"  •  "+L("Completed: ","Fasi completate: ")+complete+"/"+expected+"  •  "+L("Errors: ","Errori: ")+errors;
         UpdateProgress(all&&hasZip?100:Math.Min(98,displayedPercent),status,metrics);
-        string checkedItems=automatic?L("Startup, CPU/GPU, memory, rapid mouse movement, menus, scrolling, effects and simulated installation.","Avvio, CPU/GPU, RAM, mouse rapido, menu, scorrimento, effetti e installazione simulata."):L("Manual recording: UI, CPU/GPU, memory and marked issues.","Registrazione manuale: UI, CPU/GPU, RAM e problemi segnati.");
+        string checkedItems=results.Count==0&&!hasZip?L("No tests were run. Check the log, close HUB completely and retry.","Nessun test eseguito. Controlla il registro, chiudi completamente l’HUB e riprova."):automatic?L("Startup, CPU/GPU, memory, rapid mouse movement, menus, scrolling, effects and simulated installation.","Avvio, CPU/GPU, RAM, mouse rapido, menu, scorrimento, effetti e installazione simulata."):L("Manual recording: UI, CPU/GPU, memory and marked issues.","Registrazione manuale: UI, CPU/GPU, RAM e problemi segnati.");
         intro.Text=checkedItems+"\r\n"+(hasZip?L("Save or copy the ZIP and attach it in your support chat. No automatic upload.","Salva o copia lo ZIP e allegalo nella chat di assistenza. Nessun invio automatico."):L("Check the log and retry if needed.","Controlla il registro e riprova se necessario."));
         saveZip.Enabled=hasZip;finish.Enabled=true;
         Say(status+" | "+metrics);
@@ -192,9 +193,27 @@ internal sealed class Analyzer:Form
         return new(mode,rows,rows.Any(x=>x.Name=="trace.end"),Percentile(frames,.95),frames.Length==0?double.NaN:100d*frames.Count(x=>x>33.3)/frames.Length,Percentile(queue,.95),frames.Length,first,exitCode);
     }
     private static string N(double n)=>double.IsFinite(n)?n.ToString("F1",CultureInfo.InvariantCulture):"n/a";
-    private static bool HubRunning(){var ps=Process.GetProcessesByName("DJRussoFXHub");try{return ps.Length>0;}finally{foreach(var p in ps)p.Dispose();}}
+    private static bool HubRunning(){
+        var ps=Process.GetProcessesByName("DJRussoFXHub");
+        using var self=Process.GetCurrentProcess();int session=self.SessionId;
+        try{foreach(var proc in ps){try{if(!proc.HasExited&&proc.SessionId==session)return true;}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){return true;}}return false;}
+        finally{foreach(var proc in ps)proc.Dispose();}
+    }
+    private async Task<bool> WaitForHubExit(){
+        var clock=Stopwatch.StartNew();
+        stop.Enabled=true;
+        while(!cancelRun&&clock.Elapsed.TotalSeconds<30){
+            bool priorRunning=false;
+            if(waitPid>0){try{using var prior=Process.GetProcessById(waitPid);priorRunning=!prior.HasExited;}catch(ArgumentException){}catch(InvalidOperationException){}}
+            if(!priorRunning&&!HubRunning()){waitPid=0;return true;}
+            UpdateProgress(0,L("Waiting for HUB to close","Attendo la chiusura dell’HUB"),L("Close any remaining HUB window or tray icon","Chiudi eventuali finestre HUB o l’icona nell’area di notifica")+" · "+Duration(30-clock.Elapsed.TotalSeconds));
+            await Task.Delay(250);
+        }
+        return false;
+    }
     private async Task Run(bool automatic){
         if(running)return;
+        auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / installation","Registra problema / installazione");
         var exe=path.Text.Trim();if(!File.Exists(exe)){Say(L("Select DJRussoFXHub.exe from this build.","Seleziona DJRussoFXHub.exe di questa versione."));return;}
         testedExe=Path.GetFullPath(exe);var session=Stopwatch.StartNew();int expected=automatic?AutomaticPhases:1;bool interrupted=true;
         reportReady=false;finishedView=false;showDetails=false;saveZip.Enabled=finish.Enabled=false;Labels();running=true;cancelRun=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;TopMost=automatic;if(automatic){WindowState=FormWindowState.Normal;Activate();viewport.AutoScrollPosition=Point.Empty;}
@@ -202,8 +221,9 @@ internal sealed class Analyzer:Form
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","PerformanceReports",DateTime.Now.ToString("yyyyMMdd-HHmmssfff"));
         var data=Path.Combine(root,"data");var results=new List<Result>();output=null;zipPath=null;
         try{
-            if(waitPid>0){try{using var prior=Process.GetProcessById(waitPid);await Task.WhenAny(prior.WaitForExitAsync(),Task.Delay(5000));}catch(ArgumentException){}waitPid=0;}
-            if(HubRunning()){Say(L("Close HUB completely, including its tray icon, and retry.","Chiudi completamente l'HUB, anche dall'area di notifica, e riprova."));return;}
+            if(!await WaitForHubExit()){
+                Say(L("Analysis not started: HUB is still running or the wait was cancelled. Exit HUB and press retry.","Analisi non avviata: HUB ancora attivo oppure attesa annullata. Esci dall’HUB e riprova."));return;
+            }
             Directory.CreateDirectory(data);output=root;
             SaveInventory(data,exe,"before");
             string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat",
@@ -333,7 +353,7 @@ internal sealed class Analyzer:Form
         if(stalls.Length>0)sb.AppendLine($"  UI queue stalls >=100 ms: {stalls.Length}, worst {N(stalls.Max(x=>x.Value))} ms");
     }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
-        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 26\r\n");
+        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 27\r\n");
         sb.AppendLine(L("Local technical data; WPF callback intervals are not GPU present times. Scopes measure CPU-side elapsed time. Instrumentation has overhead.","Dati tecnici locali; gli intervalli WPF non misurano la presentazione GPU. Le scope misurano tempi lato CPU. La diagnostica introduce carico."));
         sb.AppendLine(L("Automatic: Ultra 100/20/80; Eco as control. First five seconds after ContentRendered, plus a separate first 1.3-second window; two baselines.","Automatico: Ultra 100/20/80; Eco come controllo. Primi cinque secondi dopo ContentRendered e finestra separata di 1,3 secondi; due baseline."));
         sb.AppendLine("OS: "+Environment.OSVersion.Version+" | logical CPU: "+Environment.ProcessorCount+" | x64 OS: "+Environment.Is64BitOperatingSystem);
