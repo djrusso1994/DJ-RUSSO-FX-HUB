@@ -251,11 +251,14 @@ public partial class MainWindow
     private TextBlock Test2Text(string text,double size,bool heading=false)=>new TextBlock{Text=text,FontFamily=(FontFamily)System.Windows.Application.Current.FindResource("HubUiFont"),FontSize=size,TextWrapping=TextWrapping.Wrap,FontWeight=heading?FontWeights.SemiBold:FontWeights.Normal,Foreground=(Brush)FindResource(heading?"SecondaryBrush":"FgBrush")};
     private Button Test2Button(string label)=>new Button{Content=label,Style=(Style)FindResource("WindowControlButton"),MinHeight=36,Padding=new Thickness(11,5,11,5),Margin=new Thickness(0,5,8,0),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),Cursor=Cursors.Hand};
     // Eleven physical packages, thirteen tools. No simulated progress.
-    private void RunBulkProgress(bool removal,Action<Action<string>> operation,Func<bool> allSuccessful){
+    private void RunBulkProgress(bool removal,Action<Action<string>> operation,Func<bool> allSuccessful,bool simulation=false){
+        using var trace=HubPerformanceTrace.Measure(simulation?"operation.bulk.simulated.total":removal?"operation.bulk.remove.total":"operation.bulk.install.total");
+        string traceName=simulation?"operation.bulk.simulated":removal?"operation.bulk.remove":"operation.bulk.install";HubPerformanceTrace.Mark(traceName+".begin");
         if(bulkBusy)throw new InvalidOperationException("Bulk operation already running.");
         bulkBusy=true;
         try{
             var title=removal?T2("Removing packages","Rimozione in corso","Eliminando paquetes","Suppression en cours","Pakete werden entfernt"):T2("Installing packages","Installazione in corso","Instalando paquetes","Installation en cours","Pakete werden installiert");
+            if(simulation)title="DIAGNOSTIC • SIMULATION";
             var dlg=Test2Window(title,470);
             var stack=new StackPanel{Margin=new Thickness(24)};
             stack.Children.Add(Test2Text(title,20,true));
@@ -281,7 +284,8 @@ public partial class MainWindow
             dlg.Loaded+=async (_,_)=>{
                 try{
                     await Task.Run(()=>operation(name=>Dispatcher.Invoke(()=>{
-                        int done=started++;
+                        using var progressTrace=HubPerformanceTrace.Measure("operation.bulk.progress.ui");
+                        int done=started++;HubPerformanceTrace.Metric("operation.bulk.step",done+1);
                         UpdateBar(done);percent.Text=(done*100/11)+"%";count.Text=done+" / 11";current.Text=name;
                         icon.Content=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));
                     })));
@@ -292,7 +296,7 @@ public partial class MainWindow
                 finally{finished=true;dlg.Close();}
             };
             GlassModal.ShowDialog(dlg,canClose:false);if(failure!=null)throw failure;
-        }finally{bulkBusy=false;}
+        }finally{bulkBusy=false;HubPerformanceTrace.Mark(traceName+".end");}
     }
 }
 

@@ -25,6 +25,9 @@ public partial class MainWindow
         try
         {
             await Task.Delay(6000);
+            if(HubPerformanceTrace.Mode.StartsWith("ui-install-",StringComparison.Ordinal)){
+                HubPerformanceTrace.Mark("ui.cycle.1.begin");await TraceStage("install.simulation",()=>{TraceInstallSimulation();return Task.CompletedTask;});HubPerformanceTrace.Mark("ui.cycle.1.end");HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
+            }
             for(int cycle=1;cycle<=2&&!HubPerformanceTrace.CancelRequested;cycle++)
             {
                 HubPerformanceTrace.Mark("ui.cycle."+cycle+".begin");
@@ -46,6 +49,7 @@ public partial class MainWindow
                     }
                     await TraceScroll(PluginList);
                 });
+                await TraceStage("mouse.rapid.home",()=>TraceRapidMouse(this,6));
                 await TraceModal("settings",()=>Settings_Click(this,new RoutedEventArgs()),true);
                 await TraceModal("guide",()=>Guide_Click(this,new RoutedEventArgs()));
                 if(cycle==1)
@@ -108,7 +112,7 @@ public partial class MainWindow
                     if(closed()||HubPerformanceTrace.CancelRequested)break;
                     expand();await Task.Delay(200);
                 }
-            if(!closed()&&!HubPerformanceTrace.CancelRequested)await TraceScroll(dialog);
+            if(!closed()&&!HubPerformanceTrace.CancelRequested){await TraceScroll(dialog);if(settings)await TraceStage("mouse.rapid.settings",()=>TraceRapidMouse(dialog,3));}
         }
         catch(Exception ex){HubPerformanceTrace.Error("ui.modal.drive",ex);}
         finally
@@ -125,6 +129,48 @@ public partial class MainWindow
         }
     }
 
+    // Controlled pointer-like activity, not OS-wide mouse injection.
+    private static async Task TraceRapidMouse(Window window,int seconds){
+        var targets=TraceVisuals<FrameworkElement>(window).Where(e=>e.IsVisible&&e.IsEnabled&&e.ActualWidth>20&&e.ActualHeight>10&&(LiquidHover.GetEnabled(e)||e is RoundedProductBorder)).Take(60).ToArray();
+        if(targets.Length==0){HubPerformanceTrace.Mark("mouse.synthetic.no-target");return;}
+        var sw=System.Diagnostics.Stopwatch.StartNew();int ticks=0,transitions=0;FrameworkElement? previous=null;
+        try{
+            while(sw.Elapsed.TotalSeconds<seconds&&!HubPerformanceTrace.CancelRequested&&window.IsVisible){
+                var el=targets[(ticks/6)%targets.Length];
+                if(el.IsVisible&&el.IsEnabled){
+                    if(!ReferenceEquals(previous,el)){if(previous!=null)LiquidHover.DiagnosticLeave(previous);ClickParticles.Hover(el);previous=el;transitions++;}
+                    using(HubPerformanceTrace.Measure("mouse.synthetic.dispatch")){
+                        LiquidHover.DiagnosticMove(el,(ticks%6)/5d);
+                        if(el is RoundedProductBorder card)card.InvalidateVisual();
+                    }
+                }
+                ticks++;await Task.Delay(8);
+            }
+        }finally{if(previous!=null)LiquidHover.DiagnosticLeave(previous);HubPerformanceTrace.Metric("mouse.synthetic.updates",ticks);HubPerformanceTrace.Metric("mouse.synthetic.transitions",transitions);HubPerformanceTrace.Metric("mouse.synthetic.updates.per.second",ticks/Math.Max(.001,sw.Elapsed.TotalSeconds));}
+    }
+    private void TraceInstallSimulation(){
+        var packages=new[]{("FX SHELL",ShellInstaller.PayloadPath),("REVERB X",ReverbInstaller.PayloadPath),("DELAY X",DelayInstaller.PayloadPath),("COMPRESSOR X",CompressorInstaller.PayloadPath),("EQ X",EqInstaller.PayloadPath),("DRIVE X",DriveInstaller.PayloadPath),("STEREO X",StereoInstaller.PayloadPath),("AUTO MASTER X",AutoMasterInstaller.PayloadPath),("TRANSIENT X",TransientInstaller.PayloadPath),("PITCH X",PitchInstaller.PayloadPath),("METER X",BundledMeterPath)};
+        var temp=System.IO.Path.Combine(System.IO.Path.GetTempPath(),"DJRusso-Analyzer-"+Guid.NewGuid().ToString("N"));bool success=true;
+        try{
+            System.IO.Directory.CreateDirectory(temp);
+            RunBulkProgress(false,step=>{
+                foreach(var (name,source) in packages){
+                    if(HubPerformanceTrace.CancelRequested){success=false;break;}
+                    step(name);
+                    var target=System.IO.Path.Combine(temp,Guid.NewGuid().ToString("N")+".bin");
+                    try{
+                        byte[] expected,actual;
+                        using(HubPerformanceTrace.Measure("install.sim.sha.source"))using(var stream=System.IO.File.OpenRead(source)){expected=System.Security.Cryptography.SHA256.HashData(stream);HubPerformanceTrace.Metric("install.sim.bytes",stream.Length);}
+                        using(HubPerformanceTrace.Measure("install.sim.copy"))System.IO.File.Copy(source,target,false);
+                        using(HubPerformanceTrace.Measure("install.sim.sha.copy"))using(var stream=System.IO.File.OpenRead(target))actual=System.Security.Cryptography.SHA256.HashData(stream);
+                        if(!expected.SequenceEqual(actual))throw new System.IO.IOException("Simulation hash mismatch");
+                    }catch(Exception ex){success=false;HubPerformanceTrace.Error("install.simulation",ex);}
+                    finally{try{System.IO.File.Delete(target);}catch(Exception ex){HubPerformanceTrace.Error("install.sim.cleanup",ex);}}
+                }
+            },()=>success,simulation:true);
+            HubPerformanceTrace.Metric("install.sim.success",success?1:0);
+        }finally{try{System.IO.Directory.Delete(temp,true);}catch(Exception ex){HubPerformanceTrace.Error("install.sim.cleanup",ex);}}
+    }
     private static async Task TraceScroll(DependencyObject target)
     {
         ScrollViewer? scroll=null;

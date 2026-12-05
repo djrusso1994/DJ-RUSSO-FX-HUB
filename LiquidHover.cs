@@ -56,6 +56,7 @@ public static class LiquidHover
     }
     internal static void DiagnosticMove(FrameworkElement element,double fraction)
     {
+        using var trace=HubPerformanceTrace.Measure("mouse.glass.synthetic");
         if(!HubPerformanceTrace.UiScenario||!element.IsVisible||!element.IsEnabled||!GetEnabled(element))return;
         var point=new Point(element.ActualWidth*fraction,element.ActualHeight*.45);
         if(element.GetValue(ReflectionProperty) is Reflection reflection)
@@ -73,6 +74,7 @@ public static class LiquidHover
     }
     private static void Move(object sender, MouseEventArgs e)
     {
+        using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
         if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner)){Remove(element);return;}
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;

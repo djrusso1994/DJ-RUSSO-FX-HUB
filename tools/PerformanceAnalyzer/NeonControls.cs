@@ -14,7 +14,7 @@ internal sealed class NeonActionButton:Button
     }
     public override Size GetPreferredSize(Size proposed)
     {
-        var s=base.GetPreferredSize(proposed);return new Size(Math.Max(110,s.Width+25),Math.Max(43,s.Height));
+        var s=TextRenderer.MeasureText(Text,Font,Size.Empty,TextFormatFlags.SingleLine|TextFormatFlags.NoPadding);return new Size(Math.Max(110,s.Width+52),Math.Max(43,s.Height+16));
     }
     private static GraphicsPath Rounded(RectangleF r,float radius)
     {
@@ -29,6 +29,7 @@ internal sealed class NeonActionButton:Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent?.BackColor??BackColor);
+        if(Width<4||Height<4)return;
         var rect=new RectangleF(1,1,Width-3,Height-3);using var shape=Rounded(rect,11);
         using var fill=new SolidBrush(down?ControlPaint.Dark(BackColor,.12f):BackColor);g.FillPath(fill,shape);
         using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Accent,1.4f);

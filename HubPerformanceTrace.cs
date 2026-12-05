@@ -31,7 +31,7 @@ internal static class HubPerformanceTrace
     private static StreamWriter? writer;
     private static Timer? timer;
     private static Dispatcher? dispatcher;
-    private static int pending,count,layoutCount;
+    private static int pending,count,layoutCount,mouseMoves;
     private static long lastRender=-1;
     private static double lastRenderMs;
     private static long lastCpuMs;
@@ -108,6 +108,7 @@ internal static class HubPerformanceTrace
         }),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseWheelEvent,new MouseWheelEventHandler((_,_)=>Mark("input.wheel")),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseDownEvent,new MouseButtonEventHandler((_,_)=>Mark("input.pointer")),true);
+        EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseMoveEvent,new MouseEventHandler((_,_)=>Interlocked.Increment(ref mouseMoves)),true);
         if(Auto)InputManager.Current.PreProcessInput+=BlockAutomaticInput;
         CompositionTarget.Rendering+=Rendering;
         hub.Closed+=(_,_)=>{CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;};
@@ -164,6 +165,7 @@ internal static class HubPerformanceTrace
                     Metric("allocation.mb.per.second",(bytes-allocated)/1048576d*1000/(now-lastSampleTime));
                     Metric("gc.gen0",GC.CollectionCount(0)-gc0);Metric("gc.gen1",GC.CollectionCount(1)-gc1);Metric("gc.gen2",GC.CollectionCount(2)-gc2);
                     Metric("layout.events",Interlocked.Exchange(ref layoutCount,0));
+                    Metric("mouse.real.moves",Interlocked.Exchange(ref mouseMoves,0));
                     lastSampleTime=now;lastCpuMs=cpu;allocated=bytes;
                     gc0=GC.CollectionCount(0);gc1=GC.CollectionCount(1);gc2=GC.CollectionCount(2);
                 }
@@ -171,7 +173,7 @@ internal static class HubPerformanceTrace
                     try{if(int.TryParse(File.ReadAllText(tracePath+".mark"),out int mark)&&mark>lastMarker){lastMarker=mark;Metric("user.issue.marker",mark);}}catch{}
                 }
                 Drain();
-                if(now>=(Mode=="manual"?180000:UiScenario?120000:45000)||(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".stop")))Stop();
+                if(now>=(Mode=="manual"?600000:UiScenario?120000:45000)||(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".stop")))Stop();
             }
         }catch{}
     }
