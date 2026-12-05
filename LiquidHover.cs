@@ -35,6 +35,10 @@ public static class LiquidHover
     private static void Enter(object sender, MouseEventArgs e)
     {
         if(sender is not FrameworkElement element || !element.IsEnabled)return;
+        EnterAt(element,e.GetPosition(element));
+    }
+    private static void EnterAt(FrameworkElement element,Point point)
+    {
         if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner))return;
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity ?? .25;
@@ -47,8 +51,25 @@ public static class LiquidHover
             reflection=new Reflection(element,layer);
             element.SetValue(ReflectionProperty,reflection);layer.Add(reflection);
         }
-        reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
+        reflection.Update(point,intensity,hub?.LiquidHoverLightTheme==true);
         HubPerformanceTrace.Mark("hover.glass.enter");reflection.FadeIn();
+    }
+    internal static void DiagnosticMove(FrameworkElement element,double fraction)
+    {
+        if(!HubPerformanceTrace.UiScenario||!element.IsVisible||!element.IsEnabled||!GetEnabled(element))return;
+        var point=new Point(element.ActualWidth*fraction,element.ActualHeight*.45);
+        if(element.GetValue(ReflectionProperty) is Reflection reflection)
+        {
+            var hub=Application.Current?.MainWindow as MainWindow;
+            reflection.Update(point,hub?.LiquidHoverIntensity??0,hub?.LiquidHoverLightTheme==true);
+        }
+        else EnterAt(element,point);
+    }
+    internal static void DiagnosticLeave(FrameworkElement element)
+    {
+        if(!HubPerformanceTrace.UiScenario)return;
+        if(element.GetValue(ReflectionProperty) is Reflection reflection)
+            reflection.FadeOut(()=>{if(ReferenceEquals(element.GetValue(ReflectionProperty),reflection))Remove(element);});
     }
     private static void Move(object sender, MouseEventArgs e)
     {
@@ -217,6 +238,7 @@ public static class LiquidHover
         }
         protected override void DrawFrame(DrawingContext dc)
         {
+            using var trace=HubPerformanceTrace.Measure("glass.reflection.draw");
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;
             if(w<2||h<2)return;
             // Do not paint over neighboring cards or outside a scrolling viewport.

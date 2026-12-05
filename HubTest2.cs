@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST22
+#if HUB_049_TEST23
+        " TEST 23";
+#elif HUB_049_TEST22
         " TEST 22";
 #elif HUB_049_TEST21
         " TEST 21";
@@ -386,6 +388,7 @@ internal static class ClickParticles
         }
         public void Start(){TrackSpark(this);clock.Start();motion=UiAnimationClock.Start(Step,33);Redraw();}
         protected override void DrawFrame(DrawingContext dc){
+            using var trace=HubPerformanceTrace.Measure("particles.draw");
             double t=clock.Elapsed.TotalSeconds;
             foreach(var p in dots){
                 double alpha=Math.Max(0,1-t/p.life);if(alpha<=0)continue;

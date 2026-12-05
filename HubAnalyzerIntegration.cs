@@ -19,16 +19,16 @@ public partial class MainWindow
         }
         var body=new System.Windows.Controls.StackPanel();
         var dialog=ExtrasWindow(title,body);
-        dialog.Width=690;dialog.Height=510;
+        dialog.Width=740;dialog.Height=590;
         body.Children.Add(ExtraText(L("Diagnostics & bug reporting","Diagnostica e segnalazione bug"),true));
-        body.Children.Add(ExtraText(L("The included analyzer restarts the HUB to capture startup and runtime performance. Choose automatic startup tests or reproduce a bug during normal use. At the end it creates a ZIP you can review and share manually.",
-          "L'Analyzer incluso riavvia l'HUB per registrare avvio e prestazioni. Scegli i test automatici oppure riproduci un bug durante l'uso normale. Alla fine crea uno ZIP che puoi controllare e inviare manualmente.")));
+        body.Children.Add(ExtraText(L("The included analyzer restarts the HUB to capture startup and runtime performance. Choose a complete automatic check of startup, menus, scrolling and rendering, or reproduce a bug during normal use. At the end it creates a ZIP you can review and share manually.",
+          "L'Analyzer incluso riavvia l'HUB per registrare avvio e prestazioni. Scegli il controllo automatico completo di avvio, menu, scorrimento e rendering oppure riproduci un bug durante l'uso normale. Alla fine crea uno ZIP che puoi controllare e inviare manualmente.")));
         var privacy=new System.Windows.Controls.StackPanel();
         privacy.Children.Add(ExtraText(L("Local diagnostics only","Diagnostica solo locale"),true));
         privacy.Children.Add(ExtraText(L("No automatic upload. The report contains technical timings, application error types and HUB component status. It does not record typed text, screenshots, audio, or personal files. Diagnostic mode adds a small measurement overhead.",
           "Nessun invio automatico. Il report contiene tempi tecnici, tipi di errore e stato dei componenti HUB. Non registra testo digitato, schermate, audio o file personali. La diagnostica aggiunge un piccolo carico di misurazione.")));
         body.Children.Add(ExtraCard(privacy));
-        body.Children.Add(ExtraAction(L("Launch analyzer and restart HUB","Avvia Analyzer e riavvia HUB"),"M2,14 H5 L8,5 L12,17 L15,9 H18",(_,_)=>{
+        void Launch(string mode){
             if(OperationBusy)return;
             try{
                 var analyzer=Path.Combine(AppContext.BaseDirectory,"DJRussoHubPerformanceAnalyzer.exe");
@@ -37,12 +37,20 @@ public partial class MainWindow
                 var psi=new ProcessStartInfo(analyzer){UseShellExecute=false,WorkingDirectory=AppContext.BaseDirectory};
                 psi.ArgumentList.Add("--hub");psi.ArgumentList.Add(hub);
                 psi.ArgumentList.Add("--lang");psi.ArgumentList.Add(it?"it":"en");
+                psi.ArgumentList.Add("--run");psi.ArgumentList.Add(mode);
+                psi.ArgumentList.Add("--theme");psi.ArgumentList.Add(theme);
                 psi.ArgumentList.Add("--wait-pid");psi.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 using var launched=Process.Start(psi)??throw new InvalidOperationException(L("Unable to start the analyzer.","Impossibile avviare l'Analyzer."));
                 dialog.Close();
                 Dispatcher.BeginInvoke(new Action(()=>{allowExit=true;Close();}));
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,title,MessageBoxButton.OK,MessageBoxImage.Warning);}
-        }));
+        }
+        var actions=new System.Windows.Controls.StackPanel();
+        actions.Children.Add(ExtraText(L("Complete automatic check","Controllo automatico completo"),true));
+        actions.Children.Add(ExtraText(L("Startup A/B, real read-only menu actions, UI response, CPU, GPU when supported, memory and diagnostic report. No plugin or settings changes.","Confronto avvio A/B, azioni reali dei menu in sola lettura, risposta UI, CPU, GPU quando supportata, memoria e report. Nessuna modifica ai plugin o alle impostazioni.")));
+        actions.Children.Add(ExtraAction(L("Run complete analysis","Avvia analisi completa"),"M2,10 H5 L8,3 L12,17 L15,10 H18",(_,_)=>Launch("auto")));
+        actions.Children.Add(ExtraAction(L("Record a problem / bug","Registra problema / bug"),"M10,2 A8,8 0 1 1 9.99,2 M10,6 V11 M10,14 V15",(_,_)=>Launch("manual")));
+        body.Children.Add(ExtraCard(actions));
         GlassModal.ShowDialog(dialog);
     }
 }

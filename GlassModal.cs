@@ -65,7 +65,7 @@ internal static class GlassModal
     // Cache the owner's inner visual, not the outer animated blur effect.
     // WPF invalidates this live cache when content changes; no screenshot.
     private static void EnableOwnerCache(Window owner,State state){
-        if(state.ModalCache!=null||Hub?.GraphicsProfile==0||(RenderCapability.Tier>>16)==0)return;
+        if(state.ModalCache!=null||Hub?.GraphicsProfile==0||HubPerformanceTrace.Skip("blur")||(RenderCapability.Tier>>16)==0)return;
         // Reuse the same inner-surface cache for nested menus/dialogs as well.
         // Never cache the outer animated blur itself.
         UIElement? surface=state.Root switch{
@@ -144,7 +144,7 @@ internal static class GlassModal
     }
     private static void UpdateRadius(State state)
     {
-        double radius=Hub?.GraphicsProfile==0?0:Hub?.GraphicsProfile==2?10:7;
+        double radius=Hub?.GraphicsProfile==0||HubPerformanceTrace.Skip("blur")?0:Hub?.GraphicsProfile==2?10:7;
         if(state.TargetRadius==radius)return;
         state.TargetRadius=radius;
         int generation=++state.Generation;
@@ -188,6 +188,7 @@ internal static class GlassModal
     public static bool? ShowDialog(Window dialog,bool animate=true,bool canClose=true)
     {
         HubPerformanceTrace.Mark("modal.open.request");
+        var diagnosticDriver=HubPerformanceTrace.TakeModalDriver();
         var owner=CurrentOwner(dialog.Owner);
         if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
         using var blur=Blur(owner,deferActivation:animate);
@@ -235,6 +236,7 @@ internal static class GlassModal
                 FadeIn(dialog);
             }
             if(animate&&owner!=null&&states.TryGetValue(owner,out var state)&&state.PendingActivation)startBlur.Start();
+            if(diagnosticDriver!=null)diagnosticDriver(dialog);
         };
         dialog.ContentRendered+=opened;
         try{return dialog.ShowDialog();}
@@ -249,7 +251,7 @@ internal static class GlassModal
                     foreach(double ms in intervals){max=Math.Max(max,ms);if(ms>25)over25++;if(ms>50)over50++;}
                     var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                     System.IO.Directory.CreateDirectory(directory);
-                    var report=FormattableString.Invariant($"TEST22 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
+                    var report=FormattableString.Invariant($"TEST23 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
                     // A single bounded local log; no titles, paths or diagnostic report data.
                     var path=System.IO.Path.Combine(directory,"modal-timing.txt");
                     if(System.IO.File.Exists(path)&&new System.IO.FileInfo(path).Length>32768)System.IO.File.Delete(path);

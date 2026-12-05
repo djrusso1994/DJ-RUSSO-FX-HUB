@@ -46,11 +46,11 @@ public partial class MainWindow{
         void SetIdle(bool value){if(graphicsIdle==value)return;graphicsIdle=value;GraphicsProfileChanged?.Invoke();}
         void Activity(){last=Environment.TickCount64;SetIdle(false);}
         PreviewMouseMove+=(_,_)=>Activity();PreviewMouseDown+=(_,_)=>Activity();PreviewKeyDown+=(_,_)=>Activity();
-        idleTimer.Tick+=(_,_)=>SetIdle(Environment.TickCount64-last>=15000);
+        idleTimer.Tick+=(_,_)=>SetIdle(!HubPerformanceTrace.UiScenario&&Environment.TickCount64-last>=15000);
         void Sync(){if(GraphicsActive){Activity();idleTimer.Start();}else{idleTimer.Stop();SetIdle(true);}}
         IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();Closed+=(_,_)=>idleTimer.Stop();Sync();
     }
-    internal double LiquidHoverIntensity=>GraphicsActive?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
+    internal double LiquidHoverIntensity=>GraphicsActive&&!HubPerformanceTrace.Skip("reflection")?Math.Clamp(glassIntensity/100*(GraphicsProfile==0?0:GraphicsProfile==2?1.35:1),0,1):0;
     private ComboBox? graphicsProfileBox;
     private TextBlock? graphicsProfileLabel;
     private string GraphicsProfilePath=>Path.Combine(Path.GetDirectoryName(PrefPath)!,"graphics-profile.txt");
@@ -80,7 +80,7 @@ public partial class MainWindow{
                 if(plugins.Exists(x=>x.id==p[5])){selectedProductId=p[5];Refresh();}
             }
         }catch{}
-        if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode=="eco"?0:2;glassIntensity=100;ClickParticles.Intensity=20;}
+        if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode is "eco" or "ui-eco"?0:HubPerformanceTrace.Mode=="ui-balanced"?1:2;glassIntensity=100;ClickParticles.Intensity=20;}
         HubPerformanceTrace.Metric("graphics.profile",GraphicsProfile);HubPerformanceTrace.Metric("graphics.glass",glassIntensity);HubPerformanceTrace.Metric("graphics.particles",ClickParticles.Intensity);
         void SaveVisual(){
             if(HubPerformanceTrace.Auto)return;
@@ -161,8 +161,13 @@ public partial class MainWindow{
             var securityFrame=(Border)security.Parent;
             security.Children.Remove(SecurityHeading);securityFrame.Child=null;settings.Children.Remove(securityFrame);
             var meters=CreateTest6Meters();
+            var analyzerLink=ExtraAction("", "M2,10 H5 L8,3 L12,17 L15,10 H18",PerformanceAnalyzer_Click);
+            analyzerLink.Margin=new Thickness(0,12,0,0);
+            meters.Children.Add(analyzerLink);
             var support=CreateSupportCard();support.Margin=new Thickness(0);
             var indexPanel=BuildSettingsSections(settings,left,right,meters,security,support);
+            settingsSectionLabels.Add(()=>analyzerLink.Content=lang=="it"?"Apri Performance Analyzer":"Open Performance Analyzer");
+            RefreshSettingsSections();
             // Keep the heading visible; constrain the body to the actual content viewport.
             var header=settings.Children[0];
             settings.Children.RemoveAt(0);

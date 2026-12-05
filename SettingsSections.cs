@@ -13,6 +13,7 @@ public partial class MainWindow
     private SectionNavigation? settingsNavigation;
     private readonly List<Action> settingsSectionLabels=new();
     private readonly List<Action> settingsSectionResets=new();
+    private readonly List<Action> settingsDiagnosticActions=new();
     private void ResetSettingsSections(){foreach(var reset in settingsSectionResets)reset();settingsNavigation?.ResetToTop();}
     private StackPanel BuildSettingsSections(StackPanel settings,UIElement appearance,UIElement behavior,UIElement meters,UIElement security,UIElement support)
     {
@@ -66,6 +67,7 @@ public partial class MainWindow
             var jump=SectionNavigationButton(name(),icon,out var jumpText);
             jump.Click+=(_,_)=>{SetExpanded(true);settingsNavigation.Navigate(card);};
             links.Children.Add(jump);settings.Children.Add(card);
+            if(HubPerformanceTrace.UiScenario)settingsDiagnosticActions.Add(()=>{SetExpanded(true);settingsNavigation.Navigate(card);});
             settingsSectionLabels.Add(()=>{UpdateLabel();jumpText.Text=name();System.Windows.Automation.AutomationProperties.SetName(jump,name());});
             UpdateLabel();
         }

@@ -136,7 +136,7 @@ public partial class MainWindow : Window
  private string languageInstallId="";
  private string PrefPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","settings.json");
  public MainWindow(){using var initTrace=HubPerformanceTrace.Measure("startup.constructor");searchDebounce.Tick+=ApplySearchDebounce;Closed+=(_,_)=>searchDebounce.Stop();HubPerformanceTrace.Mark("startup.xaml.begin");InitializeComponent();HubPerformanceTrace.Mark("startup.xaml.end");HubPerformanceTrace.Attach(this);InitializeSecurityActions();InitializeResizeRendering();HeaderLogo.Source=CardLogo("header-hub",Asset("hub"),true)??HeaderLogo.Source;ConfigureMaximizedWorkArea();var assemblyVersion=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.48";HubVersionText.Text="v"+assemblyVersion+Test2BuildSuffix;Title="DJ RUSSO FX HUB — v"+assemblyVersion+Test2BuildSuffix;try {var doc=JsonDocument.Parse(File.ReadAllText(PrefPath));lang=doc.RootElement.GetProperty("language").GetString()??"en";if(doc.RootElement.TryGetProperty("languageInstallId",out var installId)&&installId.ValueKind==JsonValueKind.String)languageInstallId=installId.GetString()??""; if(doc.RootElement.TryGetProperty("theme",out var th))theme=th.GetString()??"neon";if(doc.RootElement.TryGetProperty("startupMusic",out var sm)&&sm.ValueKind is JsonValueKind.True or JsonValueKind.False)startupMusic=sm.GetBoolean();}catch{} try{var installId=File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"language-install-id.txt")).Trim();if(installId.Length>0&&installId!=languageInstallId){languageInstallId=installId;lang="en";SavePrefs();}}catch{} var index=lang switch {"it"=>1,"es"=>2,"fr"=>3,"de"=>4,_=>0};SettingsLanguageBox.SelectedIndex=index;SettingsThemeBox.SelectedIndex=theme=="dark"?1:theme=="light"?2:0;StartupMusicCheck.IsChecked=startupMusic;HubPerformanceTrace.Mark("startup.catalog.begin");LoadPlugins();LoadManifest();HubPerformanceTrace.Mark("startup.catalog.end");if(HubPerformanceTrace.Auto)theme="neon";ready=true;ApplyTheme();Refresh();InitChipPlayer();InitializeTest2();if(HubPerformanceTrace.Auto)welcomeWaveEnabled=true;InitializeTest3();ContentRendered+=StartPluginWelcomeWave;InitializeTest4();if(maximizeOnStartup)WindowState=WindowState.Maximized;MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";StateChanged+=(_,_)=>MaximizeWindowButton.Content=WindowState==WindowState.Maximized?"❐":"□";InitializeScanViewport();InitializeSpotifyHover();Loaded+=async (_,_)=>{if(!HubPerformanceTrace.Auto)await CheckHubReleaseAsync(false);};if(HubPerformanceTrace.Auto)ContentRendered+=StartTraceAutoClose;}
- private void StartTraceAutoClose(object? sender,EventArgs e){ContentRendered-=StartTraceAutoClose;var timer=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(10)};timer.Tick+=(_,_)=>{timer.Stop();if(!OperationBusy){HubPerformanceTrace.Mark("auto.close");allowExit=true;Close();}};Closed+=(_,_)=>timer.Stop();timer.Start();}
+ private void StartTraceAutoClose(object? sender,EventArgs e){ContentRendered-=StartTraceAutoClose;if(HubPerformanceTrace.UiScenario){RunUiPerformanceScenario();return;}var timer=new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(10)};timer.Tick+=(_,_)=>{timer.Stop();if(!OperationBusy){HubPerformanceTrace.Mark("auto.close");allowExit=true;Close();}};Closed+=(_,_)=>timer.Stop();timer.Start();}
  // Temporarily favor speed while Windows is actively resizing/maximizing,
  // then restore high-quality antialiasing after layout has settled.
  // This cannot replace or override the native DWM maximize transition.
@@ -873,6 +873,7 @@ public partial class MainWindow : Window
   DiagnosticsButton.IsEnabled=false;
   try{
   NeonDialog.ShowDiagnostics(this,"DJ RUSSO • "+T("diagTitle"),()=>System.Threading.Tasks.Task.Run(()=>{
+  using var trace=HubPerformanceTrace.Measure("diagnostics.readonly.worker");
   // Display only localized text; the underlying tests remain read-only and unchanged.
   var vst=VstDir;
   var flPaths=new[]{"2024","2025","2026"}.Select(y=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Image-Line","FL Studio "+y));
@@ -1219,6 +1220,7 @@ public partial class MainWindow : Window
   }
  }
  private void UpdateSelectedProductPanel(){
+  using var trace=HubPerformanceTrace.Measure("product.detail.refresh");
   var fx=plugins.FirstOrDefault(p=>p.id==selectedProductId);
   if(fx==null){selectedProductId="meter-x";fx=plugins.FirstOrDefault(p=>p.id=="meter-x");}
   if(fx==null)return;
@@ -1775,6 +1777,7 @@ public partial class MainWindow : Window
  private async System.Threading.Tasks.Task ScanCoreAsync(bool opening)
  {
      if(auxiliaryPanel!=AuxiliaryPanel.Scan||scanInProgress)return;
+     using var trace=HubPerformanceTrace.Measure("scan.readonly.total");
      scanInProgress=true;ScanRepeatButton.IsEnabled=false;
      ScanResultsHeading.Text=new[]{"Detecting VST3 and METER X…","Rilevamento VST3 e METER X in corso…","Detectando VST3 y METER X…","Détection des VST3 et de METER X…","VST3 und METER X werden erkannt…"}[Index];
      ScanResultsDetails.Text="";

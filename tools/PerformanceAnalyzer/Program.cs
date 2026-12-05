@@ -13,27 +13,29 @@ internal sealed class Analyzer:Form
 {
     private readonly TextBox path=new(){Dock=DockStyle.Fill};
     private readonly TextBox log=new(){Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Font=new Font("Consolas",10)};
-    private readonly Button auto=new(){AutoSize=true},manual=new(){AutoSize=true},browse=new(){AutoSize=true},open=new(){AutoSize=true,Enabled=false},stop=new(){AutoSize=true,Enabled=false},copy=new(){AutoSize=true,Enabled=false},mark=new(){AutoSize=true,Enabled=false};
+    private readonly NeonActionButton auto=new("pulse"){AutoSize=true},manual=new("record"){AutoSize=true},browse=new("folder"){AutoSize=true},open=new("folder"){AutoSize=true,Enabled=false},stop=new("stop"){AutoSize=true,Enabled=false},copy=new("copy"){AutoSize=true,Enabled=false},mark=new("flag"){AutoSize=true,Enabled=false};
     private readonly ComboBox language=new(){DropDownStyle=ComboBoxStyle.DropDownList,Width=125};
     private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=new Size(780,0)};
-    private bool it,running;private int waitPid;
+    private bool it,running,cancelRun;private int waitPid;private string? runOnShown;
+    private readonly NeonProgress progress=new(){Dock=DockStyle.Top,Height=27,Margin=new Padding(0,2,0,10)};
     private string? output,zipPath,stopFile,markerFile;
     private int markerCount;
     private string L(string en,string italian)=>it?italian:en;
     private readonly Color bg=Color.FromArgb(13,16,30),panel=Color.FromArgb(26,31,53),fg=Color.FromArgb(237,241,255),accent=Color.FromArgb(163,106,255),cyan=Color.FromArgb(125,239,255);
     public Analyzer(string[] args){
         for(int i=0;i+1<args.Length;i+=2){
-            switch(args[i]){case "--hub":path.Text=args[i+1];break;case "--lang":it=args[i+1]=="it";break;case "--wait-pid":int.TryParse(args[i+1],out waitPid);break;}
+            switch(args[i]){case "--hub":path.Text=args[i+1];break;case "--lang":it=args[i+1]=="it";break;case "--wait-pid":int.TryParse(args[i+1],out waitPid);break;case "--run":runOnShown=args[i+1];break;
+                case "--theme":if(args[i+1]=="light"){bg=Color.FromArgb(238,242,250);panel=Color.White;fg=Color.FromArgb(28,38,64);accent=Color.FromArgb(110,77,178);cyan=Color.FromArgb(25,112,144);}else if(args[i+1]=="dark"){bg=Color.FromArgb(18,21,28);panel=Color.FromArgb(33,38,49);}break;}
         }
         Text="DJ RUSSO HUB • Performance Analyzer";Width=870;Height=625;MinimumSize=new Size(650,470);StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=fg;
-        var grid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(18)};
-        for(int i=0;i<4;i++)grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));grid.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        var grid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=6,Padding=new Padding(18)};
+        for(int i=0;i<5;i++)grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));grid.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         var top=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true};heading.ForeColor=cyan;top.Controls.Add(heading);language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;top.Controls.Add(language);grid.Controls.Add(top);
         intro.Margin=new Padding(0,6,0,14);grid.Controls.Add(intro);
         var picker=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2};picker.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));picker.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));picker.Controls.Add(path);picker.Controls.Add(browse);grid.Controls.Add(picker);
-        var buttons=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Padding=new Padding(0,8,0,8)};buttons.Controls.AddRange(new Control[]{auto,manual,mark,stop,open,copy});grid.Controls.Add(buttons);grid.Controls.Add(log);Controls.Add(grid);
-        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);}
+        var buttons=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Padding=new Padding(0,8,0,8)};buttons.Controls.AddRange(new Control[]{auto,manual,mark,stop,open,copy});grid.Controls.Add(buttons);grid.Controls.Add(progress);grid.Controls.Add(log);Controls.Add(grid);
+        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;}
         foreach(var c in new Control[]{path,log,language}){c.BackColor=panel;c.ForeColor=fg;}
         if(string.IsNullOrEmpty(path.Text)){
             var local=Path.Combine(AppContext.BaseDirectory,"DJRussoFXHub.exe");
@@ -44,18 +46,20 @@ internal sealed class Analyzer:Form
         Labels();
         browse.Click+=(_,_)=>{using var d=new OpenFileDialog{Filter="DJ RUSSO FX HUB|DJRussoFXHub.exe",CheckFileExists=true};if(d.ShowDialog(this)==DialogResult.OK)path.Text=d.FileName;};
         auto.Click+=async (_,_)=>await Run(true);manual.Click+=async (_,_)=>await Run(false);
-        stop.Click+=(_,_)=>{if(stopFile!=null)try{File.WriteAllText(stopFile,"stop");stop.Enabled=false;Say(L("Finishing recording…","Termine registrazione…"));}catch(Exception){Say(L("Unable to signal stop; recording ends automatically.","Impossibile fermare; la registrazione termina automaticamente."));}};
+        stop.Click+=(_,_)=>{cancelRun=true;if(stopFile!=null)try{File.WriteAllText(stopFile,"stop");stop.Enabled=false;Say(L("Finishing recording…","Termine registrazione…"));}catch(Exception){Say(L("Unable to signal stop; recording ends automatically.","Impossibile fermare; la registrazione termina automaticamente."));}};
         mark.Click+=(_,_)=>{if(markerFile!=null)try{File.WriteAllText(markerFile,(++markerCount).ToString(CultureInfo.InvariantCulture));Say(L("Issue marked: ","Problema segnato: ")+markerCount);}catch{Say(L("Unable to mark issue.","Impossibile segnare il problema."));}};
         open.Click+=(_,_)=>{if(output!=null)Process.Start(new ProcessStartInfo(output){UseShellExecute=true});};
         copy.Click+=(_,_)=>{if(zipPath!=null)try{var files=new System.Collections.Specialized.StringCollection();files.Add(zipPath);Clipboard.SetFileDropList(files);Say(L("ZIP copied to clipboard.","ZIP copiato negli appunti."));}catch{Say(L("Clipboard unavailable.","Appunti non disponibili."));}};
         FormClosing+=(_,e)=>{if(running){e.Cancel=true;Say(L("Finish the recording before closing.","Termina la registrazione prima di chiudere."));}};
-        Say(L("Automatic: do not interact with the HUB. The test isolates startup effects.","Automatico: non interagire con l'HUB. Il test isola gli effetti di avvio."));
+        Say(L("Automatic: hands off the HUB. Startup A/B and read-only interface tests run by themselves.","Automatico: non interagire con l'HUB. I test avvio A/B e interfaccia in sola lettura si eseguono da soli."));
         Say(L("Manual: reproduce a performance issue or bug, then stop and export; maximum 180 seconds.","Manuale: riproduci un rallentamento o bug, poi termina ed esporta; massimo 180 secondi."));
+        progress.SetPalette(bg,panel,fg,accent,cyan);
+        Shown+=async (_,_)=>{if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
     }
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         intro.Text=L("Local-only diagnostic recording. No automatic uploads. Close HUB before testing; automatic mode restarts it several times. Review the ZIP before sharing.","Registrazione diagnostica solo locale. Nessun invio automatico. Chiudi l'HUB prima del test; la modalità automatica lo riavvia più volte. Controlla lo ZIP prima di condividerlo.");
-        auto.Text=L("Automatic startup test","Test automatico avvio");manual.Text=L("Record issue / bug","Registra problema / bug");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");
+        auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / bug","Registra problema / bug");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");
     }
     private void Say(string s)=>log.AppendText(s+Environment.NewLine);
     private sealed record Row(double Time,string Kind,string Name,double Value);
@@ -68,7 +72,9 @@ internal sealed class Analyzer:Form
     }
     private static Result Analyze(string mode,List<Row> rows,int? exitCode){
         var first=rows.FirstOrDefault(x=>x.Name=="window.content-rendered")?.Time??double.NaN;
-        var end=mode=="manual"?double.PositiveInfinity:first+5000;var start=mode=="manual"?0:first;
+        bool ui=mode.StartsWith("ui-",StringComparison.Ordinal);
+        var end=mode=="manual"||ui?double.PositiveInfinity:first+5000;
+        var start=mode=="manual"?0:ui?rows.FirstOrDefault(x=>x.Name=="ui.cycle.1.begin")?.Time??double.PositiveInfinity:first;
         var frames=rows.Where(x=>x.Kind=="frame"&&x.Time-x.Value>=start&&x.Time<=end).Select(x=>x.Value).ToArray();
         var queue=rows.Where(x=>x.Kind=="dispatch"&&x.Time>=start&&x.Time<=end).Select(x=>x.Value);
         return new(mode,rows,rows.Any(x=>x.Name=="trace.end"),Percentile(frames,.95),frames.Length==0?double.NaN:100d*frames.Count(x=>x>33.3)/frames.Length,Percentile(queue,.95),frames.Length,first,exitCode);
@@ -78,7 +84,7 @@ internal sealed class Analyzer:Form
     private async Task Run(bool automatic){
         if(running)return;
         var exe=path.Text.Trim();if(!File.Exists(exe)){Say(L("Select DJRussoFXHub.exe from this build.","Seleziona DJRussoFXHub.exe di questa versione."));return;}
-        running=true;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;
+        running=true;cancelRun=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;progress.SetProgress(0,L("Preparing","Preparazione"));
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","PerformanceReports",DateTime.Now.ToString("yyyyMMdd-HHmmssfff"));
         var data=Path.Combine(root,"data");var results=new List<Result>();output=null;zipPath=null;
         try{
@@ -86,27 +92,44 @@ internal sealed class Analyzer:Form
             if(HubRunning()){Say(L("Close HUB completely, including its tray icon, and retry.","Chiudi completamente l'HUB, anche dall'area di notifica, e riprova."));return;}
             Directory.CreateDirectory(data);output=root;
             SaveInventory(data,exe,"before");
-            string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat"}:new[]{"manual"};
+            string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat",
+                "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat"}:new[]{"manual"};
+            int completed=0;
             foreach(string mode in modes){
+                if(cancelRun)break;
                 if(HubRunning()){Say(L("HUB still running; comparison stopped safely.","HUB ancora aperto: confronto interrotto per sicurezza."));break;}
                 Say(L("Launching: ","Avvio: ")+mode);
+                progress.SetProgress(100*completed/modes.Length,(completed+1)+"/"+modes.Length+" • "+mode);
                 string file=Path.Combine(data,mode+".tsv");
                 var psi=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(exe))!};
                 psi.Environment["DJR_HUB_TRACE_FILE"]=file;psi.Environment["DJR_HUB_TRACE_MODE"]=mode;
                 using var proc=Process.Start(psi)??throw new InvalidOperationException("HUB launch failed.");
                 var deadline=Stopwatch.StartNew();
-                if(!automatic){stopFile=file+".stop";markerFile=file+".mark";markerCount=0;stop.Enabled=mark.Enabled=true;}
-                while(!proc.HasExited&&!File.Exists(file+".done")&&deadline.Elapsed.TotalSeconds<(automatic?45:185))await Task.Delay(200);
+                stopFile=file+".stop";stop.Enabled=true;
+                if(!automatic){markerFile=file+".mark";markerCount=0;mark.Enabled=true;}
+                using var gpuCancel=new CancellationTokenSource();
+                var gpuTask=GpuSampler.RecordAsync(proc.Id,Path.Combine(data,mode+".gpu.tsv"),gpuCancel.Token);
+                try{
+                    int timeout=automatic?(mode.StartsWith("ui-",StringComparison.Ordinal)?125:45):185;
+                    while(!proc.HasExited&&!File.Exists(file+".done")&&deadline.Elapsed.TotalSeconds<timeout)
+                    {
+                        if(cancelRun&&automatic&&!File.Exists(file+".stop"))File.WriteAllText(file+".stop","stop");
+                        await Task.Delay(200);
+                    }
+                }finally{gpuCancel.Cancel();await gpuTask;}
                 stop.Enabled=mark.Enabled=false;stopFile=markerFile=null;
                 if(automatic&&!proc.HasExited)await Task.WhenAny(proc.WaitForExitAsync(),Task.Delay(3000));
                 var rows=Read(file);var result=Analyze(mode,rows,proc.HasExited?proc.ExitCode:null);results.Add(result);
                 Say($"{mode}: p95 {N(result.P95)} ms | >33 ms {N(result.Slow)}% | UI p95 {N(result.Queue95)} ms | {L("errors","errori")} {rows.Count(x=>x.Kind=="error")}");
                 if(rows.Count==0){Say(L("No telemetry. Verify that the matching HUB build is installed.","Telemetria assente: verifica la versione HUB installata."));break;}
                 if(automatic&&(!proc.HasExited||!result.Complete||proc.ExitCode!=0)){Say(L("Incomplete/crashed test: partial report saved. HUB will not be force-closed.","Test incompleto/crash: report parziale salvato. Nessuna chiusura forzata dell'HUB."));break;}
+                completed++;progress.SetProgress(100*completed/modes.Length,mode);
+                if(cancelRun)break;
                 if(automatic)await Task.Delay(750);
             }
             SaveInventory(data,exe,"after");
             Export(data,root,results,automatic);
+            progress.SetProgress(cancelRun||completed<modes.Length?100*completed/modes.Length:100,cancelRun?L("Partial report saved","Report parziale salvato"):completed<modes.Length?L("Partial report saved","Report parziale salvato"):L("Report ready","Report pronto"));
         }catch(Exception ex){
             Say(L("Diagnostic error: ","Errore diagnostico: ")+ex.GetType().Name);
             try{if(Directory.Exists(data))Export(data,root,results,automatic);}catch{Say(L("ZIP export failed.","Esportazione ZIP fallita."));}
@@ -151,8 +174,33 @@ internal sealed class Analyzer:Form
         }catch(Exception ex){sb.AppendLine("Inventory incomplete: "+ex.GetType().Name);}
         File.WriteAllText(Path.Combine(folder,"INVENTORY_"+phase+".txt"),sb.ToString(),Encoding.UTF8);
     }
+    private void AppendExtendedSummary(StringBuilder sb,Result r,string folder)
+    {
+        foreach(var begin in r.Rows.Where(x=>x.Kind=="event"&&x.Name.StartsWith("ui.")&&x.Name.EndsWith(".begin")))
+        {
+            var prefix=begin.Name[..^6];var end=r.Rows.FirstOrDefault(x=>x.Name==prefix+".end"&&x.Time>=begin.Time);
+            if(end==null)continue;
+            var frames=r.Rows.Where(x=>x.Kind=="frame"&&x.Time-x.Value>=begin.Time&&x.Time<=end.Time).Select(x=>x.Value).ToArray();
+            var dispatch=r.Rows.Where(x=>x.Kind=="dispatch"&&x.Time>=begin.Time&&x.Time<=end.Time).Select(x=>x.Value).ToArray();
+            var p95=Percentile(frames,.95);var worst=frames.Length==0?double.NaN:frames.Max();
+            string severity=frames.Length==0?"n/a":worst>=100?L("HIGH","ALTA"):p95>=33.3?L("MEDIUM","MEDIA"):L("LOW","BASSA");
+            sb.AppendLine($"  {prefix} | {N(end.Time-begin.Time)} ms | p95 {N(p95)} ms | max {N(worst)} ms | dispatcher p95 {N(Percentile(dispatch,.95))} ms | n={frames.Length} | {severity}");
+        }
+        foreach(string metric in new[]{"memory.private.mb","memory.managed.mb","process.handles"})
+        {
+            var values=r.Rows.Where(x=>x.Name==metric).OrderBy(x=>x.Time).ToArray();
+            if(values.Length>=3)sb.AppendLine($"  {metric} first/last/change: {N(values[0].Value)} / {N(values[^1].Value)} / {N(values[^1].Value-values[0].Value)} (trend, not proof of leak)");
+        }
+        var gpu=Read(Path.Combine(folder,r.Mode+".gpu.tsv"));
+        foreach(var group in gpu.Where(x=>x.Kind=="metric").GroupBy(x=>x.Name))
+            sb.AppendLine($"  {group.Key}: avg={N(group.Average(x=>x.Value))} max={N(group.Max(x=>x.Value))} samples={group.Count()}");
+        if(!gpu.Any(x=>x.Kind=="metric"))sb.AppendLine(L("  GPU process counters unavailable on this system.","  Contatori GPU del processo non disponibili su questo sistema."));
+        foreach(var evt in gpu.Where(x=>x.Kind=="event").Select(x=>x.Name).Distinct())sb.AppendLine("  GPU: "+evt);
+        var stalls=r.Rows.Where(x=>x.Kind=="dispatch"&&x.Value>=100).ToArray();
+        if(stalls.Length>0)sb.AppendLine($"  UI queue stalls >=100 ms: {stalls.Length}, worst {N(stalls.Max(x=>x.Value))} ms");
+    }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
-        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 22\r\n");
+        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 23\r\n");
         sb.AppendLine(L("Local technical data; WPF callback intervals are not GPU present times. Scopes measure CPU-side elapsed time. Instrumentation has overhead.","Dati tecnici locali; gli intervalli WPF non misurano la presentazione GPU. Le scope misurano tempi lato CPU. La diagnostica introduce carico."));
         sb.AppendLine(L("Automatic: Ultra 100/20/80; Eco as control. First five seconds after ContentRendered, plus a separate first 1.3-second window; two baselines.","Automatico: Ultra 100/20/80; Eco come controllo. Primi cinque secondi dopo ContentRendered e finestra separata di 1,3 secondi; due baseline."));
         sb.AppendLine("OS: "+Environment.OSVersion.Version+" | logical CPU: "+Environment.ProcessorCount+" | x64 OS: "+Environment.Is64BitOperatingSystem);
@@ -162,6 +210,7 @@ internal sealed class Analyzer:Form
             if(early.Length>0)sb.AppendLine($"  first 1.3 s: n={early.Length} >33.3ms={N(100d*early.Count(x=>x>33.3)/early.Length)}% p95={N(Percentile(early,.95))}ms");
             foreach(var g in r.Rows.Where(x=>x.Kind=="scope").GroupBy(x=>x.Name).OrderByDescending(g=>g.Sum(x=>x.Value)))sb.AppendLine($"  {g.Key}: n={g.Count()} total={N(g.Sum(x=>x.Value))} ms p95={N(Percentile(g.Select(x=>x.Value),.95))} ms max={N(g.Max(x=>x.Value))} ms");
             foreach(var g in r.Rows.Where(x=>x.Kind=="metric").GroupBy(x=>x.Name))sb.AppendLine($"  {g.Key}: avg={N(g.Average(x=>x.Value))} max={N(g.Max(x=>x.Value))}");
+            AppendExtendedSummary(sb,r,folder);
             foreach(var m in r.Rows.Where(x=>x.Name=="user.issue.marker"))sb.AppendLine($"  USER ISSUE #{m.Value:F0} at {N(m.Time)} ms");
             sb.AppendLine(L("Errors (type and HResult only):","Errori (solo tipo e HResult):"));
             foreach(var err in r.Rows.Where(x=>x.Kind=="error").Take(100))sb.AppendLine($"  t={N(err.Time)} ms {err.Name} 0x{unchecked((uint)(int)err.Value):X8}");
@@ -178,6 +227,14 @@ internal sealed class Analyzer:Form
             sb.AppendLine($"Baseline variation: {N(Math.Abs(baseline[0].Slow-baseline[1].Slow))} pp | p95 delta {N(Math.Abs(baseline[0].P95-baseline[1].P95))} ms");
             foreach(var r in results.Where(x=>x.Mode.StartsWith("no-")&&x.Complete&&x.Frames>=30&&x.ExitCode==0).OrderByDescending(x=>slow-x.Slow))sb.AppendLine($"{r.Mode}: {N(slow-r.Slow)} pp | {N(p95-r.P95)} ms p95 improvement");
         }else if(automatic)sb.AppendLine(L("Incomplete comparison: no reliable ranking.","Confronto incompleto: classifica non affidabile."));
+        var uiBase=results.Where(r=>(r.Mode=="ui-ultra"||r.Mode=="ui-ultra-repeat")&&r.Complete&&r.ExitCode==0&&r.Rows.Any(x=>x.Name=="ui.complete")&&r.Frames>=30).ToArray();
+        if(uiBase.Length==2){
+            sb.AppendLine("\r\n"+L("UI A/B CANDIDATES (not proven causes):","INDIZI A/B INTERFACCIA (non cause certe):"));
+            var p95=uiBase.Average(x=>x.P95);var slow=uiBase.Average(x=>x.Slow);
+            sb.AppendLine($"Ultra baseline variation: {N(Math.Abs(uiBase[0].P95-uiBase[1].P95))} ms / {N(Math.Abs(uiBase[0].Slow-uiBase[1].Slow))} pp");
+            foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-")&&x.Mode!="ui-ultra"&&x.Mode!="ui-ultra-repeat"&&x.Complete&&x.ExitCode==0&&x.Rows.Any(y=>y.Name=="ui.complete")&&x.Frames>=30).OrderByDescending(x=>slow-x.Slow))
+                sb.AppendLine($"{r.Mode}: {N(slow-r.Slow)} pp | {N(p95-r.P95)} ms p95 improvement");
+        }
         File.WriteAllText(Path.Combine(folder,"REPORT.txt"),sb.ToString(),Encoding.UTF8);
     }
 }

@@ -18,7 +18,11 @@ internal static class HubPerformanceTrace
     internal static readonly string Mode=Environment.GetEnvironmentVariable("DJR_HUB_TRACE_MODE")??"";
     private static bool session;
     internal static bool Auto=>session&&Mode!="manual";
-    internal static bool Skip(string effect)=>Auto&&Mode=="no-"+effect;
+    internal static bool UiScenario=>Auto&&Mode.StartsWith("ui-",StringComparison.Ordinal);
+    internal static bool Skip(string effect)=>Auto&&(Mode=="no-"+effect||Mode=="ui-no-"+effect);
+    internal static bool CancelRequested=>tracePath!=null&&File.Exists(tracePath+".stop");
+    internal static Action<Window>? NextModalDriver;
+    internal static Action<Window>? TakeModalDriver(){var driver=NextModalDriver;NextModalDriver=null;return driver;}
     private static volatile bool enabled;
     internal static bool Enabled=>enabled;
     private static readonly Stopwatch clock=new();
@@ -142,6 +146,9 @@ internal static class HubPerformanceTrace
                     Metric("cpu.percent.total",(cpu-lastCpuMs)/(now-lastSampleTime)*100/Environment.ProcessorCount);
                     Metric("memory.working.mb",process.WorkingSet64/1048576d);
                     Metric("memory.private.mb",process.PrivateMemorySize64/1048576d);
+                    Metric("memory.managed.mb",GC.GetTotalMemory(false)/1048576d);
+                    Metric("memory.gc.heap.mb",GC.GetGCMemoryInfo().HeapSizeBytes/1048576d);
+                    Metric("process.handles",process.HandleCount);
                     Metric("threads",process.Threads.Count);
                     double busiest=0;var seen=new System.Collections.Generic.HashSet<int>();
                     foreach(ProcessThread thread in process.Threads){
@@ -164,7 +171,7 @@ internal static class HubPerformanceTrace
                     try{if(int.TryParse(File.ReadAllText(tracePath+".mark"),out int mark)&&mark>lastMarker){lastMarker=mark;Metric("user.issue.marker",mark);}}catch{}
                 }
                 Drain();
-                if(now>=(Mode=="manual"?180000:45000)||(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".stop")))Stop();
+                if(now>=(Mode=="manual"?180000:UiScenario?120000:45000)||(Mode=="manual"&&tracePath!=null&&File.Exists(tracePath+".stop")))Stop();
             }
         }catch{}
     }
