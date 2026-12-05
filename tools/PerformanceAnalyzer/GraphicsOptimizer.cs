@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Windows.Forms;
 
 internal sealed partial class Analyzer{
     private sealed record GraphicsChoice(string Theme,int Profile,int Glass,int Particles,int Seasonal){
@@ -42,7 +43,7 @@ internal sealed partial class Analyzer{
     }
     private static GraphicsMeasure? MeasureGraphics(Result r){
         var c=ParseChoice(r.Mode);
-        if(c==null||!r.Complete||r.ExitCode!=0||r.Rows.Any(x=>x.Kind=="error")||!r.Rows.Any(x=>x.Name=="optimizer.configuration.applied")||!r.Rows.Any(x=>x.Name=="ui.complete"))return null;
+        if(c==null||!r.Complete||r.ExitCode!=0||r.Rows.Any(x=>x.Kind=="error")||!r.Rows.Any(x=>x.Name=="optimizer.theme.applied."+c.Theme)||!r.Rows.Any(x=>x.Name=="optimizer.configuration.applied")||!r.Rows.Any(x=>x.Name=="ui.complete"))return null;
         foreach(var pair in new[]{("optimizer.profile",c.Profile),("optimizer.glass",c.Glass),("optimizer.particles",c.Particles),("optimizer.seasonal",c.Seasonal)})if(!r.Rows.Any(x=>x.Name==pair.Item1&&Math.Abs(x.Value-pair.Item2)<.01))return null;
         var values=new List<(double Latency,double Slow,double Queue,double Rate)>();
         foreach(string name in new[]{"a","b"}){
@@ -69,7 +70,7 @@ internal sealed partial class Analyzer{
             var baseline=baselineResult==null?null:MeasureGraphics(baselineResult);
             var measures=results.Where(r=>r.Mode.StartsWith("ui-mouse-opt-",StringComparison.Ordinal)&&!r.Mode.EndsWith("-baseline",StringComparison.Ordinal)).Select(MeasureGraphics).Where(x=>x!=null).Cast<GraphicsMeasure>().ToList();
             foreach(var x in measures)sb.AppendLine($"{x.Choice.Description}: latency p95 {N(x.Latency)} ms; slow callbacks {N(x.Slow)}%; input queue p95 {N(x.Queue)} ms; rate {N(x.Rate)} Hz");
-            if(baseline==null||measures.Count<12||results.Any(r=>!r.Complete||r.ExitCode!=0||r.Rows.Any(x=>x.Kind=="error"))||ReadGraphics()!=optimizerOriginal){
+            if(baseline==null||measures.Count<12||results.Any(r=>!r.Complete||r.ExitCode!=0||r.Rows.Any(x=>x.Kind=="error")||(r.Mode.StartsWith("ui-",StringComparison.Ordinal)&&!r.Rows.Any(x=>x.Name=="ui.complete")))||ReadGraphics()!=optimizerOriginal){
                 Done(L("Graphics unchanged: incomplete or non-comparable optimization data.","Grafica invariata: dati di ottimizzazione incompleti o non confrontabili."));return;
             }
             sb.AppendLine($"Original: {baseline.Choice.Description}; p95 {N(baseline.Latency)} ms; slow {N(baseline.Slow)}%; score {N(baseline.Score)}");
@@ -127,7 +128,7 @@ internal sealed partial class Analyzer{
             var saved=JsonSerializer.Deserialize<Dictionary<string,string?>>(File.ReadAllText(BackupFile))??throw new InvalidDataException();
             // Preserve all current non-graphics JSON properties and window position.
             var current=SnapshotGraphics();var merged=new Dictionary<string,string?>(saved);
-            var nowSettings=JsonNode.Parse(ReadPref("settings.json")??"{}") as JsonObject??new JsonObject();
+            var nowSettings=JsonNode.Parse(ReadPref("settings.json")??"{\"language\":\"en\",\"startupMusic\":true}") as JsonObject??new JsonObject();
             var oldSettings=saved["settings.json"]==null?new JsonObject():JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(saved["settings.json"]!))) as JsonObject??new JsonObject();
             nowSettings["theme"]=oldSettings["theme"]?.GetValue<string>()??"neon";
             merged["settings.json"]=Convert.ToBase64String(Encoding.UTF8.GetBytes(nowSettings.ToJsonString()));
@@ -139,7 +140,7 @@ internal sealed partial class Analyzer{
             }
             try{RestoreSnapshot(merged);}catch{RestoreSnapshot(current);throw;}
             File.Delete(BackupFile);optimizationMessage=L("Previous graphics restored.","Grafica precedente ripristinata.");Say(optimizationMessage);
-            MessageBox.Show(this,optimizationMessage,Text);LayoutAnalyzer();
+            intro.Text=optimizationMessage;MessageBox.Show(this,optimizationMessage,Text);LayoutAnalyzer();
         }catch(Exception ex){MessageBox.Show(this,L("Restore failed: ","Ripristino non riuscito: ")+ex.GetType().Name,Text);}
     }
 }

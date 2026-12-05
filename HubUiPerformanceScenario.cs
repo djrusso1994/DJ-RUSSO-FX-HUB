@@ -194,6 +194,7 @@ public partial class MainWindow
         graphicsProfileBox.SelectedIndex=Math.Clamp(profile,0,2);
         glassSlider.Value=Math.Clamp(glass,0,100);particleSlider.Value=Math.Clamp(particles,0,100);christmasSlider.Value=Math.Clamp(seasonal,0,100);
         ApplyGlass();SyncSeasonalWindows();
+        HubPerformanceTrace.Mark("optimizer.theme.applied."+theme);
         HubPerformanceTrace.Metric("optimizer.profile",GraphicsProfile);
         HubPerformanceTrace.Metric("optimizer.glass",glassIntensity);
         HubPerformanceTrace.Metric("optimizer.particles",ClickParticles.Intensity);

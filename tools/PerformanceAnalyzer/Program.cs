@@ -143,7 +143,7 @@ internal sealed partial class Analyzer:Form
             if(progress.Visible){progress.Bounds=new Rectangle(x,y,w,S(60));y+=progress.Height+gap;}
             if(remaining.Visible){remaining.Bounds=new Rectangle(x,y,w,S(40));y+=remaining.Height+gap;}
             statusStrip.Visible=running;statusStrip.SetState(it,automaticRun,panel,fg,cyan);
-            if(running){statusStrip.Bounds=new Rectangle(x,y,w,S(w<S(420)?70:36));y+=statusStrip.Height+gap;}
+            if(running){statusStrip.Bounds=new Rectangle(x,y,w,S(w<=S(420)?70:36));y+=statusStrip.Height+gap;}
             restoreGraphics.Visible=!running&&OptimizerBackupAvailable;
             section.Text=setup?L("Choose a diagnostic mode","Scegli una modalità di analisi"):running?L("Live diagnostic log","Registro diagnostico"):L("Report & export","Report ed esportazione");
             section.Bounds=new Rectangle(x,y,w,S(34));y+=section.Height+gap;
