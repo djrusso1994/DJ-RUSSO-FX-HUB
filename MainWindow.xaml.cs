@@ -1278,6 +1278,7 @@ public partial class MainWindow : Window
   var comingSoon=!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient && !pitchTool;
   PluginDownloadButton.Visibility=comingSoon?Visibility.Collapsed:Visibility.Visible;
   PluginDownloadButton.IsEnabled=!pluginDownloadInProgress && !hubUpdateInProgress;
+  UpdatePluginDownloadStop();
   PluginDownloadButton.Content=pluginDownloadInProgress?new[]{"DOWNLOADING…","DOWNLOAD IN CORSO…","DESCARGANDO…","TÉLÉCHARGEMENT…","DOWNLOAD LÄUFT…"}[Index]:new[]{"DOWNLOAD PACKAGE","SCARICA PACCHETTO","DESCARGAR PAQUETE","TÉLÉCHARGER LE PAQUET","PAKET HERUNTERLADEN"}[Index];
   PluginDownloadButton.ToolTip=new[]{"Download verified file only; does not install or overwrite.","Scarica il file verificato, senza installare o sovrascrivere.","Descarga el archivo verificado sin instalar ni sobrescribir.","Télécharge le fichier vérifié sans installer ni écraser.","Geprüfte Datei herunterladen, ohne Installation oder Überschreiben."}[Index];
   // Use the same cached transparent-pixel crop already used in the catalog.
@@ -1307,18 +1308,38 @@ public partial class MainWindow : Window
   MeterPanelState.Text=VstConflict(fx.id)?"⚠ "+ConflictLabel:VstExternal(fx.id)?"● "+ExternalLabel:installed?new[]{"● Installed","● Installato","● Instalado","● Installé","● Installiert"}[Index]:meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient||pitchTool?new[]{"○ Not installed","○ Non installato","○ No instalado","○ Non installé","○ Nicht installiert"}[Index]:new[]{"◌ Coming soon","◌ In arrivo","◌ Próximamente","◌ À venir","◌ Demnächst"}[Index];
  }
  private bool pluginDownloadInProgress;
+ private System.Threading.CancellationTokenSource? pluginDownloadCancellation;
+ private bool pluginDownloadUserStopped;
+ private bool pluginDownloadCanStop;
+ private void UpdatePluginDownloadStop(){
+  if(PluginDownloadStopButton==null)return;
+  PluginDownloadStopButton.Visibility=pluginDownloadInProgress&&pluginDownloadCanStop?Visibility.Visible:Visibility.Collapsed;
+  PluginDownloadStopButton.IsEnabled=pluginDownloadCanStop&&!pluginDownloadUserStopped;
+  string label=pluginDownloadUserStopped?T2("STOPPING…","ARRESTO IN CORSO…","DETENIENDO…","ARRÊT EN COURS…","WIRD ABGEBROCHEN…"):T2("STOP DOWNLOAD","FERMA DOWNLOAD","DETENER DESCARGA","ARRÊTER LE TÉLÉCHARGEMENT","DOWNLOAD STOPPEN");
+  PluginDownloadStopButton.Content=label;
+  PluginDownloadStopButton.ToolTip=label;
+  System.Windows.Automation.AutomationProperties.SetName(PluginDownloadStopButton,label);
+ }
+ private void PluginDownloadStop_Click(object sender,RoutedEventArgs e){
+  if(!pluginDownloadCanStop||pluginDownloadCancellation==null||pluginDownloadUserStopped)return;
+  pluginDownloadUserStopped=true;UpdatePluginDownloadStop();
+  InlineProgressStatus.Text=T2("Stopping download…","Arresto download…","Deteniendo descarga…","Arrêt du téléchargement…","Download wird abgebrochen…");
+  pluginDownloadCancellation.Cancel();
+ }
  private async void PluginDownload_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   string id=IsShellProduct(selectedProductId)?"fx-shell":selectedProductId;
-  pluginDownloadInProgress=true;
-  PluginDownloadButton.IsEnabled=false;
+  pluginDownloadInProgress=true;pluginDownloadUserStopped=false;pluginDownloadCanStop=true;
+  PluginDownloadButton.IsEnabled=false;UpdatePluginDownloadStop();
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
   PluginDownloadProgress.Visibility=Visibility.Visible;
   PluginDownloadProgress.IsIndeterminate=true;
   InlineProgressStatus.Text=T2("Preparing download…","Preparazione download…","Preparando descarga…","Préparation du téléchargement…","Download wird vorbereitet…");
   using var timeout=new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(3));
+  pluginDownloadCancellation=timeout;
   try{
    var package=await PluginDownload.ResolveAsync(id,timeout.Token);
+   timeout.Token.ThrowIfCancellationRequested();
    var dialog=new SaveFileDialog{
     FileName=package.FileName,
     DefaultExt=Path.GetExtension(package.FileName),
@@ -1328,18 +1349,24 @@ public partial class MainWindow : Window
     Title=new[]{"Save verified package","Salva pacchetto verificato","Guardar paquete verificado","Enregistrer le paquet vérifié","Geprüftes Paket speichern"}[Index]+" — v"+package.Version
    };
    using(var glass=GlassModal.Blur(GlassModal.CurrentOwner(this))){if(dialog.ShowDialog(GlassModal.CurrentOwner(this)??this)!=true)return;}
+   timeout.Token.ThrowIfCancellationRequested();
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
-   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?"~"+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
+   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped&&ReferenceEquals(pluginDownloadCancellation,timeout)){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?"~"+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
+   pluginDownloadCanStop=false;UpdatePluginDownloadStop();
    PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
+  }catch(OperationCanceledException) when(pluginDownloadUserStopped){
+   pluginDownloadCanStop=false;UpdatePluginDownloadStop();
+   PluginDownloadProgress.Visibility=Visibility.Collapsed;
+   NeonDialog.Show(this,T2("Download stopped. No installed files changed.","Download fermato. Nessun file installato modificato.","Descarga detenida. No se modificaron archivos instalados.","Téléchargement arrêté. Aucun fichier installé modifié.","Download gestoppt. Keine installierten Dateien geändert."),"DJ RUSSO FX HUB");
   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
    NeonDialog.Show(this,new[]{"Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: "}[Index]+ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);
   }finally{
-   pluginDownloadInProgress=false;
+   pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadCancellation=null;pluginDownloadUserStopped=false;UpdatePluginDownloadStop();
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    PluginDownloadProgress.IsIndeterminate=false;
    UpdateSelectedProductPanel();

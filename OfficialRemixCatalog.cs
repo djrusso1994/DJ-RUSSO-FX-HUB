@@ -161,6 +161,7 @@ public partial class MainWindow
         var progress=new NeonProgressBar{Minimum=0,Maximum=100,Height=12,Margin=new Thickness(0,8,0,6),Visibility=Visibility.Collapsed};
 
         var transfer=ExtraText("");
+        transfer.FontWeight=FontWeights.SemiBold;transfer.Foreground=(Brush)FindResource("SecondaryBrush");
         var lifetime=new CancellationTokenSource();
         CancellationTokenSource? activeDownload=null;
         bool loading=false,loaded=false,closed=false;
@@ -277,8 +278,8 @@ public partial class MainWindow
             completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
             using var cts=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
             activeDownload=cts;download!.IsEnabled=false;extract!.IsEnabled=false;list.IsEnabled=false;pickerButton.IsEnabled=false;refreshEnabled(false);
-            progress.ResetAppearance();progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;
-            transfer.Text="0%";
+            progress.ResetAppearance();progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;cancel.IsEnabled=true;
+            transfer.Text="0% · "+T2("Connecting…","Connessione…","Conectando…","Connexion…","Verbindung…");
             string dest=picker.FileName, temp=dest+"."+Guid.NewGuid().ToString("N")+".part";
             try{
                 using var response=await RemixHttp.GetAsync(item.download_url,HttpCompletionOption.ResponseHeadersRead,cts.Token);
@@ -287,16 +288,27 @@ public partial class MainWindow
                 using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 await using(var input=await response.Content.ReadAsStreamAsync(cts.Token))
                 await using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None,65536,true)){
-                    var buffer=new byte[65536];long done=0;int last=-1;
+                    var buffer=new byte[65536];long done=0,lastBytes=0,lastMs=0;
+                    var clock=Stopwatch.StartNew();double rate=0;
                     while(true){
                         int n=await input.ReadAsync(buffer.AsMemory(),cts.Token);if(n==0)break;
                         done+=n;if(done>item.bytes)throw new IOException("ZIP size mismatch.");
                         hash.AppendData(buffer,0,n);await output.WriteAsync(buffer.AsMemory(0,n),cts.Token);
-                        int percent=(int)Math.Min(100,done*100/item.bytes);
-                        if(percent!=last){last=percent;progress.Value=percent;transfer.Text=percent+"%";}
+                        long now=clock.ElapsedMilliseconds;
+                        if(now-lastMs>=250||done==item.bytes){
+                            double instant=(done-lastBytes)/Math.Max(.05,(now-lastMs)/1000d);
+                            rate=rate<=0?instant:rate*.65+instant*.35;
+                            lastMs=now;lastBytes=done;
+                            int percent=(int)Math.Min(99,done*100/item.bytes);
+                            progress.Value=percent;
+                            string eta=rate>0&&now>=500?TimeSpan.FromSeconds(Math.Clamp((item.bytes-done)/rate,0,TimeSpan.FromDays(7).TotalSeconds)).ToString(@"d\.hh\:mm\:ss"):"—";
+                            if(eta.StartsWith("0.",StringComparison.Ordinal))eta=eta.Substring(2);
+                            transfer.Text=$"{percent}%  ·  {done/1048576d:F1} / {item.bytes/1048576d:F1} MiB\n{rate/1048576d:F2} MiB/s  ·  "+T2("Remaining","Tempo residuo","Tiempo restante","Temps restant","Restzeit")+" ~ "+eta;
+                        }
                     }
                     if(done!=item.bytes)throw new IOException("Incomplete ZIP.");
                 }
+                transfer.Text=T2("Verifying SHA-256…","Verifica SHA-256…","Verificando SHA-256…","Vérification SHA-256…","SHA-256 wird geprüft…");
                 if(!Convert.ToHexString(hash.GetHashAndReset()).Equals(item.sha256,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 mismatch.");
                 cts.Token.ThrowIfCancellationRequested();File.Move(temp,dest,true);
                 completedZip=dest;completedFolder=System.IO.Path.GetDirectoryName(dest);
@@ -307,7 +319,7 @@ public partial class MainWindow
                     var report=new Progress<int>(p=>{if(!closed&&activeDownload==cts){progress.Value=p;transfer.Text=extracting+" "+p+"%";}});
                     completedFolder=await Task.Run(()=>ExtractRemixZip(dest,extractionParent!,item.id,report,cts.Token),cts.Token);
                 }
-                if(!closed){transfer.Text="100%";await CompleteNeonProgress(progress);}
+                if(!closed){cancel.IsEnabled=false;progress.Value=100;transfer.Text="100%";await CompleteNeonProgress(progress);}
                 transfer.Text=T2("Download complete · SHA-256 verified","Download completato · SHA-256 verificato","Descarga completa · SHA-256 verificado","Téléchargement terminé · SHA-256 vérifié","Download abgeschlossen · SHA-256 geprüft");
                 if(unpack)transfer.Text=T2("Download and extraction complete","Download ed estrazione completati","Descarga y extracción completas","Téléchargement et extraction terminés","Download und Entpacken abgeschlossen");
             }catch(OperationCanceledException){transfer.Text=T2("Download canceled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen");}
@@ -316,7 +328,7 @@ public partial class MainWindow
         }
         download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>await DownloadPack(false));
         extract=ExtraAction(T2("Download and extract ZIP","Scarica ed estrai ZIP","Descargar y extraer ZIP","Télécharger et extraire ZIP","ZIP herunterladen und entpacken"),"M2,3 H18 V17 H2 Z M9,3 V10 M9,5 H12 M9,8 H12 M7,13 H13",async (_,_)=>await DownloadPack(true));
-        card.Children.Add(player);card.Children.Add(playerStatus);card.Children.Add(playerHost);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(openFolder);card.Children.Add(deleteZip);card.Children.Add(transfer);card.Children.Add(cancel);
+        card.Children.Add(player);card.Children.Add(playerStatus);card.Children.Add(playerHost);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(transfer);card.Children.Add(cancel);card.Children.Add(openFolder);card.Children.Add(deleteZip);
         card.Children.Add(submitHeading);card.Children.Add(submitInfo);card.Children.Add(ExtraText(RemixSubmissionEmail));card.Children.Add(submit);card.Children.Add(copyEmail);
         var frame=ExtraCard(card);frame.Visibility=Visibility.Collapsed;
         void refreshEnabled(bool enabled){if(refresh!=null)refresh.IsEnabled=enabled&&!loading;}

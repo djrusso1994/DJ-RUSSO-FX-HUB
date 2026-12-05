@@ -138,6 +138,7 @@ internal static class PluginDownload
             token.ThrowIfCancellationRequested();
             if (total != package.Size || !Convert.ToHexString(hash.GetHashAndReset()).Equals(package.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("SHA-256 verification failed.");
+            token.ThrowIfCancellationRequested();
             File.Move(temp, path, false);
         }
         finally { try { if (File.Exists(temp)) File.Delete(temp); } catch { } }
