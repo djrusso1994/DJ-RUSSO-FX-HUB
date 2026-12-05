@@ -80,7 +80,7 @@ public partial class MainWindow{
                 if(plugins.Exists(x=>x.id==p[5])&&selectedProductId!=p[5]){selectedProductId=p[5];foreach(var card in catalogCards)card.IsSelected=card.Id==selectedProductId;UpdateSelectedProductPanel();}
             }
         }catch{}
-        if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode is "eco" or "ui-eco" or "ui-install-eco"?0:HubPerformanceTrace.Mode=="ui-balanced"?1:2;glassIntensity=100;ClickParticles.Intensity=20;}
+        if(HubPerformanceTrace.Auto){GraphicsProfile=HubPerformanceTrace.Mode is "eco" or "ui-eco" or "ui-install-eco" or "ui-mouse-eco"?0:HubPerformanceTrace.Mode=="ui-balanced"?1:2;glassIntensity=100;ClickParticles.Intensity=HubPerformanceTrace.Skip("particles")?0:20;}
         HubPerformanceTrace.Metric("graphics.profile",GraphicsProfile);HubPerformanceTrace.Metric("graphics.glass",glassIntensity);HubPerformanceTrace.Metric("graphics.particles",ClickParticles.Intensity);
         void SaveVisual(){
             if(HubPerformanceTrace.Auto)return;

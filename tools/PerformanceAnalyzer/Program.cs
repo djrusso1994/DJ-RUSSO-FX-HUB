@@ -17,7 +17,7 @@ internal sealed class Analyzer:Form
     private bool layoutBusy,finishedView,showDetails;
     private readonly NeonActionButton details=new("folder");
     private readonly Label section=new(){AutoSize=false};
-    private const int AutomaticPhases=17,ManualSeconds=600;
+    private const int AutomaticPhases=23,ManualSeconds=600;
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     private int displayedPercent;
     private readonly NeonActionButton saveZip=new("folder"){Enabled=false},finish=new("pulse"){Enabled=false};
@@ -133,7 +133,7 @@ internal sealed class Analyzer:Form
         }finally{viewport.ResumeLayout(false);layoutBusy=false;}
     }
     private string PhaseName(string mode)=>mode switch{
-        "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
+        "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),"ui-mouse-ultra"=>L("Mouse stress · Ultra","Stress mouse · Ultra"),"ui-mouse-eco"=>L("Mouse stress · Eco","Stress mouse · Eco"),"ui-mouse-no-reflection"=>L("Mouse stress · no reflections","Stress mouse · senza riflessi"),"ui-mouse-no-particles"=>L("Mouse stress · no particles","Stress mouse · senza particelle"),"ui-mouse-no-seasonal"=>L("Mouse stress · no seasonal effects","Stress mouse · senza effetti stagionali"),"ui-mouse-ultra-repeat"=>L("Mouse stress · repeat Ultra","Stress mouse · ripetizione Ultra"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
     private void UpdateProgress(int percent,string stage,string time){
         displayedPercent=Math.Clamp(percent,0,100);
         progress.SetProgress(displayedPercent,stage);
@@ -146,7 +146,7 @@ internal sealed class Analyzer:Form
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         if(!running&&!reportReady)remaining.Text=L("Ready for analysis","Pronto per l’analisi");
-        intro.Text=L("Automatic: 17 read-only comparisons including mouse stress and temporary package copies. Manual: use the HUB normally, including installing plugins if you choose. ZIP is local; no automatic uploads.","Automatico: 17 prove in sola lettura, incluso stress del mouse e copie temporanee dei pacchetti. Manuale: usa l’HUB normalmente, anche per installare plugin se lo desideri. ZIP locale, nessun invio automatico.");
+        intro.Text=L("Automatic: 23 read-only comparisons including mouse stress and temporary package copies. Manual: use the HUB normally, including installing plugins if you choose. ZIP is local; no automatic uploads.","Automatico: 23 prove in sola lettura, incluso stress del mouse e copie temporanee dei pacchetti. Manuale: usa l’HUB normalmente, anche per installare plugin se lo desideri. ZIP locale, nessun invio automatico.");
         auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / installation","Registra problema / installazione");details.Text=L("Show details","Mostra dettagli");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");saveZip.Text=L("Save ZIP as…","Salva ZIP come…");finish.Text=L("Close & reopen HUB","Chiudi e riapri HUB");
     }
     private void SaveReportCopy(){
@@ -227,7 +227,7 @@ internal sealed class Analyzer:Form
             Directory.CreateDirectory(data);output=root;
             SaveInventory(data,exe,"before");
             string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat",
-                "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat","ui-install-sim","ui-install-eco"}:new[]{"manual"};
+                "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat","ui-install-sim","ui-install-eco","ui-mouse-ultra","ui-mouse-eco","ui-mouse-no-reflection","ui-mouse-no-particles","ui-mouse-no-seasonal","ui-mouse-ultra-repeat"}:new[]{"manual"};
             int completed=0;
             var startupDurations=new List<double>();var uiDurations=new List<double>();
             foreach(string mode in modes){
@@ -244,7 +244,7 @@ internal sealed class Analyzer:Form
                 stopFile=file+".stop";stop.Enabled=true;
                 if(!automatic){markerFile=file+".mark";markerCount=0;mark.Enabled=true;}
                 using var gpuCancel=new CancellationTokenSource();
-                var gpuTask=GpuSampler.RecordAsync(proc.Id,Path.Combine(data,mode+".gpu.tsv"),gpuCancel.Token);
+                var gpuTask=GpuSampler.RecordAsync(proc.Id,Path.Combine(data,mode+".gpu.tsv"),gpuCancel.Token,mode.StartsWith("ui-mouse-")||mode=="manual"?500:1000);
                 try{
                     int timeout=automatic?(mode.StartsWith("ui-",StringComparison.Ordinal)?125:45):ManualSeconds+5;
                     while(!proc.HasExited&&!File.Exists(file+".done")&&deadline.Elapsed.TotalSeconds<timeout)
@@ -353,7 +353,7 @@ internal sealed class Analyzer:Form
         if(stalls.Length>0)sb.AppendLine($"  UI queue stalls >=100 ms: {stalls.Length}, worst {N(stalls.Max(x=>x.Value))} ms");
     }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
-        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 28\r\n");
+        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 29\r\n");
         sb.AppendLine(L("Local technical data; WPF callback intervals are not GPU present times. Scopes measure CPU-side elapsed time. Instrumentation has overhead.","Dati tecnici locali; gli intervalli WPF non misurano la presentazione GPU. Le scope misurano tempi lato CPU. La diagnostica introduce carico."));
         sb.AppendLine(L("Automatic: Ultra 100/20/80; Eco as control. First five seconds after ContentRendered, plus a separate first 1.3-second window; two baselines.","Automatico: Ultra 100/20/80; Eco come controllo. Primi cinque secondi dopo ContentRendered e finestra separata di 1,3 secondi; due baseline."));
         sb.AppendLine("OS: "+Environment.OSVersion.Version+" | logical CPU: "+Environment.ProcessorCount+" | x64 OS: "+Environment.Is64BitOperatingSystem);
@@ -385,11 +385,31 @@ internal sealed class Analyzer:Form
             sb.AppendLine("\r\n"+L("UI A/B CANDIDATES (not proven causes):","INDIZI A/B INTERFACCIA (non cause certe):"));
             var p95=uiBase.Average(x=>x.P95);var slow=uiBase.Average(x=>x.Slow);
             sb.AppendLine($"Ultra baseline variation: {N(Math.Abs(uiBase[0].P95-uiBase[1].P95))} ms / {N(Math.Abs(uiBase[0].Slow-uiBase[1].Slow))} pp");
-            foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-")&&!x.Mode.StartsWith("ui-install-")&&x.Mode!="ui-ultra"&&x.Mode!="ui-ultra-repeat"&&x.Complete&&x.ExitCode==0&&x.Rows.Any(y=>y.Name=="ui.complete")&&x.Frames>=30).OrderByDescending(x=>slow-x.Slow))
+            foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-")&&!x.Mode.StartsWith("ui-install-")&&!x.Mode.StartsWith("ui-mouse-")&&x.Mode!="ui-ultra"&&x.Mode!="ui-ultra-repeat"&&x.Complete&&x.ExitCode==0&&x.Rows.Any(y=>y.Name=="ui.complete")&&x.Frames>=30).OrderByDescending(x=>slow-x.Slow))
                 sb.AppendLine($"{r.Mode}: {N(slow-r.Slow)} pp | {N(p95-r.P95)} ms p95 improvement");
         }
         sb.AppendLine("\r\n"+L("Mouse simulation uses local hit-tests and hover rendering; actual hardware pointer input is recorded only in manual mode. I/O counters measure process transfers, not physical disk utilization.","La simulazione del mouse usa hit-test locali e rendering hover; l’input reale viene registrato solo in modalità manuale. I contatori I/O misurano i trasferimenti del processo, non l’utilizzo fisico del disco."));
         foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-install-"))){var bytes=r.Rows.Where(x=>x.Name=="install.sim.bytes").Sum(x=>x.Value);var success=r.Rows.Where(x=>x.Name=="install.sim.success").Select(x=>x.Value).DefaultIfEmpty(double.NaN).Last();sb.AppendLine($"{r.Mode}: simulated bytes={N(bytes)}, success={N(success)}");}
+        sb.AppendLine("\r\n"+L("DEDICATED MOUSE STRESS / MANUAL INPUT","STRESS MOUSE DEDICATO / INPUT MANUALE"));
+        sb.AppendLine(L("Requested rates are targets, not measured hardware polling. Native message age and next WPF callback latency do not measure screen presentation.","Le frequenze richieste sono obiettivi, non polling hardware misurato. L'età dei messaggi nativi e la latenza fino al callback WPF non misurano la presentazione sul display."));
+        foreach(var r in results.Where(x=>x.Mode.StartsWith("ui-mouse-")||x.Mode=="manual")){
+            sb.AppendLine(r.Mode);
+            foreach(var group in r.Rows.Where(x=>x.Kind=="input"||x.Name=="input.queue.fast"||x.Name=="mouse.real.route"||x.Name=="mouse.synthetic.interval.ms"||x.Name=="mouse.events.per.render").GroupBy(x=>x.Name)){
+                var values=group.Select(x=>x.Value).ToArray();
+                sb.AppendLine($"  {group.Key}: n={values.Length} p50={N(Percentile(values,.5))} p95={N(Percentile(values,.95))} p99={N(Percentile(values,.99))} max={N(values.Max())}");
+            }
+            foreach(var begin in r.Rows.Where(x=>x.Kind=="event"&&x.Name.StartsWith("ui.mouse.stress.")&&x.Name.EndsWith(".begin"))){
+                var end=r.Rows.FirstOrDefault(x=>x.Name==begin.Name[..^6]+".end"&&x.Time>=begin.Time);
+                if(end==null)continue;
+                var slice=r.Rows.Where(x=>x.Time>=begin.Time&&x.Time<=end.Time).ToArray();
+                var frames=slice.Where(x=>x.Kind=="frame").Select(x=>x.Value).ToArray();
+                var updates=slice.Where(x=>x.Name=="mouse.synthetic.updates").Sum(x=>x.Value);
+                var rate=updates/Math.Max(.001,(end.Time-begin.Time)/1000d);
+                sb.AppendLine($"  {begin.Name[..^6]}: actual Hz={N(rate)}, p99 frame ms={N(Percentile(frames,.99))}, >33.3ms={N(frames.Length==0?double.NaN:100d*frames.Count(x=>x>33.3)/frames.Length)}%, >50ms={frames.Count(x=>x>50)}, >100ms={frames.Count(x=>x>100)}");
+                foreach(var group in slice.Where(x=>x.Kind=="scope"||x.Kind=="input"||x.Kind=="dispatch").GroupBy(x=>x.Name).OrderByDescending(x=>x.Sum(y=>y.Value)).Take(15))
+                    sb.AppendLine($"    {group.Key}: n={group.Count()} p95={N(Percentile(group.Select(x=>x.Value),.95))} max={N(group.Max(x=>x.Value))}");
+            }
+        }
         File.WriteAllText(Path.Combine(folder,"REPORT.txt"),sb.ToString(),Encoding.UTF8);
     }
 }

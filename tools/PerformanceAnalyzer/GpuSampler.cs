@@ -39,7 +39,7 @@ internal static class GpuSampler
             return found?value:null;
         }finally{Marshal.FreeHGlobal(buffer);}
     }
-    internal static Task RecordAsync(int pid,string path,CancellationToken cancel)=>Task.Run(async ()=>{
+    internal static Task RecordAsync(int pid,string path,CancellationToken cancel,int intervalMs=1000)=>Task.Run(async ()=>{
         IntPtr query=IntPtr.Zero;
         try{
             using var writer=new StreamWriter(path,false,new UTF8Encoding(false));
@@ -63,7 +63,7 @@ internal static class GpuSampler
             if(engine==IntPtr.Zero&&dedicated==IntPtr.Zero&&shared==IntPtr.Zero)return;
             Collect(query);
             while(!cancel.IsCancellationRequested){
-                await Task.Delay(1000,cancel);
+                await Task.Delay(intervalMs,cancel);
                 if(Collect(query)!=0)continue;
                 Sample("gpu.busiest.engine.percent",Read(engine,pid,true));
                 Sample("gpu.dedicated.mb",Read(dedicated,pid,false)/1048576d);

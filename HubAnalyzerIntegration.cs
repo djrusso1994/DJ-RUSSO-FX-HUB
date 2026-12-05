@@ -47,7 +47,7 @@ public partial class MainWindow
         }
         var actions=new System.Windows.Controls.StackPanel();
         actions.Children.Add(ExtraText(L("Complete automatic check","Controllo automatico completo"),true));
-        actions.Children.Add(ExtraText(L("Startup A/B, rapid mouse stress, menus, CPU/GPU, memory and simulated package installation. No plugin or settings changes.","Confronto avvio A/B, stress del mouse, menu, CPU/GPU, RAM e installazione simulata. Nessuna modifica ai plugin o alle impostazioni.")));
+        actions.Children.Add(ExtraText(L("Startup A/B, dedicated mouse stress (six comparisons), menus, CPU/GPU, memory and simulated package installation. No plugin or settings changes.","Confronto avvio A/B, stress dedicato del mouse (sei confronti), menu, CPU/GPU, RAM e installazione simulata. Nessuna modifica ai plugin o alle impostazioni.")));
         actions.Children.Add(ExtraAction(L("Run complete analysis","Avvia analisi completa"),"M2,10 H5 L8,3 L12,17 L15,10 H18",(_,_)=>Launch("auto")));
         actions.Children.Add(ExtraAction(L("Record lag / installation","Registra lag / installazione"),"M10,2 A8,8 0 1 1 9.99,2 M10,6 V11 M10,14 V15",(_,_)=>Launch("manual")));
         body.Children.Add(ExtraCard(actions));

@@ -25,6 +25,15 @@ public partial class MainWindow
         try
         {
             await Task.Delay(6000);
+            if(HubPerformanceTrace.MouseStress){
+                HubPerformanceTrace.Mark("ui.cycle.1.begin");
+                await TraceStage("mouse.idle",()=>Task.Delay(3000));
+                await TraceStage("mouse.stress.60",()=>TraceRapidMouse(this,6,16));
+                await TraceStage("mouse.stress.125",()=>TraceRapidMouse(this,6,8));
+                await TraceStage("mouse.stress.250",()=>TraceRapidMouse(this,6,4));
+                await TraceStage("mouse.recovery",()=>Task.Delay(2000));
+                HubPerformanceTrace.Mark("ui.cycle.1.end");HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
+            }
             if(HubPerformanceTrace.Mode.StartsWith("ui-install-",StringComparison.Ordinal)){
                 HubPerformanceTrace.Mark("ui.cycle.1.begin");await TraceStage("install.simulation",()=>{TraceInstallSimulation();return Task.CompletedTask;});HubPerformanceTrace.Mark("ui.cycle.1.end");HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
             }
@@ -130,7 +139,7 @@ public partial class MainWindow
     }
 
     // Controlled pointer-like activity, not OS-wide mouse injection.
-    private static async Task TraceRapidMouse(Window window,int seconds){
+    private static async Task TraceRapidMouse(Window window,int seconds,int interval=8){
         // Resolve local points from the real visual tree. Cross the space between
         // controls as a fast pointer sweep and resolve each hit through WPF.
         var points=new List<Point>();
@@ -144,10 +153,15 @@ public partial class MainWindow
             }catch(InvalidOperationException){}
         }
         if(points.Count==0){HubPerformanceTrace.Mark("mouse.synthetic.no-target");return;}
-        var sw=System.Diagnostics.Stopwatch.StartNew();int ticks=0,transitions=0,hits=0;FrameworkElement? previous=null;
+        var sw=System.Diagnostics.Stopwatch.StartNew();int ticks=0,transitions=0,hits=0;FrameworkElement? previous=null;double last=sw.Elapsed.TotalMilliseconds;
+        HubPerformanceTrace.Metric("mouse.synthetic.target.hz",1000d/interval);
         try{
             while(sw.Elapsed.TotalSeconds<seconds&&!HubPerformanceTrace.CancelRequested&&window.IsVisible){
-                int segment=ticks/4%points.Count;double f=(ticks%4)/4d;
+                double now=sw.Elapsed.TotalMilliseconds;
+                HubPerformanceTrace.Metric("mouse.synthetic.interval.ms",now-last);last=now;
+                HubPerformanceTrace.PointerObserved();
+                // Time-based movement keeps the sweep speed consistent even when frames are missed.
+                double position=now/32;int segment=(int)position%points.Count;double f=position-Math.Floor(position);
                 var point=points[segment]+(points[(segment+1)%points.Count]-points[segment])*f;
                 FrameworkElement? el=null;
                 using(HubPerformanceTrace.Measure("mouse.synthetic.hit-test")){
@@ -165,7 +179,7 @@ public partial class MainWindow
                     }
                     if(el!=null){hits++;LiquidHover.DiagnosticMoveAt(el,window.TranslatePoint(point,el));if(el is RoundedProductBorder card)card.InvalidateVisual();}
                 }
-                ticks++;await Task.Delay(8);
+                ticks++;await Task.Delay(interval);
             }
         }finally{
             if(previous!=null)LiquidHover.DiagnosticLeave(previous);

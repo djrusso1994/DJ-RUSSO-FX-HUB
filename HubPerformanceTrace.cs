@@ -19,7 +19,8 @@ internal static class HubPerformanceTrace
     private static bool session;
     internal static bool Auto=>session&&Mode!="manual";
     internal static bool UiScenario=>Auto&&Mode.StartsWith("ui-",StringComparison.Ordinal);
-    internal static bool Skip(string effect)=>Auto&&(Mode=="no-"+effect||Mode=="ui-no-"+effect);
+    internal static bool Skip(string effect)=>Auto&&(Mode=="no-"+effect||Mode=="ui-no-"+effect||Mode=="ui-mouse-no-"+effect);
+    internal static bool MouseStress=>UiScenario&&Mode.StartsWith("ui-mouse-",StringComparison.Ordinal);
     internal static bool CancelRequested=>tracePath!=null&&File.Exists(tracePath+".stop");
     internal static Action<Window>? NextModalDriver;
     internal static Action<Window>? TakeModalDriver(){var driver=NextModalDriver;NextModalDriver=null;return driver;}
@@ -29,7 +30,11 @@ internal static class HubPerformanceTrace
     private static readonly ConcurrentQueue<(double t,string kind,string name,double value)> queue=new();
     private static readonly object gate=new();
     private static StreamWriter? writer;
-    private static Timer? timer;
+    private static Timer? timer,fastProbe;
+    private static int fastPending,nativeMoves,pointerPending;
+    private static long firstPointerStamp;
+    private static System.Windows.Interop.HwndSource? mouseSource;
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern int GetMessageTime();
     private static Dispatcher? dispatcher;
     private static int pending,count,layoutCount,mouseMoves;
     private static long inputStarted;
@@ -68,6 +73,7 @@ internal static class HubPerformanceTrace
             Mark("build."+typeof(MainWindow).Assembly.GetName().Version?.ToString(3));
             Mark("trace.mode."+Mode);
             timer=new Timer(_=>Pulse(),null,100,100);
+            if(MouseStress||Mode=="manual")fastProbe=new Timer(_=>FastProbe(),null,25,25);
         }catch{enabled=false;try{writer?.Dispose();}catch{}}
     }
     private static void Add(string kind,string name,double value)
@@ -109,6 +115,7 @@ internal static class HubPerformanceTrace
         if(!Enabled)return;
         hub.Loaded+=(_,_)=>{Mark("window.loaded");var dpi=VisualTreeHelper.GetDpi(hub);Metric("dpi.scale",dpi.DpiScaleX);Metric("window.width.dip",hub.ActualWidth);Metric("window.height.dip",hub.ActualHeight);};
         hub.ContentRendered+=(_,_)=>Mark("window.content-rendered");
+        if(Mode=="manual")hub.SourceInitialized+=(_,_)=>{mouseSource=PresentationSource.FromVisual(hub) as System.Windows.Interop.HwndSource;mouseSource?.AddHook(MouseMessage);};
         hub.LayoutUpdated+=(_,_)=>Interlocked.Increment(ref layoutCount);
         hub.StateChanged+=(_,_)=>Mark("window.state."+hub.WindowState);
         // Only control names/types, never text, key values, coordinates, filenames or input contents.
@@ -117,11 +124,32 @@ internal static class HubPerformanceTrace
         }),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseWheelEvent,new MouseWheelEventHandler((_,_)=>Mark("input.wheel")),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseDownEvent,new MouseButtonEventHandler((_,_)=>Mark("input.pointer")),true);
-        EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseMoveEvent,new MouseEventHandler((_,_)=>Interlocked.Increment(ref mouseMoves)),true);
+        EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseMoveEvent,new MouseEventHandler((_,_)=>{Interlocked.Increment(ref mouseMoves);PointerObserved();}),true);
         InputManager.Current.PreProcessInput+=MeasureInputBegin;InputManager.Current.PostProcessInput+=MeasureInputEnd;
         if(Auto)InputManager.Current.PreProcessInput+=BlockAutomaticInput;
         CompositionTarget.Rendering+=Rendering;
-        hub.Closed+=(_,_)=>{CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;InputManager.Current.PreProcessInput-=MeasureInputBegin;InputManager.Current.PostProcessInput-=MeasureInputEnd;};
+        hub.Closed+=(_,_)=>{if(mouseSource!=null){try{mouseSource.RemoveHook(MouseMessage);}catch(InvalidOperationException){}mouseSource=null;}CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;InputManager.Current.PreProcessInput-=MeasureInputBegin;InputManager.Current.PostProcessInput-=MeasureInputEnd;};
+    }
+    // Native message age is an estimate of OS-message delivery delay, not hardware latency.
+    // The hook observes only HUB window messages and records no positions or button data.
+    private static IntPtr MouseMessage(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+        if(!Enabled||msg!=0x0200)return IntPtr.Zero;
+        Interlocked.Increment(ref nativeMoves);
+        uint age=unchecked((uint)(Environment.TickCount-GetMessageTime()));
+        if(age<10000)Add("input","mouse.native.message.age",age);
+        return IntPtr.Zero;
+    }
+    internal static void PointerObserved(){
+        if(!Enabled||!(MouseStress||Mode=="manual"))return;
+        if(pointerPending++==0)firstPointerStamp=Stopwatch.GetTimestamp();
+    }
+    private static void FastProbe(){
+        if(!Enabled||dispatcher==null||dispatcher.HasShutdownStarted||Interlocked.Exchange(ref fastPending,1)!=0)return;
+        long posted=Stopwatch.GetTimestamp();
+        try{dispatcher.BeginInvoke(DispatcherPriority.Input,new Action(()=>{
+            try{Add("dispatch","input.queue.fast",Stopwatch.GetElapsedTime(posted).TotalMilliseconds);}
+            finally{Interlocked.Exchange(ref fastPending,0);}
+        }));}catch{Interlocked.Exchange(ref fastPending,0);}
     }
     private static void MeasureInputBegin(object sender,PreProcessInputEventArgs e){if(!Auto&&e.StagingItem.Input is MouseEventArgs m&&m.RoutedEvent==Mouse.PreviewMouseMoveEvent)inputStarted=Stopwatch.GetTimestamp();}
     private static void MeasureInputEnd(object sender,ProcessInputEventArgs e){if(!Auto&&inputStarted!=0&&e.StagingItem.Input is MouseEventArgs m&&m.RoutedEvent==Mouse.PreviewMouseMoveEvent){var start=inputStarted;inputStarted=0;Add("scope","mouse.real.route",Stopwatch.GetElapsedTime(start).TotalMilliseconds);}}
@@ -137,6 +165,7 @@ internal static class HubPerformanceTrace
         double now=clock.Elapsed.TotalMilliseconds;
         if(lastRenderMs>0)Add("frame","wpf.callback",now-lastRenderMs);
         lastRenderMs=now;
+        if(pointerPending>0){Add("input","mouse.to.render.callback",Stopwatch.GetElapsedTime(firstPointerStamp).TotalMilliseconds);Metric("mouse.events.per.render",pointerPending);pointerPending=0;}
     }
     private static void Pulse()
     {
@@ -178,6 +207,7 @@ internal static class HubPerformanceTrace
                     Metric("gc.gen0",GC.CollectionCount(0)-gc0);Metric("gc.gen1",GC.CollectionCount(1)-gc1);Metric("gc.gen2",GC.CollectionCount(2)-gc2);
                     Metric("layout.events",Interlocked.Exchange(ref layoutCount,0));
                     Metric("mouse.real.moves",Interlocked.Exchange(ref mouseMoves,0));
+                    Metric("mouse.native.messages",Interlocked.Exchange(ref nativeMoves,0));
                     if(GetProcessIoCounters(process.Handle,out var io)){
                         if(previousIo is IoCounters prior){double dt=Math.Max(1,now-lastSampleTime)/1000d;Metric("io.process.read.mb.s",((double)io.ReadBytes-prior.ReadBytes)/1048576d/dt);Metric("io.process.write.mb.s",((double)io.WriteBytes-prior.WriteBytes)/1048576d/dt);Metric("io.process.read.ops.s",((double)io.ReadOperations-prior.ReadOperations)/dt);Metric("io.process.write.ops.s",((double)io.WriteOperations-prior.WriteOperations)/dt);}
                         previousIo=io;
@@ -205,7 +235,7 @@ internal static class HubPerformanceTrace
         lock(gate){
             if(!Enabled)return;
             Mark("trace.end");enabled=false;
-            try{timer?.Dispose();Drain();writer?.Dispose();process?.Dispose();}catch{}
+            try{timer?.Dispose();fastProbe?.Dispose();Drain();writer?.Dispose();process?.Dispose();}catch{}
             writer=null;
             try{if(tracePath!=null)File.WriteAllText(tracePath+".done","complete");}catch{}
         }
