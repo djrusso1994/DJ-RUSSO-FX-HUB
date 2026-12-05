@@ -60,17 +60,25 @@ internal sealed class NeonProgress:Control
         timer.Tick+=(_,_)=>{shown+=(target-shown)*.35;if(Math.Abs(shown-target)<.2){shown=target;timer.Stop();}Invalidate();};
     }
     public void SetPalette(Color b,Color p,Color f,Color a,Color c){bg=b;panel=p;fg=f;accent=a;cyan=c;Invalidate();}
-    public void SetProgress(int percent,string text){target=Math.Clamp(percent,0,100);caption=text;timer.Start();Invalidate();}
+    public void SetProgress(int percent,string text){int next=Math.Clamp(percent,0,100);if(next==target&&caption==text)return;target=next;caption=text;if(Math.Abs(shown-target)>.2)timer.Start();Invalidate();}
     protected override void Dispose(bool disposing){if(disposing)timer.Dispose();base.Dispose(disposing);}
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;g.Clear(bg);if(Width<4||Height<4)return;
-        var r=new Rectangle(1,1,Width-3,Height-3);
-        using var track=new SolidBrush(panel);g.FillRectangle(track,r);
+        int header=Math.Max(16,Height/2);
+        var label=new Rectangle(4,0,Math.Max(0,Width-74),header);
+        var number=new Rectangle(Math.Max(0,Width-70),0,66,header);
+        TextRenderer.DrawText(g,caption,Font,label,fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g,target+"%",Font,number,cyan,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
+        var r=new Rectangle(2,header+2,Width-5,Math.Max(3,Height-header-5));
+        if(r.Width<4||r.Height<4)return;
+        g.SmoothingMode=SmoothingMode.AntiAlias;
+        int radius=Math.Max(2,Math.Min(8,r.Height/2));
+        using var shape=new GraphicsPath();
+        int d=radius*2;shape.AddArc(r.Left,r.Top,d,d,180,90);shape.AddArc(r.Right-d,r.Top,d,d,270,90);shape.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);shape.AddArc(r.Left,r.Bottom-d,d,d,90,90);shape.CloseFigure();
+        using var track=new SolidBrush(panel);g.FillPath(track,shape);
         int width=(int)(r.Width*shown/100);
-        if(width>0){using var fill=new LinearGradientBrush(r,cyan,accent,0f);g.FillRectangle(fill,new Rectangle(r.X,r.Y,width,r.Height));}
-        using var pen=new Pen(accent);g.DrawRectangle(pen,r);
-        string label=caption+"  •  "+target+"%";
-        TextRenderer.DrawText(g,label,Font,r,fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+        if(width>0){var state=g.Save();g.SetClip(shape);using var fill=new LinearGradientBrush(r,cyan,accent,0f);g.FillRectangle(fill,new Rectangle(r.X,r.Y,width,r.Height));g.Restore(state);}
+        using var pen=new Pen(accent,1.3f);g.DrawPath(pen,shape);
     }
 }

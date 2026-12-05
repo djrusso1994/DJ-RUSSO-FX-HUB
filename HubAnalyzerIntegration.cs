@@ -19,7 +19,7 @@ public partial class MainWindow
         }
         var body=new System.Windows.Controls.StackPanel();
         var dialog=ExtrasWindow(title,body);
-        dialog.Width=740;dialog.Height=590;
+        dialog.Width=740;dialog.Height=590;dialog.MinWidth=360;dialog.MinHeight=280;
         body.Children.Add(ExtraText(L("Diagnostics & bug reporting","Diagnostica e segnalazione bug"),true));
         body.Children.Add(ExtraText(L("The included analyzer restarts the HUB to capture startup and runtime performance. Choose a complete automatic check of startup, menus, scrolling and rendering, or reproduce a bug during normal use. At the end it creates a ZIP you can review and share manually.",
           "L'Analyzer incluso riavvia l'HUB per registrare avvio e prestazioni. Scegli il controllo automatico completo di avvio, menu, scorrimento e rendering oppure riproduci un bug durante l'uso normale. Alla fine crea uno ZIP che puoi controllare e inviare manualmente.")));

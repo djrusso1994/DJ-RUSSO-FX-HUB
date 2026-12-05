@@ -11,13 +11,17 @@ internal static class Program
 }
 internal sealed class Analyzer:Form
 {
-    private readonly TextBox path=new(){Dock=DockStyle.Fill};
-    private readonly TextBox log=new(){Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,Font=new Font("Consolas",10)};
+    private readonly TextBox path=new();
+    private readonly Panel viewport=new(){Dock=DockStyle.Fill,AutoScroll=true};
+    private readonly Label remaining=new(){AutoSize=false};
+    private bool layoutBusy;
+    private int displayedPercent;
+    private readonly TextBox log=new(){Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Font=new Font("Consolas",10)};
     private readonly NeonActionButton auto=new("pulse"){AutoSize=true},manual=new("record"){AutoSize=true},browse=new("folder"){AutoSize=true},open=new("folder"){AutoSize=true,Enabled=false},stop=new("stop"){AutoSize=true,Enabled=false},copy=new("copy"){AutoSize=true,Enabled=false},mark=new("flag"){AutoSize=true,Enabled=false};
     private readonly ComboBox language=new(){DropDownStyle=ComboBoxStyle.DropDownList,Width=125};
-    private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=new Size(780,0)};
+    private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=Size.Empty};
     private bool it,running,cancelRun;private int waitPid;private string? runOnShown;
-    private readonly NeonProgress progress=new(){Dock=DockStyle.Top,Height=27,Margin=new Padding(0,2,0,10)};
+    private readonly NeonProgress progress=new(){Height=48};
     private string? output,zipPath,stopFile,markerFile;
     private int markerCount;
     private string L(string en,string italian)=>it?italian:en;
@@ -27,22 +31,25 @@ internal sealed class Analyzer:Form
             switch(args[i]){case "--hub":path.Text=args[i+1];break;case "--lang":it=args[i+1]=="it";break;case "--wait-pid":int.TryParse(args[i+1],out waitPid);break;case "--run":runOnShown=args[i+1];break;
                 case "--theme":if(args[i+1]=="light"){bg=Color.FromArgb(238,242,250);panel=Color.White;fg=Color.FromArgb(28,38,64);accent=Color.FromArgb(110,77,178);cyan=Color.FromArgb(25,112,144);}else if(args[i+1]=="dark"){bg=Color.FromArgb(18,21,28);panel=Color.FromArgb(33,38,49);}break;}
         }
-        Text="DJ RUSSO HUB • Performance Analyzer";Width=870;Height=625;MinimumSize=new Size(650,470);StartPosition=FormStartPosition.CenterScreen;
+        Text="DJ RUSSO HUB • Performance Analyzer";AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
+        StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(850,590);MinimumSize=new Size(360,300);
         Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=fg;
-        var grid=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=6,Padding=new Padding(18)};
-        for(int i=0;i<5;i++)grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));grid.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        var top=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true};heading.ForeColor=cyan;top.Controls.Add(heading);language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;top.Controls.Add(language);grid.Controls.Add(top);
-        intro.Margin=new Padding(0,6,0,14);grid.Controls.Add(intro);
-        var picker=new TableLayoutPanel{Dock=DockStyle.Top,AutoSize=true,ColumnCount=2};picker.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));picker.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));picker.Controls.Add(path);picker.Controls.Add(browse);grid.Controls.Add(picker);
-        var buttons=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,WrapContents=true,Padding=new Padding(0,8,0,8)};buttons.Controls.AddRange(new Control[]{auto,manual,mark,stop,open,copy});grid.Controls.Add(buttons);grid.Controls.Add(progress);grid.Controls.Add(log);Controls.Add(grid);
-        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark}){b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;}
+        try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);ShowIcon=true;}catch{}
+        heading.ForeColor=cyan;remaining.ForeColor=cyan;
+        intro.AutoSize=false;intro.MaximumSize=Size.Empty;
+        language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;
+        foreach(var c in new Control[]{heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,progress,remaining,log})viewport.Controls.Add(c);
+        Controls.Add(viewport);
+        viewport.Resize+=(_,_)=>LayoutAnalyzer();
+        DpiChanged+=(_,_)=>BeginInvoke(new Action(()=>{FitToScreen(false);LayoutAnalyzer();}));
+        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark}){b.AutoSize=false;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;}
         foreach(var c in new Control[]{path,log,language}){c.BackColor=panel;c.ForeColor=fg;}
         if(string.IsNullOrEmpty(path.Text)){
             var local=Path.Combine(AppContext.BaseDirectory,"DJRussoFXHub.exe");
             var installed=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"DJ RUSSO FX HUB","DJRussoFXHub.exe");
             if(File.Exists(local))path.Text=local;else if(File.Exists(installed))path.Text=installed;
         }
-        language.SelectedIndexChanged+=(_,_)=>{it=language.SelectedIndex==1;Labels();};
+        language.SelectedIndexChanged+=(_,_)=>{it=language.SelectedIndex==1;Labels();LayoutAnalyzer();};
         Labels();
         browse.Click+=(_,_)=>{using var d=new OpenFileDialog{Filter="DJ RUSSO FX HUB|DJRussoFXHub.exe",CheckFileExists=true};if(d.ShowDialog(this)==DialogResult.OK)path.Text=d.FileName;};
         auto.Click+=async (_,_)=>await Run(true);manual.Click+=async (_,_)=>await Run(false);
@@ -54,10 +61,67 @@ internal sealed class Analyzer:Form
         Say(L("Automatic: hands off the HUB. Startup A/B and read-only interface tests run by themselves.","Automatico: non interagire con l'HUB. I test avvio A/B e interfaccia in sola lettura si eseguono da soli."));
         Say(L("Manual: reproduce a performance issue or bug, then stop and export; maximum 180 seconds.","Manuale: riproduci un rallentamento o bug, poi termina ed esporta; massimo 180 secondi."));
         progress.SetPalette(bg,panel,fg,accent,cyan);
-        Shown+=async (_,_)=>{if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
+        Shown+=async (_,_)=>{FitToScreen(true);LayoutAnalyzer();if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
+    }
+    private void FitToScreen(bool center){
+        var work=Screen.FromControl(this).WorkingArea;
+        int pad=Math.Max(8,DeviceDpi/12);
+        var max=new Size(Math.Max(200,work.Width-2*pad),Math.Max(200,work.Height-2*pad));
+        MinimumSize=new Size(Math.Min(360*DeviceDpi/96,max.Width),Math.Min(300*DeviceDpi/96,max.Height));
+        Size=new Size(Math.Min(Width,max.Width),Math.Min(Height,max.Height));
+        if(center)Location=new Point(work.Left+(work.Width-Width)/2,work.Top+(work.Height-Height)/2);
+        else Location=new Point(Math.Clamp(Left,work.Left,Math.Max(work.Left,work.Right-Width)),Math.Clamp(Top,work.Top,Math.Max(work.Top,work.Bottom-Height)));
+    }
+    private void LayoutAnalyzer(){
+        if(layoutBusy||viewport.ClientSize.Width<80)return;
+        layoutBusy=true;viewport.SuspendLayout();
+        try{
+            viewport.AutoScrollPosition=Point.Empty;
+            int S(int n)=>Math.Max(1,(int)Math.Round(n*DeviceDpi/96d));
+            int pad=S(16),gap=S(8),w=Math.Max(S(180),viewport.ClientSize.Width-2*pad-SystemInformation.VerticalScrollBarWidth);
+            int x=pad,y=pad;
+            heading.Location=new Point(x,y);language.Width=S(125);
+            if(heading.PreferredWidth+language.Width+gap<=w){
+                language.Location=new Point(x+w-language.Width,y);
+                y+=Math.Max(heading.PreferredHeight,language.Height)+gap;
+            }else{
+                y+=heading.PreferredHeight+gap;language.Location=new Point(x,y);y+=language.Height+gap;
+            }
+            // Keep the progress and ETA at the top even when the lower content needs scrolling.
+            progress.Bounds=new Rectangle(x,y,w,S(52));y+=progress.Height+S(3);
+            remaining.Bounds=new Rectangle(x,y,w,S(42));y+=remaining.Height+gap;
+            intro.Bounds=new Rectangle(x,y,w,Math.Max(S(35),TextRenderer.MeasureText(intro.Text,intro.Font,new Size(w,S(1000)),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl).Height+S(6)));
+            y+=intro.Height+gap;
+            var browseSize=browse.GetPreferredSize(Size.Empty);
+            int pickerHeight=Math.Max(path.PreferredHeight,browseSize.Height);
+            int bw=Math.Min(browseSize.Width,w/2);
+            path.Bounds=new Rectangle(x,y+(pickerHeight-path.PreferredHeight)/2,Math.Max(S(60),w-bw-gap),path.PreferredHeight);
+            browse.Bounds=new Rectangle(x+w-bw,y,bw,pickerHeight);y+=pickerHeight+gap;
+            int bx=x,rowHeight=0;
+            foreach(var b in new[]{auto,manual,mark,stop,open,copy}){
+                var preferred=b.GetPreferredSize(Size.Empty);
+                int width=Math.Min(w,preferred.Width),height=preferred.Height;
+                if(bx>x&&bx+width>x+w){y+=rowHeight+gap;bx=x;rowHeight=0;}
+                b.Bounds=new Rectangle(bx,y,width,height);bx+=width+gap;rowHeight=Math.Max(rowHeight,height);
+            }
+            y+=rowHeight+gap;
+            int logHeight=Math.Max(S(112),viewport.ClientSize.Height-y-pad);
+            log.Bounds=new Rectangle(x,y,w,logHeight);
+            viewport.AutoScrollMinSize=new Size(0,y+logHeight+pad);
+        }finally{viewport.ResumeLayout(false);layoutBusy=false;}
+    }
+    private void UpdateProgress(int percent,string stage,string time){
+        displayedPercent=Math.Clamp(percent,0,100);
+        progress.SetProgress(displayedPercent,stage);
+        if(remaining.Text!=time)remaining.Text=time;
+    }
+    private static string Duration(double seconds){
+        var t=TimeSpan.FromSeconds(Math.Max(0,Math.Ceiling(seconds)));
+        return t.TotalHours>=1?$"{(int)t.TotalHours:D2}:{t.Minutes:D2}:{t.Seconds:D2}":$"{(int)t.TotalMinutes:D2}:{t.Seconds:D2}";
     }
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
+        if(!running)remaining.Text=L("Ready for analysis","Pronto per l’analisi");
         intro.Text=L("Local-only diagnostic recording. No automatic uploads. Close HUB before testing; automatic mode restarts it several times. Review the ZIP before sharing.","Registrazione diagnostica solo locale. Nessun invio automatico. Chiudi l'HUB prima del test; la modalità automatica lo riavvia più volte. Controlla lo ZIP prima di condividerlo.");
         auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / bug","Registra problema / bug");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");
     }
@@ -84,7 +148,8 @@ internal sealed class Analyzer:Form
     private async Task Run(bool automatic){
         if(running)return;
         var exe=path.Text.Trim();if(!File.Exists(exe)){Say(L("Select DJRussoFXHub.exe from this build.","Seleziona DJRussoFXHub.exe di questa versione."));return;}
-        running=true;cancelRun=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;progress.SetProgress(0,L("Preparing","Preparazione"));
+        running=true;cancelRun=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;TopMost=automatic;if(automatic){WindowState=FormWindowState.Normal;Activate();viewport.AutoScrollPosition=Point.Empty;}
+        UpdateProgress(0,L("Preparing","Preparazione"),L("Estimating remaining time…","Stima del tempo rimanente…"));
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","PerformanceReports",DateTime.Now.ToString("yyyyMMdd-HHmmssfff"));
         var data=Path.Combine(root,"data");var results=new List<Result>();output=null;zipPath=null;
         try{
@@ -95,11 +160,13 @@ internal sealed class Analyzer:Form
             string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat",
                 "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat"}:new[]{"manual"};
             int completed=0;
+            var startupDurations=new List<double>();var uiDurations=new List<double>();
             foreach(string mode in modes){
                 if(cancelRun)break;
                 if(HubRunning()){Say(L("HUB still running; comparison stopped safely.","HUB ancora aperto: confronto interrotto per sicurezza."));break;}
                 Say(L("Launching: ","Avvio: ")+mode);
-                progress.SetProgress(100*completed/modes.Length,(completed+1)+"/"+modes.Length+" • "+mode);
+                string stage=(completed+1)+"/"+modes.Length+" • "+mode;
+                UpdateProgress(Math.Min(98,100*completed/modes.Length),stage,L("Estimating remaining time…","Stima del tempo rimanente…"));
                 string file=Path.Combine(data,mode+".tsv");
                 var psi=new ProcessStartInfo(exe){UseShellExecute=false,WorkingDirectory=Path.GetDirectoryName(Path.GetFullPath(exe))!};
                 psi.Environment["DJR_HUB_TRACE_FILE"]=file;psi.Environment["DJR_HUB_TRACE_MODE"]=mode;
@@ -114,6 +181,21 @@ internal sealed class Analyzer:Form
                     while(!proc.HasExited&&!File.Exists(file+".done")&&deadline.Elapsed.TotalSeconds<timeout)
                     {
                         if(cancelRun&&automatic&&!File.Exists(file+".stop"))File.WriteAllText(file+".stop","stop");
+                        double elapsed=deadline.Elapsed.TotalSeconds;
+                        if(cancelRun)UpdateProgress(displayedPercent,L("Finishing recording…","Termine registrazione…"),L("Saving partial results","Salvataggio risultati parziali"));
+                        else if(!automatic)
+                            UpdateProgress(Math.Min(98,(int)(98*elapsed/185)),stage,L("Maximum recording time left: ","Tempo massimo di registrazione: ")+Duration(185-elapsed));
+                        else if(startupDurations.Count==0)
+                            UpdateProgress(displayedPercent,stage,L("Estimating remaining time…","Stima del tempo rimanente…"));
+                        else{
+                            double startup=Math.Max(1,startupDurations.Average());
+                            double ui=uiDurations.Count>0?Math.Max(1,uiDurations.Average()):Math.Clamp(startup*3,20,110);
+                            bool currentUi=mode.StartsWith("ui-",StringComparison.Ordinal);
+                            double current=currentUi?ui:startup;
+                            double eta=Math.Max(0,current-elapsed)+modes.Skip(completed+1).Sum(m=>m.StartsWith("ui-",StringComparison.Ordinal)?ui:startup);
+                            int percent=(int)(98*(completed+Math.Min(.95,elapsed/current))/modes.Length);
+                            UpdateProgress(Math.Max(displayedPercent,percent),stage,L("Estimated remaining: ","Tempo rimanente stimato: ")+Duration(eta)+(uiDurations.Count==0?L(" (preliminary)"," (preliminare)"):""));
+                        }
                         await Task.Delay(200);
                     }
                 }finally{gpuCancel.Cancel();await gpuTask;}
@@ -123,17 +205,19 @@ internal sealed class Analyzer:Form
                 Say($"{mode}: p95 {N(result.P95)} ms | >33 ms {N(result.Slow)}% | UI p95 {N(result.Queue95)} ms | {L("errors","errori")} {rows.Count(x=>x.Kind=="error")}");
                 if(rows.Count==0){Say(L("No telemetry. Verify that the matching HUB build is installed.","Telemetria assente: verifica la versione HUB installata."));break;}
                 if(automatic&&(!proc.HasExited||!result.Complete||proc.ExitCode!=0)){Say(L("Incomplete/crashed test: partial report saved. HUB will not be force-closed.","Test incompleto/crash: report parziale salvato. Nessuna chiusura forzata dell'HUB."));break;}
-                completed++;progress.SetProgress(100*completed/modes.Length,mode);
+                if(automatic)(mode.StartsWith("ui-",StringComparison.Ordinal)?uiDurations:startupDurations).Add(deadline.Elapsed.TotalSeconds);
+                completed++;UpdateProgress(Math.Min(98,98*completed/modes.Length),stage,L("Phase complete","Fase completata"));
                 if(cancelRun)break;
                 if(automatic)await Task.Delay(750);
             }
+            UpdateProgress(displayedPercent,L("Exporting report…","Esportazione report…"),L("Creating ZIP","Creazione ZIP"));
             SaveInventory(data,exe,"after");
             Export(data,root,results,automatic);
-            progress.SetProgress(cancelRun||completed<modes.Length?100*completed/modes.Length:100,cancelRun?L("Partial report saved","Report parziale salvato"):completed<modes.Length?L("Partial report saved","Report parziale salvato"):L("Report ready","Report pronto"));
+            UpdateProgress(cancelRun||completed<modes.Length?displayedPercent:100,cancelRun||completed<modes.Length?L("Partial report saved","Report parziale salvato"):L("Report ready","Report pronto"),L("Recording finished","Registrazione terminata"));
         }catch(Exception ex){
             Say(L("Diagnostic error: ","Errore diagnostico: ")+ex.GetType().Name);
             try{if(Directory.Exists(data))Export(data,root,results,automatic);}catch{Say(L("ZIP export failed.","Esportazione ZIP fallita."));}
-        }finally{stopFile=markerFile=null;running=false;stop.Enabled=mark.Enabled=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=true;}
+        }finally{TopMost=false;stopFile=markerFile=null;running=false;stop.Enabled=mark.Enabled=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=true;}
     }
     private void Export(string data,string root,List<Result> results,bool automatic){
         SaveSummary(data,results,automatic);
@@ -200,7 +284,7 @@ internal sealed class Analyzer:Form
         if(stalls.Length>0)sb.AppendLine($"  UI queue stalls >=100 ms: {stalls.Length}, worst {N(stalls.Max(x=>x.Value))} ms");
     }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
-        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 23\r\n");
+        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 24\r\n");
         sb.AppendLine(L("Local technical data; WPF callback intervals are not GPU present times. Scopes measure CPU-side elapsed time. Instrumentation has overhead.","Dati tecnici locali; gli intervalli WPF non misurano la presentazione GPU. Le scope misurano tempi lato CPU. La diagnostica introduce carico."));
         sb.AppendLine(L("Automatic: Ultra 100/20/80; Eco as control. First five seconds after ContentRendered, plus a separate first 1.3-second window; two baselines.","Automatico: Ultra 100/20/80; Eco come controllo. Primi cinque secondi dopo ContentRendered e finestra separata di 1,3 secondi; due baseline."));
         sb.AppendLine("OS: "+Environment.OSVersion.Version+" | logical CPU: "+Environment.ProcessorCount+" | x64 OS: "+Environment.Is64BitOperatingSystem);
