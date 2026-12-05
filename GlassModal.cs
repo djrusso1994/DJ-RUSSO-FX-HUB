@@ -256,7 +256,7 @@ internal static class GlassModal
                     foreach(double ms in intervals){max=Math.Max(max,ms);if(ms>25)over25++;if(ms>50)over50++;}
                     var directory=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub");
                     System.IO.Directory.CreateDirectory(directory);
-                    var report=FormattableString.Invariant($"TEST34 | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
+                    var report=FormattableString.Invariant($"Performance | First render: {firstRenderMs:F1} ms | Frame intervals: {intervals.Count} | Max interval: {max:F1} ms | Over 25 ms: {over25} | Over 50 ms: {over50} | WPF tier: {RenderCapability.Tier>>16}");
                     // A single bounded local log; no titles, paths or diagnostic report data.
                     var path=System.IO.Path.Combine(directory,"modal-timing.txt");
                     if(System.IO.File.Exists(path)&&new System.IO.FileInfo(path).Length>32768)System.IO.File.Delete(path);

@@ -64,7 +64,7 @@ internal sealed class NeonLog:Control{
     protected override void OnKeyDown(KeyEventArgs e){base.OnKeyDown(e);int delta=e.KeyCode switch{Keys.Up=>-1,Keys.Down=>1,Keys.PageUp=>-VisibleCount,Keys.PageDown=>VisibleCount,_=>0};if(delta!=0){first=Math.Clamp(first+delta,0,MaxFirst);follow=first==MaxFirst;Invalidate();e.Handled=true;}}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(BackColor);if(Width<4||Height<4)return;
-        using var border=new Pen(Color.FromArgb(140,Accent));g.DrawRectangle(border,0,0,Width-1,Height-1);
+        g.SmoothingMode=SmoothingMode.AntiAlias;int d=Math.Max(2,Math.Min(16,Math.Min(Width-1,Height-1)));using var outline=new GraphicsPath();outline.AddArc(0,0,d,d,180,90);outline.AddArc(Width-1-d,0,d,d,270,90);outline.AddArc(Width-1-d,Height-1-d,d,d,0,90);outline.AddArc(0,Height-1-d,d,d,90,90);outline.CloseFigure();using var border=new Pen(Color.FromArgb(140,Accent));g.DrawPath(border,outline);
         int row=RowHeight,pad=Pad,shown=VisibleCount;
         for(int i=0;i<shown&&first+i<wrapped.Count;i++)
             TextRenderer.DrawText(g,wrapped[first+i],Font,new Rectangle(pad,pad+i*row,TextWidth,row),ForeColor,Flags);

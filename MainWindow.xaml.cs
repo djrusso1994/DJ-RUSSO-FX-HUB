@@ -603,8 +603,7 @@ public partial class MainWindow : Window
   if(state9==PitchInstaller.State.Missing){if(PitchInstaller.HasExpectedPayload())requested|=1<<9;else outcomes[9]="PITCH X: "+T("payloadBad");}
   else if(state9 is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary)outcomes[9]="PITCH X: "+BulkStatus("already");
   else outcomes[9]="PITCH X: "+BulkStatus("conflict");
-  step(T2("VST3 batch • processing","VST3 • elaborazione multipla","VST3 • proceso múltiple","VST3 • traitement groupé","VST3 • Stapelverarbeitung"));
-  int batchExit=requested==0?BulkVstWorker.ResultFlag:RunElevated((BulkVstWorker.Install)+" "+requested.ToString(System.Globalization.CultureInfo.InvariantCulture));
+  int batchExit=RunBulkElevated(BulkVstWorker.Install,requested,step);
   HubPerformanceTrace.Metric("operation.bulk.requested",System.Numerics.BitOperations.PopCount((uint)requested));
   if((requested&(1<<0))!=0){
    int code=BulkVstWorker.Decode(batchExit,0);
@@ -612,63 +611,54 @@ public partial class MainWindow : Window
    else outcomes[0]="FX SHELL: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[0]??"FX SHELL: "+T("ioError"));
-  step("REVERB X");
   if((requested&(1<<1))!=0){
    int code=BulkVstWorker.Decode(batchExit,1);
    if(code==0){try{ReverbInstaller.SaveReceipt();outcomes[1]="REVERB X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[1]="REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[1]="REVERB X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[1]??"REVERB X: "+T("ioError"));
-  step("DELAY X");
   if((requested&(1<<2))!=0){
    int code=BulkVstWorker.Decode(batchExit,2);
    if(code==0){try{DelayInstaller.SaveReceipt();outcomes[2]="DELAY X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[2]="DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[2]="DELAY X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[2]??"DELAY X: "+T("ioError"));
-  step("COMPRESSOR X");
   if((requested&(1<<3))!=0){
    int code=BulkVstWorker.Decode(batchExit,3);
    if(code==0){try{CompressorInstaller.SaveReceipt();outcomes[3]="COMPRESSOR X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[3]="COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[3]="COMPRESSOR X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[3]??"COMPRESSOR X: "+T("ioError"));
-  step("EQ X");
   if((requested&(1<<4))!=0){
    int code=BulkVstWorker.Decode(batchExit,4);
    if(code==0){try{EqInstaller.SaveReceipt();outcomes[4]="EQ X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[4]="EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[4]="EQ X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[4]??"EQ X: "+T("ioError"));
-  step("DRIVE X");
   if((requested&(1<<5))!=0){
    int code=BulkVstWorker.Decode(batchExit,5);
    if(code==0){try{DriveInstaller.SaveReceipt();outcomes[5]="DRIVE X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[5]="DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[5]="DRIVE X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[5]??"DRIVE X: "+T("ioError"));
-  step("STEREO X");
   if((requested&(1<<6))!=0){
    int code=BulkVstWorker.Decode(batchExit,6);
    if(code==0){try{StereoInstaller.SaveReceipt();outcomes[6]="STEREO X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[6]="STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[6]="STEREO X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[6]??"STEREO X: "+T("ioError"));
-  step("AUTO MASTER X");
   if((requested&(1<<7))!=0){
    int code=BulkVstWorker.Decode(batchExit,7);
    if(code==0){try{AutoMasterInstaller.SaveReceipt();outcomes[7]="AUTO MASTER X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[7]="AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[7]="AUTO MASTER X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[7]??"AUTO MASTER X: "+T("ioError"));
-  step("TRANSIENT X");
   if((requested&(1<<8))!=0){
    int code=BulkVstWorker.Decode(batchExit,8);
    if(code==0){try{TransientInstaller.SaveReceipt();outcomes[8]="TRANSIENT X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[8]="TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[8]="TRANSIENT X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[8]??"TRANSIENT X: "+T("ioError"));
-  step("PITCH X");
   if((requested&(1<<9))!=0){
    int code=BulkVstWorker.Decode(batchExit,9);
    if(code==0){try{PitchInstaller.SaveReceipt();outcomes[9]="PITCH X: "+BulkStatus("installed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[9]="PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
@@ -717,8 +707,7 @@ public partial class MainWindow : Window
   if(state8==TransientInstaller.State.Managed)requested|=1<<8;else outcomes[8]="TRANSIENT X: "+BulkStatus("notManaged");
   PitchInstaller.InvalidateStateCache();var state9=PitchInstaller.GetState();
   if(state9==PitchInstaller.State.Managed)requested|=1<<9;else outcomes[9]="PITCH X: "+BulkStatus("notManaged");
-  step(T2("VST3 batch • processing","VST3 • elaborazione multipla","VST3 • proceso múltiple","VST3 • traitement groupé","VST3 • Stapelverarbeitung"));
-  int batchExit=requested==0?BulkVstWorker.ResultFlag:RunElevated((BulkVstWorker.Remove)+" "+requested.ToString(System.Globalization.CultureInfo.InvariantCulture));
+  int batchExit=RunBulkElevated(BulkVstWorker.Remove,requested,step);
   HubPerformanceTrace.Metric("operation.bulk.requested",System.Numerics.BitOperations.PopCount((uint)requested));
   if((requested&(1<<0))!=0){
    int code=BulkVstWorker.Decode(batchExit,0);
@@ -726,63 +715,54 @@ public partial class MainWindow : Window
    else outcomes[0]="FX SHELL: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[0]??"FX SHELL: "+T("ioError"));
-  step("REVERB X");
   if((requested&(1<<1))!=0){
    int code=BulkVstWorker.Decode(batchExit,1);
    if(code==0){try{ReverbInstaller.DeleteReceipt();outcomes[1]="REVERB X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[1]="REVERB X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[1]="REVERB X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[1]??"REVERB X: "+T("ioError"));
-  step("DELAY X");
   if((requested&(1<<2))!=0){
    int code=BulkVstWorker.Decode(batchExit,2);
    if(code==0){try{DelayInstaller.DeleteReceipt();outcomes[2]="DELAY X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[2]="DELAY X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[2]="DELAY X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[2]??"DELAY X: "+T("ioError"));
-  step("COMPRESSOR X");
   if((requested&(1<<3))!=0){
    int code=BulkVstWorker.Decode(batchExit,3);
    if(code==0){try{CompressorInstaller.DeleteReceipt();outcomes[3]="COMPRESSOR X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[3]="COMPRESSOR X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[3]="COMPRESSOR X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[3]??"COMPRESSOR X: "+T("ioError"));
-  step("EQ X");
   if((requested&(1<<4))!=0){
    int code=BulkVstWorker.Decode(batchExit,4);
    if(code==0){try{EqInstaller.DeleteReceipt();outcomes[4]="EQ X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[4]="EQ X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[4]="EQ X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[4]??"EQ X: "+T("ioError"));
-  step("DRIVE X");
   if((requested&(1<<5))!=0){
    int code=BulkVstWorker.Decode(batchExit,5);
    if(code==0){try{DriveInstaller.DeleteReceipt();outcomes[5]="DRIVE X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[5]="DRIVE X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[5]="DRIVE X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[5]??"DRIVE X: "+T("ioError"));
-  step("STEREO X");
   if((requested&(1<<6))!=0){
    int code=BulkVstWorker.Decode(batchExit,6);
    if(code==0){try{StereoInstaller.DeleteReceipt();outcomes[6]="STEREO X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[6]="STEREO X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[6]="STEREO X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[6]??"STEREO X: "+T("ioError"));
-  step("AUTO MASTER X");
   if((requested&(1<<7))!=0){
    int code=BulkVstWorker.Decode(batchExit,7);
    if(code==0){try{AutoMasterInstaller.DeleteReceipt();outcomes[7]="AUTO MASTER X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[7]="AUTO MASTER X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[7]="AUTO MASTER X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[7]??"AUTO MASTER X: "+T("ioError"));
-  step("TRANSIENT X");
   if((requested&(1<<8))!=0){
    int code=BulkVstWorker.Decode(batchExit,8);
    if(code==0){try{TransientInstaller.DeleteReceipt();outcomes[8]="TRANSIENT X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[8]="TRANSIENT X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
    else outcomes[8]="TRANSIENT X: "+T(code==9?"cancelled":"ioError")+" ("+code+")";
   }
   messages.Add(outcomes[8]??"TRANSIENT X: "+T("ioError"));
-  step("PITCH X");
   if((requested&(1<<9))!=0){
    int code=BulkVstWorker.Decode(batchExit,9);
    if(code==0){try{PitchInstaller.DeleteReceipt();outcomes[9]="PITCH X: "+BulkStatus("removed");}catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);outcomes[9]="PITCH X: "+new[]{"Receipt error","Errore registrazione","Error de registro","Erreur d’enregistrement","Registrierungsfehler"}[Index]+": "+ex.Message;}}
@@ -799,6 +779,29 @@ public partial class MainWindow : Window
   try{
   NeonDialog.Show(this,string.Join("\n",messages),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Information,operation:"remove",successfulStatuses:new[]{BulkStatus("removed")});
   }finally{Refresh(false);}
+ }
+ private int RunBulkElevated(string verb,int mask,Action<string> step){
+     string[] names={"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","PITCH X"};
+     if(mask==0){foreach(var name in names)step(name);return BulkVstWorker.ResultFlag;}
+     string token=Guid.NewGuid().ToString("N");
+     using var server=new System.IO.Pipes.NamedPipeServerStream("DJRussoBulkProgress-"+token,System.IO.Pipes.PipeDirection.In,1,System.IO.Pipes.PipeTransmissionMode.Byte,System.IO.Pipes.PipeOptions.Asynchronous);
+     using var cancel=new System.Threading.CancellationTokenSource();
+     int next=0;
+     void ShowThrough(int index){while(next<=index&&next<names.Length){step(names[next++]);System.Threading.Thread.Sleep(85);}}
+     async Task Receive(){
+         try{
+             await server.WaitForConnectionAsync(cancel.Token);
+             using var reader=new StreamReader(server);
+             while(await reader.ReadLineAsync(cancel.Token) is string line){
+                 if(int.TryParse(line,out int index)&&index>=next&&index<names.Length)ShowThrough(index);
+             }
+         }catch(OperationCanceledException){}catch(System.IO.IOException){}
+     }
+     var receiving=Task.Run(Receive);
+     int result;
+     try{result=RunElevated(verb+" "+mask.ToString(System.Globalization.CultureInfo.InvariantCulture)+" "+token);}
+     finally{cancel.CancelAfter(1500);receiving.GetAwaiter().GetResult();}
+     ShowThrough(names.Length-1);return result;
  }
  private int RunElevated(string operation)
  {

@@ -31,7 +31,7 @@ internal sealed class NeonActionButton:Button
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent?.BackColor??BackColor);
         if(Width<4||Height<4)return;
         var rect=new RectangleF(1,1,Width-3,Height-3);using var shape=Rounded(rect,11);
-        using var fill=new SolidBrush(down?ControlPaint.Dark(BackColor,.12f):BackColor);g.FillPath(fill,shape);
+        using var fill=new LinearGradientBrush(rect,down?ControlPaint.Dark(BackColor,.12f):ControlPaint.Light(BackColor,.12f),BackColor,90f);g.FillPath(fill,shape);
         using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Accent,1.4f);
         g.DrawPath(border,shape);
         var textColor=Enabled?ForeColor:Color.FromArgb(125,ForeColor);

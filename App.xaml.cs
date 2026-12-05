@@ -5,7 +5,7 @@ public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
-        if(e.Args.Length==2&&BulkVstWorker.IsVerb(e.Args[0]))Environment.Exit(BulkVstWorker.Run(e.Args[0],e.Args[1]));
+        if((e.Args.Length==2||e.Args.Length==3)&&BulkVstWorker.IsVerb(e.Args[0]))Environment.Exit(BulkVstWorker.Run(e.Args[0],e.Args[1],e.Args.Length==3?e.Args[2]:null));
         if (e.Args.Length == 1 && ShellInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(ShellInstaller.RunElevatedWorker(e.Args[0]));
         if (e.Args.Length == 1 && ReverbInstaller.IsWorkerArgument(e.Args[0]))

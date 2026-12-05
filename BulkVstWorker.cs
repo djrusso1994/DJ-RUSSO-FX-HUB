@@ -10,10 +10,12 @@ internal static class BulkVstWorker{
     internal const int PackageMask=(1<<10)-1;
     internal const string Install="--djrusso-bulk-install",Remove="--djrusso-bulk-remove";
     internal static bool IsVerb(string arg)=>arg==Install||arg==Remove;
-    internal static int Run(string verb,string maskText){
+    internal static int Run(string verb,string maskText,string? token=null){
         if(!IsVerb(verb)||!int.TryParse(maskText,NumberStyles.None,CultureInfo.InvariantCulture,out int mask)||mask<=0||(mask&~PackageMask)!=0)return 8;
+        using var pipe=OpenProgress(token);
         bool remove=verb==Remove;int result=ResultFlag;
         for(int i=0;i<10;i++){
+            try{pipe?.WriteLine(i.ToString(CultureInfo.InvariantCulture));}catch{}
             if((mask&(1<<i))==0)continue;
             int code;
             try{code=i switch{
@@ -34,6 +36,14 @@ internal static class BulkVstWorker{
             result|=code<<(i*3);
         }
         return result;
+    }
+    private static System.IO.StreamWriter? OpenProgress(string? token){
+        if(!Guid.TryParseExact(token,"N",out var id))return null;
+        System.IO.Pipes.NamedPipeClientStream? pipe=null;
+        try{
+            pipe=new System.IO.Pipes.NamedPipeClientStream(".","DJRussoBulkProgress-"+id.ToString("N"),System.IO.Pipes.PipeDirection.Out,System.IO.Pipes.PipeOptions.None,System.Security.Principal.TokenImpersonationLevel.Identification);
+            pipe.Connect(500);return new System.IO.StreamWriter(pipe){AutoFlush=true};
+        }catch{pipe?.Dispose();return null;}
     }
     internal static int Decode(int exit,int index){
         if(exit==9)return 9;

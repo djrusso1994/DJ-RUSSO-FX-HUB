@@ -40,10 +40,16 @@ public partial class MainWindow
         return url!.StartsWith(RemixReleaseBase,StringComparison.Ordinal)&&uri.Query.Length==0&&uri.Fragment.Length==0&&
             Regex.IsMatch(uri.AbsolutePath,@"^/djrusso1994/DJ-RUSSO-REMIX-PACKS/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9_-]+\."+extension+"$");
     }
-    private static bool ValidSpotifyTrack(string? url)=>url!=null&&Regex.IsMatch(url,@"^https://open\.spotify\.com/track/[A-Za-z0-9]{22}$");
+    private const string RemixSubmissionEmail="electro.step.recodz@gmail.com";
+    private static readonly Dictionary<string,string> OfficialRemixVideos=new(StringComparer.Ordinal){
+        ["all-right-in-the-summer"]="llpVYB0FLSM",["alone-with-you"]="o_wJPo1jB_E",["bye"]="IHuAO3d6pTE",
+        ["caro-nonno"]="BVP5DCVoVG4",["change-your-life"]="pNueGAswVBs",["northern-lights"]="njSi9rLlQh8",
+        ["ok"]="VWA4WVSdYKI",["tvb"]="m0PUOA_ARBg",["the-friend-reloaded"]="_WmRw8ZXmEo"
+    };
+    private static string? RemixVideoUrl(RemixItem item)=>OfficialRemixVideos.TryGetValue(item.id,out var id)?"https://www.youtube.com/watch?v="+id:ValidRemixYoutube(item.youtube_url)?item.youtube_url:null;
+    private static string RemixSubmissionTitle(RemixItem item)=>item.id=="tvb"?"T.V.B (Bounce Mix)":item.title;
     private static bool ValidRemixYoutube(string? url)=>url!=null&&Regex.IsMatch(url,@"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$");
     private static string RemixYoutubeSearch(RemixItem item)=>"https://www.youtube.com/results?search_query="+Uri.EscapeDataString(item.artist+" "+item.title);
-    private static string RemixSpotifySearch(RemixItem item)=>"https://open.spotify.com/search/"+Uri.EscapeDataString(item.artist+" "+item.title);
     private static bool ValidRemixItem(RemixItem x)=>x!=null&&!string.IsNullOrWhiteSpace(x.title)&&x.title.Length<=250&&
         !string.IsNullOrWhiteSpace(x.artist)&&x.artist.Length<=100&&
         Regex.IsMatch(x.id??"", @"^[a-z0-9][a-z0-9-]{0,79}$")&&
@@ -135,9 +141,18 @@ public partial class MainWindow
         panel.Children.Add(ExtraText("DJ RUSSO · OFFICIAL REMIX PACKS",true));
         panel.Children.Add(ExtraText(T2("Original remix stems and MIDI. Read the license included in each ZIP before use.","Stems e MIDI originali. Leggi le condizioni incluse in ogni ZIP prima dell'utilizzo.","Stems y MIDI originales. Lee las condiciones incluidas en cada ZIP.","Stems et MIDI originaux. Lisez les conditions de chaque ZIP.","Originale Stems und MIDI. Bitte die Bedingungen in jeder ZIP-Datei lesen.")));
         var status=ExtraText("");panel.Children.Add(status);
-        var list=new ComboBox{FontFamily=FontFamily,MinHeight=38,Margin=new Thickness(0,0,0,10),ItemTemplate=RemixCoverTemplate(),HorizontalAlignment=HorizontalAlignment.Stretch};
-        TextSearch.SetTextPath(list,nameof(RemixItem.title));
-        if(TryFindResource(typeof(ComboBox)) is Style comboStyle)list.Style=comboStyle;
+        var list=new StackPanel{Margin=new Thickness(0,0,0,10)};
+        var rows=new List<(RemixItem Item,Button Button)>();
+        RemixItem? selectedItem=null;
+        var listTitle=ExtraText(T2("Select a remix pack","Seleziona un remix pack","Selecciona un remix pack","Choisissez un pack remix","Remix-Pack auswählen"),true);
+        var selectedLabel=ExtraText("");
+        var pickerButton=ExtraAction(T2("Show tracks","Mostra tracce","Mostrar canciones","Afficher les titres","Titel anzeigen"),"M3,7 H17 M3,10 H17 M3,13 H17 M7,16 L10,19 L13,16",(_,_)=>{});
+        list.Visibility=Visibility.Collapsed;
+        void SetPicker(bool show){
+            list.Visibility=show?Visibility.Visible:Visibility.Collapsed;
+            pickerButton.Content=show?T2("Hide tracks","Nascondi tracce","Ocultar canciones","Masquer les titres","Titel ausblenden"):T2("Change remix pack","Cambia remix pack","Cambiar remix pack","Changer de pack remix","Remix-Pack wechseln");
+        }
+        pickerButton.Click+=(_,_)=>SetPicker(list.Visibility!=Visibility.Visible);
         var card=new StackPanel();
         var cover=new Image{Height=152,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,0,10)};
         card.Children.Add(cover);
@@ -173,13 +188,68 @@ public partial class MainWindow
                 }catch(OperationCanceledException){return;}catch{}
             }
         }
-        var open=ExtraAction("Spotify","M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M4,7 Q10,4 16,8 M5,10 Q10,8 15,11 M6,13 Q10,11 14,14",(_,_)=>{
-            if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidSpotifyTrack(item.spotify_url)?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify);
+        var playerHost=new Border{Margin=new Thickness(0,0,0,10),CornerRadius=new CornerRadius(8),BorderThickness=new Thickness(1),BorderBrush=(Brush)FindResource("AccentBrush"),Background=Brushes.Black,Visibility=Visibility.Collapsed,ClipToBounds=true};
+        WebView2CompositionControl? previewPlayer=null;
+        int playerGeneration=0;
+        var playerStatus=ExtraText("");playerStatus.Visibility=Visibility.Collapsed;
+        void StopPreview(){
+            ++playerGeneration;
+            var old=previewPlayer;previewPlayer=null;
+            playerHost.Child=null;playerHost.Visibility=Visibility.Collapsed;playerStatus.Visibility=Visibility.Collapsed;
+            if(old!=null){try{if(old.CoreWebView2!=null)old.CoreWebView2.IsMuted=true;}catch{}try{old.Dispose();}catch{}}
+        }
+        var youtube=ExtraAction(T2("Open on YouTube","Apri su YouTube","Abrir en YouTube","Ouvrir sur YouTube","Auf YouTube öffnen"),"M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>{if(selectedItem is RemixItem item)OpenSocialBrowser(RemixVideoUrl(item)??RemixYoutubeSearch(item),SocialKind.YouTube);});
+        Button? player=null;
+        string PlayLabel()=>T2("Listen to the original · YouTube","Ascolta l'originale · YouTube","Escuchar el original · YouTube","Écouter l'original · YouTube","Original anhören · YouTube");
+        async Task StartPreview(){
+            if(selectedItem is not RemixItem item||RemixVideoUrl(item) is not string url||closed||HubPerformanceTrace.Auto)return;
+            if(previewPlayer!=null){StopPreview();player!.Content=PlayLabel();return;}
+            int generation=++playerGeneration;
+            var web=new WebView2CompositionControl{MinHeight=200,Height=260,HorizontalAlignment=HorizontalAlignment.Stretch};
+            previewPlayer=web;playerHost.Child=web;playerHost.Visibility=Visibility.Visible;
+            playerStatus.Text=T2("Loading YouTube…","Caricamento YouTube…","Cargando YouTube…","Chargement YouTube…","YouTube wird geladen…");playerStatus.Visibility=Visibility.Visible;
+            player!.Content=T2("Close player","Chiudi player","Cerrar reproductor","Fermer le lecteur","Player schließen");
+            bool Current()=>!closed&&ReferenceEquals(previewPlayer,web)&&generation==playerGeneration;
+            try{
+                var environment=await CoreWebView2Environment.CreateAsync(null,System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"RemixYouTubeWebView"));
+                if(!Current())return;
+                await web.EnsureCoreWebView2Async(environment);if(!Current())return;
+                var core=web.CoreWebView2;
+                core.Settings.AreDevToolsEnabled=false;core.Settings.AreDefaultContextMenusEnabled=false;
+                core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
+                core.NewWindowRequested+=(_,e)=>{e.Handled=true;OpenSocialBrowser(e.Uri,SocialKind.YouTube);};
+                string id=url.Substring(url.Length-11),origin="https://"+SocialHost;
+                string local=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"RemixPlayerPage");Directory.CreateDirectory(local);
+                string page=origin+"/remix.html";
+                core.NavigationStarting+=(_,e)=>{if(e.Uri==page)return;e.Cancel=true;if(Current())OpenSocialBrowser(e.Uri,SocialKind.YouTube);};
+                core.IsDocumentPlayingAudioChanged+=(_,_)=>{
+                    if(!Current()||!core.IsDocumentPlayingAudio)return;
+                    foreach(var social in socialPlayers.Values.ToArray())social.Close();
+                    if(!startupFinished)FinishIntro(false);chipPlayer.Pause();chipTimer.Stop();chipPaused=true;SetChipPlaying(false);
+                };
+                core.NavigationCompleted+=(_,e)=>{if(!Current())return;playerStatus.Visibility=e.IsSuccess?Visibility.Collapsed:Visibility.Visible;if(!e.IsSuccess)playerStatus.Text=T2("Player unavailable. Use Open on YouTube.","Player non disponibile. Usa Apri su YouTube.","Reproductor no disponible. Abre YouTube.","Lecteur indisponible. Ouvrez YouTube.","Player nicht verfügbar. Auf YouTube öffnen.");};
+                core.SetVirtualHostNameToFolderMapping(SocialHost,local,CoreWebView2HostResourceAccessKind.DenyCors);
+                core.AddWebResourceRequestedFilter("https://www.youtube.com/embed/*",CoreWebView2WebResourceContext.Document);
+                core.WebResourceRequested+=(_,e)=>{if(e.Request.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))e.Request.Headers.SetHeader("Referer",origin+"/");};
+                string html="<!doctype html><html><head><meta charset='utf-8'><meta name='referrer' content='strict-origin-when-cross-origin'><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#111;overflow:hidden}</style></head><body><iframe title='DJ Russo original track' referrerpolicy='strict-origin-when-cross-origin' allow='encrypted-media; picture-in-picture; fullscreen' allowfullscreen src='https://www.youtube.com/embed/"+id+"?autoplay=0&amp;playsinline=1&amp;origin="+Uri.EscapeDataString(origin)+"'></iframe></body></html>";
+                File.WriteAllText(System.IO.Path.Combine(local,"remix.html"),html);
+                core.Navigate(page);
+            }catch{
+                if(!Current())return;StopPreview();player!.Content=PlayLabel();
+                playerStatus.Text=T2("Player unavailable. Open the track in your browser.","Player non disponibile. Apri la traccia nel browser.","Reproductor no disponible. Abre la canción en el navegador.","Lecteur indisponible. Ouvrez le titre dans le navigateur.","Player nicht verfügbar. Titel im Browser öffnen.");playerStatus.Visibility=Visibility.Visible;
+            }
+        }
+        player=ExtraAction(PlayLabel(),"M5,2 L17,10 L5,18 Z",async (_,_)=>await StartPreview());
+        var submitHeading=ExtraText(T2("Submit your remix","Invia il tuo remix","Envía tu remix","Envoyez votre remix","Remix einsenden"),true);
+        var submitInfo=ExtraText(T2("Send a private listening or download link for your remix. Read the license in the pack before publishing.","Invia un link privato di ascolto o download del tuo remix. Leggi la licenza del pack prima di pubblicare.","Envía un enlace privado para escuchar o descargar tu remix. Lee la licencia antes de publicar.","Envoyez un lien privé d'écoute ou de téléchargement. Lisez la licence avant publication.","Sende einen privaten Hör- oder Downloadlink. Lies vor der Veröffentlichung die Lizenz."));
+        var submit=ExtraAction(T2("Send your remix by email","Invia remix via email","Enviar remix por correo","Envoyer le remix par e-mail","Remix per E-Mail senden"),"M2,4 H18 V16 H2 Z M2,4 L10,11 L18,4",(_,_)=>{
+            if(selectedItem is not RemixItem item)return;
+            string subject="Remix Submission - DJ Russo - "+RemixSubmissionTitle(item);
+            string body="Hi DJ Russo,\r\n\r\nI'd like to submit my remix of "+RemixSubmissionTitle(item)+".\r\n\r\nArtist name:\r\nRemix title:\r\nPrivate listening / download link:\r\nSocial links:\r\n\r\nThank you!";
+            try{Process.Start(new ProcessStartInfo("mailto:"+RemixSubmissionEmail+"?subject="+Uri.EscapeDataString(subject)+"&body="+Uri.EscapeDataString(body)){UseShellExecute=true});}
+            catch{NeonDialog.Show(owner,RemixSubmissionEmail+"\n\n"+subject+"\n\n"+body,owner.Title);}
         });
-        var youtube=ExtraAction("YouTube","M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>{if(list.SelectedItem is RemixItem item)OpenSocialBrowser(ValidRemixYoutube(item.youtube_url)?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube);});
-        var player=ExtraAction(T2("Open Spotify player","Apri player Spotify","Abrir reproductor Spotify","Ouvrir le lecteur Spotify","Spotify-Player öffnen"),"M5,2 L17,10 L5,18 Z",(_,_)=>{
-            if(list.SelectedItem is RemixItem item)ShowRemixSpotify(owner,item);
-        });
+        var copyEmail=ExtraAction(T2("Copy email address","Copia indirizzo email","Copiar correo","Copier l'adresse e-mail","E-Mail-Adresse kopieren"),"M6,6 H18 V18 H6 Z M3,14 H2 V2 H14 V3",(_,_)=>{try{Clipboard.SetText(RemixSubmissionEmail);}catch{}NeonDialog.Show(owner,RemixSubmissionEmail,owner.Title);});
         Button? refresh=null;
         Button? download=null,extract=null;
         string? completedZip=null,completedFolder=null;
@@ -195,7 +265,7 @@ public partial class MainWindow
         var cancel=ExtraAction(T2("Cancel download","Annulla download","Cancelar descarga","Annuler le téléchargement","Download abbrechen"),"M3,3 L17,17 M17,3 L3,17",(_,_)=>activeDownload?.Cancel());
         cancel.Visibility=Visibility.Collapsed;
         async Task DownloadPack(bool unpack){
-            if(activeDownload!=null||closed||list.SelectedItem is not RemixItem item)return;
+            if(activeDownload!=null||closed||selectedItem is not RemixItem item)return;
             var picker=new Microsoft.Win32.SaveFileDialog{FileName=item.filename,DefaultExt=".zip",Filter="ZIP (*.zip)|*.zip",OverwritePrompt=true,AddExtension=true};
             if(picker.ShowDialog(owner)!=true)return;
             string? extractionParent=null;
@@ -206,7 +276,7 @@ public partial class MainWindow
             }
             completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
             using var cts=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-            activeDownload=cts;download!.IsEnabled=false;extract!.IsEnabled=false;list.IsEnabled=false;refreshEnabled(false);
+            activeDownload=cts;download!.IsEnabled=false;extract!.IsEnabled=false;list.IsEnabled=false;pickerButton.IsEnabled=false;refreshEnabled(false);
             progress.ResetAppearance();progress.Value=0;progress.Visibility=Visibility.Visible;cancel.Visibility=Visibility.Visible;
             transfer.Text="0%";
             string dest=picker.FileName, temp=dest+"."+Guid.NewGuid().ToString("N")+".part";
@@ -242,11 +312,12 @@ public partial class MainWindow
                 if(unpack)transfer.Text=T2("Download and extraction complete","Download ed estrazione completati","Descarga y extracción completas","Téléchargement et extraction terminés","Download und Entpacken abgeschlossen");
             }catch(OperationCanceledException){transfer.Text=T2("Download canceled","Download annullato","Descarga cancelada","Téléchargement annulé","Download abgebrochen");}
             catch(Exception ex){HubPerformanceTrace.Error("remix",ex);transfer.Text=T2("Download failed: ","Download non riuscito: ","Error de descarga: ","Échec du téléchargement : ","Download fehlgeschlagen: ")+ex.Message;}
-            finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;extract!.IsEnabled=true;list.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;if(completedZip!=null){openFolder.Visibility=Visibility.Visible;deleteZip.Visibility=Visibility.Visible;}}
+            finally{try{File.Delete(temp);}catch{}activeDownload=null;download.IsEnabled=true;extract!.IsEnabled=true;list.IsEnabled=true;pickerButton.IsEnabled=true;refreshEnabled(true);progress.Visibility=Visibility.Collapsed;cancel.Visibility=Visibility.Collapsed;if(completedZip!=null){openFolder.Visibility=Visibility.Visible;deleteZip.Visibility=Visibility.Visible;}}
         }
         download=ExtraAction(T2("Download ZIP","Scarica ZIP","Descargar ZIP","Télécharger ZIP","ZIP herunterladen"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>await DownloadPack(false));
         extract=ExtraAction(T2("Download and extract ZIP","Scarica ed estrai ZIP","Descargar y extraer ZIP","Télécharger et extraire ZIP","ZIP herunterladen und entpacken"),"M2,3 H18 V17 H2 Z M9,3 V10 M9,5 H12 M9,8 H12 M7,13 H13",async (_,_)=>await DownloadPack(true));
-        card.Children.Add(player);card.Children.Add(open);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(openFolder);card.Children.Add(deleteZip);card.Children.Add(transfer);card.Children.Add(cancel);
+        card.Children.Add(player);card.Children.Add(playerStatus);card.Children.Add(playerHost);card.Children.Add(youtube);card.Children.Add(download);card.Children.Add(extract);card.Children.Add(progress);card.Children.Add(openFolder);card.Children.Add(deleteZip);card.Children.Add(transfer);card.Children.Add(cancel);
+        card.Children.Add(submitHeading);card.Children.Add(submitInfo);card.Children.Add(ExtraText(RemixSubmissionEmail));card.Children.Add(submit);card.Children.Add(copyEmail);
         var frame=ExtraCard(card);frame.Visibility=Visibility.Collapsed;
         void refreshEnabled(bool enabled){if(refresh!=null)refresh.IsEnabled=enabled&&!loading;}
         string cache=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"remix-catalog.json");
@@ -264,7 +335,15 @@ public partial class MainWindow
                 }catch when(!lifetime.IsCancellationRequested&&File.Exists(cache)){entries=ParseRemixCatalog(File.ReadAllBytes(cache));offline=true;}
                 if(closed)return;
                 int generation=++catalogGeneration;
-                list.ItemsSource=entries;list.SelectedIndex=entries.Length>0?0:-1;
+                string? previous=selectedItem?.id;
+                list.Children.Clear();rows.Clear();
+                foreach(var entry in entries){
+                    var button=ExtraAction(RemixSubmissionTitle(entry),"M10,1 A9,9 0 1 1 9.99,1 Z M10,7 A3,3 0 1 1 9.99,7 Z",async (_,_)=>{if(activeDownload!=null)return;SetPicker(false);await SelectItem(entry);});
+                    button.HorizontalContentAlignment=HorizontalAlignment.Left;
+                    rows.Add((entry,button));list.Children.Add(button);
+                }
+                SetPicker(false);
+                _=SelectItem(entries.FirstOrDefault(x=>x.id==previous)??entries.FirstOrDefault());
                 _=LoadThumbnails(entries,generation);
                 status.Text=entries.Length+" · "+(offline?T2("Offline catalog","Catalogo offline","Catálogo sin conexión","Catalogue hors ligne","Offline-Katalog"):T2("Online catalog","Catalogo online","Catálogo en línea","Catalogue en ligne","Online-Katalog"));
             }catch(OperationCanceledException){}
@@ -272,26 +351,29 @@ public partial class MainWindow
             finally{loading=false;refreshEnabled(true);}
         }
         refresh=ExtraAction(T2("Refresh catalog","Aggiorna catalogo","Actualizar catálogo","Actualiser le catalogue","Katalog aktualisieren"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",async (_,_)=>await Load());
-        panel.Children.Add(refresh);panel.Children.Add(list);panel.Children.Add(frame);
-        list.SelectionChanged+=async (_,_)=>{
+        panel.Children.Add(refresh);panel.Children.Add(listTitle);panel.Children.Add(selectedLabel);panel.Children.Add(pickerButton);panel.Children.Add(list);panel.Children.Add(frame);
+        async Task SelectItem(RemixItem? item){
+            StopPreview();player.Content=PlayLabel();selectedItem=item;
+            selectedLabel.Text=item==null?"":RemixSubmissionTitle(item);
+            foreach(var row in rows){bool active=row.Item.id==item?.id;row.Button.BorderBrush=(Brush)FindResource(active?"SecondaryBrush":"AccentBrush");row.Button.BorderThickness=new Thickness(active?2:1);}
+
             int generation=++coverGeneration;cover.Source=null;transfer.Text="";completedZip=completedFolder=null;openFolder.Visibility=deleteZip.Visibility=Visibility.Collapsed;
-            if(list.SelectedItem is not RemixItem item){frame.Visibility=Visibility.Collapsed;return;}
-            frame.Visibility=Visibility.Visible;title.Text=item.title;
+            if(item==null){frame.Visibility=Visibility.Collapsed;return;}
+            frame.Visibility=Visibility.Visible;title.Text=RemixSubmissionTitle(item);
             info.Text=$"{item.artist} · ZIP · {item.bytes/1048576d:F1} MiB · {item.wav_count} WAV · {item.midi_count} MIDI"+(item.bpm.HasValue?$" · {item.bpm} BPM":"");
-            open.Content=ValidSpotifyTrack(item.spotify_url)?T2("Listen on Spotify","Ascolta su Spotify","Escuchar en Spotify","Écouter sur Spotify","Auf Spotify anhören"):T2("Find track on Spotify","Cerca brano su Spotify","Buscar canción en Spotify","Rechercher le titre sur Spotify","Titel auf Spotify suchen");
-            bool spotify=ValidSpotifyTrack(item.spotify_url),yt=ValidRemixYoutube(item.youtube_url);
-            player.Visibility=spotify||yt?Visibility.Visible:Visibility.Collapsed;
-            player.Content=spotify?T2("Play track on Spotify","Riproduci brano su Spotify","Reproducir canción en Spotify","Lire le titre sur Spotify","Titel auf Spotify abspielen"):"YouTube · "+item.title;
-            youtube.Content=yt?T2("Listen on YouTube","Ascolta su YouTube","Escuchar en YouTube","Écouter sur YouTube","Auf YouTube anhören"):T2("Find track on YouTube","Cerca brano su YouTube","Buscar canción en YouTube","Rechercher le titre sur YouTube","Titel auf YouTube suchen");
+            player.Visibility=RemixVideoUrl(item)!=null?Visibility.Visible:Visibility.Collapsed;
+            youtube.Content=RemixVideoUrl(item)!=null?T2("Open on YouTube","Apri su YouTube","Abrir en YouTube","Ouvrir sur YouTube","Auf YouTube öffnen"):T2("Find track on YouTube","Cerca brano su YouTube","Buscar canción en YouTube","Rechercher le titre sur YouTube","Titel auf YouTube suchen");
             try{
                 var bytes=await FetchCover(item.cover_url);
                 if(closed||generation!=coverGeneration||bytes==null)return;
                 cover.Source=DecodeRemixCover(bytes,320);
                 if(item.Thumbnail==null)item.SetThumbnail(DecodeRemixCover(bytes,64));
             }catch{}
-        };
+        }
         panel.Loaded+=async (_,_)=>{if(loaded||closed)return;loaded=true;await Load();};
-        owner.Closed+=(_,_)=>{closed=true;lifetime.Cancel();};
+        panel.Unloaded+=(_,_)=>{StopPreview();player.Content=PlayLabel();};
+        panel.IsVisibleChanged+=(_,_)=>{if(!panel.IsVisible){StopPreview();player.Content=PlayLabel();}};
+        owner.Closed+=(_,_)=>{closed=true;StopPreview();lifetime.Cancel();};
         return panel;
     }
 
@@ -336,54 +418,4 @@ public partial class MainWindow
         }catch{try{Directory.Delete(staging,true);}catch{}throw;}
     }
 
-    private void ShowRemixSpotify(Window owner,RemixItem item)
-    {
-        bool spotify=ValidSpotifyTrack(item.spotify_url),youtube=ValidRemixYoutube(item.youtube_url);
-        if(!spotify&&!youtube){OpenSocialBrowser(RemixYoutubeSearch(item),SocialKind.YouTube);return;}
-        string embedSpotify=spotify?item.spotify_url!.Replace("/track/","/embed/track/"):"";
-        string embedYoutube=youtube?"https://www.youtube.com/embed/"+item.youtube_url!.Substring(item.youtube_url.Length-11):"";
-        var window=new Window{Owner=owner,Title=item.title,Width=540,Height=450,MinWidth=320,MinHeight=250,
-            WindowStartupLocation=WindowStartupLocation.CenterOwner,ShowInTaskbar=false,Background=OpaquePanelBrush(),FontFamily=FontFamily};
-        window.Resources.MergedDictionaries.Add(Resources);
-        var dock=new DockPanel{Margin=new Thickness(12)};
-        var header=new StackPanel();
-        header.Children.Add(ExtraText(item.title,true));
-        var status=ExtraText("");header.Children.Add(status);
-        DockPanel.SetDock(header,Dock.Top);dock.Children.Add(header);
-        var actions=new StackPanel();
-        actions.Children.Add(ExtraAction("Spotify","M10,1 A9,9 0 1 0 10,19 A9,9 0 1 0 10,1 M4,7 Q10,4 16,8 M5,10 Q10,8 15,11 M6,13 Q10,11 14,14",(_,_)=>OpenSocialBrowser(spotify?item.spotify_url!:RemixSpotifySearch(item),SocialKind.Spotify)));
-        actions.Children.Add(ExtraAction("YouTube","M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>OpenSocialBrowser(youtube?item.youtube_url!:RemixYoutubeSearch(item),SocialKind.YouTube)));
-        DockPanel.SetDock(actions,Dock.Bottom);dock.Children.Add(actions);
-        var web=new WebView2();dock.Children.Add(web);window.Content=new System.Windows.Documents.AdornerDecorator{Child=dock};
-        bool closed=false,usingYoutube=!spotify;
-        window.Closed+=(_,_)=>{closed=true;try{web.Dispose();}catch{}};
-        if(youtube&&spotify)actions.Children.Add(ExtraAction(T2("Switch to YouTube","Passa a YouTube","Cambiar a YouTube","Passer à YouTube","Zu YouTube wechseln"),"M5,3 H15 Q19,3 19,7 V13 Q19,17 15,17 H5 Q1,17 1,13 V7 Q1,3 5,3 Z M8,6 L14,10 L8,14 Z",(_,_)=>{
-            if(web.CoreWebView2!=null){usingYoutube=true;web.CoreWebView2.Navigate(embedYoutube);}
-        }));
-        window.Loaded+=async (_,_)=>{
-            try{
-                var folder=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"SpotifyWebView");
-                var environment=await CoreWebView2Environment.CreateAsync(null,folder);
-                if(closed)return;await web.EnsureCoreWebView2Async(environment);if(closed)return;
-                var core=web.CoreWebView2;
-                core.Settings.AreDevToolsEnabled=false;core.Settings.AreDefaultContextMenusEnabled=false;
-                core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
-                void OpenMedia(string uri){if(IsSocialUrl(uri,SocialKind.Spotify))OpenSocialBrowser(uri,SocialKind.Spotify);else OpenSocialBrowser(uri,SocialKind.YouTube);}
-                core.NewWindowRequested+=(_,e)=>{e.Handled=true;OpenMedia(e.Uri);};
-                core.NavigationStarting+=(_,e)=>{
-                    if(e.Uri==embedSpotify||e.Uri==embedYoutube)return;
-                    e.Cancel=true;OpenMedia(e.Uri);
-                };
-                core.IsDocumentPlayingAudioChanged+=(_,_)=>{if(!closed&&core.IsDocumentPlayingAudio){if(!startupFinished)FinishIntro(false);chipPlayer.Pause();chipTimer.Stop();chipPaused=true;SetChipPlaying(false);}};
-                core.NavigationCompleted+=(_,e)=>{
-                    if(closed||e.IsSuccess)return;
-                    if(!usingYoutube&&youtube){usingYoutube=true;core.Navigate(embedYoutube);return;}
-                    status.Text=T2("Player unavailable. Open the track in your browser.","Player non disponibile. Apri la traccia nel browser.","Reproductor no disponible. Abre la canción en el navegador.","Lecteur indisponible. Ouvrez le titre dans le navigateur.","Player nicht verfügbar. Titel im Browser öffnen.");
-                };
-                core.Navigate(spotify?embedSpotify:embedYoutube);
-            }catch{if(!closed)status.Text=T2("Player unavailable. Open the track in your browser.","Player non disponibile. Apri la traccia nel browser.","Reproductor no disponible. Abre la canción en el navegador.","Lecteur indisponible. Ouvrez le titre dans le navigateur.","Player nicht verfügbar. Titel im Browser öffnen.");}
-        };
-        foreach(var social in socialPlayers.Values.ToArray())social.Close();
-        GlassModal.ShowDialog(window);
-    }
 }
