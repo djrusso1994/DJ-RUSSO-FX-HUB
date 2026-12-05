@@ -14,16 +14,21 @@ using System.Windows.Threading;
 
 namespace DJRussoFXHub;
 public sealed class RoundedProductBorder:Border{
+    private Color glowColor;
+    private bool glowPensReady,glowActive;
+    private readonly Pen?[] glowPens=new Pen?[4];
     protected override void OnRender(DrawingContext dc){
         if(ActualWidth>2&&ActualHeight>2){
             var color=(BorderBrush as SolidColorBrush)?.Color??Color.FromRgb(125,239,255);
             bool active=IsMouseOver||BorderThickness.Left>2;
             var hub=Application.Current.MainWindow as MainWindow;
             int layers=hub?.GraphicsProfile==0?0:active?3:1;
-            for(int i=layers;i>=1;i--){
-                var brush=new SolidColorBrush(color){Opacity=active ? .026 : .015};
-                dc.DrawRoundedRectangle(null,new Pen(brush,i*1.5),new Rect(1,1,ActualWidth-2,ActualHeight-2),CornerRadius.TopLeft,CornerRadius.TopLeft);
+            if(layers>0&&(!glowPensReady||glowColor!=color||glowActive!=active)){
+                glowColor=color;glowActive=active;glowPensReady=true;
+                var brush=new SolidColorBrush(color){Opacity=active?.026:.015};brush.Freeze();
+                for(int i=1;i<=3;i++){var pen=new Pen(brush,i*1.5);pen.Freeze();glowPens[i]=pen;}
             }
+            for(int i=layers;i>=1;i--)dc.DrawRoundedRectangle(null,glowPens[i],new Rect(1,1,ActualWidth-2,ActualHeight-2),CornerRadius.TopLeft,CornerRadius.TopLeft);
         }
         base.OnRender(dc);
     }
@@ -45,7 +50,7 @@ public partial class MainWindow{
         var idleTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(2)};
         void SetIdle(bool value){if(graphicsIdle==value)return;graphicsIdle=value;GraphicsProfileChanged?.Invoke();}
         void Activity(){last=Environment.TickCount64;SetIdle(false);}
-        PreviewMouseMove+=(_,_)=>Activity();PreviewMouseDown+=(_,_)=>Activity();PreviewKeyDown+=(_,_)=>Activity();
+        PreviewMouseMove+=(_,_)=>{Activity();NoteSeasonalHover();};PreviewMouseDown+=(_,_)=>Activity();PreviewKeyDown+=(_,_)=>Activity();
         idleTimer.Tick+=(_,_)=>SetIdle(!HubPerformanceTrace.UiScenario&&Environment.TickCount64-last>=15000);
         void Sync(){if(GraphicsActive){Activity();idleTimer.Start();}else{idleTimer.Stop();SetIdle(true);}}
         IsVisibleChanged+=(_,_)=>Sync();StateChanged+=(_,_)=>Sync();Closed+=(_,_)=>idleTimer.Stop();Sync();

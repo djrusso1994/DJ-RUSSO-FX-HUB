@@ -31,6 +31,8 @@ public partial class MainWindow
                 await TraceStage("mouse.stress.60",()=>TraceRapidMouse(this,6,16));
                 await TraceStage("mouse.stress.125",()=>TraceRapidMouse(this,6,8));
                 await TraceStage("mouse.stress.250",()=>TraceRapidMouse(this,6,4));
+                await TraceStage("mouse.stress.500",()=>TraceRapidMouse(this,6,2));
+                await TraceStage("mouse.stress.1000",()=>TraceRapidMouse(this,6,1));
                 await TraceStage("mouse.recovery",()=>Task.Delay(2000));
                 HubPerformanceTrace.Mark("ui.cycle.1.end");HubPerformanceTrace.Mark(HubPerformanceTrace.CancelRequested?"ui.cancelled":"ui.complete");return;
             }

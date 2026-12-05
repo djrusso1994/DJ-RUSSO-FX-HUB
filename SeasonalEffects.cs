@@ -243,6 +243,8 @@ public partial class MainWindow
         private StreamGeometry? bankShape;
         private double shapeWidth,shapeHeight;
         private bool bankDirty=true;
+        private long bankGeometryAt;
+        private const double CircleK=.5522847498307936;
         private long lastFrame=Environment.TickCount64;
         private double intensity;
         private int profile;
@@ -401,7 +403,7 @@ public partial class MainWindow
                     Opacity=Math.Max(0,Opacity-dt/.6);
                     if(Opacity>.001)return;
                     mode=pendingMode;effectTime=0;bankCycle=0;bankAlpha=1;
-                    Array.Clear(banks,0,banks.Length);bankDirty=true;
+                    Array.Clear(banks,0,banks.Length);bankDirty=true;bankShape=null;
                     if(IsWinter(mode))for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
                     else{SeedEvent();Opacity=.22;}
                 }
@@ -445,7 +447,7 @@ public partial class MainWindow
             // Reset the bank only when it is completely transparent.
             bankCycle+=dt;
             if(bankCycle>=68){
-                bankCycle=0;Array.Clear(banks,0,banks.Length);bankDirty=true;
+                bankCycle=0;Array.Clear(banks,0,banks.Length);bankDirty=true;bankShape=null;
             }
             double fade=Math.Clamp((bankCycle-54)/14,0,1);
             bankAlpha=1-fade*fade*(3-2*fade);
@@ -485,7 +487,8 @@ public partial class MainWindow
             return cap*(.55+.45*corner+.08*Math.Sin(x*32));
         }
         private StreamGeometry BankGeometry(double w,double h){
-            if(bankShape!=null&&!bankDirty&&shapeWidth==w&&shapeHeight==h)return bankShape;
+            long now=Environment.TickCount64;
+            if(bankShape!=null&&shapeWidth==w&&shapeHeight==h&&(!bankDirty||now-bankGeometryAt<250))return bankShape;
             var geometry=new StreamGeometry();
             double step=w/(banks.Length-1);
             using(var g=geometry.Open()){
@@ -498,7 +501,61 @@ public partial class MainWindow
                 }
                 g.LineTo(new Point(w,h),true,false);
             }
-            geometry.Freeze();bankShape=geometry;bankDirty=false;shapeWidth=w;shapeHeight=h;return geometry;
+            geometry.Freeze();bankShape=geometry;bankDirty=false;bankGeometryAt=now;shapeWidth=w;shapeHeight=h;return geometry;
+        }
+        // Four vector batches rather than hundreds of individually textured quads.
+        // Overlapping flakes are rendered individually to preserve alpha blending
+        // and original draw order. Only non-overlapping flakes enter the batches.
+        private readonly bool[] overlaps=new bool[320];
+        private readonly Rect[] winterBounds=new Rect[320];
+        private readonly Dictionary<long,List<int>> winterCells=new();
+        private readonly Stack<List<int>> cellPool=new();
+        private void DrawWinterBatched(DrawingContext dc,double w,double h,int count){
+            using var trace=HubPerformanceTrace.Measure("seasonal.winter.batch");
+            var colors=light?Day:Night;
+            Array.Clear(overlaps,0,count);
+            foreach(var list in winterCells.Values){list.Clear();cellPool.Push(list);}winterCells.Clear();
+            int collisions=0;
+            // Each flake is under 6 DIP wide; use 8 DIP cells and adjacent cells
+            // to find every overlap, including the antialiasing margin.
+            for(int i=0;i<count;i++){
+                var f=flakes[i];double radius=f.Size*(profile==2?1:.86);
+                var rect=new Rect(f.X*w-radius-1,f.Y*h-radius-1,2*radius+2,2*radius+2);
+                winterBounds[i]=rect;
+                int cx=(int)Math.Floor((f.X*w)/8),cy=(int)Math.Floor((f.Y*h)/8);
+                for(int yy=cy-1;yy<=cy+1;yy++)for(int xx=cx-1;xx<=cx+1;xx++){
+                    long key=((long)xx<<32)|(uint)yy;
+                    if(!winterCells.TryGetValue(key,out var neighbors))continue;
+                    foreach(int j in neighbors)if(rect.IntersectsWith(winterBounds[j])){overlaps[i]=overlaps[j]=true;}
+                }
+                long center=((long)cx<<32)|(uint)cy;
+                if(!winterCells.TryGetValue(center,out var items)){items=cellPool.Count>0?cellPool.Pop():new List<int>(4);winterCells.Add(center,items);}
+                items.Add(i);
+            }
+            for(int c=0;c<4;c++){
+                var geometry=new StreamGeometry{FillRule=FillRule.Nonzero};
+                bool any=false;
+                using(var ctx=geometry.Open()){
+                    for(int i=c;i<count;i+=4){
+                        if(overlaps[i])continue;
+                        var f=flakes[i];double x=f.X*w,y=f.Y*h,r=f.Size*(profile==2?1:.86),k=r*CircleK;
+                        ctx.BeginFigure(new Point(x+r,y),true,true);
+                        ctx.BezierTo(new Point(x+r,y+k),new Point(x+k,y+r),new Point(x,y+r),true,false);
+                        ctx.BezierTo(new Point(x-k,y+r),new Point(x-r,y+k),new Point(x-r,y),true,false);
+                        ctx.BezierTo(new Point(x-r,y-k),new Point(x-k,y-r),new Point(x,y-r),true,false);
+                        ctx.BezierTo(new Point(x+k,y-r),new Point(x+r,y-k),new Point(x+r,y),true,false);
+                        any=true;
+                    }
+                }
+                if(any){geometry.Freeze();dc.DrawGeometry(colors[c],null,geometry);}
+            }
+            var sprites=SnowSprites(light);
+            for(int i=0;i<count;i++)if(overlaps[i]){
+                var f=flakes[i];double size=f.Size*(profile==2?1:.86)*4/3;
+                dc.DrawImage(sprites[i%4],new Rect(f.X*w-size,f.Y*h-size,size*2,size*2));collisions++;
+            }
+            HubPerformanceTrace.Metric("seasonal.winter.individual",collisions);
+            HubPerformanceTrace.Metric("seasonal.winter.batched",count-collisions);
         }
         protected override void DrawFrame(DrawingContext dc){
             double w=AdornedElement.RenderSize.Width,h=AdornedElement.RenderSize.Height;if(w<2||h<2)return;
@@ -535,9 +592,11 @@ public partial class MainWindow
                 dc.Pop();
                 dc.Pop();return;
             }
-            var spritesWinter=SnowSprites(light);
             int winterCount=Count(w,h);
-            for(int i=0;i<winterCount;i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86)*4/3;dc.DrawImage(spritesWinter[i%4],new Rect(f.X*w-size,f.Y*h-size,size*2,size*2));}
+            if(HubPerformanceTrace.Mode=="ui-mouse-snow-legacy"&&HubPerformanceTrace.Auto){
+                var spritesWinter=SnowSprites(light);
+                for(int i=0;i<winterCount;i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86)*4/3;dc.DrawImage(spritesWinter[i%4],new Rect(f.X*w-size,f.Y*h-size,size*2,size*2));}
+            }else DrawWinterBatched(dc,w,h,winterCount);
             if(bankAlpha>.001){
                 if(bankAlpha<.999)dc.PushOpacity(bankAlpha);
                 dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));

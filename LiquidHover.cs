@@ -82,17 +82,16 @@ public static class LiquidHover
     {
         using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
-        if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner)){Remove(element);return;}
-        var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
-        double intensity=hub?.LiquidHoverIntensity ?? .25;
-        if(intensity<=0){Remove(element);return;}
-        if(element.GetValue(ReflectionProperty) is not Reflection reflection)
-        {
-            // Recover on the first actual movement after idle or a profile change,
-            // even if the pointer never left the element.
-            Enter(sender,e);
-            return;
+        if(element.GetValue(ReflectionProperty) is not Reflection reflection){
+            Enter(sender,e);return;
         }
+        // The owner is stable until Unloaded removes the adorner. Avoid walking
+        // the visual tree twice per routed mouse event.
+        var owner=reflection.Owner;
+        if(owner!=null&&GlassModal.IsBlurred(owner)){Remove(element);return;}
+        var hub=owner as MainWindow??Application.Current?.MainWindow as MainWindow;
+        double intensity=hub?.LiquidHoverIntensity??.25;
+        if(intensity<=0){Remove(element);return;}
         reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
     }
     private static void Leave(object sender, MouseEventArgs e)
@@ -121,6 +120,8 @@ public static class LiquidHover
         private Point target=new Point(.5,.5);
         private IDisposable? motion;
         private long paletteChecked;
+        private double lastInputStrength=-1;
+        private bool inputLight;
         private void StopMotion(){motion?.Dispose();motion=null;}
         private long lastFrame;
         public void Stop(){fadeGeneration++;StopMotion();BeginAnimation(UIElement.OpacityProperty,null);}
@@ -200,8 +201,12 @@ public static class LiquidHover
             double w=Math.Max(1,AdornedElement.RenderSize.Width),h=Math.Max(1,AdornedElement.RenderSize.Height);
             target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
             // Keep the normal 25% setting visibly liquid, without making text hazy.
-            double nextStrength=Math.Sqrt(Math.Clamp(intensity,0,1));
             long now=Environment.TickCount64;
+            // The latest pointer target above is always retained; palette work
+            // need not be repeated at the mouse hardware reporting rate.
+            if(lastInputStrength==intensity&&inputLight==lightTheme&&paletteChecked!=0&&now-paletteChecked<100&&motion!=null)return;
+            lastInputStrength=intensity;inputLight=lightTheme;
+            double nextStrength=Math.Sqrt(Math.Clamp(intensity,0,1));
             // Do not traverse resource dictionaries for every raw mouse report.
             var nextTint=tint;
             if(paletteChecked==0||light!=lightTheme||now-paletteChecked>=100){
