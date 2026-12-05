@@ -81,8 +81,7 @@ internal static class GlassModal
         state.CacheSurface=surface;state.PreviousCache=surface.CacheMode;
         // The cached owner is already blurred. Bound its physical pixel area
         // on 4K displays while keeping the foreground popup at native DPI.
-        var dpi=VisualTreeHelper.GetDpi(owner);
-        double pixels=owner.ActualWidth*dpi.DpiScaleX*owner.ActualHeight*dpi.DpiScaleY;
+        double pixels=size.Width*dpi.DpiScaleX*size.Height*dpi.DpiScaleY;
         double scale=pixels>4_000_000?Math.Max(.67,Math.Sqrt(4_000_000/pixels)):1;
         state.ModalCache=new BitmapCache{RenderAtScale=scale,SnapsToDevicePixels=true,EnableClearType=false};
         HubPerformanceTrace.Metric("modal.cache.scale",scale);
