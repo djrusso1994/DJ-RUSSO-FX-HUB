@@ -243,6 +243,7 @@ public partial class MainWindow
                         if(!ReferenceEquals(previewProcess,observed))return;
                         previewProcess=null;observed.Dispose();player!.Content=PlayLabel();
                         if(!closed&&code!=0){
+                            try{File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PrefPath)!,"remix-player-exit.txt"),DateTime.UtcNow.ToString("O")+" Exit code: "+code);}catch{}
                             playerStatus.Text=T2("Player stopped unexpectedly. You can reopen it.","Player interrotto in modo anomalo. Puoi riaprirlo.","El reproductor se detuvo. Puedes volver a abrirlo.","Le lecteur s'est arrêté. Vous pouvez le rouvrir.","Player unerwartet beendet. Er kann erneut geöffnet werden.");
                             playerStatus.Visibility=Visibility.Visible;
                         }

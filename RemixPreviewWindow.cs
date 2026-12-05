@@ -81,13 +81,13 @@ internal sealed class RemixPreviewWindow:Window{
             core.Settings.AreDevToolsEnabled=false;core.Settings.AreDefaultContextMenusEnabled=false;
             core.PermissionRequested+=(_,e)=>e.State=CoreWebView2PermissionState.Deny;
             core.NewWindowRequested+=(_,e)=>e.Handled=true;
-            string origin="https://"+Host,page=origin+"/remix.html";
+            string origin="https://"+Host,file="remix-"+id+".html",page=origin+"/"+file;
             core.NavigationStarting+=(_,e)=>{if(e.Uri!=page)e.Cancel=true;};
-            core.ProcessFailed+=(_,e)=>Dispatcher.BeginInvoke(new Action(()=>Fail("WebView2 "+e.ProcessFailedKind)));
+            core.ProcessFailed+=(_,e)=>{string reason="WebView2 "+e.ProcessFailedKind;Dispatcher.BeginInvoke(new Action(()=>Fail(reason)));};
             core.NavigationCompleted+=(_,e)=>{if(closed)return;if(e.IsSuccess)status.Visibility=Visibility.Collapsed;else Fail("Navigation "+e.WebErrorStatus);};
             string local=Path.Combine(LogFolder,"RemixPlayerClassicPage");Directory.CreateDirectory(local);
             string html="<!doctype html><html><head><meta charset='utf-8'><meta name='referrer' content='strict-origin-when-cross-origin'><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#111;overflow:hidden}</style></head><body><iframe title='DJ Russo original track' referrerpolicy='strict-origin-when-cross-origin' allow='encrypted-media; picture-in-picture; fullscreen' allowfullscreen src='https://www.youtube.com/embed/"+id+"?autoplay=0&amp;playsinline=1&amp;origin="+Uri.EscapeDataString(origin)+"'></iframe></body></html>";
-            File.WriteAllText(Path.Combine(local,"remix.html"),html,Encoding.UTF8);
+            File.WriteAllText(Path.Combine(local,file),html,Encoding.UTF8);
             core.SetVirtualHostNameToFolderMapping(Host,local,CoreWebView2HostResourceAccessKind.DenyCors);
             core.AddWebResourceRequestedFilter("https://www.youtube.com/embed/*",CoreWebView2WebResourceContext.Document);
             core.WebResourceRequested+=(_,e)=>{if(e.Request.Uri.StartsWith("https://www.youtube.com/embed/",StringComparison.OrdinalIgnoreCase))e.Request.Headers.SetHeader("Referer",origin+"/");};
