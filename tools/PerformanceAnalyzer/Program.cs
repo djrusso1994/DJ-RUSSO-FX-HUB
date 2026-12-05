@@ -17,7 +17,7 @@ internal sealed class Analyzer:Form
     private bool layoutBusy,finishedView,showDetails;
     private readonly NeonActionButton details=new("folder");
     private readonly Label section=new(){AutoSize=false};
-    private const int AutomaticPhases=24,ManualSeconds=600;
+    private const int AutomaticPhases=25,ManualSeconds=600;
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
     private int displayedPercent;
     private readonly NeonActionButton saveZip=new("folder"){Enabled=false},finish=new("pulse"){Enabled=false};
@@ -70,7 +70,7 @@ internal sealed class Analyzer:Form
         FormClosing+=(_,e)=>{
             if(running){e.Cancel=true;Say(L("Finish the recording before closing.","Termina la registrazione prima di chiudere."));}
         };
-        Say(L("Automatic: hands off the HUB. Startup A/B and read-only interface tests run by themselves.","Automatico: non interagire con l'HUB. I test avvio A/B e interfaccia in sola lettura si eseguono da soli."));
+        Say(L("Automatic: HUB will restart repeatedly. Input is locked and audio muted. Use Analyzer to stop and export.","Automatico: l’HUB si riavvierà più volte. Interazione bloccata e audio in muto. Usa l’Analyzer per terminare ed esportare."));
         Say(L("Manual: reproduce mouse lag, installation or removal (only if you choose), then stop and export; maximum 10 minutes.","Manuale: riproduci il lag del mouse, l’installazione o rimozione (solo se lo desideri), poi termina ed esporta; massimo 10 minuti."));
         progress.SetPalette(bg,panel,fg,accent,cyan);
         Shown+=async (_,_)=>{try{int dark=bg.GetBrightness()<.5?1:0;if(DwmSetWindowAttribute(Handle,20,ref dark,4)!=0)DwmSetWindowAttribute(Handle,19,ref dark,4);}catch{}FitToScreen(true);LayoutAnalyzer();if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
@@ -139,7 +139,7 @@ internal sealed class Analyzer:Form
         }finally{viewport.ResumeLayout(false);layoutBusy=false;}
     }
     private string PhaseName(string mode)=>mode switch{
-        "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),"ui-mouse-ultra"=>L("Mouse stress · Ultra","Stress mouse · Ultra"),"ui-mouse-eco"=>L("Mouse stress · Eco","Stress mouse · Eco"),"ui-mouse-no-reflection"=>L("Mouse stress · no reflections","Stress mouse · senza riflessi"),"ui-mouse-no-particles"=>L("Mouse stress · no particles","Stress mouse · senza particelle"),"ui-mouse-no-seasonal"=>L("Mouse stress · no seasonal effects","Stress mouse · senza effetti stagionali"),"ui-mouse-ultra-repeat"=>L("Mouse stress · repeat Ultra","Stress mouse · ripetizione Ultra"),"ui-mouse-snow-legacy"=>L("Mouse stress · previous snow renderer","Stress mouse · motore neve precedente"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
+        "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),"ui-mouse-ultra"=>L("Mouse stress · Ultra","Stress mouse · Ultra"),"ui-mouse-eco"=>L("Mouse stress · Eco","Stress mouse · Eco"),"ui-mouse-no-reflection"=>L("Mouse stress · no reflections","Stress mouse · senza riflessi"),"ui-mouse-no-particles"=>L("Mouse stress · no particles","Stress mouse · senza particelle"),"ui-mouse-no-seasonal"=>L("Mouse stress · no seasonal effects","Stress mouse · senza effetti stagionali"),"ui-mouse-ultra-repeat"=>L("Mouse stress · repeat Ultra","Stress mouse · ripetizione Ultra"),"ui-mouse-snow-legacy"=>L("Mouse stress · previous snow renderer","Stress mouse · motore neve precedente"),"ui-mouse-snow-batch"=>L("Mouse stress · TEST 30 batched snow","Stress mouse · neve raggruppata TEST 30"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
     private void UpdateProgress(int percent,string stage,string time){
         displayedPercent=Math.Clamp(percent,0,100);
         progress.SetProgress(displayedPercent,stage);
@@ -152,7 +152,7 @@ internal sealed class Analyzer:Form
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         if(!running&&!reportReady)remaining.Text=L("Ready for analysis","Pronto per l’analisi");
-        intro.Text=L("Automatic: 24 read-only comparisons including mouse stress and temporary package copies. Manual: use the HUB normally, including installing plugins if you choose. ZIP is local; no automatic uploads.","Automatico: 24 prove in sola lettura, incluso stress del mouse e copie temporanee dei pacchetti. Manuale: usa l’HUB normalmente, anche per installare plugin se lo desideri. ZIP locale, nessun invio automatico.");
+        intro.Text=L("Automatic: 25 tests: HUB will restart repeatedly, with input locked and audio muted. Manual: use the HUB normally, including installing plugins if you choose. ZIP is local; no automatic uploads.","Automatico: 25 test: HUB si riavvierà più volte, con interazione bloccata e audio in muto. Manuale: usa l’HUB normalmente, anche per installare plugin se lo desideri. ZIP locale, nessun invio automatico.");
         auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / installation","Registra problema / installazione");details.Text=L("Show details","Mostra dettagli");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");saveZip.Text=L("Save ZIP as…","Salva ZIP come…");finish.Text=L("Close & reopen HUB","Chiudi e riapri HUB");
     }
     private void SaveReportCopy(){
@@ -223,6 +223,7 @@ internal sealed class Analyzer:Form
         var exe=path.Text.Trim();if(!File.Exists(exe)){Say(L("Select DJRussoFXHub.exe from this build.","Seleziona DJRussoFXHub.exe di questa versione."));return;}
         testedExe=Path.GetFullPath(exe);var session=Stopwatch.StartNew();int expected=automatic?AutomaticPhases:1;bool interrupted=true;
         reportReady=false;finishedView=false;showDetails=false;saveZip.Enabled=finish.Enabled=false;Labels();running=true;cancelRun=false;auto.Enabled=manual.Enabled=browse.Enabled=path.Enabled=language.Enabled=false;open.Enabled=copy.Enabled=false;TopMost=automatic;if(automatic){WindowState=FormWindowState.Normal;Activate();viewport.AutoScrollPosition=Point.Empty;}
+        Say(automatic?L("Automatic analysis: repeated HUB restarts; input locked; silent mode.","Analisi automatica: riavvii ripetuti HUB, interazione bloccata, modalità silenziosa."):L("Manual recording: interact normally; audio temporarily muted.","Registrazione manuale: usa normalmente l’HUB; audio temporaneamente in muto."));
         UpdateProgress(0,L("Preparing","Preparazione"),L("Estimating remaining time…","Stima del tempo rimanente…"));LayoutAnalyzer();
         var root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","PerformanceReports",DateTime.Now.ToString("yyyyMMdd-HHmmssfff"));
         var data=Path.Combine(root,"data");var results=new List<Result>();output=null;zipPath=null;
@@ -233,7 +234,7 @@ internal sealed class Analyzer:Form
             Directory.CreateDirectory(data);output=root;
             SaveInventory(data,exe,"before");
             string[] modes=automatic?new[]{"full","no-wave","no-bounce","no-particles","no-fade","no-seasonal","eco","full-repeat",
-                "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat","ui-install-sim","ui-install-eco","ui-mouse-ultra","ui-mouse-eco","ui-mouse-no-reflection","ui-mouse-no-particles","ui-mouse-no-seasonal","ui-mouse-ultra-repeat","ui-mouse-snow-legacy"}:new[]{"manual"};
+                "ui-ultra","ui-balanced","ui-eco","ui-no-reflection","ui-no-blur","ui-no-seasonal","ui-ultra-repeat","ui-install-sim","ui-install-eco","ui-mouse-ultra","ui-mouse-eco","ui-mouse-no-reflection","ui-mouse-no-particles","ui-mouse-no-seasonal","ui-mouse-ultra-repeat","ui-mouse-snow-legacy","ui-mouse-snow-batch"}:new[]{"manual"};
             int completed=0;
             var startupDurations=new List<double>();var uiDurations=new List<double>();
             foreach(string mode in modes){
@@ -250,6 +251,7 @@ internal sealed class Analyzer:Form
                 stopFile=file+".stop";stop.Enabled=true;
                 if(!automatic){markerFile=file+".mark";markerCount=0;mark.Enabled=true;}
                 using var gpuCancel=new CancellationTokenSource();
+                var dwmTask=DwmSampler.RecordAsync(Path.Combine(data,mode+".dwm.tsv"),gpuCancel.Token);
                 var gpuTask=GpuSampler.RecordAsync(proc.Id,Path.Combine(data,mode+".gpu.tsv"),gpuCancel.Token,mode.StartsWith("ui-mouse-")||mode=="manual"?500:1000);
                 try{
                     int timeout=automatic?(mode.StartsWith("ui-",StringComparison.Ordinal)?125:45):ManualSeconds+5;
@@ -273,7 +275,7 @@ internal sealed class Analyzer:Form
                         }
                         await Task.Delay(200);
                     }
-                }finally{gpuCancel.Cancel();await gpuTask;}
+                }finally{gpuCancel.Cancel();await Task.WhenAll(gpuTask,dwmTask);}
                 stop.Enabled=mark.Enabled=false;stopFile=markerFile=null;
                 if(automatic&&!proc.HasExited)await Task.WhenAny(proc.WaitForExitAsync(),Task.Delay(3000));
                 var rows=Read(file);var result=Analyze(mode,rows,proc.HasExited?proc.ExitCode:null);results.Add(result);
@@ -359,7 +361,7 @@ internal sealed class Analyzer:Form
         if(stalls.Length>0)sb.AppendLine($"  UI queue stalls >=100 ms: {stalls.Length}, worst {N(stalls.Max(x=>x.Value))} ms");
     }
     private void SaveSummary(string folder,List<Result> results,bool automatic){
-        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 30\r\n");
+        var sb=new StringBuilder("DJ RUSSO HUB Performance Analyzer • TEST 31\r\n");
         sb.AppendLine(L("Local technical data; WPF callback intervals are not GPU present times. Scopes measure CPU-side elapsed time. Instrumentation has overhead.","Dati tecnici locali; gli intervalli WPF non misurano la presentazione GPU. Le scope misurano tempi lato CPU. La diagnostica introduce carico."));
         sb.AppendLine(L("Automatic: Ultra 100/20/80; Eco as control. First five seconds after ContentRendered, plus a separate first 1.3-second window; two baselines.","Automatico: Ultra 100/20/80; Eco come controllo. Primi cinque secondi dopo ContentRendered e finestra separata di 1,3 secondi; due baseline."));
         sb.AppendLine("OS: "+Environment.OSVersion.Version+" | logical CPU: "+Environment.ProcessorCount+" | x64 OS: "+Environment.Is64BitOperatingSystem);
@@ -415,6 +417,13 @@ internal sealed class Analyzer:Form
                 foreach(var group in slice.Where(x=>x.Kind=="scope"||x.Kind=="input"||x.Kind=="dispatch").GroupBy(x=>x.Name).OrderByDescending(x=>x.Sum(y=>y.Value)).Take(15))
                     sb.AppendLine($"    {group.Key}: n={group.Count()} p95={N(Percentile(group.Select(x=>x.Value),.95))} max={N(group.Max(x=>x.Value))}");
             }
+        }
+        sb.AppendLine("\r\n"+L("DWM: global desktop compositor timing, not per-HUB presentation. Raw samples are included when the API is available.","DWM: tempi del compositore desktop globale, non presentazione per singolo HUB. Campioni inclusi se l’API è disponibile."));
+        foreach(var r in results){
+            var dwm=Read(Path.Combine(folder,r.Mode+".dwm.tsv"));
+            foreach(var group in dwm.Where(x=>x.Kind=="metric").GroupBy(x=>x.Name))
+                sb.AppendLine($"  {r.Mode} {group.Key}: avg={N(group.Average(x=>x.Value))} max={N(group.Max(x=>x.Value))}");
+            if(dwm.Any(x=>x.Name=="dwm.unavailable"))sb.AppendLine("  "+r.Mode+": DWM unavailable");
         }
         File.WriteAllText(Path.Combine(folder,"REPORT.txt"),sb.ToString(),Encoding.UTF8);
     }

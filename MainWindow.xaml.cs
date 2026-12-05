@@ -1738,7 +1738,7 @@ public partial class MainWindow : Window
   if(ExternalAudioPlaying){FinishIntro(false);return;}
   string file=Path.Combine(AppContext.BaseDirectory,"Assets","startup-wave.wav");
   if(!startupMusic||!File.Exists(file)){FinishIntro();return;}
-  startupPlaying=true;startupPlayer.Volume=chipMuted?0:0.30;
+  startupPlaying=true;startupPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:0.30;
   ChipTrackLabel.Text="DJ RUSSO – Wave Pt. II";
   ChipTrackLabel.ToolTip="DJ RUSSO – Wave Pt. II";
   startupPlayer.MediaEnded+=(_,_)=>FinishIntro();
@@ -1769,7 +1769,8 @@ public partial class MainWindow : Window
    chipPlayer.MediaFailed += (_,_)=>{chipTimer.Stop();SetChipPlaying(false);};
    chipTimer.Interval=TimeSpan.FromMinutes(5); // MediaEnded advances at actual file duration; timer is a fallback.
    chipTimer.Tick += (_,_)=>NextChip();
-   chipPlayer.Volume=0.10;
+   chipPlayer.Volume=HubPerformanceTrace.Silent?0:0.10;
+   if(HubPerformanceTrace.Enabled)HubPerformanceTrace.ManualRecordingEnded+=()=>{startupPlayer.Volume=chipMuted?0:0.30;chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;};
    chipPaused=true;SetChipPlaying(false);Loaded+=(_,_)=>StartIntro();
    Closed += (_,_)=>{startupTimeout.Stop();startupPlayer.Close();waveTimer.Stop();chipTimer.Stop();chipPlayer.Stop();chipPlayer.Close();};
  }
@@ -1779,7 +1780,7 @@ public partial class MainWindow : Window
    if(!startupFinished)FinishIntro(false);
    string file=Path.Combine(AppContext.BaseDirectory,"ChipMusic",$"ghost-chip-{chipIndex+1:00}.wav");
    if(!File.Exists(file)){ChipTrackLabel.Text="CHIP AUDIO UNAVAILABLE";return;}
-   LoadWaveEnvelope();chipPlayer.Open(new Uri(file));chipHasTrack=true;chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;
+   LoadWaveEnvelope();chipPlayer.Open(new Uri(file));chipHasTrack=true;chipPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:ChipVolumeSlider.Value/100.0;
    chipPlayer.Play();chipPaused=false;SetChipPlaying(true);
    ChipTrackLabel.Text=$"{ChipNames[chipIndex]}  •  {chipIndex+1:00}/{ChipNames.Length:00}";chipTimer.Stop();chipTimer.Start();
  }
@@ -1795,9 +1796,9 @@ public partial class MainWindow : Window
    chipPaused=!chipPaused;
  }
  private void ChipMute_Click(object sender,RoutedEventArgs e)
- {chipMuted=!chipMuted;startupPlayer.Volume=chipMuted?0:0.30;chipPlayer.Volume=chipMuted?0:ChipVolumeSlider.Value/100.0;ChipSoundWaves.Visibility=chipMuted?Visibility.Collapsed:Visibility.Visible;ChipMutedMark.Visibility=chipMuted?Visibility.Visible:Visibility.Collapsed;}
+ {chipMuted=!chipMuted;startupPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:0.30;chipPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:ChipVolumeSlider.Value/100.0;ChipSoundWaves.Visibility=chipMuted?Visibility.Collapsed:Visibility.Visible;ChipMutedMark.Visibility=chipMuted?Visibility.Visible:Visibility.Collapsed;}
  private void ChipVolume_Changed(object sender,RoutedPropertyChangedEventArgs<double> e)
- {if(chipPlayer!=null)chipPlayer.Volume=chipMuted?0:e.NewValue/100.0;}
+ {if(chipPlayer!=null)chipPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:e.NewValue/100.0;}
  private void InitializeScanViewport()
  {
      if(ScanResultsPanel.Parent is not StackPanel host || host.Parent is not Grid viewport)return;

@@ -122,11 +122,17 @@ public static class LiquidHover
         private long paletteChecked;
         private double lastInputStrength=-1;
         private bool inputLight;
+        private bool targetPending;
+        private Point pendingPoint;
+        private double pendingIntensity;
+        private bool pendingLight;
+        private IDisposable? pendingFrame;
         private void StopMotion(){motion?.Dispose();motion=null;}
         private long lastFrame;
-        public void Stop(){fadeGeneration++;StopMotion();BeginAnimation(UIElement.OpacityProperty,null);}
+        public void Stop(){fadeGeneration++;StopMotion();pendingFrame?.Dispose();pendingFrame=null;targetPending=false;BeginAnimation(UIElement.OpacityProperty,null);}
         private void StepMotion()
         {
+            ApplyPending();
             if(!AdornedElement.IsVisible || Owner?.WindowState==WindowState.Minimized){StopMotion();return;}
             if(Owner is Window owner&&GlassModal.IsBlurred(owner)){StopMotion();return;}
             long now=Environment.TickCount64;
@@ -196,7 +202,20 @@ public static class LiquidHover
             Layer=layer;Owner=Window.GetWindow(element);IsHitTestVisible=false;Focusable=false;Opacity=0;
 
         }
-        public void Update(Point point,double intensity,bool lightTheme)
+        public void Update(Point point,double intensity,bool lightTheme){
+            pendingPoint=point;pendingIntensity=intensity;pendingLight=lightTheme;targetPending=true;
+            // Keep the latest pointer position; expensive palette/animation setup
+            // runs at the visual cadence, not at every mouse report.
+            if(motion!=null||pendingFrame!=null)return;
+            pendingFrame=UiAnimationClock.Start(()=>{
+                pendingFrame?.Dispose();pendingFrame=null;ApplyPending();
+            },16);
+        }
+        private void ApplyPending(){
+            if(!targetPending)return;
+            targetPending=false;ApplyTarget(pendingPoint,pendingIntensity,pendingLight);
+        }
+        private void ApplyTarget(Point point,double intensity,bool lightTheme)
         {
             double w=Math.Max(1,AdornedElement.RenderSize.Width),h=Math.Max(1,AdornedElement.RenderSize.Height);
             target=new Point(Math.Clamp(point.X/w,0,1),Math.Clamp(point.Y/h,0,1));
@@ -247,7 +266,7 @@ public static class LiquidHover
         public void FadeOut(Action completed)
         {
             // Keep the full fade; the pointer has left, so the old highlight need not chase it.
-            if(Fading)return;Fading=true;int generation=++fadeGeneration;StopMotion();
+            if(Fading)return;Fading=true;int generation=++fadeGeneration;StopMotion();pendingFrame?.Dispose();pendingFrame=null;targetPending=false;
             var animation=new DoubleAnimation(0,TimeSpan.FromMilliseconds(780)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}};
             animation.Completed+=(_,_)=>{if(generation==fadeGeneration&&Fading)completed();};
             BeginAnimation(UIElement.OpacityProperty,animation,HandoffBehavior.SnapshotAndReplace);

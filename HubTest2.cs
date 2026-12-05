@@ -18,7 +18,9 @@ namespace DJRussoFXHub;
 public partial class MainWindow
 {
     private static string Test2BuildSuffix =>
-#if HUB_049_TEST30
+#if HUB_049_TEST31
+        " TEST 31";
+#elif HUB_049_TEST30
         " TEST 30";
 #elif HUB_049_TEST29
         " TEST 29";
@@ -225,12 +227,13 @@ public partial class MainWindow
         }finally{traySettingsLoading=false;}
     }
     private void HideInTray(){
-        if(bulkBusy)return;
+        if(bulkBusy||HubPerformanceTrace.Auto)return;
         if(trayIcon==null){WindowState=WindowState.Minimized;return;}
         trayIcon.Visible=true;Hide();
     }
     private void RestoreFromTray(){Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();if(trayIcon!=null)trayIcon.Visible=false;}
     private void Test2Closing(object? sender,CancelEventArgs e){
+        if(HubPerformanceTrace.Auto&&!allowExit){e.Cancel=true;return;}
         if(OperationBusy&&!allowExit){e.Cancel=true;return;}
         if(allowExit || trayIcon==null || closePreference==2)return;
         int choice=closePreference;

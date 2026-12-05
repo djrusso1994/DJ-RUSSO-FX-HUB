@@ -238,6 +238,38 @@ public partial class MainWindow
     {
         private readonly AdornerLayer layer;
         private readonly Flake[] flakes=new Flake[320];
+        private readonly ContainerVisual winterVisuals=new(){Opacity=0};
+        private readonly DrawingVisual[] winterParticles=new DrawingVisual[320];
+        private readonly double[] winterRadii=new double[320];
+        private int winterVisible;
+        private bool winterPaletteLight;
+        private bool winterPaletteReady;
+        private bool winterRetained=>!(HubPerformanceTrace.Auto&&(HubPerformanceTrace.Mode=="ui-mouse-snow-legacy"||HubPerformanceTrace.Mode=="ui-mouse-snow-batch"));
+        private void HideRetainedWinter(){if(winterVisuals.Opacity!=0)winterVisuals.Opacity=0;}
+        private void DrawRetainedWinter(double w,double h,int count){
+            using var trace=HubPerformanceTrace.Measure("seasonal.winter.retained");
+            var sprites=SnowSprites(light);
+            bool paletteChanged=!winterPaletteReady||winterPaletteLight!=light;
+            winterPaletteLight=light;winterPaletteReady=true;
+            for(int i=0;i<count;i++){
+                var f=flakes[i];double radius=f.Size*(profile==2?1:.86)*4/3;
+                var visual=winterParticles[i];
+                if(visual==null){
+                    // Preallocated visual tree: normally created in the constructor.
+                    continue;
+                }
+                if(paletteChanged||winterRadii[i]!=radius){
+                    using var dc=visual.RenderOpen();
+                    dc.DrawImage(sprites[i%4],new Rect(-radius,-radius,2*radius,2*radius));
+                    winterRadii[i]=radius;
+                }
+                visual.Offset=new Vector(f.X*w,f.Y*h);
+                if(i>=winterVisible)visual.Opacity=1;
+            }
+            for(int i=count;i<winterVisible;i++)winterParticles[i].Opacity=0;
+            winterVisible=count;
+            if(winterVisuals.Opacity!=1)winterVisuals.Opacity=1;
+        }
         private readonly double[] banks=new double[48];
         private double settleTime,bankCycle,bankAlpha=1;
         private StreamGeometry? bankShape;
@@ -382,6 +414,13 @@ public partial class MainWindow
         }
         public ChristmasSnow(FrameworkElement surface,AdornerLayer layer):base(surface){
             this.layer=layer;IsHitTestVisible=false;Focusable=false;ClipToBounds=true;
+            if(winterRetained){
+                AddBehind(winterVisuals);
+                for(int i=0;i<winterParticles.Length;i++){
+                    var particle=new DrawingVisual{Opacity=0};
+                    winterParticles[i]=particle;winterVisuals.Children.Add(particle);
+                }
+            }
             for(int i=0;i<flakes.Length;i++)flakes[i]=NewFlake(Random.Shared.NextDouble());
         }
         private static Flake NewFlake(double y)=>new(){X=Random.Shared.NextDouble(),Y=y,Speed=18+Random.Shared.NextDouble()*42,Size=.7+Random.Shared.NextDouble()*1.9,Phase=Random.Shared.NextDouble()*6.28,Drift=Random.Shared.NextDouble()*2-1};
@@ -563,6 +602,7 @@ public partial class MainWindow
             if(clipGeometry==null||clipBounds!=bounds){clipBounds=bounds;clipGeometry=new RectangleGeometry(bounds);clipGeometry.Freeze();}
             dc.PushClip(clipGeometry);
             if(!IsWinter(mode)){
+                HideRetainedWinter();
                 var palette=mode switch{Season.Valentine=>ValentineColors,Season.Easter=>EasterColors,Season.Halloween=>HalloweenColors,_=>SummerColors};
                 var sprites=EventSprites();
                 int count=Count(w,h);
@@ -596,7 +636,8 @@ public partial class MainWindow
             if(HubPerformanceTrace.Mode=="ui-mouse-snow-legacy"&&HubPerformanceTrace.Auto){
                 var spritesWinter=SnowSprites(light);
                 for(int i=0;i<winterCount;i++){var f=flakes[i];double size=f.Size*(profile==2?1:.86)*4/3;dc.DrawImage(spritesWinter[i%4],new Rect(f.X*w-size,f.Y*h-size,size*2,size*2));}
-            }else DrawWinterBatched(dc,w,h,winterCount);
+            }else if(HubPerformanceTrace.Auto&&HubPerformanceTrace.Mode=="ui-mouse-snow-batch")DrawWinterBatched(dc,w,h,winterCount);
+            else DrawRetainedWinter(w,h,winterCount);
             if(bankAlpha>.001){
                 if(bankAlpha<.999)dc.PushOpacity(bankAlpha);
                 dc.DrawGeometry(light?BankDay:BankNight,null,BankGeometry(w,h));

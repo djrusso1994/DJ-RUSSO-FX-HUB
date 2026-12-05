@@ -11,15 +11,22 @@ namespace DJRussoFXHub;
 internal abstract class AnimatedDrawingAdorner : Adorner
 {
     private readonly DrawingVisual drawing = new();
+    private Visual? behind;
     protected AnimatedDrawingAdorner(UIElement element) : base(element)
     {
         AddVisualChild(drawing);
         IsHitTestVisible = false;
         Focusable = false;
     }
-    protected override int VisualChildrenCount => drawing == null ? 0 : 1;
-    protected override Visual GetVisualChild(int index)
-        => index == 0 && drawing != null ? drawing : throw new ArgumentOutOfRangeException(nameof(index));
+    protected void AddBehind(Visual visual){
+        if(behind!=null)throw new InvalidOperationException("Behind visual already assigned");
+        behind=visual;AddVisualChild(visual);
+    }
+    protected override int VisualChildrenCount => (drawing==null?0:1)+(behind==null?0:1);
+    protected override Visual GetVisualChild(int index){
+        if(behind!=null){if(index==0)return behind;index--;}
+        return index==0&&drawing!=null?drawing:throw new ArgumentOutOfRangeException(nameof(index));
+    }
     protected void Redraw()
     {
         using var trace=HubPerformanceTrace.Measure(GetType().Name switch{"Reflection"=>"glass.reflection.draw","ChristmasSnow"=>"seasonal.draw","PerimeterSpark"=>"particles.hover.draw","Burst"=>"particles.completion.draw",_=>"adorner.draw"});

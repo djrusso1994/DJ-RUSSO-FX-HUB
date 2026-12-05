@@ -26,6 +26,8 @@ internal static class HubPerformanceTrace
     internal static Action<Window>? TakeModalDriver(){var driver=NextModalDriver;NextModalDriver=null;return driver;}
     private static volatile bool enabled;
     internal static bool Enabled=>enabled;
+    internal static bool Silent=>Enabled||Auto;
+    internal static event Action? ManualRecordingEnded;
     private static readonly Stopwatch clock=new();
     private static readonly ConcurrentQueue<(double t,string kind,string name,double value)> queue=new();
     private static readonly object gate=new();
@@ -126,9 +128,31 @@ internal static class HubPerformanceTrace
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseDownEvent,new MouseButtonEventHandler((_,_)=>Mark("input.pointer")),true);
         EventManager.RegisterClassHandler(typeof(Window),Mouse.PreviewMouseMoveEvent,new MouseEventHandler((_,_)=>{Interlocked.Increment(ref mouseMoves);PointerObserved();}),true);
         InputManager.Current.PreProcessInput+=MeasureInputBegin;InputManager.Current.PostProcessInput+=MeasureInputEnd;
-        if(Auto)InputManager.Current.PreProcessInput+=BlockAutomaticInput;
+        if(Auto){
+            InputManager.Current.PreProcessInput+=BlockAutomaticInput;
+            EventManager.RegisterClassHandler(typeof(Window),FrameworkElement.LoadedEvent,new RoutedEventHandler((sender,_)=>{if(sender is Window w)ProtectDiagnosticWindow(w);}),true);
+            hub.SourceInitialized+=(_,_)=>ProtectDiagnosticWindow(hub);
+            Mark("diagnostic.input.lock.enabled");
+        }
+        Mark("diagnostic.audio.silent");
         CompositionTarget.Rendering+=Rendering;
         hub.Closed+=(_,_)=>{if(mouseSource!=null){try{mouseSource.RemoveHook(MouseMessage);}catch(InvalidOperationException){}mouseSource=null;}CompositionTarget.Rendering-=Rendering;InputManager.Current.PreProcessInput-=BlockAutomaticInput;InputManager.Current.PreProcessInput-=MeasureInputBegin;InputManager.Current.PostProcessInput-=MeasureInputEnd;};
+    }
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<System.Windows.Interop.HwndSource,object> protectedWindows=new();
+    private static void ProtectDiagnosticWindow(Window window){
+        if(!Auto)return;
+        var source=PresentationSource.FromVisual(window) as System.Windows.Interop.HwndSource;
+        if(source==null||protectedWindows.TryGetValue(source,out _))return;
+        protectedWindows.Add(source,new object());source.AddHook(BlockNativeInput);
+    }
+    private static IntPtr BlockNativeInput(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled){
+        if(!Auto)return IntPtr.Zero;
+        // Block physical mouse/key input and system move/resize/minimize/close
+        // commands without disabling controls used by the internal read-only test.
+        if((msg>=0x0200&&msg<=0x020E)||(msg>=0x0100&&msg<=0x0109)||(msg>=0x00A0&&msg<=0x00AD)||msg==0x0246||msg==0x0247||msg==0x0245||msg==0x0240||msg==0x0112){
+            handled=true;return IntPtr.Zero;
+        }
+        return IntPtr.Zero;
     }
     // Native message age is an estimate of OS-message delivery delay, not hardware latency.
     // The hook observes only HUB window messages and records no positions or button data.
@@ -235,6 +259,7 @@ internal static class HubPerformanceTrace
         lock(gate){
             if(!Enabled)return;
             Mark("trace.end");enabled=false;
+            if(Mode=="manual"&&dispatcher!=null&&!dispatcher.HasShutdownStarted)dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>ManualRecordingEnded?.Invoke()));
             try{timer?.Dispose();fastProbe?.Dispose();Drain();writer?.Dispose();process?.Dispose();}catch{}
             writer=null;
             try{if(tracePath!=null)File.WriteAllText(tracePath+".done","complete");}catch{}
