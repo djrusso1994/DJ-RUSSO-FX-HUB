@@ -36,6 +36,7 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 - [ ] CT-02 — Wallpaper Collection: galleria remota, anteprime, risoluzione e peso; download singolo, inclusi wallpaper 4K. Non imporre il cambio di sfondo.
 - [ ] CT-03 — Official Remix Packs: integrare/estendere il catalogo remoto già presente; aggiungere pack, cover, titoli, video e aggiornamenti senza nuovo installer. Conservare player YouTube separato e spostabile, selezione corretta, download ed estrazione, licenze e invio remix via email.
 - [ ] CT-04 — Manuali HTML/PDF: risorse versionate per prodotto e lingua, accesso dall'icona libro e Documentation Center, loghi ufficiali, cache offline; completare manuali dettagliati e PDF senza dichiararli già disponibili. FX SHELL deve spiegare tutti e tre gli effetti; verificare controlli avanzati di DRIVE X e PITCH X.
+- [ ] CT-04a — Automatizzare generazione, impacchettamento e registrazione dei manuali HTML per ogni plugin/standalone nuovo ed esistente, riutilizzando il template Neon Ghost approvato (logo ufficiale incorporato, indice navigabile, freccia torna in alto, guida dettagliata). EN predefinito e traduzioni IT/ES/PT ove supportate; includere tutte le lingue effettivamente supportate dal prodotto, senza confonderle con quelle HUB. Selezione automatica della lingua con fallback EN, accesso dall'icona libro, cache offline e aggiornamenti indipendenti via catalogo. Validare completezza delle traduzioni, loghi, link, risorse locali e corrispondenza alla versione prima del rilascio; bloccare pubblicazione di manuali incompleti.
 - [ ] CT-05 — Preset Store: librerie gratuite per plugin supportati, anteprima/metadati dove utili, installazione separata dai preset personali.
 - [ ] CT-06 — Expansion Manager: predisporre librerie/espansioni per SYNTH X e prodotti futuri; non scaricare componenti non compatibili.
 - [ ] CT-07 — News Center: annunci e changelog dal catalogo, senza aggiornare l'eseguibile.
@@ -61,6 +62,7 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 - [ ] VR-05 — Player, waveform separate, volume/Solo/Mute, confronto originale/risultato.
 - [ ] VR-06 — Avanzamento percentuale, ETA e stato finale; esportazione WAV delle tracce e drag & drop in FL Studio ove compatibile.
 - [ ] VR-07 — Logo ufficiale, grafica Neon Ghost coerente, icone uniche, animazioni fluide, impostazioni, localizzazione EN predefinito.
+- [ ] VR-07a — Integrare il logo ufficiale approvato di VOCAL REMOVER X nelle schede HUB, impostazioni e manuali; simbolo vettoriale approvato (onda che si divide in due) in tutte le operazioni HUB, installazione/aggiornamento/disinstallazione/rilevamento/popup, con stesse dimensioni, animazioni e hover degli altri prodotti; preparare icona Windows .ico dedicata e leggibile.
 - [ ] VR-08 — Standalone locale come base; decidere VST3 dopo verifica della fattibilità tecnica e dei limiti del tempo reale. Nessuna promessa di separazione AI in tempo reale prima dei test.
 - [ ] VR-09 — Test audio e host, manuali, build/pacchetto verificati, integrazione catalogo di sviluppo, backup e approvazione.
 
@@ -114,6 +116,7 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 
 - [ ] QA-01 — Stile Neon Ghost, font coerenti, icone vettoriali uniche, interfaccia leggibile in 4K e animazioni fluide; ridimensionamento dove appropriato.
 - [ ] QA-02 — Traduzioni complete: HUB EN/IT/ES/FR/DE; per ogni plugin rispettare le lingue già supportate e definire quelle nuove, con EN predefinito. Non confondere le lingue del singolo VST con quelle dell'HUB.
+- [ ] QA-02a — Manuale HTML localizzato con logo ufficiale obbligatorio per ogni nuovo prodotto; generazione e integrazione automatica nella pipeline come CT-04a, verifica prima di ogni pubblicazione.
 - [ ] QA-03 — Test di apertura/chiusura, istanze multiple, preset, automazioni, progetti salvati, integrità e compatibilità FL Studio; altri host solo se effettivamente verificati.
 - [ ] QA-04 — Test su Titan, Geekom IT12 e PC di lavoro a bassa potenza, preservando profili Eco/Bilanciato/Ultra, slider, snow e animazioni; misurare senza promettere FPS non rilevati.
 - [ ] QA-05 — Controllare fullscreen, tray, offline, ricerca, progressi reali, popup, guide e coerenza grafica senza introdurre regressioni.
@@ -129,5 +132,7 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 | 6 dicembre 2026 | Roadmap e ramo sviluppo | Creati, stabile invariata |
 | 6 dicembre 2026 | Registro operativo | Pianificazione registrata; nessun nuovo codice implementato |
 | 6 dicembre 2026 | Espansione a 30 strumenti | Dieci nuovi progetti approvati per il futuro; nessun obbligo di inclusione in v0.8.50 |
+
+| 6 dicembre 2026 | Manuali HTML automatici e identità VOCAL REMOVER X | Requisiti registrati (CT-04a, VR-07a, QA-02a); implementazione da fare |
 
 **Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
