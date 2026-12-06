@@ -4,6 +4,8 @@
 **Current stable:** v0.8.49 — Winter Update (released 5 December 2026)  
 **Next development branch:** `develop/v0.8.50-content-manager`
 
+**Operational checklist:** [Implementation backlog and test register](IMPLEMENTATION-BACKLOG.md). Read this checklist at the start of each development session and update it after each implementation and validation.
+
 ## 1. Stable release policy
 
 Keep v0.8.49 as the public stable release for approximately one month. Aim to finish the winter period through 8 January 2027, subject to explicit developer approval and successful validation of the successor. This is a target review date, not a promised release date.

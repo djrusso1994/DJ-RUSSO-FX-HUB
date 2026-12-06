@@ -3,6 +3,8 @@
 <img src="Assets/hub.png" alt="DJ RUSSO FX HUB logo" width="140" />
 
 # DJ RUSSO FX HUB
+
+> **Development branch — next version v0.8.50.** Public stable downloads remain v0.8.49 Winter Update. [Open the implementation checklist](docs/IMPLEMENTATION-BACKLOG.md).
 ### NEON GHOST · WINTER UPDATE
 
 <img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />

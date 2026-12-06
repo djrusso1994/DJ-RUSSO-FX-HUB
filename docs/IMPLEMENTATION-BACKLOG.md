@@ -1,0 +1,107 @@
+# Registro operativo — DJ RUSSO FX HUB / v0.8.50
+
+Data di apertura: 6 dicembre 2026  
+Ramo: `develop/v0.8.50-content-manager`  
+Baseline stabile: `v0.8.49` Winter Update, approvata dopo TEST 39.  
+Obiettivo di revisione: 8 gennaio 2027, non una scadenza obbligatoria di rilascio.
+
+Questo documento è la checklist di riferimento per le prossime sessioni. La [roadmap generale](DEVELOPMENT-ROADMAP.md) descrive gli obiettivi; qui si registrano le singole attività. Una casella spuntata significa che l'attività descritta è stata effettivamente completata, non che una proposta è già implementata.
+
+## P0 — Protezione della versione stabile e organizzazione
+
+- [x] ST-01 — Pubblicare la Winter Update 0.8.49 come release stabile, senza diciture TEST nell'installer pubblico.
+- [x] ST-02 — Conservare una baseline sorgente e il backup della suite; ramo backup/winter-0.8.49-2026-12-06.
+- [x] ST-03 — Creare un ramo separato di sviluppo per 0.8.50 e registrare la roadmap.
+- [ ] ST-04 — Prima di modificare il codice, predisporre workflow Windows dedicato al ramo di sviluppo, con artefatti TEST numerati e nessun job di pubblicazione stabile. Mantenere separati cataloghi, impostazioni/cache e installazioni di prova ove necessario.
+- [ ] ST-05 — Verificare che un aggiornamento di prova non venga offerto agli utenti stabili e che non possa sovrascrivere accidentalmente la release pubblica.
+- [ ] ST-06 — Mantenere un registro di test, commit, esiti e problemi; aggiornare le caselle dopo ogni verifica reale.
+
+**Vincoli permanenti:** non cambiare inutilmente la grafica Neon Ghost, il Liquid Glass, le animazioni, le prestazioni o il player già approvati. Nessuna promozione su main senza autorizzazione esplicita di Giuseppe. Tenere la Winter Update pubblica per circa un mese; anticipare un rilascio solo per una necessità critica concordata. Non rimettere le anteprime stagionali di sviluppo nella Diagnostica pubblica.
+
+## P1 — Content Manager e cataloghi indipendenti
+
+### Fondazione
+
+- [ ] CM-01 — Definire uno schema JSON versionato per cataloghi: ID stabili, tipo contenuto, versione, lingua, descrizione, anteprima, URL, dimensione, SHA-256, compatibilità minima HUB, note di rilascio.
+- [ ] CM-02 — Separare feed stabile e feed di sviluppo. Usare HTTPS e origini ufficiali autorizzate; fissare gli asset a versioni immutabili e definire una strategia di verifica dell'autenticità dei metadati.
+- [ ] CM-03 — Caricare cataloghi in modo asincrono, con cache dell'ultima versione valida e funzionamento offline; gestire schema sconosciuto, errori di rete e dati incompleti.
+- [ ] CM-04 — Interfaccia coerente Neon Ghost: sezioni, ricerca e filtri, anteprime, badge installato/aggiornamento disponibile, versioni, dimensioni e note.
+- [ ] CM-05 — Download con avanzamento reale, velocità, ETA, annullamento, pulizia dei temporanei, controllo spazio e checksum, estrazione sicura e protezione da percorsi esterni.
+- [ ] CM-06 — Registrare ricevute e versioni installate per evitare doppioni, consentire aggiornamenti individuali e mantenere il contenuto locale utilizzabile offline.
+- [ ] CM-07 — Definire il flusso di pubblicazione di un contenuto senza ricompilare l'HUB; convalidare catalogo, asset e checksum prima di renderli disponibili.
+
+### Contenuti
+
+- [ ] CT-01 — FL Studio Themes: aggiungere catalogo remoto dei temi nuovi, inclusi quelli creati separatamente senza marchio DJ RUSSO; anteprima, download e aggiornamento indipendente. Conservare il tema Neon Ghost esistente, salvaguardare temi personali e cartella utente personalizzata, non attivare temi senza consenso.
+- [ ] CT-02 — Wallpaper Collection: galleria remota, anteprime, risoluzione e peso; download singolo, inclusi wallpaper 4K. Non imporre il cambio di sfondo.
+- [ ] CT-03 — Official Remix Packs: integrare/estendere il catalogo remoto già presente; aggiungere pack, cover, titoli, video e aggiornamenti senza nuovo installer. Conservare player YouTube separato e spostabile, selezione corretta, download ed estrazione, licenze e invio remix via email.
+- [ ] CT-04 — Manuali HTML/PDF: risorse versionate per prodotto e lingua, accesso dall'icona libro e Documentation Center, loghi ufficiali, cache offline; completare manuali dettagliati e PDF senza dichiararli già disponibili. FX SHELL deve spiegare tutti e tre gli effetti; verificare controlli avanzati di DRIVE X e PITCH X.
+- [ ] CT-05 — Preset Store: librerie gratuite per plugin supportati, anteprima/metadati dove utili, installazione separata dai preset personali.
+- [ ] CT-06 — Expansion Manager: predisporre librerie/espansioni per SYNTH X e prodotti futuri; non scaricare componenti non compatibili.
+- [ ] CT-07 — News Center: annunci e changelog dal catalogo, senza aggiornare l'eseguibile.
+
+### Plugin Update Manager e Version Manager
+
+- [ ] PU-01 — Distinguere versione installata, inclusa e disponibile online per ognuno degli 11 pacchetti attuali.
+- [ ] PU-02 — Rilevare aggiornamenti dei plugin esistenti senza aggiornare l'HUB; mostrare note, compatibilità e chiedere conferma.
+- [ ] PU-03 — Download verificato e staging; bloccare la sostituzione con DAW aperta, gestire permessi/UAC e usare sostituzione sicura e verifica finale.
+- [ ] PU-04 — Backup della versione precedente e ricevute; rollback/ripristino dopo errori o su scelta dell'utente; archivio di versioni realmente verificate. Non sovrascrivere plugin esterni o modificati senza gestione del conflitto.
+- [ ] PU-05 — Preservare ID VST3, ID parametri, automazioni, stato e compatibilità di progetti FL Studio/preset. Nessuna migrazione distruttiva.
+- [ ] PU-06 — Testare aggiornamento di un plugin esistente mantenendo invariata la versione HUB; provare anche installazione da zero, errore checksum, annullamento, file bloccato e ripristino.
+- [ ] PU-07 — Valutare registrazione dinamica di nuovi prodotti compatibili dal catalogo. Non promettere installazione senza update HUB se servono nuove dipendenze, nuovi tipi di pacchetto o nuove funzionalità client.
+
+## P1 — Sviluppo audio in parallelo
+
+### VOCAL REMOVER X (strumento n.14, prossimo)
+
+- [ ] VR-01 — Definire motore di separazione AI locale, modello preaddestrato e licenze di distribuzione di codice/pesi. Verificare qualità su materiale reale.
+- [ ] VR-02 — Separazione voce/base; valutare modalità quattro stem (voce, batteria, basso, altri strumenti).
+- [ ] VR-03 — Importazione WAV, MP3 e FLAC; analisi non bloccante, gestione errori e annullamento.
+- [ ] VR-04 — CPU e accelerazione NVIDIA ove supportata, fallback CPU; misurare RAM/VRAM, tempi e qualità su PC differenti.
+- [ ] VR-05 — Player, waveform separate, volume/Solo/Mute, confronto originale/risultato.
+- [ ] VR-06 — Avanzamento percentuale, ETA e stato finale; esportazione WAV delle tracce e drag & drop in FL Studio ove compatibile.
+- [ ] VR-07 — Logo ufficiale, grafica Neon Ghost coerente, icone uniche, animazioni fluide, impostazioni, localizzazione EN predefinito.
+- [ ] VR-08 — Standalone locale come base; decidere VST3 dopo verifica della fattibilità tecnica e dei limiti del tempo reale. Nessuna promessa di separazione AI in tempo reale prima dei test.
+- [ ] VR-09 — Test audio e host, manuali, build/pacchetto verificati, integrazione catalogo di sviluppo, backup e approvazione.
+
+### SYNTH X (strumento n.15, dopo Vocal Remover)
+
+- [ ] SY-01 — Logo definitivo coerente e originale; definire motore sonoro proprietario/indipendente, senza riprodurre librerie Nexus protette.
+- [ ] SY-02 — Motore efficiente, polifonia, gestione voci, MIDI/automazioni, filtri, inviluppi e modulazione.
+- [ ] SY-03 — Browser preset con categorie e navigazione, obiettivo oltre 100 preset originali; salvataggio preset utente.
+- [ ] SY-04 — Waveform, meter, monitor/storico intonazione e scala attiva dove pertinenti al motore; separare le tab e usare icone vettoriali coerenti.
+- [ ] SY-05 — Supporto a espansioni versionate; compatibilità dei progetti e dei preset dopo aggiornamento.
+- [ ] SY-06 — Test CPU, stabilità e FL Studio; traduzioni, manuali, installer/pacchetto e integrazione HUB.
+
+## P2 — Espansione a 20 strumenti
+
+| ID | Plugin | Obiettivo |
+|---|---|---|
+| FX-16 | LIMITER X | True Peak, lookahead, ceiling e monitoraggio LUFS |
+| FX-17 | DE-ESSER X | Riduzione intelligente delle sibilanti, banda selettiva e ascolto |
+| FX-18 | CLIPPER X | Soft/hard clipping, oversampling e controllo dei picchi |
+| FX-19 | MULTIBAND X | Dinamica multibanda, crossover regolabili e analisi |
+| FX-20 | MODULATION X | Chorus, Flanger, Phaser, Tremolo, Vibrato e sincronizzazione BPM |
+
+Tutti da progettare e testare, non disponibili ora. Priorità consigliata per l'espansione: LIMITER X e CLIPPER X; la sequenza finale si decide dopo SYNTH X. Idee successive (non parte dell'obiettivo 20): GATE X, DENOISE X, EXCITER X, FILTER X, GLITCH X, SAMPLER X, KICK X, MORPH X.
+
+## Standard comune per tutti i prodotti
+
+- [ ] QA-01 — Stile Neon Ghost, font coerenti, icone vettoriali uniche, interfaccia leggibile in 4K e animazioni fluide; ridimensionamento dove appropriato.
+- [ ] QA-02 — Traduzioni complete: HUB EN/IT/ES/FR/DE; per ogni plugin rispettare le lingue già supportate e definire quelle nuove, con EN predefinito. Non confondere le lingue del singolo VST con quelle dell'HUB.
+- [ ] QA-03 — Test di apertura/chiusura, istanze multiple, preset, automazioni, progetti salvati, integrità e compatibilità FL Studio; altri host solo se effettivamente verificati.
+- [ ] QA-04 — Test su Titan, Geekom IT12 e PC di lavoro a bassa potenza, preservando profili Eco/Bilanciato/Ultra, slider, snow e animazioni; misurare senza promettere FPS non rilevati.
+- [ ] QA-05 — Controllare fullscreen, tray, offline, ricerca, progressi reali, popup, guide e coerenza grafica senza introdurre regressioni.
+- [ ] QA-06 — Verificare mantenimento delle funzionalità della Winter Update: Analyzer 41 fasi, Auto Optimizer e ripristino, player Remix, cinque lingue HUB, VirusTotal senza upload automatico, installazione singola e multipla.
+- [ ] QA-07 — Verificare startup, installazione da zero e aggiornamento sul posto, backup e rollback, checksum, ripristino impostazioni.
+- [ ] QA-08 — Prima della release: eliminare diciture TEST pubbliche, escludere anteprime stagionali di sviluppo, aggiornare versione applicazione/installer/manuali/README/GIF/changelog/badge, backup completo privato e approvazione esplicita.
+
+## Registro avanzamento
+
+| Data | Attività | Esito |
+|---|---|---|
+| 5 dicembre 2026 | Winter Update 0.8.49 | Release pubblica approvata; workflow Windows riuscito |
+| 6 dicembre 2026 | Roadmap e ramo sviluppo | Creati, stabile invariata |
+| 6 dicembre 2026 | Registro operativo | Pianificazione registrata; nessun nuovo codice implementato |
+
+**Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
