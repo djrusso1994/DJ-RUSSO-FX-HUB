@@ -285,15 +285,16 @@ The project includes voluntary creator support via [Patreon](https://www.patreon
 
 ### Development roadmap
 
-**13 of 15 audio tools available (86.7%).** The original suite milestone is unchanged. The longer-term roadmap expands the collection to **20 audio tools**.
+**13 of 15 audio tools available (86.7%).** The original suite milestone is unchanged. The roadmap includes a professional expansion to **20 audio tools** and an approved long-term target of **30**.
 
 | Stage | Planned additions |
 |---|---|
 | Complete the original suite | VOCAL REMOVER X, then SYNTH X |
 | Professional expansion | LIMITER X, DE-ESSER X, CLIPPER X, MULTIBAND X, MODULATION X |
+| Long-term expansion | DENOISE X, GATE X, GLITCH X, KICK X, FILTER X, EXCITER X, SAMPLER X, MORPH X, REFERENCE X, VOCAL CHAIN X |
 | Independent content delivery | Content Manager for FL Studio themes, wallpapers, manuals, Remix Packs, presets and verified individual plugin updates |
 
-The Winter Update remains the stable public release while development and validation continue on a separate branch. Independent content and plugin updates require a future compatible HUB client; they are not yet enabled as a general feature in v0.8.49. All future tools are planned, not available for download.
+The Winter Update remains the stable public release while development and validation continue on a separate branch. Independent content and plugin updates require a future compatible HUB client; they are not yet enabled as a general feature in v0.8.49. All future tools are planned, not available for download. The next HUB release does not require all planned tools to be completed; compatible tools may be released independently after validation.
 
 [Read the complete development roadmap](docs/DEVELOPMENT-ROADMAP.md).
 

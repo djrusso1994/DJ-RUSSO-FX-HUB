@@ -45,9 +45,9 @@ New product registration via a remote catalog is a future goal for supported pro
 - Check responsive rendering on the developer's lower-powered Windows systems and all five HUB languages.
 - Publish catalog changes independently only after the new client and package format are approved.
 
-## 3. Audio tools — target 20
+## 3. Audio tools — milestones 15, 20 and 30
 
-Current suite: 13 available audio tools; 11 installable packages. The original 15-tool milestone remains distinct from the proposed expansion to 20.
+Current suite: 13 available audio tools; 11 installable packages. The original 15-tool milestone remains distinct from the professional expansion to 20 and the approved long-term target of 30.
 
 | Order | Tool | Planned scope |
 |---|---|---|
@@ -60,6 +60,25 @@ Current suite: 13 available audio tools; 11 installable packages. The original 1
 | 20 | MODULATION X | Chorus, flanger, phaser, tremolo and vibrato |
 
 Start with VOCAL REMOVER X, then SYNTH X. Prioritize LIMITER X and CLIPPER X during the expansion where practical. The order and specifications of future tools may evolve after testing. No unreleased plugin is presented as downloadable.
+
+### Long-term expansion — 30 tools
+
+| Catalog ID | Tool | Planned scope |
+|---|---|---|
+| 21 | DENOISE X | Restauro audio — see operational checklist |
+| 22 | GATE X | Dinamica — see operational checklist |
+| 23 | GLITCH X | Effetti creativi — see operational checklist |
+| 24 | KICK X | Strumento EDM — see operational checklist |
+| 25 | FILTER X | Effetti creativi — see operational checklist |
+| 26 | EXCITER X | Mix/mastering — see operational checklist |
+| 27 | SAMPLER X | Strumento — see operational checklist |
+| 28 | MORPH X | Sound design — see operational checklist |
+| 29 | REFERENCE X | Analisi mix — see operational checklist |
+| 30 | VOCAL CHAIN X | Trattamento vocale — see operational checklist |
+
+The additional ten tools are approved future projects, not a requirement for v0.8.50. Suggested priorities: KICK X and GLITCH X, followed by VOCAL CHAIN X, DENOISE X and SAMPLER X; reassess scope and overlap as development progresses. See the [operational checklist](IMPLEMENTATION-BACKLOG.md) for individual specifications.
+
+Release the next HUB once its Content Manager and included products pass validation and receive explicit approval. Do not delay the HUB merely to complete the entire suite. Subsequently deliver compatible new products and updates independently through the verified catalog, when client support permits; incompatible functionality still needs a client update. Keep the 15-, 20- and 30-tool milestones separate.
 
 ## 4. Release gates
 

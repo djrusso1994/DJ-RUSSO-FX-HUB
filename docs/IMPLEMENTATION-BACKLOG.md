@@ -83,7 +83,32 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 | FX-19 | MULTIBAND X | Dinamica multibanda, crossover regolabili e analisi |
 | FX-20 | MODULATION X | Chorus, Flanger, Phaser, Tremolo, Vibrato e sincronizzazione BPM |
 
-Tutti da progettare e testare, non disponibili ora. Priorità consigliata per l'espansione: LIMITER X e CLIPPER X; la sequenza finale si decide dopo SYNTH X. Idee successive (non parte dell'obiettivo 20): GATE X, DENOISE X, EXCITER X, FILTER X, GLITCH X, SAMPLER X, KICK X, MORPH X.
+Tutti da progettare e testare, non disponibili ora. Priorità consigliata per l'espansione: LIMITER X e CLIPPER X; la sequenza finale si decide dopo SYNTH X.
+
+## P3 — Espansione a 30 strumenti (approvata)
+
+Obiettivo a lungo termine, oltre il traguardo dei 20. Questi dieci prodotti non sono requisiti per pubblicare la v0.8.50. Numerazione di catalogo indicativa, non ordine obbligatorio di rilascio.
+
+- [ ] FX-21 — **DENOISE X** (Restauro audio): Riduzione rumore di fondo e fruscii, profilo rumore e controllo intensità; valutare DSP/AI e preservazione dei transienti.
+- [ ] FX-22 — **GATE X** (Dinamica): Noise gate ed expander, threshold, hysteresis, attack/hold/release e sidechain filter.
+- [ ] FX-23 — **GLITCH X** (Effetti creativi): Sequencer ritmico, bitcrusher, tape stop e glitch sincronizzati al BPM; distinguersi da Reverse FX e Stutter FX.
+- [ ] FX-24 — **KICK X** (Strumento EDM): Generazione kick con inviluppi di pitch e ampiezza, layer, saturazione, preset ed export; suoni originali.
+- [ ] FX-25 — **FILTER X** (Effetti creativi): Filtri multimodo, LFO, curve editabili, sync BPM e automazioni; distinto dall'EQ correttivo.
+- [ ] FX-26 — **EXCITER X** (Mix/mastering): Arricchimento armonico selettivo, controllo bande, mix e compensazione del livello; distinto da DRIVE X.
+- [ ] FX-27 — **SAMPLER X** (Strumento): Importazione campioni, mapping, slicing, loop e modulazione; gestione librerie originali/licenziate.
+- [ ] FX-28 — **MORPH X** (Sound design): Fusione/trasformazione tra suoni, valutando interpolazione spettrale e latenza; fattibilità da validare.
+- [ ] FX-29 — **REFERENCE X** (Analisi mix): Confronto A/B con tracce di riferimento, level matching, spectrum e loudness; focalizzato sul confronto, non mastering automatico.
+- [ ] FX-30 — **VOCAL CHAIN X** (Trattamento vocale): Catena integrata EQ, compressione, de-esser, saturazione, riverbero e delay; moduli bypassabili e preset originali.
+
+Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOISE X e SAMPLER X; rivalutare fattibilità e utilità dopo ogni release. Evitare doppioni funzionali; condividere componenti DSP dove utile, ma mantenere prodotti indipendenti e compatibilità dei progetti. Per ciascuno applicare gli standard QA, definire il formato (VST3/Standalone secondo necessità), verificare licenze e aggiornamenti indipendenti.
+
+### Strategia di rilascio incrementale
+
+- Obiettivo della prossima versione HUB: infrastruttura Content Manager verificata, più eventuali nuovi strumenti realmente pronti e approvati. Nessun obbligo di completare 15, 20 o 30 prodotti prima di rilasciarla.
+- Dopo il rilascio del nuovo client, distribuire separatamente strumenti e aggiornamenti compatibili tramite catalogo, solo dopo test e approvazione. Le funzionalità client incompatibili richiederanno comunque un aggiornamento dell'HUB.
+- Mantenere distinti i contatori: 13/15 traguardo originale, 13/20 espansione professionale, 13/30 obiettivo a lungo termine. Non alterare il conteggio della versione stabile.
+- Nessun prodotto non pronto deve risultare scaricabile; nessuna scadenza fissa per raggiungere 30. La qualità viene prima del numero.
+
 
 ## Standard comune per tutti i prodotti
 
@@ -103,5 +128,6 @@ Tutti da progettare e testare, non disponibili ora. Priorità consigliata per l'
 | 5 dicembre 2026 | Winter Update 0.8.49 | Release pubblica approvata; workflow Windows riuscito |
 | 6 dicembre 2026 | Roadmap e ramo sviluppo | Creati, stabile invariata |
 | 6 dicembre 2026 | Registro operativo | Pianificazione registrata; nessun nuovo codice implementato |
+| 6 dicembre 2026 | Espansione a 30 strumenti | Dieci nuovi progetti approvati per il futuro; nessun obbligo di inclusione in v0.8.50 |
 
 **Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
