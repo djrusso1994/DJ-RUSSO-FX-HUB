@@ -30,6 +30,9 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 - [ ] CM-06 — Registrare ricevute e versioni installate per evitare doppioni, consentire aggiornamenti individuali e mantenere il contenuto locale utilizzabile offline.
 - [ ] CM-07 — Definire il flusso di pubblicazione di un contenuto senza ricompilare l'HUB; convalidare catalogo, asset e checksum prima di renderli disponibili.
 
+- [ ] CM-08 — All'avvio verificare in modo asincrono e indipendente la versione HUB, aggiornamenti plugin, nuovi prodotti compatibili e variazioni dei cataloghi (Remix Pack, preset/espansioni SYNTH X e altri plugin, temi FL Studio, wallpaper, manuali e news). Non bloccare l'avvio; timeout, cache offline, retry controllato, confronto ID/versione, distinzione nuovo/aggiornato, notifiche non ripetitive e aggiornamento badge delle sezioni. Nessun download/installazione automatica di contenuti senza consenso; mantenere i controlli manuali e separare feed stabile/test.
+- [ ] CM-09 — Predisporre flusso di pubblicazione semplificato per Giuseppe (script o workflow GitHub con istruzioni operative passo passo): caricare ZIP/asset e anteprima, compilare metadati per tipo di contenuto, generare dimensione e SHA-256, validare schema/compatibilità/link e pubblicare feed soltanto dopo approvazione. Testare aggiunta e aggiornamento di un contenuto senza ricompilare HUB; documentare rollback del catalogo. Non richiedere modifiche manuali al codice client per contenuti già supportati.
+
 ### Contenuti
 
 - [ ] CT-01 — FL Studio Themes: aggiungere catalogo remoto dei temi nuovi, inclusi quelli creati separatamente senza marchio DJ RUSSO; anteprima, download e aggiornamento indipendente. Conservare il tema Neon Ghost esistente, salvaguardare temi personali e cartella utente personalizzata, non attivare temi senza consenso.
