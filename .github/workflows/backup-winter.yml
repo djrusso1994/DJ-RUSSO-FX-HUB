@@ -1,0 +1,33 @@
+name: Archive Winter Update source snapshot
+on:
+  push:
+    branches: [backup/winter-0.8.49-2026-12-06]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: '35fd2ef216e6bac95911f603dbc7931b240304cf'
+          fetch-depth: 1
+      - name: Archive approved source and verify packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          git archive --format=zip --prefix=DJ-RUSSO-FX-HUB-v0.8.49/ --output="$RUNNER_TEMP/DJ_RUSSO_FX_HUB_v0.8.49_SOURCE.zip" HEAD
+          python - <<'PY'
+          import json, hashlib, pathlib
+          for p in json.loads(pathlib.Path("plugin-updates.json").read_text())["packages"]:
+              d=p["download"]
+              f=pathlib.Path("Payload") / d["fileName"]
+              assert f.stat().st_size==d["sizeBytes"], f
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==d["sha256"], f
+          PY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DJ_RUSSO_FX_HUB_v0.8.49_SOURCE
+          path: ${{ runner.temp }}/DJ_RUSSO_FX_HUB_v0.8.49_SOURCE.zip
+          if-no-files-found: error
+          retention-days: 7
