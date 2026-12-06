@@ -51,6 +51,21 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 - [ ] PU-06 — Testare aggiornamento di un plugin esistente mantenendo invariata la versione HUB; provare anche installazione da zero, errore checksum, annullamento, file bloccato e ripristino.
 - [ ] PU-07 — Valutare registrazione dinamica di nuovi prodotti compatibili dal catalogo. Non promettere installazione senza update HUB se servono nuove dipendenze, nuovi tipi di pacchetto o nuove funzionalità client.
 
+## P1 — Product Template / Unified Design System (approvato da Giuseppe)
+
+Standard permanente per tutti i futuri VST3, standalone EXE e nuove finestre, tab e utility HUB (incluso Analyzer). La baseline grafica è la Winter Update approvata e i plugin già collaudati: riutilizzare i componenti effettivi, non ridisegnarli per ogni prodotto.
+
+- [ ] DS-01 — Inventariare componenti, risorse, font, colori, geometrie, spessori, tempi/curve di animazione e impostazioni dei prodotti approvati; identificare riferimenti e differenze reali tra WPF e JUCE.
+- [ ] DS-02 — Estrarre librerie riutilizzabili WPF e JUCE con specifica condivisa e versionata. Conservare scrollbar personalizzate (solo dove necessarie), menu, popup, tooltip, pulsanti, progress bar, icone vettoriali, hover, transizioni, Neon Ghost, Particular e Liquid Glass.
+- [ ] DS-03 — Riprodurre le animazioni a saltello già approvate, soprattutto all'apertura delle impostazioni dei plugin e alla selezione delle schede, con trasparenze e sfocature coerenti. Consentire adattamento di intensità/layout senza alterare identità, leggibilità o prestazioni.
+- [ ] DS-04 — Predisporre template VST3/JUCE e standalone EXE secondo tecnologia appropriata, con impostazioni, font, supporto 4K/DPI, localizzazione EN predefinito/IT/ES/PT e controlli comuni. Conservare le cinque lingue HUB già registrate (QA-02).
+- [ ] DS-05 — Predisporre registrazione prodotto e asset: logo ufficiale per HUB/impostazioni/manuali, icona vettoriale unica per tutte le operazioni HUB, .ico soltanto per gli eseguibili Windows che ne necessitano; non imporlo ai VST3 puri.
+- [ ] DS-06 — Integrare pipeline di manuali HTML localizzati, packaging, versioni, checksum, catalogo, installazione/rilevamento/aggiornamento/disinstallazione; usare CT-04a e PU-01..07, senza duplicare i sistemi.
+- [ ] DS-07 — Creare galleria di riferimento e controlli di build/rilascio per asset, traduzioni e manuali; test visivi e manuali delle animazioni, DPI, accessibilità, carico CPU/GPU, profilo Eco e stabilità audio. Non dichiarare verificati test non eseguiti.
+- [ ] DS-08 — Applicare lo standard a VOCAL REMOVER X come primo nuovo prodotto; per ogni successivo concentrare lo sviluppo su motore DSP/AI, funzioni specifiche, logo e layout. Aggiornare le librerie condivise in modo versionato e testare/ricompilare i prodotti interessati; non modificare automaticamente quelli già installati.
+
+Nessuna modifica alla Winter Update pubblica; nessun merge/promozione su main senza approvazione. Le attività DS restano aperte fino a implementazione e verifica reale.
+
 ## P1 — Sviluppo audio in parallelo
 
 ### VOCAL REMOVER X (strumento n.14, prossimo)
@@ -134,5 +149,7 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 | 6 dicembre 2026 | Espansione a 30 strumenti | Dieci nuovi progetti approvati per il futuro; nessun obbligo di inclusione in v0.8.50 |
 
 | 6 dicembre 2026 | Manuali HTML automatici e identità VOCAL REMOVER X | Requisiti registrati (CT-04a, VR-07a, QA-02a); implementazione da fare |
+
+| 6 dicembre 2026 | Product Template / Unified Design System | Standard approvato e requisiti DS-01..08 registrati; implementazione da fare |
 
 **Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
