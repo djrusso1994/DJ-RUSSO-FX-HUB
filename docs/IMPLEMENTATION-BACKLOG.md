@@ -144,6 +144,14 @@ Obiettivo a lungo termine, oltre il traguardo dei 20. Questi dieci prodotti non 
 
 Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOISE X e SAMPLER X; rivalutare fattibilità e utilità dopo ogni release. Evitare doppioni funzionali; condividere componenti DSP dove utile, ma mantenere prodotti indipendenti e compatibilità dei progetti. Per ciascuno applicare gli standard QA, definire il formato (VST3/Standalone secondo necessità), verificare licenze e aggiornamenti indipendenti.
 
+### VOCAL CHAIN X — priorità anticipata (approvazione concetto 7 dicembre 2026)
+
+- [ ] VC-01 — Progettare VST3 JUCE per FL Studio ispirato al comportamento di mix vocale automatico mostrato nei due video di RysUpRack inviati da Giuseppe (1000110353.mp4 e 1000110354.mp4). Motore DSP indipendente; non copiare codice, asset o branding proprietari. Anticipare il progetto nella roadmap dopo valutazione tecnica, senza obbligo di completarlo entro il 2 gennaio.
+- [ ] VC-02 — Auto Analyze su riproduzione vocale: misurare spettro, dinamica, picchi, livello, rumore, sibilanti e intonazione ove utile. Auto Mix deve ricavare parametri specifici dalla registrazione, non soltanto scegliere preset fissi. Vocal Master per livello, dinamica e controllo picchi della voce, non mastering dell'intero brano.
+- [ ] VC-03 — Catena modulare regolabile: riduzione rumore, pitch correction opzionale, smart EQ, compressione, de-esser, saturazione, Air, doubler, riverbero, delay e limiter; verificare utilità, qualità e interazione dei moduli. Intensità globale, bypass individuale, confronto A/B a volume compensato, preset e automazioni.
+- [ ] VC-04 — Sfera Particular reattiva all'audio e agli stati di analisi, stile Neon Ghost/Liquid Glass e Product Template comune; rendering separato dal thread audio, controlli manuali accessibili, traduzioni e manuale HTML. Nessun riconoscimento vocale, microfono, chatbot o comandi testuali conversazionali: esclusi esplicitamente su richiesta di Giuseppe.
+- [ ] VC-05 — Elaborazione locale senza servizi esterni; verificare latenza, CPU, stabilità e risultati su voci reali diverse (anche EDM), confronti A/B con loudness compensato e assenza di clipping/artefatti. La fedeltà sonora al riferimento è un obiettivo di confronto, non un risultato garantito. Integrare nel catalogo HUB soltanto dopo collaudo e approvazione.
+
 ### Strategia di rilascio incrementale
 
 - Fino al 2 gennaio 2027: sviluppare in parallelo HUB/Content Manager e quanti più nuovi plugin e standalone sia possibile completare e collaudare in modo affidabile. Riutilizzare il Product Template, mantenere rami e build TEST separati e integrare soltanto i prodotti verificati e approvati. Nessuna scadenza obbligatoria sul numero di strumenti; i prodotti non pronti restano in sviluppo e potranno essere distribuiti successivamente tramite catalogo compatibile.
