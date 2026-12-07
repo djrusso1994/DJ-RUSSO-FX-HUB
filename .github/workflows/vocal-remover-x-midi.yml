@@ -1,8 +1,5 @@
-name: VOCAL REMOVER X - MIDI AI MODULE 1.0.1
+name: VOCAL REMOVER X - MIDI AI MODULE 1.0.2
 on:
-  push:
-    branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/midi_ai.py','.github/workflows/vocal-remover-x-midi.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,12 +39,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "$dest/python.exe" midi-update/midi_ai.py "$env:RUNNER_TEMP/drums.wav" "$env:RUNNER_TEMP/drums.mid" 16
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & "$dest/python.exe" -c "import pretty_midi; from pathlib import Path; m=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/chord.mid'); notes=[n for i in m.instruments for n in i.notes]; assert len(set(n.pitch for n in notes))>=2,notes; d=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/drums.mid'); assert any(i.is_drum and i.notes for i in d.instruments); assert Path(r'$env:RUNNER_TEMP/chord.mid.json').is_file()"
+          & "$dest/python.exe" -c "import pretty_midi; from pathlib import Path; m=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/chord.mid'); notes=[n for i in m.instruments for n in i.notes]; assert any(a.pitch!=b.pitch and min(a.end,b.end)>max(a.start,b.start)+.05 for a in notes for b in notes),notes; d=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/drums.mid'); assert any(i.is_drum and i.notes for i in d.instruments); import json; data=json.loads(Path(r'$env:RUNNER_TEMP/chord.mid.json').read_text(encoding='utf-8')); assert data['notes'] and all(isinstance(n['pitch'],int) and isinstance(n['velocity'],int) for n in data['notes']); assert json.loads(Path(r'$env:RUNNER_TEMP/drums.mid.json').read_text(encoding='utf-8'))['notes']"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Set-Content "$dest/READY.txt" "MIDI AI 1.0.1 / ONNX / Windows x64" -Encoding ascii
+          Set-Content "$dest/READY.txt" "MIDI AI 1.0.2 / ONNX / Windows x64" -Encoding ascii
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-MIDI-AI-MODULE-1.0.1
+          name: VOCAL-REMOVER-X-MIDI-AI-MODULE-1.0.2
           path: midi-update/
           compression-level: 6
           if-no-files-found: error

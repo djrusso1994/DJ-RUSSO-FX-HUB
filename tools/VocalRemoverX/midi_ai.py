@@ -73,5 +73,5 @@ def main():
                     bend.time=max(0,bend.time+(max(0,round(start/step)*step)-start))
     key="—" if drum else key_from_notes(notes)
     midi.write(target)
-    Path(target+".json").write_text(json.dumps({"bpm":bpm,"key":key,"method":method,"notes":[{"start":n.start,"end":n.end,"pitch":n.pitch,"velocity":n.velocity} for n in sorted(notes,key=lambda n:n.start)]},ensure_ascii=False),encoding="utf-8")
+    Path(target+".json").write_text(json.dumps({"bpm":bpm,"key":key,"method":method,"notes":[{"start":float(n.start),"end":float(n.end),"pitch":int(n.pitch),"velocity":int(n.velocity)} for n in sorted(notes,key=lambda n:n.start)]},ensure_ascii=False,allow_nan=False),encoding="utf-8")
 if __name__=="__main__":main()

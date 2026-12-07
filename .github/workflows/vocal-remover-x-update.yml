@@ -1,8 +1,5 @@
-name: VOCAL REMOVER X - TEST 2.13 APP UPDATE
+name: VOCAL REMOVER X - TEST 2.13.1 APP UPDATE
 on:
-  push:
-    branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x-update.yml', 'Assets/vocal-remover-x-banner.png', 'Assets/vocal-remover-x-app.ico']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +24,7 @@ jobs:
           Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.15-TEST2.13-APP-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.16-TEST2.13.1-APP-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error
