@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 1
+name: VOCAL REMOVER X - TEST 2
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -8,16 +8,61 @@ permissions:
   contents: read
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [cpu, cu128]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
-      - name: Publish standalone
-        run: dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o vocal-remover-output
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Generate original artwork icon and build
+        shell: pwsh
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/VocalRemoverX/build-icon.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o vocal-remover-output
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Bundle private Python runtime and dependencies
+        shell: pwsh
+        run: |
+          $dest = "$PWD/vocal-remover-output/engine"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/python-embed.zip"
+          Expand-Archive "$env:RUNNER_TEMP/python-embed.zip" $dest -Force
+          Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
+          python -m pip install --target "$dest/Lib/site-packages" "torch==2.8.0+${{ matrix.engine }}" "torchaudio==2.8.0+${{ matrix.engine }}" demucs==4.0.1 "numpy<2" soundfile imageio-ffmpeg --extra-index-url "https://download.pytorch.org/whl/${{ matrix.engine }}"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item tools/VocalRemoverX/run_demucs.py "$dest/run_demucs.py"
+          $ff = Get-ChildItem "$dest/Lib/site-packages/imageio_ffmpeg/binaries" -Filter "*.exe" | Select-Object -First 1
+          if (-not $ff) { throw "FFmpeg missing" }
+          Copy-Item $ff.FullName "$dest/ffmpeg.exe"
+          $env:TORCH_HOME = "$PWD/vocal-remover-output/model-cache"
+          $env:PATH = "$dest;$env:PATH"
+          & "$dest/python.exe" -c "import torch,torchaudio,soundfile; from demucs.pretrained import get_model; print(torch.__version__); get_model('htdemucs')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Offline engine smoke test
+        shell: pwsh
+        run: |
+          $dest = "$PWD/vocal-remover-output/engine"
+          $env:TORCH_HOME = "$PWD/vocal-remover-output/model-cache"
+          $env:PATH = "$dest;$env:PATH"
+          & "$dest/ffmpeg.exe" -v error -f lavfi -i "sine=frequency=440:duration=2" -ac 2 -ar 44100 "$env:RUNNER_TEMP/test.wav"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$dest/python.exe" "$dest/run_demucs.py" -n htdemucs -d cpu --two-stems vocals -o "$env:RUNNER_TEMP/stem-test" -- "$env:RUNNER_TEMP/test.wav"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (@(Get-ChildItem "$env:RUNNER_TEMP/stem-test" -Recurse -Filter "*.wav").Count -ne 2) { throw "Expected two stems" }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.0-TEST1
+          name: VOCAL-REMOVER-X-v0.1.1-TEST2-${{ matrix.engine }}
           path: vocal-remover-output/
+          compression-level: 0
           if-no-files-found: error
