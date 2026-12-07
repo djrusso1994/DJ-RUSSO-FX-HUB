@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.2 UNIVERSAL
+name: VOCAL REMOVER X - TEST 2.3 UNIVERSAL
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -70,7 +70,7 @@ jobs:
           $dirs | Sort-Object MiB -Descending | Select-Object -First 20 | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.3-TEST2.2-UNIVERSAL
+          name: VOCAL-REMOVER-X-v0.1.4-TEST2.3-UNIVERSAL
           path: vocal-remover-output/
           compression-level: 6
           if-no-files-found: error

@@ -1,0 +1,16 @@
+using System.Windows;using System.Windows.Media;using System.Windows.Threading;
+namespace VocalRemoverX;
+public sealed class WaveDisplay:FrameworkElement{
+ private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(33)};private float[] peaks=Array.Empty<float>();private bool processing;private double playhead,scan,completeUntil;private int profile=1;
+ public double Duration{get;set;}public int Profile{get=>profile;set{profile=value;InvalidateVisual();}}
+ public bool Processing{get=>processing;set{processing=value;InvalidateVisual();}}public double ScanProgress{get;set;}
+ public double Playhead{get=>playhead;set{if(Math.Abs(playhead-value)>.0005){playhead=value;InvalidateVisual();}}}
+ public WaveDisplay(){timer.Tick+=(_,_)=>{if((processing||Environment.TickCount64<completeUntil)&&IsVisible&&Window.GetWindow(this)?.WindowState!=WindowState.Minimized){scan=(scan+.012)%1;InvalidateVisual();}};Loaded+=(_,_)=>timer.Start();Unloaded+=(_,_)=>timer.Stop();ClipToBounds=true;}
+ public void SetPeaks(float[] data){peaks=data;InvalidateVisual();}public void Complete(){completeUntil=Environment.TickCount64+1400;InvalidateVisual();}
+ private static Brush B(string hex){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;b.Freeze();return b;}
+ private static readonly Brush cyan=B("#7CEFFF"),violet=B("#AF75FF"),dim=B("#6072A0"),grid=B("#243051"),glow=B("#337CEFFF"),white=B("#EAFBFF");
+ protected override void OnRender(DrawingContext dc){double w=ActualWidth,h=ActualHeight;if(w<2||h<2)return;dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,w,h));for(int i=1;i<8;i++)dc.DrawLine(new Pen(grid,.6),new Point(w*i/8,0),new Point(w*i/8,h));dc.DrawLine(new Pen(dim,.7),new Point(0,h/2),new Point(w,h/2));if(peaks.Length>0){int n=Math.Max(1,Math.Min(peaks.Length,(int)(w/2.5)));for(int i=0;i<n;i++){int a=i*peaks.Length/n,b=Math.Max(a+1,(i+1)*peaks.Length/n);float peak=0;for(int j=a;j<b;j++)peak=Math.Max(peak,peaks[j]);double xx=(i+.5)*w/n,yy=Math.Max(1,peak*h*.43);var ink=xx<=playhead*w?cyan:violet;dc.DrawLine(new Pen(ink,1.5),new Point(xx,h/2-yy),new Point(xx,h/2+yy));}}else{var text=new FormattedText("WAVEFORM",System.Globalization.CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),13,dim,VisualTreeHelper.GetDpi(this).PixelsPerDip);dc.DrawText(text,new Point((w-text.Width)/2,(h-text.Height)/2));}
+ if(processing&&profile!=0){double x=scan*w;var g=new LinearGradientBrush(Color.FromArgb(0,115,235,255),Color.FromArgb(90,115,235,255),new Point(0,0),new Point(1,0));dc.DrawRectangle(g,null,new Rect(Math.Max(0,x-45),0,Math.Min(45,x),h));dc.DrawLine(new Pen(cyan,2),new Point(x,0),new Point(x,h));if(profile==2)dc.DrawLine(new Pen(glow,9),new Point(x,0),new Point(x,h));for(int i=0;i<14;i++){double px=(x+i*41.7)%w,py=(i*23.7+scan*h)%h;dc.DrawEllipse(i%2==0?cyan:violet,null,new Point(px,py),.9,.9);}}
+ if(Environment.TickCount64<completeUntil&&profile!=0){double fade=(completeUntil-Environment.TickCount64)/1400d;var b=new SolidColorBrush(Color.FromArgb((byte)(Math.Clamp(fade,0,1)*80),124,239,255));dc.DrawRectangle(b,null,new Rect(0,0,w,h));}
+ if(playhead>0)dc.DrawLine(new Pen(white,1.4),new Point(playhead*w,0),new Point(playhead*w,h));}
+}
