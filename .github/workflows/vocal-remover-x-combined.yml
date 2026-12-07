@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.14 COMPLETE UPDATE
+name: VOCAL REMOVER X - TEST 2.15 COMPLETE UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -38,7 +38,7 @@ jobs:
           Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/midi-python.zip"
           Expand-Archive "$env:RUNNER_TEMP/midi-python.zip" $dest -Force
           Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
-          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.11" "setuptools==69.5.1" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2"
+          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.11" "setuptools==69.5.1" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2" "imageio-ffmpeg==0.6.0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip install --no-deps --target "$dest/Lib/site-packages" "basic-pitch==0.4.0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -69,14 +69,23 @@ jobs:
           if (-not (Test-Path 'app-update/DJRussoVocalRemoverX.exe')) { throw 'Application missing' }
           if ((Test-Path 'app-update/engine') -or (Test-Path 'app-update/model-cache')) { throw 'Unexpected separation engine' }
           Copy-Item 'midi-update/midi-engine' 'app-update/midi-engine' -Recurse
+          New-Item -ItemType Directory -Force 'app-update/export-tools' | Out-Null
+          $ff = Get-ChildItem 'midi-update/midi-engine/Lib/site-packages/imageio_ffmpeg/binaries' -Filter 'ffmpeg*.exe' | Select-Object -First 1
+          if (-not $ff) { throw 'Export FFmpeg missing' }
+          Copy-Item $ff.FullName 'app-update/export-tools/ffmpeg.exe'
           @(
-            'TEST 2.14 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
+            'TEST 2.15 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
             'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
             'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
           ) | Set-Content 'app-update/UPDATE.txt' -Encoding utf8
+      - name: Verify actual export conversion and Windows file-drop payload
+        shell: pwsh
+        run: |
+          dotnet run --project tools/VocalRemoverX.ExportSmoke/VocalRemoverX.ExportSmoke.csproj -c Release -- "$PWD/app-update" "$env:RUNNER_TEMP/chord.wav" "$env:RUNNER_TEMP/drums.wav"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.17-TEST2.14-COMPLETE-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.18-TEST2.15-COMPLETE-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error

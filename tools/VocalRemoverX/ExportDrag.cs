@@ -34,14 +34,13 @@ public partial class MainWindow{
    if(ReferenceEquals(node,Stems)||ReferenceEquals(node,this))break;
   }
   if(source==null||(!exportAllArmed&&item==null))return;
-  if(exportAllArmed?!CanDragAll():!TryExportPath(item!,out _)){ResetExportGesture();return;}
+  if(exportAllArmed?!CanDragAll():!TryExportPath(item!,out _)){ExportStatus.Text=preparingExport?WaitExportText():T("Export not ready","Esportazione non pronta","Exportación no lista","Exportação não pronta");if(lastExportError!=null)ExportStatus.ToolTip=lastExportError;ResetExportGesture();return;}
   draggedStem=item;exportSource=source;exportGestureFormat=SelectedExport;exportOriginScreen=PointToScreen(args.GetPosition(this));exportGestureArmed=true;
   // A dedicated handle captures the pointer even if it leaves the tile immediately.
   // Normal clicks on the tile continue to select/preview, and mixer controls are untouched.
-  if(handle||exportAllArmed){
-   args.Handled=true;
-   exportOwnCapture=Mouse.Capture(source,CaptureMode.SubTree);
-  }
+  if(!exportAllArmed&&item!=null&&!handle){Stems.SelectedItem=item;if(args.ClickCount==2){ResetExportGesture();if(!playing)PreviewClick(sender,args);args.Handled=true;return;}}
+  args.Handled=true;
+  exportOwnCapture=Mouse.Capture(this,CaptureMode.SubTree);
  }
  private void ExportPointerMove(object sender,MouseEventArgs args){
   if(!exportGestureArmed||internalDrag)return;
@@ -56,18 +55,17 @@ public partial class MainWindow{
  private void ResetExportGesture(){
   var source=exportSource;bool release=exportOwnCapture;
   exportGestureArmed=false;exportAllArmed=false;exportOwnCapture=false;exportSource=null;exportGestureFormat=null;draggedStem=null;
-  if(release&&source!=null&&ReferenceEquals(Mouse.Captured,source))Mouse.Capture(null);
+  if(release&&ReferenceEquals(Mouse.Captured,this))Mouse.Capture(null);
  }
  private void DragFiles(DependencyObject source,string[] paths){
   if(internalDrag||paths.Length==0)return;
   var valid=paths.Where(File.Exists).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
   if(valid.Length==0)return;
-  var files=new StringCollection();files.AddRange(valid);
-  var data=new DataObject();data.SetFileDropList(files);
+  var data=ExportDropPayload.Create(valid);
   internalDrag=true;
   try{
    LiquidHover.ClearAll(this);ClickParticles.ClearTransient();
-   DragDrop.DoDragDrop(this,data,DragDropEffects.Copy);
+   var effect=DragDrop.DoDragDrop(this,data,DragDropEffects.Copy);if(effect==DragDropEffects.None)Debug.WriteLine("Export drag cancelled or rejected by target.");
   }catch(Exception ex){
    System.Diagnostics.Debug.WriteLine(ex);
    ExportStatus.Text=T("Drag failed. Try Save instead.","Trascinamento non riuscito. Prova Salva.","Error al arrastrar. Prueba Guardar.","Falha ao arrastar. Tente Salvar.");
