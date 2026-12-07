@@ -42,7 +42,7 @@ public static class LiquidHover
     {
         if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner))return;
         var hub=Window.GetWindow(element) as MainWindow ?? Application.Current?.MainWindow as MainWindow;
-        double intensity=hub?.LiquidHoverIntensity ?? .25;
+        double intensity=hub?.LiquidHoverIntensity ?? .25;if(hub!=null&&!hub.GraphicsMotionActive)return;
         if(intensity<=0)return;
         hub?.NoteSeasonalHover();
         var reflection=element.GetValue(ReflectionProperty) as Reflection;
@@ -91,6 +91,7 @@ public static class LiquidHover
         if(owner!=null&&GlassModal.IsBlurred(owner)){Remove(element);return;}
         var hub=owner as MainWindow??Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity??.25;
+        if(hub!=null&&!hub.GraphicsMotionActive){Remove(element);return;}
         if(intensity<=0){Remove(element);return;}
         reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
     }
@@ -210,7 +211,7 @@ public static class LiquidHover
             if(motion!=null||pendingFrame!=null)return;
             pendingFrame=UiAnimationClock.Start(()=>{
                 pendingFrame?.Dispose();pendingFrame=null;ApplyPending();
-            },16);
+            },33);
         }
         private void ApplyPending(){
             if(!targetPending)return;
@@ -238,7 +239,7 @@ public static class LiquidHover
             if(motion==null&& (target-flowPoint).Length>=.0015){
                 var hub=Application.Current?.MainWindow as MainWindow;
                 lastFrame=now;
-                motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2?16:33);
+                motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2&&!hub.IsSeparating?16:33);
             }
             // Raw mouse events only update the target. Draw directly on the retained visual.
             if(appearanceChanged){skinStops=null;rimStops=null;innerPen=null;Redraw();}

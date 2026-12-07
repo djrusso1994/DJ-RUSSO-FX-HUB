@@ -66,7 +66,7 @@ internal static class ClickParticles
         }
         paletteKey=(a,b);palettePens=pens;return pens;
     }
-    private static readonly System.Collections.Generic.List<PerimeterSpark> activeSparks=new();
+    private static readonly System.Collections.Generic.List<PerimeterSpark> activeSparks=new();internal static void ClearTransient(){foreach(var spark in activeSparks.ToArray())spark.Stop();}
     private static void TrackSpark(PerimeterSpark spark){
         // Keep the latest full-quality effects; prevent a rapid traversal
         // of a menu from leaving an unbounded trail of obsolete animations.
