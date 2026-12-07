@@ -1,2 +1,4 @@
-# VOCAL REMOVER X v0.1.1 TEST 2
+# VOCAL REMOVER X v0.1.2 TEST 2.1
 Extract the complete CPU or NVIDIA CUDA 12.8 ZIP and launch DJRussoVocalRemoverX.exe. No system Python or setup script required. The package includes private Python, dependencies, FFmpeg and pretrained model cache. CUDA package needs compatible NVIDIA driver; GPU runtime must be validated on actual hardware. Both packages run the CPU smoke test before artifact upload. Original HUB combo/scrollbar/nav templates, LiquidHover and animation clock are ported; settings overlay and ambient particles are adapted standalone implementations, not exact HUB modal/particle code. EN/IT/ES/PT primary UI; engine error diagnostics remain English. Waveform/mixer still pending. Test only; dependency/model redistribution license and security review required before public release. No stable HUB change.
+
+TEST 2.1: resolves the WPF Language member warning and updates setup-python to Node 24 (v6). Uses compressed artifacts and one FFmpeg binary; CI reports dependency sizes. Full offline engine retained. Actual compressed sizes depend on build outputs; no public release.

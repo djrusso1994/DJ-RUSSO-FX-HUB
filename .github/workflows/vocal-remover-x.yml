@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2
+name: VOCAL REMOVER X - TEST 2.1
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
           architecture: x64
@@ -44,7 +44,7 @@ jobs:
           Copy-Item tools/VocalRemoverX/run_demucs.py "$dest/run_demucs.py"
           $ff = Get-ChildItem "$dest/Lib/site-packages/imageio_ffmpeg/binaries" -Filter "*.exe" | Select-Object -First 1
           if (-not $ff) { throw "FFmpeg missing" }
-          Copy-Item $ff.FullName "$dest/ffmpeg.exe"
+          # Retain exactly one FFmpeg binary; resolve the packaged executable in place.
           $env:TORCH_HOME = "$PWD/vocal-remover-output/model-cache"
           $env:PATH = "$dest;$env:PATH"
           & "$dest/python.exe" -c "import torch,torchaudio,soundfile; from demucs.pretrained import get_model; print(torch.__version__); get_model('htdemucs')"
@@ -55,14 +55,26 @@ jobs:
           $dest = "$PWD/vocal-remover-output/engine"
           $env:TORCH_HOME = "$PWD/vocal-remover-output/model-cache"
           $env:PATH = "$dest;$env:PATH"
-          & "$dest/ffmpeg.exe" -v error -f lavfi -i "sine=frequency=440:duration=2" -ac 2 -ar 44100 "$env:RUNNER_TEMP/test.wav"
+          & (Get-ChildItem "$dest/Lib/site-packages/imageio_ffmpeg/binaries" -Filter "*.exe" | Select-Object -First 1).FullName -v error -f lavfi -i "sine=frequency=440:duration=2" -ac 2 -ar 44100 "$env:RUNNER_TEMP/test.wav"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "$dest/python.exe" "$dest/run_demucs.py" -n htdemucs -d cpu --two-stems vocals -o "$env:RUNNER_TEMP/stem-test" -- "$env:RUNNER_TEMP/test.wav"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if (@(Get-ChildItem "$env:RUNNER_TEMP/stem-test" -Recurse -Filter "*.wav").Count -ne 2) { throw "Expected two stems" }
+      - name: Report package size by component
+        shell: pwsh
+        run: |
+          $root = "$PWD/vocal-remover-output"
+          $dirs = Get-ChildItem "$root/engine/Lib/site-packages" -Directory | ForEach-Object {
+            $bytes = (Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum
+            [PSCustomObject]@{ Component = $_.Name; MiB = [math]::Round($bytes / 1MB, 1) }
+          }
+          $dirs | Sort-Object MiB -Descending | Select-Object -First 20 | Format-Table -AutoSize
+          $total = (Get-ChildItem $root -Recurse -File | Measure-Object Length -Sum).Sum
+          "Uncompressed package: $([math]::Round($total / 1GB, 2)) GiB" | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $dirs | Sort-Object MiB -Descending | Select-Object -First 20 | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.1-TEST2-${{ matrix.engine }}
+          name: VOCAL-REMOVER-X-v0.1.2-TEST2.1-${{ matrix.engine }}
           path: vocal-remover-output/
-          compression-level: 0
+          compression-level: 6
           if-no-files-found: error

@@ -71,11 +71,11 @@ public partial class MainWindow : Window
     internal void NoteSeasonalHover(){}
     private string T(string en,string it,string es,string pt)=>new[]{en,it,es,pt}[Math.Clamp(lang,0,3)];
     private static string Preferences=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJ Russo","Vocal Remover X","settings.txt");
-    private void LoadPreferences(){try{var p=File.ReadAllLines(Preferences);Language.SelectedIndex=Math.Clamp(int.Parse(p[0]),0,3);Graphics.SelectedIndex=Math.Clamp(int.Parse(p[1]),0,2);}catch{} ApplyLanguage();}
+    private void LoadPreferences(){try{var p=File.ReadAllLines(Preferences);LanguageSelector.SelectedIndex=Math.Clamp(int.Parse(p[0]),0,3);Graphics.SelectedIndex=Math.Clamp(int.Parse(p[1]),0,2);}catch{} ApplyLanguage();}
     private void SavePreferences(){try{Directory.CreateDirectory(Path.GetDirectoryName(Preferences)!);File.WriteAllLines(Preferences,new[]{lang.ToString(),GraphicsProfile.ToString()});}catch{}}
-    private void LanguageChanged(object s,SelectionChangedEventArgs e){if(Language==null||SettingsClose==null)return;lang=Math.Max(0,Language.SelectedIndex);ApplyLanguage();SavePreferences();}
-    private void ApplyLanguage(){if(SettingsClose==null)return;lang=Math.Max(0,Language.SelectedIndex);
-      Tagline.Text=T("LOCAL AI STEM SEPARATION","SEPARAZIONE STEM AI LOCALE","SEPARACIÓN STEM IA LOCAL","SEPARAÇÃO STEM IA LOCAL")+" / v0.1.1 TEST 2";
+    private void LanguageChanged(object s,SelectionChangedEventArgs e){if(LanguageSelector==null||SettingsClose==null)return;lang=Math.Max(0,LanguageSelector.SelectedIndex);ApplyLanguage();SavePreferences();}
+    private void ApplyLanguage(){if(SettingsClose==null)return;lang=Math.Max(0,LanguageSelector.SelectedIndex);
+      Tagline.Text=T("LOCAL AI STEM SEPARATION","SEPARAZIONE STEM AI LOCALE","SEPARACIÓN STEM IA LOCAL","SEPARAÇÃO STEM IA LOCAL")+" / v0.1.2 TEST 2.1";
       ImportButton.Content=T("IMPORT AUDIO","IMPORTA AUDIO","IMPORTAR AUDIO","IMPORTAR ÁUDIO");
       if(input==null)InputLabel.Text=T("Drop WAV, MP3 or FLAC here","Trascina WAV, MP3 o FLAC","Suelta WAV, MP3 o FLAC","Solte WAV, MP3 ou FLAC");
       ModeLabel.Text="STEMS";DeviceLabel.Text=T("DEVICE","DISPOSITIVO","DISPOSITIVO","DISPOSITIVO");
