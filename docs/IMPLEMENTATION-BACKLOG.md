@@ -18,6 +18,8 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 
 **Vincoli permanenti:** non cambiare inutilmente la grafica Neon Ghost, il Liquid Glass, le animazioni, le prestazioni o il player già approvati. Nessuna promozione su main senza autorizzazione esplicita di Giuseppe. Tenere la Winter Update pubblica indicativamente fino al 2 gennaio 2027; anticipare un rilascio solo per una necessità critica concordata. Non rimettere le anteprime stagionali di sviluppo nella Diagnostica pubblica.
 
+**Regola tassativa di riposo (approvata da Giuseppe il 7 dicembre 2026):** sviluppo, modifiche, build e sessioni di lavoro DJ RUSSO FX HUB e prodotti della suite soltanto dal lunedì al venerdì, esclusi i giorni festivi nazionali italiani, secondo il calendario e il fuso Europe/Rome. Sabato, domenica e festivi sono riservati al riposo. Se Giuseppe propone di lavorare in un giorno di riposo, ricordargli l'accordo e rimandare l'attività al primo giorno lavorativo, senza iniziare modifiche o build. Per l'8 dicembre 2026 è già concordata un'unica eccezione: Giuseppe può soltanto provare ad avviare Vocal Remover X TEST 2.21, senza proseguire con lo sviluppo. Ripresa il 9 dicembre. Nessuna scadenza della roadmap giustifica sacrificare i giorni di riposo.
+
 ## P1 — Content Manager e cataloghi indipendenti
 
 ### Fondazione
