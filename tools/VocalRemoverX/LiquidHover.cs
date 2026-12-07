@@ -16,7 +16,7 @@ public static class LiquidHover
         "Enabled", typeof(bool), typeof(LiquidHover), new PropertyMetadata(false, Changed));
     public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty,value);
     public static bool GetEnabled(DependencyObject target) => (bool)target.GetValue(EnabledProperty);
-    private static readonly System.Collections.Generic.List<Reflection> activeReflections=new();
+    private static readonly System.Collections.Generic.List<Reflection> activeReflections=new();internal static bool LegacyLargeSurface{get;set;}
     private static readonly DependencyProperty ReflectionProperty = DependencyProperty.RegisterAttached(
         "Reflection", typeof(Reflection), typeof(LiquidHover), new PropertyMetadata(null));
 
@@ -239,7 +239,7 @@ public static class LiquidHover
             if(motion==null&& (target-flowPoint).Length>=.0015){
                 var hub=Application.Current?.MainWindow as MainWindow;
                 lastFrame=now;
-                motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2&&!hub.IsSeparating?16:33);
+                motion=UiAnimationClock.Start(StepMotion,hub?.GraphicsProfile==2&&!hub.IsSeparating&&(LegacyLargeSurface||AdornedElement.RenderSize.Height<180)?16:33);
             }
             // Raw mouse events only update the target. Draw directly on the retained visual.
             if(appearanceChanged){skinStops=null;rimStops=null;innerPen=null;Redraw();}
@@ -297,6 +297,14 @@ public static class LiquidHover
             if(strength<=0)return;
             var point=flowPoint;
             double nx=point.X*2-1,ny=point.Y*2-1;
+            // Wide panels retain a liquid highlight, but never regenerate a full-panel gradient mesh.
+            // Clip a small cached specular texture to the stable panel; controls retain the original liquid effect.
+            if(!LegacyLargeSurface&&w*h>=120000&&h>=180){
+                dc.PushClip(ClipFor(ref viewportClip,visible,0));dc.PushClip(ClipFor(ref outerClip,bounds,radius));
+                double size=Math.Min(330,Math.Max(160,h*.85));
+                var spot=new Rect(point.X*w-size*.5,point.Y*h-size*.5,size,size);
+                dc.PushOpacity(strength*.9);dc.DrawImage(SpecularTexture(light),spot);dc.Pop();dc.Pop();dc.Pop();return;
+            }
             // Move the glass skin, not the control, text, or native window.
             // Its outline remains inside the stable outer corner mask.
             double inset=2.6;
