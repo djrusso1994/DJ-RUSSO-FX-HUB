@@ -2,7 +2,7 @@ name: VOCAL REMOVER X - TEST 2.20 APP UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x-update.yml']
+    paths: ['tools/VocalRemoverX/**', 'tools/VocalRemoverX.PreviewSmoke/**', '.github/workflows/vocal-remover-x-update.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
           Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
           Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
           Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
-      - name: Test local MIDI preview synth without audio device
+      - name: Test MIDI preview and graphics preferences
         shell: pwsh
         run: |
           dotnet run --project tools/VocalRemoverX.PreviewSmoke/VocalRemoverX.PreviewSmoke.csproj -c Release
