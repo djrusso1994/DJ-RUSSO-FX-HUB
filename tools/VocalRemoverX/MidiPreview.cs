@@ -58,7 +58,7 @@ public partial class MainWindow{
     quantProgress.BeginAnimation(OpacityProperty,null);quantProgress.Opacity=1;quantProgress.Visibility=Visibility.Visible;qbar.Value=0;qtext.Text=T("Preparing notes…","Preparazione note…","Preparando notas…","Preparando notas…");
     using var token=new CancellationTokenSource();
     try{
-     Action<string> stage=message=>win.Dispatcher.BeginInvoke(new Action(()=>{if(!quantizing)return;qbar.Value=message=="WRITING"?85:message=="QUANTIZE"?50:message=="DONE"?95:15;qtext.Text=message=="QUANTIZE"?T("Quantizing…","Quantizzazione…","Cuantizando…","Quantizando…"):MidiStage(message);}));
+     Action<string> stage=message=>win.Dispatcher.BeginInvoke(new Action(()=>{if(!quantizing)return;qbar.Value=Math.Max(qbar.Value,message=="WRITING"?85:message=="QUANTIZE"?50:message=="DONE"?95:15);qtext.Text=message=="QUANTIZE"?T("Quantizing…","Quantizzazione…","Cuantizando…","Quantizando…"):MidiStage(message);}));
      string next=await Task.Run(()=>StemExportEngine.ConvertAsync(AppContext.BaseDirectory,stem.FullName,"mid",selected,token.Token,stage));
      var nextData=JsonSerializer.Deserialize<MidiInfo>(File.ReadAllText(next+".json"),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});if(nextData?.Notes==null||nextData.Notes.Length==0)throw new IOException("MIDI notes missing");
      var nextAudio=new MidiPreviewAudio(nextData.Notes,kind=="drums",kind=="bass");audio.Dispose();audio=nextAudio;audio.Seek(position);roll.ReplaceNotes(nextData.Notes,audio.Duration);UpdateTransport(false);
