@@ -1,0 +1,31 @@
+name: VOCAL REMOVER X - TEST 2.5 APP UPDATE
+on:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x-update.yml', 'Assets/vocal-remover-x-banner.png', 'Assets/vocal-remover-x-app.ico']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish self-contained application only
+        shell: pwsh
+        run: |
+          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o app-update
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (Test-Path app-update/engine) { throw "Engine must not be included" }
+          if (Test-Path app-update/model-cache) { throw "Model cache must not be included" }
+          Remove-Item app-update/*.pdb -ErrorAction SilentlyContinue
+          Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.6-TEST2.5-APP-UPDATE
+          path: app-update/
+          compression-level: 6
+          if-no-files-found: error

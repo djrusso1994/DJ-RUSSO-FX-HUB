@@ -1,0 +1,3 @@
+TEST 2.5 APP UPDATE / AGGIORNAMENTO
+Close Vocal Remover X. Extract ALL files into your existing TEST 2.4 folder and replace existing application files. Keep engine/ and model-cache/ intact. This is not a full installer.
+Chiudi Vocal Remover X. Estrai TUTTI i file nella cartella del TEST 2.4 e sostituisci i file del programma. NON cancellare engine/ e model-cache/. Non è un installer completo.

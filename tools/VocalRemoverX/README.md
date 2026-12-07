@@ -9,3 +9,5 @@ TEST 2.3: real decoded peak waveform, individual preview, seek/pause/volume, vec
 
 ## TEST 2.4
 Official user-uploaded artwork crops; per-monitor DPI awareness; vector window controls, custom Neon volume with mute, contextual 2/4-stem and device explanations in four languages, colored stem tiles with real WAV single/all drag export, final elapsed time only after completion, reduced animation during AI inference (static glass remains, hover reflections and ambient particles suspended, scanner at 20 FPS). Test drag into target DAW and Explorer, 100–200% DPI, CUDA and actual responsiveness on Windows. The source logo is raster, not vector.
+
+TEST 2.5: app-only update for existing TEST 2.4 universal folder. Close the program and overwrite application files only; leave engine and model-cache intact. Full package is now manual workflow dispatch. New banner and ICO, HUB ClickParticles and bounce, localized vector dropdowns, safe copy-only export and in-session result history. No inference model changes.

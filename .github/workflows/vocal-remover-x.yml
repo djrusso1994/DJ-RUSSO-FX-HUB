@@ -1,8 +1,5 @@
-name: VOCAL REMOVER X - TEST 2.4 UNIVERSAL
+name: VOCAL REMOVER X - TEST 2.5 UNIVERSAL
 on:
-  push:
-    branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x.yml', 'Assets/vocal-remover-x.png']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,13 +15,9 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
-      - name: Generate original artwork icon and build
+      - name: Build with official assets
         shell: pwsh
         run: |
-          python -m pip install Pillow==11.3.0
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/VocalRemoverX/build-icon.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o vocal-remover-output
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Bundle private Python runtime and dependencies
@@ -70,7 +63,7 @@ jobs:
           $dirs | Sort-Object MiB -Descending | Select-Object -First 20 | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.5-TEST2.4-UNIVERSAL
+          name: VOCAL-REMOVER-X-v0.1.6-TEST2.5-UNIVERSAL
           path: vocal-remover-output/
           compression-level: 6
           if-no-files-found: error
