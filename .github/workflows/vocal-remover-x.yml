@@ -1,0 +1,23 @@
+name: VOCAL REMOVER X - TEST 1
+on:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish standalone
+        run: dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o vocal-remover-output
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.0-TEST1
+          path: vocal-remover-output/
+          if-no-files-found: error
