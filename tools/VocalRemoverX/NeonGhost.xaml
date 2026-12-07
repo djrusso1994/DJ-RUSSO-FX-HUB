@@ -31,7 +31,20 @@
  <SolidColorBrush x:Key="PluginUpdateTextBrush" Color="#FFFFFF"/>
  <LinearGradientBrush x:Key="CardFillBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#14152D" Offset="0"/><GradientStop Color="#111329" Offset="0.6"/><GradientStop Color="#1A0C2D" Offset="1"/></LinearGradientBrush>
  <LinearGradientBrush x:Key="HeaderFillBrush" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#080B1E" Offset="0"/><GradientStop Color="#16112B" Offset="0.55"/><GradientStop Color="#080B1E" Offset="1"/></LinearGradientBrush>
-<Style x:Key="NavNeonButton" TargetType="Button"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
+<Geometry x:Key="SettingsGeometry">M12,2 L14,2 15,5 18,6 21,5 23,9 21,11 21,14 23,16 21,20 18,19 15,20 14,23 10,23 9,20 6,19 3,20 1,16 3,14 3,11 1,9 3,5 6,6 9,5 10,2 Z M12,8 A4,4 0 1 1 12,16 A4,4 0 1 1 12,8</Geometry>
+<Geometry x:Key="MinGeometry">M4,12 H20</Geometry>
+<Geometry x:Key="MaxGeometry">M4,4 H20 V20 H4 Z</Geometry>
+<Geometry x:Key="CloseGeometry">M5,5 L19,19 M19,5 L5,19</Geometry>
+<Geometry x:Key="ImportGeometry">M12,2 V16 M6,10 L12,16 18,10 M3,17 V22 H21 V17</Geometry>
+<Geometry x:Key="SplitGeometry">M2,12 H8 L11,8 V4 H22 M8,12 L11,16 V20 H22</Geometry>
+<Geometry x:Key="PlayGeometry">M7,3 L21,12 7,21 Z</Geometry>
+<Geometry x:Key="PauseGeometry">M8,4 V20 M16,4 V20</Geometry>
+<Geometry x:Key="StopGeometry">M5,5 H19 V19 H5 Z</Geometry>
+<Geometry x:Key="FolderGeometry">M2,6 H10 L13,9 H22 V21 H2 Z</Geometry>
+<Geometry x:Key="CheckGeometry">M3,12 L9,18 21,6</Geometry>
+<Geometry x:Key="WaveGeometry">M1,12 H4 L7,4 10,20 13,7 16,16 19,12 H23</Geometry>
+<Geometry x:Key="LanguageGeometry">M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M2,12 H22 M12,2 Q4,12 12,22 Q20,12 12,2</Geometry>
+<Geometry x:Key="GraphicsGeometry">M2,18 A10,10 0 1 1 22,18 M12,12 L18,7 M12,5 V7 M5,12 H7 M17,12 H19</Geometry><Path x:Key="SettingsIcon" x:Shared="False" Data="{StaticResource SettingsGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="MinIcon" x:Shared="False" Data="{StaticResource MinGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="MaxIcon" x:Shared="False" Data="{StaticResource MaxGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="CloseIcon" x:Shared="False" Data="{StaticResource CloseGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Style x:Key="NavNeonButton" TargetType="Button"><Setter Property="local:LiquidHover.Enabled" Value="True"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/>
   <Setter Property="Height" Value="49"/><Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
   <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#F5F6FF"/>
   <Setter Property="Padding" Value="6,6"/><Setter Property="Margin" Value="0,0,0,8"/>
@@ -203,18 +216,5 @@
    </Trigger>
   </Style.Triggers>
  </Style>
- <Geometry x:Key="SettingsGeometry">M12,2 L14,2 15,5 18,6 21,5 23,9 21,11 21,14 23,16 21,20 18,19 15,20 14,23 10,23 9,20 6,19 3,20 1,16 3,14 3,11 1,9 3,5 6,6 9,5 10,2 Z M12,8 A4,4 0 1 1 12,16 A4,4 0 1 1 12,8</Geometry>
-<Geometry x:Key="MinGeometry">M4,12 H20</Geometry>
-<Geometry x:Key="MaxGeometry">M4,4 H20 V20 H4 Z</Geometry>
-<Geometry x:Key="CloseGeometry">M5,5 L19,19 M19,5 L5,19</Geometry>
-<Geometry x:Key="ImportGeometry">M12,2 V16 M6,10 L12,16 18,10 M3,17 V22 H21 V17</Geometry>
-<Geometry x:Key="SplitGeometry">M2,12 H8 L11,8 V4 H22 M8,12 L11,16 V20 H22</Geometry>
-<Geometry x:Key="PlayGeometry">M7,3 L21,12 7,21 Z</Geometry>
-<Geometry x:Key="PauseGeometry">M8,4 V20 M16,4 V20</Geometry>
-<Geometry x:Key="StopGeometry">M5,5 H19 V19 H5 Z</Geometry>
-<Geometry x:Key="FolderGeometry">M2,6 H10 L13,9 H22 V21 H2 Z</Geometry>
-<Geometry x:Key="CheckGeometry">M3,12 L9,18 21,6</Geometry>
-<Geometry x:Key="WaveGeometry">M1,12 H4 L7,4 10,20 13,7 16,16 19,12 H23</Geometry>
-<Geometry x:Key="LanguageGeometry">M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M2,12 H22 M12,2 Q4,12 12,22 Q20,12 12,2</Geometry>
-<Geometry x:Key="GraphicsGeometry">M2,18 A10,10 0 1 1 22,18 M12,12 L18,7 M12,5 V7 M5,12 H7 M17,12 H19</Geometry><Path x:Key="SettingsIcon" x:Shared="False" Data="{StaticResource SettingsGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="MinIcon" x:Shared="False" Data="{StaticResource MinGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="MaxIcon" x:Shared="False" Data="{StaticResource MaxGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><Path x:Key="CloseIcon" x:Shared="False" Data="{StaticResource CloseGeometry}" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/><LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E82B3154" Offset="0"/><GradientStop Color="#CE141A32" Offset=".32"/><GradientStop Color="#D51D1238" Offset=".85"/><GradientStop Color="#E1322052" Offset="1"/></LinearGradientBrush>
+ <LinearGradientBrush x:Key="GlassCardBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E82B3154" Offset="0"/><GradientStop Color="#CE141A32" Offset=".32"/><GradientStop Color="#D51D1238" Offset=".85"/><GradientStop Color="#E1322052" Offset="1"/></LinearGradientBrush>
 <Style x:Key="NeonProgress" TargetType="ProgressBar"><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar"><Border Background="#1B203D" BorderBrush="#7156B8" BorderThickness="1" CornerRadius="6" ClipToBounds="True"><Grid x:Name="PART_Track"><Border x:Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="5"><Border.Background><LinearGradientBrush><GradientStop Color="#9B53FA" Offset="0"/><GradientStop Color="#75F3FF" Offset="1"/></LinearGradientBrush></Border.Background></Border></Grid></Border></ControlTemplate></Setter.Value></Setter></Style></ResourceDictionary>
