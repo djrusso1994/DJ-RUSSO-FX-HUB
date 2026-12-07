@@ -1,8 +1,5 @@
-name: VOCAL REMOVER X - TEST 2.17 COMPLETE UPDATE
+name: VOCAL REMOVER X - TEST 2.18 COMPLETE UPDATE
 on:
-  push:
-    branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x-combined.yml', 'Assets/vocal-remover-x-banner.png', 'Assets/vocal-remover-x-app.ico']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +23,7 @@ jobs:
           Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
           Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
           Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
+          Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -74,7 +72,7 @@ jobs:
           if (-not $ff) { throw 'Export FFmpeg missing' }
           Copy-Item $ff.FullName 'app-update/export-tools/ffmpeg.exe'
           @(
-            'TEST 2.17 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
+            'TEST 2.18 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
             'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
             'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
           ) | Set-Content 'app-update/UPDATE.txt' -Encoding utf8
@@ -92,7 +90,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.21-TEST2.17-COMPLETE-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.22-TEST2.18-COMPLETE-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error

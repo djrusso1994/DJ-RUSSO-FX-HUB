@@ -2,38 +2,55 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace VocalRemoverX;
 public partial class MainWindow{
- private sealed record MidiNote(double Start,double End,int Pitch,int Velocity);
- private sealed record MidiInfo(double Bpm,string Key,string Method,MidiNote[] Notes);
+ private sealed record MidiInfo(double Bpm,string Key,string Method,MidiPreviewNote[] Notes);
  private void MidiPreviewClick(object sender,RoutedEventArgs args){
   if(Stems.SelectedItem is not StemItem stem||!TryExportPath(stem,out var file)||!File.Exists(file+".json"))return;
   try{
    var data=JsonSerializer.Deserialize<MidiInfo>(File.ReadAllText(file+".json"),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});
    if(data?.Notes==null||data.Notes.Length==0)return;
-   var win=new Window{Owner=this,Title=T("MIDI AI · Note preview","MIDI AI · Anteprima note","MIDI IA · Vista previa","MIDI IA · Prévia"),Width=720,Height=510,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ShowInTaskbar=false,Background=(Brush)FindResource("BgBrush"),Foreground=(Brush)FindResource("FgBrush"),FontFamily=FontFamily};
-   var root=new Grid{Margin=new Thickness(20)};win.Content=root;root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
-   var header=new StackPanel{Margin=new Thickness(0,0,0,12)};
-   header.Children.Add(new TextBlock{Text=win.Title,FontSize=22,FontWeight=FontWeights.SemiBold,Foreground=(Brush)FindResource("HeadingBrush")});
-   header.Children.Add(new TextBlock{Text=$"{stem.Label} · {data.Bpm:0.#} BPM · {data.Key} · {data.Notes.Length} "+T("notes","note","notas","notas"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,0)});
-   header.Children.Add(new TextBlock{Text=T("Estimated tempo/key · click notes preview is visual only","Tempo e tonalità stimati · anteprima visiva","Tempo y tono estimados · vista visual","Tempo e tom estimados · prévia visual"),FontSize=12,Foreground=(Brush)FindResource("InfoBrush")});root.Children.Add(header);
-   var plot=new Canvas{Background=(Brush)FindResource("WaveSurfaceBrush"),ClipToBounds=true,Width=640,Height=275};
-   var scroll=new ScrollViewer{Content=plot,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Disabled};Grid.SetRow(scroll,1);root.Children.Add(scroll);
-   double end=Math.Max(.1,data.Notes.Max(n=>n.End));int low=Math.Min(60,data.Notes.Min(n=>n.Pitch)),high=Math.Max(low+11,data.Notes.Max(n=>n.Pitch));double row=275.0/(high-low+1);
-   double width=Math.Clamp(end*32,640,24000);plot.Width=width;
-   for(int pitch=low;pitch<=high;pitch++){var rect=new Rectangle{Width=width,Height=row,Fill=new SolidColorBrush(Color.FromArgb((byte)(pitch%12 is 1 or 3 or 6 or 8 or 10?34:15),160,180,255)),IsHitTestVisible=false};Canvas.SetTop(rect,(high-pitch)*row);plot.Children.Add(rect);}
-   foreach(var note in data.Notes.Take(12000)){var rect=new Rectangle{Width=Math.Max(1,(note.End-note.Start)/end*width),Height=Math.Max(1,row-1),RadiusX=2,RadiusY=2,Fill=(Brush)FindResource(note.Pitch%2==0?"SecondaryBrush":"AccentBrush"),ToolTip=$"{note.Pitch} · {note.Start:0.00}s · {note.Velocity}"};Canvas.SetLeft(rect,note.Start/end*width);Canvas.SetTop(rect,(high-note.Pitch)*row);plot.Children.Add(rect);}
-   var bottom=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,12,0,0)};Grid.SetRow(bottom,2);root.Children.Add(bottom);
-   var quant=new ComboBox{Width=160,Margin=new Thickness(0,0,8,0)};foreach(var label in new[]{T("Quantize off","Quantizzazione off","Sin cuantizar","Sem quantizar"),"1/4","1/8","1/16","1/32"})quant.Items.Add(label);quant.SelectedIndex=Array.IndexOf(new[]{0,4,8,16,32},midiQuantize);bottom.Children.Add(quant);
-   Button Action(string label,string tag,Action handler){var button=new Button{Content=label,Tag=tag,Style=(Style)FindResource("NavNeonButton"),Height=40,Margin=new Thickness(0,0,8,0),Padding=new Thickness(10,4,10,4)};button.Click+=(_,_)=>handler();return button;}
-   bottom.Children.Add(Action(T("APPLY","APPLICA","APLICAR","APLICAR"),"Check",()=>{midiQuantize=new[]{0,4,8,16,32}[Math.Max(0,quant.SelectedIndex)];win.Close();RefreshExport();}));
-   bottom.Children.Add(Action(T("SAVE","SALVA","GUARDAR","SALVAR"),"Save",()=>SaveStemClick(sender,args)));
+   var notes=data.Notes.Where(n=>double.IsFinite(n.Start)&&double.IsFinite(n.End)&&n.End>n.Start&&n.Pitch>=0&&n.Pitch<=127&&n.Velocity>0).ToArray();if(notes.Length==0)return;
+   if(playing)PreviewClick(sender,args);
+   string kind=Path.GetFileNameWithoutExtension(stem.FullName).ToLowerInvariant();
+   using var audio=new MidiPreviewAudio(notes,kind=="drums",kind=="bass");
+   var win=new Window{Owner=this,Title=T("MIDI AI · Note preview","MIDI AI · Anteprima note","MIDI IA · Vista previa","MIDI IA · Prévia"),Width=Math.Min(930,SystemParameters.WorkArea.Width-36),Height=Math.Min(575,SystemParameters.WorkArea.Height-40),MinWidth=650,MinHeight=420,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,AllowsTransparency=true,ShowInTaskbar=false,Background=Brushes.Transparent,Foreground=(Brush)FindResource("FgBrush"),FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};
+   var frame=new Border{CornerRadius=new CornerRadius(14),BorderThickness=new Thickness(1.5),BorderBrush=(Brush)FindResource("CardStrokeBrush"),Background=(Brush)FindResource("BgBrush"),Padding=new Thickness(18)};win.Content=frame;
+   var root=new Grid();frame.Child=root;root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});root.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
+   var header=new StackPanel{Margin=new Thickness(0,0,0,10)};
+   header.Children.Add(new TextBlock{Text=win.Title,FontSize=21,FontWeight=FontWeights.SemiBold,Foreground=(Brush)FindResource("HeadingBrush")});
+   string key=data.Key.Replace(" major",T(" major"," maggiore"," mayor"," maior")).Replace(" minor",T(" minor"," minore"," menor"," menor"));
+   header.Children.Add(new TextBlock{Text=$"{stem.Label} · {data.Bpm:0.#} BPM · {key} · {notes.Length} "+T("notes","note","notas","notas"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,5,0,0)});
+   header.Children.Add(new TextBlock{Text=T("Estimated tempo/key · local synthesizer · wheel to zoom","Tempo e tonalità stimati · sintetizzatore locale · rotellina per zoom","Tempo y tono estimados · sintetizador local · rueda para zoom","Tempo e tom estimados · sintetizador local · roda para zoom"),FontSize=11,Foreground=(Brush)FindResource("InfoBrush"),TextWrapping=TextWrapping.Wrap});root.Children.Add(header);
+   var plotFrame=new Border{CornerRadius=new CornerRadius(8),BorderThickness=new Thickness(1),BorderBrush=(Brush)FindResource("CardStrokeBrush"),ClipToBounds=true};
+   var plotGrid=new Grid();plotGrid.RowDefinitions.Add(new RowDefinition{Height=new GridLength(1,GridUnitType.Star)});plotGrid.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});plotFrame.Child=plotGrid;Grid.SetRow(plotFrame,1);root.Children.Add(plotFrame);
+   var scroll=new ScrollBar{Orientation=Orientation.Horizontal,Height=15,Margin=new Thickness(52,1,1,1)};Grid.SetRow(scroll,1);plotGrid.Children.Add(scroll);
+   var roll=new MidiRollView(notes,data.Bpm,audio.Duration,scroll,FontFamily,(Brush)FindResource("SecondaryBrush"),(Brush)FindResource("AccentBrush"));plotGrid.Children.Add(roll);
+   var transport=new DockPanel{Margin=new Thickness(0,10,0,0)};Grid.SetRow(transport,2);root.Children.Add(transport);
+   Button Action(string label,string tag,Action handler){var button=new Button{Content=label,Tag=tag,Style=(Style)FindResource("NavNeonButton"),Height=35,Margin=new Thickness(0,0,8,0),Padding=new Thickness(9,3,9,3)};button.Click+=(_,_)=>handler();return button;}
+   var time=new TextBlock{Text="00:00 / "+TimeText(audio.Duration),VerticalAlignment=VerticalAlignment.Center,Foreground=(Brush)FindResource("InfoBrush"),Margin=new Thickness(4,0,0,0)};
+   var play=new Button{Content=T("PLAY","ASCOLTA","ESCUCHAR","OUVIR"),Tag="Play",Style=(Style)FindResource("NavNeonButton"),Height=35,MinWidth=104,Margin=new Thickness(0,0,8,0),Padding=new Thickness(8,3,8,3)};
+   void UpdateTransport(bool follow){bool running=audio.Playing;play.Tag=running?"Pause":"Play";play.Content=running?T("PAUSE","PAUSA","PAUSA","PAUSA"):T("PLAY","ASCOLTA","ESCUCHAR","OUVIR");time.Text=TimeText(audio.Position)+" / "+TimeText(audio.Duration);roll.SetPlayhead(audio.Position,follow);}
+   play.Click+=(_,_)=>{try{if(audio.Playing)audio.Pause();else audio.Play();UpdateTransport(true);}catch(Exception ex){MessageBox.Show(win,ex.Message,win.Title);}};
+   transport.Children.Add(play);transport.Children.Add(Action(T("STOP","STOP","DETENER","PARAR"),"Stop",()=>{audio.Stop();UpdateTransport(false);}));
+   transport.Children.Add(Action(T("RESET ZOOM","RESET ZOOM","REINICIAR ZOOM","REPOR ZOOM"),"Wave",()=>roll.ResetZoom()));transport.Children.Add(time);
+   roll.SeekRequested+=position=>{try{audio.Seek(position);UpdateTransport(false);}catch(Exception ex){MessageBox.Show(win,ex.Message,win.Title);}};
+   var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};timer.Tick+=(_,_)=>{if(audio.Playing)UpdateTransport(true);else if((string?)play.Tag=="Pause")UpdateTransport(false);};
+   var bottom=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,10,0,0)};Grid.SetRow(bottom,3);root.Children.Add(bottom);
+   var quant=new ComboBox{Width=240,Height=35,FontSize=12,Margin=new Thickness(0,0,8,0)};
+   foreach(var label in new[]{T("Quantization disabled","Quantizzazione disattivata","Cuantización desactivada","Quantização desativada"),"1/4","1/8","1/16","1/32"})quant.Items.Add(label);
+   quant.SelectedIndex=Math.Max(0,Array.IndexOf(new[]{0,4,8,16,32},midiQuantize));bottom.Children.Add(quant);
+   bottom.Children.Add(Action(T("APPLY","APPLICA","APLICAR","APLICAR"),"Check",()=>{int selected=new[]{0,4,8,16,32}[Math.Max(0,quant.SelectedIndex)];if(selected==midiQuantize){win.Close();return;}midiQuantize=selected;win.Close();RefreshExport();}));
+   bottom.Children.Add(Action(T("SAVE","SALVA","GUARDAR","SALVAR"),"Save",()=>{var dialog=new SaveFileDialog{FileName=Path.GetFileName(file),DefaultExt=".mid",Filter="MIDI|*.mid",AddExtension=true,OverwritePrompt=true};if(dialog.ShowDialog(win)==true)try{if(!string.Equals(Path.GetFullPath(dialog.FileName),Path.GetFullPath(file),StringComparison.OrdinalIgnoreCase))File.Copy(file,dialog.FileName,true);}catch(Exception ex){MessageBox.Show(win,ex.Message,win.Title);}}));
    bottom.Children.Add(Action(T("CLOSE","CHIUDI","CERRAR","FECHAR"),"Close",()=>win.Close()));
-   Surface.Effect=new System.Windows.Media.Effects.BlurEffect{Radius=6};try{win.ShowDialog();}finally{Surface.Effect=null;ApplyEffects();}
-  }catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex);ExportStatus.Text=T("MIDI preview unavailable","Anteprima MIDI non disponibile","Vista MIDI no disponible","Prévia MIDI indisponível");}
+   win.KeyDown+=(_,e)=>{if(e.Key==System.Windows.Input.Key.Escape)win.Close();};
+   win.Closed+=(_,_)=>{timer.Stop();audio.Dispose();};
+   Surface.Effect=new System.Windows.Media.Effects.BlurEffect{Radius=6};LiquidHover.ClearAll(this);ClickParticles.ClearTransient();timer.Start();try{win.ShowDialog();}finally{timer.Stop();Surface.Effect=null;ApplyEffects();}
+  }catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex);ExportStatus.Text=T("MIDI preview unavailable","Anteprima MIDI non disponibile","Vista MIDI no disponible","Prévia MIDI indisponível");ExportStatus.ToolTip=ex.Message;}
  }
 }

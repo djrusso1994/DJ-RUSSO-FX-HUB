@@ -28,11 +28,11 @@ public partial class MainWindow{
  private void UpdateResponsiveLayout(){
   if(StemRow==null||HeaderLogo==null||Stems==null||ProcessPanel==null||ImportPanel==null)return;
   double h=ActualHeight;
-  HeaderLogo.Height=h>880?122:h>760?90:h>680?65:48;
+  HeaderLogo.Height=h>880?88:h>760?76:h>680?58:45;
   ImportPanel.Padding=new Thickness(h<760?8:12);
-  ProcessPanel.Margin=new Thickness(0,h<760?5:12,0,h<760?5:12);
-  int count=Stems.Items.Count;StemRow.Height=count==0?new GridLength(0):new GridLength(1,GridUnitType.Star);
-  StemRow.MaxHeight=count<=2?114:244;
+  ProcessPanel.Margin=new Thickness(0,h<760?4:8,0,h<760?4:8);
+  int count=Stems.Items.Count;double desired=count<=2?98:198;double available=Math.Max(88,h-(h>760?585:490));StemRow.Height=count==0?new GridLength(0):new GridLength(Math.Min(desired,available));
+  StemRow.MaxHeight=count<=2?110:220;
   Stems.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
  }
  internal void LockAnalyzerOwner(bool locked,bool blur){
