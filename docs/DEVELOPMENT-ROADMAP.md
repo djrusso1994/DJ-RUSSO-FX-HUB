@@ -8,7 +8,7 @@
 
 ## 1. Stable release policy
 
-Keep v0.8.49 as the public stable release for approximately one month. Aim to finish the winter period through 8 January 2027, subject to explicit developer approval and successful validation of the successor. This is a target review date, not a promised release date.
+Keep v0.8.49 Winter Update as the public stable release until approximately 2 January 2027, subject to explicit developer approval and successful validation of the successor. This is the target review date, not a guaranteed release date. Develop and test the Content Manager and as many new independent audio tools as can be safely completed in parallel; include only verified and approved products, without requiring the full 15/20/30-tool milestone. Keep unfinished products on development branches and deliver compatible products later via the catalog.
 
 - `main` and the v0.8.49 release remain the stable baseline; documentation-only updates are allowed.
 - Develop and validate the next HUB on the separate development branch, with separate test builds and artifacts. Do not publish a stable release or notify stable users of a test build.

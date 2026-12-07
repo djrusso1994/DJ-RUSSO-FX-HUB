@@ -3,7 +3,7 @@
 Data di apertura: 6 dicembre 2026  
 Ramo: `develop/v0.8.50-content-manager`  
 Baseline stabile: `v0.8.49` Winter Update, approvata dopo TEST 39.  
-Obiettivo di revisione: 8 gennaio 2027, non una scadenza obbligatoria di rilascio.
+Obiettivo di revisione: 2 gennaio 2027, non una scadenza obbligatoria di rilascio.
 
 Questo documento è la checklist di riferimento per le prossime sessioni. La [roadmap generale](DEVELOPMENT-ROADMAP.md) descrive gli obiettivi; qui si registrano le singole attività. Una casella spuntata significa che l'attività descritta è stata effettivamente completata, non che una proposta è già implementata.
 
@@ -16,7 +16,7 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 - [ ] ST-05 — Verificare che un aggiornamento di prova non venga offerto agli utenti stabili e che non possa sovrascrivere accidentalmente la release pubblica.
 - [ ] ST-06 — Mantenere un registro di test, commit, esiti e problemi; aggiornare le caselle dopo ogni verifica reale.
 
-**Vincoli permanenti:** non cambiare inutilmente la grafica Neon Ghost, il Liquid Glass, le animazioni, le prestazioni o il player già approvati. Nessuna promozione su main senza autorizzazione esplicita di Giuseppe. Tenere la Winter Update pubblica per circa un mese; anticipare un rilascio solo per una necessità critica concordata. Non rimettere le anteprime stagionali di sviluppo nella Diagnostica pubblica.
+**Vincoli permanenti:** non cambiare inutilmente la grafica Neon Ghost, il Liquid Glass, le animazioni, le prestazioni o il player già approvati. Nessuna promozione su main senza autorizzazione esplicita di Giuseppe. Tenere la Winter Update pubblica indicativamente fino al 2 gennaio 2027; anticipare un rilascio solo per una necessità critica concordata. Non rimettere le anteprime stagionali di sviluppo nella Diagnostica pubblica.
 
 ## P1 — Content Manager e cataloghi indipendenti
 
@@ -145,6 +145,8 @@ Obiettivo a lungo termine, oltre il traguardo dei 20. Questi dieci prodotti non 
 Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOISE X e SAMPLER X; rivalutare fattibilità e utilità dopo ogni release. Evitare doppioni funzionali; condividere componenti DSP dove utile, ma mantenere prodotti indipendenti e compatibilità dei progetti. Per ciascuno applicare gli standard QA, definire il formato (VST3/Standalone secondo necessità), verificare licenze e aggiornamenti indipendenti.
 
 ### Strategia di rilascio incrementale
+
+- Fino al 2 gennaio 2027: sviluppare in parallelo HUB/Content Manager e quanti più nuovi plugin e standalone sia possibile completare e collaudare in modo affidabile. Riutilizzare il Product Template, mantenere rami e build TEST separati e integrare soltanto i prodotti verificati e approvati. Nessuna scadenza obbligatoria sul numero di strumenti; i prodotti non pronti restano in sviluppo e potranno essere distribuiti successivamente tramite catalogo compatibile.
 
 - Obiettivo della prossima versione HUB: infrastruttura Content Manager verificata, più eventuali nuovi strumenti realmente pronti e approvati. Nessun obbligo di completare 15, 20 o 30 prodotti prima di rilasciarla.
 - Dopo il rilascio del nuovo client, distribuire separatamente strumenti e aggiornamenti compatibili tramite catalogo, solo dopo test e approvazione. Le funzionalità client incompatibili richiederanno comunque un aggiornamento dell'HUB.
