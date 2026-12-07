@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.12 APP UPDATE
+name: VOCAL REMOVER X - TEST 2.13 APP UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -24,9 +24,10 @@ jobs:
           Remove-Item app-update/*.pdb -ErrorAction SilentlyContinue
           Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
           Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
+          Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.14-TEST2.12-APP-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.15-TEST2.13-APP-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error

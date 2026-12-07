@@ -115,8 +115,8 @@
      <Grid SnapsToDevicePixels="True">
       <Border x:Name="ComboFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
        <Grid>
-        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="12,3,37,3" IsHitTestVisible="False" VerticalAlignment="Center"/>
-        <Path Data="M0,0 L5,5 L10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" Stroke="{DynamicResource ComboTextBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+        <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,3,30,3" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+        <Path Data="M0,0 L5,5 L10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Stroke="{DynamicResource ComboTextBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
         <ToggleButton x:Name="DropDownToggle" ClickMode="Press" Focusable="False" BorderThickness="0" Background="Transparent" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
          <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
         </ToggleButton>
@@ -124,7 +124,7 @@
       </Border>
       <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=ComboFrame}" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
        <AdornerDecorator>
-       <Border x:Name="PopupFrame" MinWidth="{Binding ActualWidth, ElementName=ComboFrame}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource ComboSurfaceBrush}" BorderBrush="{DynamicResource ComboBorderBrush}" BorderThickness="1.5" CornerRadius="9" Padding="3" SnapsToDevicePixels="True">
+       <Border x:Name="PopupFrame" MinWidth="{Binding ActualWidth, ElementName=ComboFrame}" MaxWidth="720" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource ComboSurfaceBrush}" BorderBrush="{DynamicResource ComboBorderBrush}" BorderThickness="1.5" CornerRadius="9" Padding="3" SnapsToDevicePixels="True">
         <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly" ScrollViewer.IsDeferredScrollingEnabled="False">
          <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
         </ScrollViewer>

@@ -1,0 +1,53 @@
+name: VOCAL REMOVER X - MIDI AI MODULE 1.0
+on:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths: ['tools/VocalRemoverX/midi_ai.py','.github/workflows/vocal-remover-x-midi.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  midi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bundle isolated offline runtime
+        shell: pwsh
+        run: |
+          $dest = "$PWD/midi-update/midi-engine"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/midi-python.zip"
+          Expand-Archive "$env:RUNNER_TEMP/midi-python.zip" $dest -Force
+          Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
+          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.10" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --no-deps --target "$dest/Lib/site-packages" "basic-pitch==0.4.0"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item tools/VocalRemoverX/midi_ai.py midi-update/midi_ai.py
+          Set-Content "$dest/THIRD_PARTY.txt" "Basic Pitch 0.4.0 by Spotify AB (Apache-2.0). See installed distributions' license files. ONNX Runtime and third-party Python distributions retain their own licenses." -Encoding utf8
+          & "$dest/python.exe" -c "from basic_pitch import FilenameSuffix,build_icassp_2022_model_path; p=build_icassp_2022_model_path(FilenameSuffix.onnx); assert p.is_file(),p; import onnxruntime; print(p)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test local polyphonic transcription and drum export
+        shell: pwsh
+        run: |
+          $dest = "$PWD/midi-update/midi-engine"
+          $env:NUMBA_CACHE_DIR = "$env:RUNNER_TEMP/numba"
+          & "$dest/python.exe" -c "import numpy as np,soundfile as sf; t=np.arange(44100*3)/44100; env=np.minimum(t*20,1)*np.minimum((3-t)*20,1); sf.write(r'$env:RUNNER_TEMP/chord.wav',(.2*np.sin(2*np.pi*261.63*t)+.2*np.sin(2*np.pi*329.63*t)+.2*np.sin(2*np.pi*392*t))*env,44100); y=np.zeros_like(t); rng=np.random.default_rng(42); [y.__setitem__(slice(i,i+2205),rng.normal(0,.15,2205)*np.exp(-np.arange(2205)/420)) for i in (0,22050,44100,66150,88200)]; sf.write(r'$env:RUNNER_TEMP/drums.wav',y,44100)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$dest/python.exe" midi-update/midi_ai.py "$env:RUNNER_TEMP/chord.wav" "$env:RUNNER_TEMP/chord.mid" 0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$dest/python.exe" midi-update/midi_ai.py "$env:RUNNER_TEMP/drums.wav" "$env:RUNNER_TEMP/drums.mid" 16
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$dest/python.exe" -c "import pretty_midi; from pathlib import Path; m=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/chord.mid'); notes=[n for i in m.instruments for n in i.notes]; assert len(set(n.pitch for n in notes))>=2,notes; d=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/drums.mid'); assert any(i.is_drum and i.notes for i in d.instruments); assert Path(r'$env:RUNNER_TEMP/chord.mid.json').is_file()"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Content "$dest/READY.txt" "MIDI AI 1.0 / ONNX / Windows x64" -Encoding ascii
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-MIDI-AI-MODULE-1.0
+          path: midi-update/
+          compression-level: 6
+          if-no-files-found: error
