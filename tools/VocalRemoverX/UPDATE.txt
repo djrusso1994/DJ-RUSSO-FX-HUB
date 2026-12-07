@@ -1,4 +1,4 @@
-TEST 2.19 APP UPDATE / AGGIORNAMENTO
+TEST 2.20 APP UPDATE / AGGIORNAMENTO
 Close Vocal Remover X, extract ALL files into your existing TEST 2.17 installation and replace application files. Keep engine/, model-cache/, midi-engine/ and export-tools/ intact. This is not a full installer.
 Chiudi Vocal Remover X, estrai TUTTI i file nella cartella del TEST 2.17 e sostituisci i file applicativi. NON cancellare engine/, model-cache/, midi-engine/ ed export-tools/. Non e un installer completo.
 The MIDI runtime and separation models are reused. The updated root run_demucs.py is selected automatically.

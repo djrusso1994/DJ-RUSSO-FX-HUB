@@ -43,6 +43,7 @@ def health():
 
 def main():
     if len(sys.argv)>1 and sys.argv[1]=="--health":health();return
+    if len(sys.argv)>1 and sys.argv[1]=="--quantize":quantize_cached(sys.argv[2],sys.argv[3],int(sys.argv[4]));return
     source,target=sys.argv[1:3]
     quant=int(sys.argv[3]) if len(sys.argv)>3 else 0
     stage("READING")
@@ -81,6 +82,13 @@ def main():
             method="Basic Pitch ONNX · sensitive detection"
     notes=[n for i in midi.instruments for n in i.notes]
     if not notes: raise ValueError("VX:NO_NOTES: no confident notes")
+    key="—" if drum else key_from_notes(notes)
+    write_result(midi,target,bpm,key,method,quant)
+
+def write_result(midi,target,bpm,key,method,quant):
+    notes=[n for i in midi.instruments for n in i.notes]
+    if not notes: raise ValueError("VX:NO_NOTES: no confident notes")
+    stage("QUANTIZE")
     if quant>0:
         step=(60.0/bpm)*4/quant
         # Quantize start only; retain note lengths and adjust bends using original time map.
@@ -93,9 +101,14 @@ def main():
                 if old:
                     start,end,_=min(old,key=lambda z:0 if z[0]<=bend.time<=z[1] else min(abs(bend.time-z[0]),abs(bend.time-z[1])))
                     bend.time=max(0,bend.time+(max(0,round(start/step)*step)-start))
-    key="—" if drum else key_from_notes(notes)
     stage("WRITING")
     midi.write(target)
     Path(target+".json").write_text(json.dumps({"bpm":bpm,"key":key,"method":method,"notes":[{"start":float(n.start),"end":float(n.end),"pitch":int(n.pitch),"velocity":int(n.velocity)} for n in sorted(notes,key=lambda n:n.start)]},ensure_ascii=False,allow_nan=False),encoding="utf-8")
     stage("DONE")
+
+def quantize_cached(source,target,quant):
+    info=json.loads(Path(source+".json").read_text(encoding="utf-8"))
+    midi=pretty_midi.PrettyMIDI(source)
+    write_result(midi,target,float(info["bpm"]),str(info["key"]),str(info["method"]),quant)
+
 if __name__=="__main__":main()

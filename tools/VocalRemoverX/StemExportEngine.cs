@@ -56,7 +56,8 @@ internal static class StemExportEngine{
    bool midi=format=="mid";
    var si=midi?MidiStartInfo(root):new ProcessStartInfo(ResolveFFmpeg(root)){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,WorkingDirectory=root};
    if(midi){
-    foreach(var a in new[]{Path.GetFullPath(source),Path.GetFullPath(temp),quantize.ToString(CultureInfo.InvariantCulture)})si.ArgumentList.Add(a);
+    if(quantize>0){string original=await ConvertAsync(root,source,"mid",0,token,stage).ConfigureAwait(false);foreach(var a in new[]{"--quantize",Path.GetFullPath(original),Path.GetFullPath(temp),quantize.ToString(CultureInfo.InvariantCulture)})si.ArgumentList.Add(a);}
+    else foreach(var a in new[]{Path.GetFullPath(source),Path.GetFullPath(temp),"0"})si.ArgumentList.Add(a);
    }else{
     foreach(var a in new[]{"-nostdin","-hide_banner","-v","error","-y","-threads","1","-i",source,"-map","0:a:0","-vn","-c:a",format=="mp3"?"libmp3lame":"flac"})si.ArgumentList.Add(a);
     if(format=="mp3"){si.ArgumentList.Add("-b:a");si.ArgumentList.Add("320k");}

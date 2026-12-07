@@ -2,7 +2,7 @@ using System.IO;
 using System.Globalization;
 namespace VocalRemoverX;
 internal sealed record UserPreferences(int Language,int Graphics,double Particles,double Glass){
- internal static UserPreferences Defaults=>new(0,2,100,100);
+ internal static UserPreferences Defaults=>new(0,2,40,100);
  internal static UserPreferences Load(string path){
   var defaults=Defaults;
   try{

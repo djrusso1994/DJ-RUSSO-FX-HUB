@@ -12,11 +12,13 @@ public partial class MainWindow{
  [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd,uint flags);
  [DllImport("user32.dll",CharSet=CharSet.Auto)] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GetMonitorInfo(IntPtr monitor,ref MonitorInfo info);
  [DllImport("user32.dll")] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool EnableWindow(IntPtr hwnd,bool enabled);
+ private bool resizingWindow;
  private void ConfigureNativeWindow(){
   SourceInitialized+=(_,_)=>{var source=HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);source?.AddHook(WindowMessage);};
-  StateChanged+=(_,_)=>{UpdateResponsiveLayout();if(MaxButton!=null)MaxButton.ToolTip=WindowState==WindowState.Maximized?T("Restore","Ripristina","Restaurar","Restaurar"):T("Maximize","Massimizza","Maximizar","Maximizar");};
+  StateChanged+=(_,_)=>{UpdateResponsiveLayout();Particles.Wake();if(MaxButton!=null)MaxButton.ToolTip=WindowState==WindowState.Maximized?T("Restore","Ripristina","Restaurar","Restaurar"):T("Maximize","Massimizza","Maximizar","Maximizar");};
  }
  private IntPtr WindowMessage(IntPtr hwnd,int message,IntPtr wp,IntPtr lp,ref bool handled){
+  if(message==0x231){resizingWindow=true;ApplyEffects();}else if(message==0x232){resizingWindow=false;UpdateResponsiveLayout();ApplyEffects();}
   if(message==0x24){var monitor=MonitorFromWindow(hwnd,2);var info=new MonitorInfo{Size=Marshal.SizeOf<MonitorInfo>()};
    if(monitor!=IntPtr.Zero&&GetMonitorInfo(monitor,ref info)){var data=Marshal.PtrToStructure<MinMax>(lp);
     data.MaxPosition=new P{X=info.Work.Left-info.Monitor.Left,Y=info.Work.Top-info.Monitor.Top};
@@ -27,12 +29,23 @@ public partial class MainWindow{
  }
  private void UpdateResponsiveLayout(){
   if(StemRow==null||HeaderLogo==null||Stems==null||ProcessPanel==null||ImportPanel==null)return;
-  double h=ActualHeight;
-  HeaderLogo.Height=h>880?88:h>760?76:h>680?58:45;
+  double h=ActualHeight,w=ActualWidth;
+  HeaderLogo.Height=h>880?88:h>760?76:h>700?58:45;
   ImportPanel.Padding=new Thickness(h<760?8:12);
   ProcessPanel.Margin=new Thickness(0,h<760?4:8,0,h<760?4:8);
-  int count=Stems.Items.Count;double desired=count<=2?98:198;double available=Math.Max(88,h-(h>760?585:490));StemRow.Height=count==0?new GridLength(0):new GridLength(Math.Min(desired,available));
-  StemRow.MaxHeight=count<=2?110:220;
+  Mode.Width=w<920?250:310;Device.Width=w<920?172:205;
+  if(TransportGrid!=null&&MasterVolumePanel!=null){
+   bool compact=w<950;TransportGrid.Rows=compact?2:1;
+   DockPanel.SetDock(MasterVolumePanel,compact?Dock.Bottom:Dock.Right);
+   MasterVolumePanel.Margin=compact?new Thickness(0,6,0,0):new Thickness(16,0,0,0);
+   MasterVolumePanel.HorizontalAlignment=compact?HorizontalAlignment.Right:HorizontalAlignment.Stretch;
+  }
+  int count=Stems.Items.Count;double desired=count<=2?112:224;
+  double budget=Math.Max(112,h-(w<950?555:465)-(SeparationProgressPanel.Visibility==Visibility.Visible?36:0)-(ExportProgressPanel.Visibility==Visibility.Visible?34:0));
+  double height=count<=2?112:Math.Min(desired,budget);
+  StemRow.Height=count==0?new GridLength(0):new GridLength(height);StemRow.MaxHeight=224;
+  Stems.MaxHeight=224;
+  ScrollViewer.SetVerticalScrollBarVisibility(Stems,count<=2?ScrollBarVisibility.Disabled:height>=desired?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto);
   Stems.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
  }
  internal void LockAnalyzerOwner(bool locked,bool blur){

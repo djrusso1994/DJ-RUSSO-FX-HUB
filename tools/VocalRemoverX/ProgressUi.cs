@@ -18,7 +18,7 @@ public partial class MainWindow{
  private async void FadeCompletedProgress(FrameworkElement? panel){
   if(panel==null||panel.Visibility!=Visibility.Visible)return;
   int ticket=progressGenerations.GetValueOrDefault(panel)+1;progressGenerations[panel]=ticket;
-  await Task.Delay(750);
+  await Task.Delay(3000);
   if(!IsLoaded||progressGenerations.GetValueOrDefault(panel)!=ticket)return;
   var fade=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(240)){FillBehavior=FillBehavior.Stop};
   fade.Completed+=(_,_)=>{if(progressGenerations.GetValueOrDefault(panel)==ticket)HideProgressPanel(panel);};
@@ -26,8 +26,8 @@ public partial class MainWindow{
  }
  private void RefreshDeviceStatus(){
   if(LiveDevice==null)return;
-  string label=lastActualDevice??(isBusy?T("AI engine","Motore AI","Motor IA","Motor IA"):T("LOCAL AI","AI LOCALE","IA LOCAL","IA LOCAL"));
-  if(!isBusy&&progressValue==100)label=(lastActualDevice!=null?lastActualDevice+" · ":"")+T("Done","Completato","Completado","Concluído");
+  string label=lastActualDevice??(isBusy?T("Detecting…","Rilevamento…","Detectando…","Detectando…"):T("LOCAL AI","AI LOCALE","IA LOCAL","IA LOCAL"));
+  LiveDevice.ToolTip=T("Actual separation device, not CPU utilization","Dispositivo effettivo di separazione, non utilizzo CPU","Dispositivo de separación, no uso de CPU","Dispositivo de separação, não uso de CPU");
   SetText(LiveDevice,label);
  }
  private void RefreshSeparationTimer(){
@@ -38,13 +38,13 @@ public partial class MainWindow{
  }
  private void RefreshExportTimer(){
   if(ExportTime==null||!exportClock.IsRunning)return;
-  ExportTime.Visibility=Visibility.Visible;
+  if(ExportTime.Visibility!=Visibility.Visible)ShowProgressPanel(ExportTime);
   string eta=exportProcessed>0&&exportTotal>exportProcessed?"~"+TimeText(Math.Max(0,exportClock.Elapsed.TotalSeconds*(exportTotal-exportProcessed)/exportProcessed)):T("estimating…","stima…","estimando…","estimando…");
   SetText(ExportTime,T("Elapsed ","Trascorso ","Transcurrido ","Decorrido ")+TimeText(exportClock.Elapsed.TotalSeconds)+" · "+T("Remaining ","Rimanente ","Restante ","Restante ")+eta);
  }
  private void FinishExportTimer(){
   exportClock.Stop();if(ExportTime==null)return;
   ExportTime.Visibility=Visibility.Visible;SetText(ExportTime,T("Total time: ","Tempo totale: ","Tiempo total: ","Tempo total: ")+TimeText(exportClock.Elapsed.TotalSeconds));
-  FadeCompletedProgress(ExportProgressPanel);
+  FadeCompletedProgress(ExportProgressPanel);FadeCompletedProgress(ExportTime);
  }
 }

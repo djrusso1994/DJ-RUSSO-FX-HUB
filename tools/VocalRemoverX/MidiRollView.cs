@@ -6,9 +6,9 @@ using System.Windows.Media;
 namespace VocalRemoverX;
 internal sealed class MidiRollView:FrameworkElement{
  private const double Keys=52,Ruler=25;
- private readonly MidiPreviewNote[] notes;
- private readonly double duration,bpm;
- private readonly int low,high;
+ private MidiPreviewNote[] notes;
+ private double duration;private readonly double bpm;
+ private int low,high;
  private double start,visible,playhead;
  private bool dirty=true,updating;
  private DrawingGroup? cached;
@@ -22,7 +22,7 @@ internal sealed class MidiRollView:FrameworkElement{
   int min=notes.Length>0?notes.Min(n=>n.Pitch):48,max=notes.Length>0?notes.Max(n=>n.Pitch):72;
   low=Math.Max(0,Math.Min(min-2,max-12));high=Math.Min(127,Math.Max(max+2,low+12));
   visible=Math.Min(this.duration,18);
-  dark=Frozen(17,21,40);white=Frozen(56,63,89);black=Frozen(28,32,55);grid=Frozen(37,44,68);muted=Frozen(175,185,211);
+  dark=Frozen(17,21,40);white=Frozen(79,87,111);black=Frozen(24,28,47);grid=Frozen(37,44,68);muted=Frozen(175,185,211);
   ink=main;accent=secondary;thin=new Pen(grid,1);thin.Freeze();strong=new Pen(Frozen(77,82,121),1);strong.Freeze();playPen=new Pen(Frozen(244,251,255),1.4);playPen.Freeze();
   Focusable=true;ClipToBounds=true;SnapsToDevicePixels=true;
   bar.ValueChanged+=(_,_)=>{if(updating)return;start=bar.Value;dirty=true;InvalidateVisual();};
@@ -46,7 +46,7 @@ internal sealed class MidiRollView:FrameworkElement{
     draw.DrawRectangle(sharp?black:white,null,new Rect(0,y,Keys-1,Row));
     if(!sharp)draw.DrawRectangle(Frozen(23,28,49),null,new Rect(Keys,y,PlotWidth,Row));
     draw.DrawLine(pitch%12==0?strong:thin,new Point(0,y),new Point(ActualWidth,y));
-    if(Row>=10||pitch%12==0)Label(draw,NoteName(pitch),5,y+Math.Max(0,(Row-11)/2),Math.Min(11,Row),muted);
+    if(Row>=10||pitch%12==0)Label(draw,NoteName(pitch),5,y+Math.Max(0,(Row-11)/2),Math.Clamp(Row,9,12),muted);
    }
    double beat=60/bpm,measure=beat*4;double step=PlotWidth*beat/visible>=11?beat:measure;
    while(PlotWidth*step/visible<30)step*=2;
@@ -64,20 +64,23 @@ internal sealed class MidiRollView:FrameworkElement{
    Label(draw,"MIDI",5,5,11,muted);
   }dirty=false;}
   dc.DrawDrawing(cached);
-  if(playhead>=start&&playhead<=start+visible){double px=X(playhead);dc.DrawLine(playPen,new Point(px,Ruler),new Point(px,ActualHeight));dc.DrawEllipse(accent,null,new Point(px,Ruler-4),3.5,3.5);}
+  if(playhead>=start&&playhead<=start+visible){double px=X(playhead);dc.DrawLine(playPen,new Point(px,Ruler),new Point(px,ActualHeight));var marker=new StreamGeometry();using(var g=marker.Open()){g.BeginFigure(new Point(px-5,Ruler-8),true,true);g.LineTo(new Point(px+5,Ruler-8),true,false);g.LineTo(new Point(px,Ruler),true,false);g.BeginFigure(new Point(px-5,ActualHeight),true,true);g.LineTo(new Point(px+5,ActualHeight),true,false);g.LineTo(new Point(px,ActualHeight-7),true,false);}marker.Freeze();dc.DrawGeometry(ink,null,marker);}
  }
  internal void SetPlayhead(double value,bool follow){
   playhead=Math.Clamp(value,0,duration);
   if(follow&&(playhead<start||playhead>start+visible*.94)){start=Math.Clamp(playhead-visible*.12,0,Math.Max(0,duration-visible));UpdateBar();dirty=true;}
   InvalidateVisual();
  }
+ internal void ReplaceNotes(MidiPreviewNote[] source,double length){notes=source.OrderBy(n=>n.Start).ToArray();duration=Math.Max(.1,length);visible=Math.Clamp(visible,Math.Min(1,duration),duration);start=Math.Clamp(start,0,Math.Max(0,duration-visible));playhead=Math.Min(playhead,duration);dirty=true;UpdateBar();InvalidateVisual();}
  internal void ResetZoom(){start=0;visible=Math.Min(duration,18);UpdateBar();dirty=true;InvalidateVisual();}
  protected override void OnMouseWheel(MouseWheelEventArgs e){
   double factor=e.Delta>0?.78:1.28;double frac=Math.Clamp((e.GetPosition(this).X-Keys)/PlotWidth,0,1);double anchor=start+frac*visible;
   visible=Math.Clamp(visible*factor,Math.Min(1,duration),duration);start=Math.Clamp(anchor-frac*visible,0,Math.Max(0,duration-visible));UpdateBar();dirty=true;InvalidateVisual();e.Handled=true;
  }
- protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e){
-  var p=e.GetPosition(this);if(p.X<Keys)return;
-  SeekRequested?.Invoke(Math.Clamp(start+(p.X-Keys)/PlotWidth*visible,0,duration));e.Handled=true;
- }
+ private bool seeking;
+ private void SeekAt(Point p)=>SeekRequested?.Invoke(Math.Clamp(start+(p.X-Keys)/PlotWidth*visible,0,duration));
+ protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e){var p=e.GetPosition(this);if(p.X<Keys)return;seeking=true;CaptureMouse();SeekAt(p);e.Handled=true;}
+ protected override void OnMouseMove(MouseEventArgs e){if(seeking&&e.LeftButton==MouseButtonState.Pressed)SeekAt(e.GetPosition(this));}
+ protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e){if(!seeking)return;seeking=false;ReleaseMouseCapture();SeekAt(e.GetPosition(this));e.Handled=true;}
+ protected override void OnLostMouseCapture(MouseEventArgs e){seeking=false;base.OnLostMouseCapture(e);}
 }
