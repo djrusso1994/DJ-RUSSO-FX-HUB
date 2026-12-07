@@ -65,7 +65,7 @@ public partial class MainWindow{
   internalDrag=true;
   try{
    LiquidHover.ClearAll(this);ClickParticles.ClearTransient();
-   var effect=DragDrop.DoDragDrop(this,data,DragDropEffects.Copy);if(effect==DragDropEffects.None)Debug.WriteLine("Export drag cancelled or rejected by target.");
+   var effect=DragDrop.DoDragDrop(this,data,DragDropEffects.Copy);if(effect==DragDropEffects.None)System.Diagnostics.Debug.WriteLine("Export drag cancelled or rejected by target.");
   }catch(Exception ex){
    System.Diagnostics.Debug.WriteLine(ex);
    ExportStatus.Text=T("Drag failed. Try Save instead.","Trascinamento non riuscito. Prova Salva.","Error al arrastrar. Prueba Guardar.","Falha ao arrastar. Tente Salvar.");
