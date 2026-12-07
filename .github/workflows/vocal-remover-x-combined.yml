@@ -1,0 +1,76 @@
+name: VOCAL REMOVER X - COMBINED APP + MIDI UPDATE
+on:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths: ['.github/workflows/vocal-remover-x-combined.yml']
+  workflow_dispatch:
+    inputs:
+      app_run_id:
+        description: Successful APP UPDATE workflow run ID
+        required: true
+        default: '47848671872'
+      midi_run_id:
+        description: MIDI AI MODULE workflow run ID
+        required: true
+        default: '47849607501'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  combine:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      APP_RUN_ID: ${{ inputs.app_run_id || '47848671872' }}
+      MIDI_RUN_ID: ${{ inputs.midi_run_id || '47849607501' }}
+    steps:
+      - name: Verify source builds
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $specs = @(
+            @{ Id = $env:APP_RUN_ID; Workflow = 'vocal-remover-x-update.yml'; Pattern = 'VOCAL-REMOVER-X-*-APP-UPDATE' },
+            @{ Id = $env:MIDI_RUN_ID; Workflow = 'vocal-remover-x-midi.yml'; Pattern = 'VOCAL-REMOVER-X-MIDI-AI-MODULE-*' }
+          )
+          $deadline = (Get-Date).AddMinutes(22)
+          foreach ($spec in $specs) {
+            if ($spec.Id -notmatch '^\d+$') { throw 'Invalid run ID' }
+            do {
+              $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$($spec.Id)" | ConvertFrom-Json
+              if ($LASTEXITCODE) { throw 'Unable to inspect build' }
+              if ($run.head_branch -ne 'develop/vocal-remover-x' -or ($run.path -split '@')[0] -ne ".github/workflows/$($spec.Workflow)") { throw 'Unexpected source workflow or branch' }
+              if ($run.status -eq 'completed') {
+                if ($run.conclusion -ne 'success') { throw "Source run $($spec.Id) failed: $($run.conclusion)" }
+                break
+              }
+              if ((Get-Date) -ge $deadline) { throw 'Source build did not finish in time' }
+              Start-Sleep -Seconds 15
+            } while ($true)
+          }
+      - name: Download and combine verified artifacts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh run download $env:APP_RUN_ID --repo $env:GITHUB_REPOSITORY --pattern 'VOCAL-REMOVER-X-*-APP-UPDATE' --dir combined
+          if ($LASTEXITCODE) { throw 'APP artifact unavailable' }
+          gh run download $env:MIDI_RUN_ID --repo $env:GITHUB_REPOSITORY --pattern 'VOCAL-REMOVER-X-MIDI-AI-MODULE-*' --dir midi-package
+          if ($LASTEXITCODE) { throw 'MIDI artifact unavailable' }
+          if (-not (Test-Path 'combined/midi_ai.py') -or -not (Test-Path 'midi-package/midi_ai.py')) { throw 'MIDI script missing' }
+          if ((Get-FileHash 'combined/midi_ai.py').Hash -ne (Get-FileHash 'midi-package/midi_ai.py').Hash) { throw 'MIDI script versions differ; rebuild app with matching script' }
+          if (-not (Get-ChildItem combined -File -Filter '*.exe') -or -not (Test-Path 'midi-package/midi-engine/python.exe') -or -not (Test-Path 'midi-package/midi-engine/READY.txt')) { throw 'Incomplete package' }
+          if ((Test-Path 'combined/engine') -or (Test-Path 'combined/model-cache') -or (Test-Path 'combined/midi-engine')) { throw 'Unexpected embedded engine in app update' }
+          Copy-Item 'midi-package/midi-engine' 'combined/midi-engine' -Recurse
+          @(
+            'COMBINED APP + MIDI AI UPDATE'
+            'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
+            'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
+            "APP source run: $env:APP_RUN_ID"
+            "MIDI source run: $env:MIDI_RUN_ID"
+          ) | Set-Content 'combined/UPDATE.txt' -Encoding utf8
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-COMBINED-APP-MIDI-UPDATE
+          path: combined/
+          compression-level: 6
+          if-no-files-found: error
