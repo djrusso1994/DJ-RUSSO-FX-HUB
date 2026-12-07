@@ -1,8 +1,8 @@
-name: VOCAL REMOVER X - TEST 2.3 UNIVERSAL
+name: VOCAL REMOVER X - TEST 2.4 UNIVERSAL
 on:
   push:
     branches: [develop/vocal-remover-x]
-    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x.yml']
+    paths: ['tools/VocalRemoverX/**', '.github/workflows/vocal-remover-x.yml', 'Assets/vocal-remover-x.png']
   workflow_dispatch:
 permissions:
   contents: read
@@ -70,7 +70,7 @@ jobs:
           $dirs | Sort-Object MiB -Descending | Select-Object -First 20 | Format-Table -AutoSize | Out-String | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.4-TEST2.3-UNIVERSAL
+          name: VOCAL-REMOVER-X-v0.1.5-TEST2.4-UNIVERSAL
           path: vocal-remover-output/
           compression-level: 6
           if-no-files-found: error

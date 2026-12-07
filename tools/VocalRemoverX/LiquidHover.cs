@@ -100,6 +100,7 @@ public static class LiquidHover
             reflection.FadeOut(()=>{if(!element.IsMouseOver && ReferenceEquals(element.GetValue(ReflectionProperty),reflection))Remove(element);});
     }
     private static void Unloaded(object sender, RoutedEventArgs e){if(sender is FrameworkElement element)Remove(element);}
+    internal static void ClearAll(Window owner){foreach(var r in activeReflections.ToArray())if(ReferenceEquals(r.Owner,owner)&&r.AdornedElement is FrameworkElement e)Remove(e);}
     private static void Remove(FrameworkElement element)
     {
         if(element.GetValue(ReflectionProperty) is not Reflection reflection)return;

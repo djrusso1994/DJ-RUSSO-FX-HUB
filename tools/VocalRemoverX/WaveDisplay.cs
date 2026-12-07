@@ -1,11 +1,11 @@
 using System.Windows;using System.Windows.Media;using System.Windows.Threading;
 namespace VocalRemoverX;
 public sealed class WaveDisplay:FrameworkElement{
- private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(33)};private float[] peaks=Array.Empty<float>();private bool processing;private double playhead,scan,completeUntil;private int profile=1;
+ private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};private float[] peaks=Array.Empty<float>();private bool processing;private double playhead,scan,completeUntil;private int profile=1;
  public double Duration{get;set;}public int Profile{get=>profile;set{profile=value;InvalidateVisual();}}
  public bool Processing{get=>processing;set{processing=value;InvalidateVisual();}}public double ScanProgress{get;set;}
  public double Playhead{get=>playhead;set{if(Math.Abs(playhead-value)>.0005){playhead=value;InvalidateVisual();}}}
- public WaveDisplay(){timer.Tick+=(_,_)=>{if((processing||Environment.TickCount64<completeUntil)&&IsVisible&&Window.GetWindow(this)?.WindowState!=WindowState.Minimized){scan=(scan+.012)%1;InvalidateVisual();}};Loaded+=(_,_)=>timer.Start();Unloaded+=(_,_)=>timer.Stop();ClipToBounds=true;}
+ public WaveDisplay(){timer.Tick+=(_,_)=>{if((processing||Environment.TickCount64<completeUntil)&&IsVisible&&Window.GetWindow(this)?.WindowState!=WindowState.Minimized){scan=(scan+.018)%1;InvalidateVisual();}};Loaded+=(_,_)=>timer.Start();Unloaded+=(_,_)=>timer.Stop();ClipToBounds=true;}
  public void SetPeaks(float[] data){peaks=data;InvalidateVisual();}public void Complete(){completeUntil=Environment.TickCount64+1400;InvalidateVisual();}
  private static Brush B(string hex){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;b.Freeze();return b;}
  private static readonly Brush cyan=B("#7CEFFF"),violet=B("#AF75FF"),dim=B("#6072A0"),grid=B("#243051"),glow=B("#337CEFFF"),white=B("#EAFBFF");
