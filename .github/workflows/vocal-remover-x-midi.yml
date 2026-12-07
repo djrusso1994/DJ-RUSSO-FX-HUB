@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - MIDI AI MODULE 1.0
+name: VOCAL REMOVER X - MIDI AI MODULE 1.0.1
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -23,13 +23,13 @@ jobs:
           Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/midi-python.zip"
           Expand-Archive "$env:RUNNER_TEMP/midi-python.zip" $dest -Force
           Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
-          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.10" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2"
+          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.11" "setuptools==69.5.1" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip install --no-deps --target "$dest/Lib/site-packages" "basic-pitch==0.4.0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item tools/VocalRemoverX/midi_ai.py midi-update/midi_ai.py
           Set-Content "$dest/THIRD_PARTY.txt" "Basic Pitch 0.4.0 by Spotify AB (Apache-2.0). See installed distributions' license files. ONNX Runtime and third-party Python distributions retain their own licenses." -Encoding utf8
-          & "$dest/python.exe" -c "from basic_pitch import FilenameSuffix,build_icassp_2022_model_path; p=build_icassp_2022_model_path(FilenameSuffix.onnx); assert p.is_file(),p; import onnxruntime; print(p)"
+          & "$dest/python.exe" -c "from basic_pitch import FilenameSuffix,build_icassp_2022_model_path; p=build_icassp_2022_model_path(FilenameSuffix.onnx); assert p.is_file(),p; import onnxruntime, pkg_resources, pretty_midi; from basic_pitch.inference import predict; print(p)"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Test local polyphonic transcription and drum export
         shell: pwsh
@@ -44,10 +44,10 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "$dest/python.exe" -c "import pretty_midi; from pathlib import Path; m=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/chord.mid'); notes=[n for i in m.instruments for n in i.notes]; assert len(set(n.pitch for n in notes))>=2,notes; d=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/drums.mid'); assert any(i.is_drum and i.notes for i in d.instruments); assert Path(r'$env:RUNNER_TEMP/chord.mid.json').is_file()"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Set-Content "$dest/READY.txt" "MIDI AI 1.0 / ONNX / Windows x64" -Encoding ascii
+          Set-Content "$dest/READY.txt" "MIDI AI 1.0.1 / ONNX / Windows x64" -Encoding ascii
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-MIDI-AI-MODULE-1.0
+          name: VOCAL-REMOVER-X-MIDI-AI-MODULE-1.0.1
           path: midi-update/
           compression-level: 6
           if-no-files-found: error
