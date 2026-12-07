@@ -1,0 +1,61 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Win32;
+namespace VocalRemoverX;
+public partial class MainWindow{
+ private CancellationTokenSource? exportCts;
+ private readonly Dictionary<string,string> exportFiles=new(StringComparer.OrdinalIgnoreCase);
+ private bool preparingExport;
+ private string SelectedExport=>ExportFormat?.SelectedIndex switch{1=>"mp3",2=>"flac",3=>"mid",_=>"wav"};
+ private bool Eligible(StemItem s,string format)=>format!="mid"||!Path.GetFileNameWithoutExtension(s.FullName).Equals("drums",StringComparison.OrdinalIgnoreCase);
+ private void ExportChanged(object s,SelectionChangedEventArgs e){if(settingsReady)RefreshExport();}
+ private void UpdateExportButtons(){if(SaveStem==null||DragAll==null||Stems==null)return;bool ready=!isBusy&&!preparingExport;SaveStem.IsEnabled=ready&&Stems.SelectedItem is StemItem item&&exportFiles.ContainsKey(item.FullName);DragAll.IsEnabled=ready&&exportFiles.Count>0;}
+ private async void RefreshExport(){
+  if(ExportFormat==null||ExportStatus==null||Stems==null)return;
+  exportCts?.Cancel();exportCts=null;exportFiles.Clear();preparingExport=false;
+  var items=Stems.Items.OfType<StemItem>().ToArray();var format=SelectedExport;
+  if(items.Length==0||isBusy){ExportStatus.Text="";UpdateExportButtons();return;}
+  if(format=="wav"){foreach(var item in items)if(File.Exists(item.FullName))exportFiles[item.FullName]=item.FullName;ExportStatus.Text=T("WAV ready","WAV pronti","WAV listos","WAV prontos");UpdateExportButtons();return;}
+  var cts=new CancellationTokenSource();exportCts=cts;preparingExport=true;UpdateExportButtons();
+  int total=items.Count(i=>Eligible(i,format)),done=0,failed=0;
+  try{
+   foreach(var item in items.Where(i=>Eligible(i,format))){
+    cts.Token.ThrowIfCancellationRequested();
+    ExportStatus.Text=T("Preparing ","Preparazione ","Preparando ","Preparando ")+format.ToUpperInvariant()+" · "+(done+failed+1)+"/"+total;
+    try{var file=await ConvertStem(item.FullName,format,cts.Token);if(cts.IsCancellationRequested)return;exportFiles[item.FullName]=file;done++;}
+    catch(OperationCanceledException){throw;}catch(Exception ex){failed++;Debug.WriteLine(ex);}
+   }
+   if(!cts.IsCancellationRequested){ExportStatus.Text=done+"/"+total+" "+T("ready","pronti","listos","prontos")+(format=="mid"?T(" · MIDI beta (melody only)"," · MIDI beta (solo melodia)"," · MIDI beta (solo melodía)"," · MIDI beta (só melodia)"):"")+(failed>0?T(" · some failed"," · alcuni non riusciti"," · algunos fallaron"," · alguns falharam"):"");}
+  }catch(OperationCanceledException){}finally{if(exportCts==cts){exportCts=null;preparingExport=false;UpdateExportButtons();}cts.Dispose();}
+ }
+ private static async Task<string> ConvertStem(string source,string format,CancellationToken token){
+  var folder=Path.Combine(Path.GetDirectoryName(source)!,"exports",format);Directory.CreateDirectory(folder);
+  string target=Path.Combine(folder,Path.GetFileNameWithoutExtension(source)+"."+format);
+  if(File.Exists(target)&&new FileInfo(target).Length>22&&File.GetLastWriteTimeUtc(target)>=File.GetLastWriteTimeUtc(source))return target;
+  string temp=Path.Combine(folder,Guid.NewGuid().ToString("N")+"."+format);
+  try{
+   string ff=Directory.GetFiles(Path.Combine(AppContext.BaseDirectory,"engine","Lib","site-packages","imageio_ffmpeg","binaries"),"*.exe").First();
+   var si=new ProcessStartInfo(format=="mid"?Engine:ff){UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true};
+   if(format=="mid"){foreach(var a in new[]{Path.Combine(AppContext.BaseDirectory,"audio_to_midi.py"),source,temp})si.ArgumentList.Add(a);}
+   else{foreach(var a in new[]{"-nostdin","-v","error","-y","-i",source,"-vn","-c:a",format=="mp3"?"libmp3lame":"flac"})si.ArgumentList.Add(a);if(format=="mp3"){si.ArgumentList.Add("-b:a");si.ArgumentList.Add("320k");}si.ArgumentList.Add(temp);}
+   using var proc=Process.Start(si)??throw new InvalidOperationException("Export engine unavailable");try{proc.PriorityClass=ProcessPriorityClass.BelowNormal;}catch{}
+   using var reg=token.Register(()=>{try{if(!proc.HasExited)proc.Kill(true);}catch{}});
+   var stdout=proc.StandardOutput.ReadToEndAsync();var stderr=proc.StandardError.ReadToEndAsync();
+   await proc.WaitForExitAsync(token);await stdout;var err=await stderr;token.ThrowIfCancellationRequested();
+   if(proc.ExitCode!=0||!File.Exists(temp)||new FileInfo(temp).Length<=22)throw new InvalidOperationException("Export failed: "+err);
+   File.Move(temp,target,true);return target;
+  }finally{try{if(File.Exists(temp))File.Delete(temp);}catch{}}
+ }
+ private void DragExport(DependencyObject source,StemItem[] items){
+  if(isBusy||preparingExport)return;
+  var paths=items.Where(i=>exportFiles.ContainsKey(i.FullName)).Select(i=>exportFiles[i.FullName]).Where(File.Exists).ToArray();
+  if(paths.Length>0)DragFiles(source,paths);else ExportStatus.Text=T("No export ready","Nessun export pronto","Ninguna exportación lista","Nenhuma exportação pronta");
+ }
+ private void SaveStemClick(object s,RoutedEventArgs e){
+  if(Stems.SelectedItem is not StemItem item||!exportFiles.TryGetValue(item.FullName,out var file)||!File.Exists(file))return;
+  var ext=Path.GetExtension(file);var d=new SaveFileDialog{FileName=Path.GetFileName(file),DefaultExt=ext,Filter=ext.TrimStart('.').ToUpperInvariant()+"|*"+ext,AddExtension=true,OverwritePrompt=true};
+  if(d.ShowDialog()!=true)return;try{if(!string.Equals(Path.GetFullPath(d.FileName),Path.GetFullPath(file),StringComparison.OrdinalIgnoreCase))File.Copy(file,d.FileName,true);ClickParticles.Completion(SaveStem);}catch(Exception ex){ExportStatus.Text=ex.Message;}
+ }
+}
