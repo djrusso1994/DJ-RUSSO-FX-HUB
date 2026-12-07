@@ -36,8 +36,10 @@ public static class LiquidHover
     private static void Enter(object sender, MouseEventArgs e)
     {
         if(sender is not FrameworkElement element || !element.IsEnabled)return;
+        if(!OwnsPointer(element,e.OriginalSource as DependencyObject))return;
         EnterAt(element,e.GetPosition(element));
     }
+    private static bool OwnsPointer(FrameworkElement owner,DependencyObject? source){for(var p=source;p!=null;){if(ReferenceEquals(p,owner))return true;if(p is FrameworkElement f&&GetEnabled(f))return false;p=p is Visual or System.Windows.Media.Media3D.Visual3D?VisualTreeHelper.GetParent(p):LogicalTreeHelper.GetParent(p);}return false;}
     private static void EnterAt(FrameworkElement element,Point point)
     {
         if(Window.GetWindow(element) is Window owner&&GlassModal.IsBlurred(owner))return;
@@ -45,6 +47,7 @@ public static class LiquidHover
         double intensity=hub?.LiquidHoverIntensity ?? .25;if(hub!=null&&!hub.GraphicsMotionActive)return;
         if(intensity<=0)return;
         hub?.NoteSeasonalHover();
+        if(!HubPerformanceTrace.UiScenario){foreach(var old in activeReflections.ToArray())if(!ReferenceEquals(old.AdornedElement,element)&&ReferenceEquals(old.Owner,Window.GetWindow(element))&&old.AdornedElement is FrameworkElement stale){Remove(stale);}}
         var reflection=element.GetValue(ReflectionProperty) as Reflection;
         if(reflection==null)
         {
@@ -82,15 +85,18 @@ public static class LiquidHover
     {
         using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
+        if(!OwnsPointer(element,e.OriginalSource as DependencyObject)){if(element.GetValue(ReflectionProperty) is Reflection parent)parent.FadeOut(()=>{if(ReferenceEquals(element.GetValue(ReflectionProperty),parent))Remove(element);});return;}
         if(element.GetValue(ReflectionProperty) is not Reflection reflection){
             Enter(sender,e);return;
         }
+        if(reflection.Fading)reflection.FadeIn();
         // The owner is stable until Unloaded removes the adorner. Avoid walking
         // the visual tree twice per routed mouse event.
         var owner=reflection.Owner;
         if(owner!=null&&GlassModal.IsBlurred(owner)){Remove(element);return;}
         var hub=owner as MainWindow??Application.Current?.MainWindow as MainWindow;
         double intensity=hub?.LiquidHoverIntensity??.25;
+        hub?.NoteSeasonalHover();
         if(hub!=null&&!hub.GraphicsMotionActive){Remove(element);return;}
         if(intensity<=0){Remove(element);return;}
         reflection.Update(e.GetPosition(element),intensity,hub?.LiquidHoverLightTheme==true);
@@ -264,7 +270,7 @@ public static class LiquidHover
             }
             shape.Freeze();return shape;
         }
-        public void FadeIn(){Fading=false;fadeGeneration++;BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(460)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);}
+        public void FadeIn(){if(!Fading&&Opacity>=.99)return;Fading=false;fadeGeneration++;BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(460)){EasingFunction=new SineEase{EasingMode=EasingMode.EaseOut}},HandoffBehavior.SnapshotAndReplace);}
         public void FadeOut(Action completed)
         {
             // Keep the full fade; the pointer has left, so the old highlight need not chase it.
@@ -299,7 +305,7 @@ public static class LiquidHover
             double nx=point.X*2-1,ny=point.Y*2-1;
             // Wide panels retain a liquid highlight, but never regenerate a full-panel gradient mesh.
             // Clip a small cached specular texture to the stable panel; controls retain the original liquid effect.
-            if(!LegacyLargeSurface&&w*h>=120000&&h>=180){
+            if(!LegacyLargeSurface&&w*h>=70000&&h>=90){
                 dc.PushClip(ClipFor(ref viewportClip,visible,0));dc.PushClip(ClipFor(ref outerClip,bounds,radius));
                 double size=Math.Min(330,Math.Max(160,h*.85));
                 var spot=new Rect(point.X*w-size*.5,point.Y*h-size*.5,size,size);

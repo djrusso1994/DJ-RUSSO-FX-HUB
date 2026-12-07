@@ -35,7 +35,7 @@ public partial class MainWindow{
    LiquidHover.DiagnosticMoveAt(WavePanel,new Point(WavePanel.ActualWidth*fraction,WavePanel.ActualHeight*.45));
    LiquidHover.DiagnosticMoveAt(ImportButton,new Point(ImportButton.ActualWidth*fraction,ImportButton.ActualHeight*.45));
   }
-  if(sparkle)ClickParticles.Hover(ImportButton);
+  if(sparkle)ClickParticles.Hover(ImportButton);if(hover||sparkle)NoteSeasonalHover();
  }
  internal void EndAnalysis(GraphicsSnapshot old){
   try{LiquidHover.ClearAll(this);ClickParticles.ClearTransient();LiquidHover.LegacyLargeSurface=false;Graphics.SelectedIndex=old.Profile;GlassAmount.Value=old.Glass;ParticleAmount.Value=old.Particle;Wave.Visibility=old.WaveVisibility;Wave.Playhead=old.Head;ApplyEffects();}
