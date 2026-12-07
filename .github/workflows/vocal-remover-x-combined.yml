@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.13.1 COMPLETE UPDATE
+name: VOCAL REMOVER X - TEST 2.14 COMPLETE UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -70,13 +70,13 @@ jobs:
           if ((Test-Path 'app-update/engine') -or (Test-Path 'app-update/model-cache')) { throw 'Unexpected separation engine' }
           Copy-Item 'midi-update/midi-engine' 'app-update/midi-engine' -Recurse
           @(
-            'TEST 2.13.1 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
+            'TEST 2.14 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
             'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
             'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
           ) | Set-Content 'app-update/UPDATE.txt' -Encoding utf8
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.16-TEST2.13.1-COMPLETE-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.17-TEST2.14-COMPLETE-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error
