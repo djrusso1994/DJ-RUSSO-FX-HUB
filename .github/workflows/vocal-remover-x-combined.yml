@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.18 COMPLETE UPDATE
+name: VOCAL REMOVER X - TEST 2.19 COMPLETE UPDATE
 on:
   workflow_dispatch:
 permissions:
@@ -72,7 +72,7 @@ jobs:
           if (-not $ff) { throw 'Export FFmpeg missing' }
           Copy-Item $ff.FullName 'app-update/export-tools/ffmpeg.exe'
           @(
-            'TEST 2.18 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
+            'TEST 2.19 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
             'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
             'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
           ) | Set-Content 'app-update/UPDATE.txt' -Encoding utf8
@@ -90,7 +90,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.22-TEST2.18-COMPLETE-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.23-TEST2.19-COMPLETE-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error
