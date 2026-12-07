@@ -17,6 +17,7 @@ public static class LiquidHover
     public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty,value);
     public static bool GetEnabled(DependencyObject target) => (bool)target.GetValue(EnabledProperty);
     private static readonly System.Collections.Generic.List<Reflection> activeReflections=new();internal static bool LegacyLargeSurface{get;set;}
+    private sealed class MoveStamp{internal long Last;}private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement,MoveStamp> moveStamps=new();
     private static readonly DependencyProperty ReflectionProperty = DependencyProperty.RegisterAttached(
         "Reflection", typeof(Reflection), typeof(LiquidHover), new PropertyMetadata(null));
 
@@ -85,6 +86,7 @@ public static class LiquidHover
     {
         using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
+        var stamp=moveStamps.GetValue(element,_=>new MoveStamp());long now=Environment.TickCount64;if(now-stamp.Last<16)return;stamp.Last=now;
         if(!OwnsPointer(element,e.OriginalSource as DependencyObject)){if(element.GetValue(ReflectionProperty) is Reflection parent)parent.FadeOut(()=>{if(ReferenceEquals(element.GetValue(ReflectionProperty),parent))Remove(element);});return;}
         if(element.GetValue(ReflectionProperty) is not Reflection reflection){
             Enter(sender,e);return;

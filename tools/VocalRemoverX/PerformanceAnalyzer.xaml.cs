@@ -18,6 +18,7 @@ public partial class MainWindow{
   SettingsCloseClick(s,e);analyzer=new PerformanceAnalyzer(this,lang){Owner=this};
   analyzer.Closed+=(_,_)=>analyzer=null;analyzer.Show();
  }
+ internal string CaptureState()=>"profile="+GraphicsProfile+";glass="+glassIntensity+";particles="+particleIntensity+";loading="+loadingWave+";stems="+Stems.Items.Count+";wave="+Wave.HasPeaks+";waveSize="+Wave.ActualWidth.ToString("0")+"x"+Wave.ActualHeight.ToString("0")+";panelSize="+WavePanel.ActualWidth.ToString("0")+"x"+WavePanel.ActualHeight.ToString("0");
  internal bool AnalysisReady=>Wave.HasPeaks&&!isBusy&&!loadingWave&&!preparingExport;
  internal record GraphicsSnapshot(int Profile,double Glass,double Particle,double Head,Visibility WaveVisibility);
  internal GraphicsSnapshot BeginAnalysis(){
@@ -50,7 +51,7 @@ public partial class PerformanceAnalyzer:Window{
  public PerformanceAnalyzer(MainWindow owner,int language){hub=owner;lang=language;InitializeComponent();
   Intro.Text=L("Automatic comparison using the loaded waveform. Audio is stopped and controls are locked during analysis.","Confronto automatico sulla waveform caricata. Audio fermo e controlli bloccati durante l'analisi.","Comparación automática de la onda cargada. Audio detenido y controles bloqueados.","Comparação automática da onda carregada. Áudio parado e controles bloqueados.");
   PrivacyLabel.Text=L("Local report only: technical timings, CPU/GPU/RAM. No audio, file names, screenshots or automatic upload.","Report solo locale: tempi tecnici, CPU/GPU/RAM. Nessun audio, nome file, screenshot o invio automatico.","Informe local: tiempos, CPU/GPU/RAM. Sin audio, nombres, capturas ni envío automático.","Relatório local: tempos, CPU/GPU/RAM. Sem áudio, nomes, imagens ou envio automático.");
-  RunButton.Content=L("RUN ANALYSIS","AVVIA ANALISI","ANALIZAR","ANALISAR");SaveButton.Content=L("EXPORT ZIP","ESPORTA ZIP","EXPORTAR ZIP","EXPORTAR ZIP");CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");
+  RunButton.Content=L("AUTO TEST","TEST AUTO","TEST AUTO","TESTE AUTO");ManualButton.Content=L("RECORD LAG","REGISTRA LAG","GRABAR LAG","GRAVAR LAG");ManualButton.ToolTip=L("Record actual import and mouse activity for 30 seconds","Registra importazione e mouse reali per 30 secondi","Graba importación y ratón durante 30 segundos","Grava importação e rato por 30 segundos");SaveButton.Content=L("EXPORT ZIP","ESPORTA ZIP","EXPORTAR ZIP","EXPORTAR ZIP");CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");
   SummaryLabel.Text=L("Load a track first, then run all comparisons.","Carica prima una traccia, poi avvia tutti i confronti.","Carga una pista y ejecuta las comparaciones.","Carregue uma faixa e execute as comparações.");
   Closing+=(_,e)=>{if(active!=null){e.Cancel=true;closing=true;active.Cancel();}};
  }
@@ -62,7 +63,7 @@ public partial class PerformanceAnalyzer:Window{
  private async void RunClick(object s,RoutedEventArgs e){
   if(active!=null)return;
   if(!hub.AnalysisReady){SummaryLabel.Text=L("Load a track and wait for its waveform, then retry.","Carica una traccia e attendi la waveform, poi riprova.","Carga una pista y espera la onda.","Carregue uma faixa e aguarde a onda.");return;}
-  var cts=new CancellationTokenSource();active=cts;RunButton.IsEnabled=false;SaveButton.IsEnabled=false;CloseButton.Content=L("CANCEL","ANNULLA","CANCELAR","CANCELAR");
+  var cts=new CancellationTokenSource();active=cts;RunButton.IsEnabled=false;ManualButton.IsEnabled=false;SaveButton.IsEnabled=false;CloseButton.Content=L("CANCEL","ANNULLA","CANCELAR","CANCELAR");
   var results=new List<Result>();MainWindow.GraphicsSnapshot? old=null;Task? gpu=null;CancellationTokenSource? gpuCts=null;var total=Stopwatch.StartNew();
   try{
    old=hub.BeginAnalysis();reportDir=Path.Combine(Path.GetTempPath(),"DJRussoVocalAnalyzer",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(reportDir);
@@ -94,7 +95,38 @@ public partial class PerformanceAnalyzer:Window{
     foreach(var r in results){sb.AppendLine(r.Name+" | UI queue p95 "+N(r.QueueP95)+"ms | max "+N(r.QueueMax)+"ms | render callback p95 "+N(r.CallbackP95)+"ms | >33ms "+N(r.SlowPercent)+"% | CPU "+N(r.CpuPercent)+"% | RAM "+N(r.RamMB)+"MB | queue samples "+r.Samples);foreach(var t in r.Timings.OrderBy(a=>a.Key))sb.AppendLine("  "+t.Key+" n="+t.Value.Length+" p95="+N(P95(t.Value)));}
     File.WriteAllText(Path.Combine(reportDir,"REPORT.txt"),sb.ToString());SaveButton.IsEnabled=true;
    }catch{SummaryLabel.Text=L("Could not write report.","Impossibile scrivere il report.","No se pudo escribir el informe.","Não foi possível gravar o relatório.");}}
-   active=null;cts.Dispose();RunButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");if(closing)Close();
+   active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");if(closing)Close();
+  }
+ }
+ private async void ManualClick(object s,RoutedEventArgs e){
+  if(active!=null)return;var cts=new CancellationTokenSource();active=cts;RunButton.IsEnabled=false;ManualButton.IsEnabled=false;SaveButton.IsEnabled=false;
+  CloseButton.Content=L("STOP","TERMINA","PARAR","PARAR");PhaseLabel.Text=L("Recording real activity","Registrazione attività reale","Grabando actividad","Gravando atividade");
+  SummaryLabel.Text=L("Switch to Vocal Remover X, import audio and move the mouse. Do not separate stems yet.","Torna a Vocal Remover X, importa l'audio e muovi il mouse. Non separare ancora gli stem.","Vuelve a Vocal Remover X, importa audio y mueve el ratón. No separes aún.","Volte ao Vocal Remover X, importe áudio e mova o rato. Não separe ainda.");
+  ResultsLabel.Text="";Bar.Value=0;PercentLabel.Text="0%";
+  var states=new List<string>();var queue=new List<double>();var frames=new List<double>();var watch=Stopwatch.StartNew();long last=0;
+  EventHandler rendering=(_,_)=>{long now=Stopwatch.GetTimestamp();if(last!=0)frames.Add(Stopwatch.GetElapsedTime(last,now).TotalMilliseconds);last=now;};
+  using var proc=Process.GetCurrentProcess();var cpuStart=proc.TotalProcessorTime;
+  Task? gpu=null,probe=null;bool tracing=false;Dictionary<string,double[]> timings=new();
+  try{
+   reportDir=Path.Combine(Path.GetTempPath(),"DJRussoVocalAnalyzer",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(reportDir);
+   gpu=GpuSampler.RecordAsync(Environment.ProcessId,Path.Combine(reportDir,"gpu.tsv"),cts.Token);
+   HubPerformanceTrace.Begin();HubPerformanceTrace.UiScenario=false;tracing=true;CompositionTarget.Rendering+=rendering;
+   probe=Task.Run(()=>Probe(Dispatcher,queue,cts.Token));hub.Activate();
+   while(watch.Elapsed.TotalSeconds<30){cts.Token.ThrowIfCancellationRequested();proc.Refresh();states.Add(watch.Elapsed.TotalSeconds.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)+"s | "+hub.CaptureState()+";ramMB="+(proc.WorkingSet64/1048576));double progress=Math.Min(100,watch.Elapsed.TotalSeconds/30*100);Bar.Value=progress;PercentLabel.Text=$"{progress:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 00:30";await Task.Delay(250,cts.Token);}
+  }catch(OperationCanceledException){}catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}
+  finally{
+   CompositionTarget.Rendering-=rendering;if(tracing)timings=HubPerformanceTrace.End();cts.Cancel();if(probe!=null)try{await probe;}catch{}if(gpu!=null)try{await gpu;}catch{}
+   if(reportDir!=null&&tracing){try{
+    var options=new JsonSerializerOptions{WriteIndented=true,NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
+    double[] waits;lock(queue)waits=queue.ToArray();double elapsed=watch.Elapsed.TotalSeconds;double cpu=100*(proc.TotalProcessorTime-cpuStart).TotalSeconds/(Math.Max(.001,elapsed)*Environment.ProcessorCount);
+    File.WriteAllText(Path.Combine(reportDir,"manual.json"),JsonSerializer.Serialize(new{elapsed,cpu,queue=waits,frames,states,timings},options));
+    var sb=new StringBuilder("VOCAL REMOVER X – MANUAL IMPORT / MOUSE TRACE\nWPF tier: "+(RenderCapability.Tier>>16)+"\nElapsed seconds: "+N(elapsed)+"\nUI queue p95: "+N(P95(waits))+" ms\nUI queue max: "+N(waits.Length>0?waits.Max():double.NaN)+" ms\nRender callback p95: "+N(P95(frames))+" ms\nCPU: "+N(cpu)+"%\nRender callbacks are not physical display FPS. No file names or audio recorded.\n\n");
+    foreach(var t in timings.OrderBy(i=>i.Key))sb.AppendLine(t.Key+" n="+t.Value.Length+" p95="+N(P95(t.Value))+" max="+N(t.Value.Length>0?t.Value.Max():double.NaN));
+    sb.AppendLine("\nSTATE TIMELINE");foreach(var state in states)sb.AppendLine(state);File.WriteAllText(Path.Combine(reportDir,"REPORT.txt"),sb.ToString());
+    ResultsLabel.Text="UI p95: "+N(P95(waits))+" ms · "+L("peak","picco","pico","pico")+": "+N(waits.Length>0?waits.Max():double.NaN)+" ms\n"+L("Mouse events: ","Eventi mouse: ","Eventos ratón: ","Eventos rato: ")+(timings.TryGetValue("mouse.real.move",out var moves)?moves.Length:0);
+    SaveButton.IsEnabled=true;PhaseLabel.Text=L("Recording finished","Registrazione conclusa","Grabación finalizada","Gravação concluída");SummaryLabel.Text=L("Export ZIP and share the report.","Esporta lo ZIP e inviami il report.","Exporta el ZIP y comparte el informe.","Exporte o ZIP e partilhe o relatório.");
+   }catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
+   active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");if(closing)Close();else Activate();
   }
  }
  private void SaveClick(object s,RoutedEventArgs e){if(reportDir==null)return;var d=new SaveFileDialog{FileName="VocalRemoverX_Performance_"+DateTime.Now.ToString("yyyyMMdd_HHmmss")+".zip",Filter="ZIP|*.zip",AddExtension=true,OverwritePrompt=true};if(d.ShowDialog()!=true)return;try{string temp=d.FileName+"."+Guid.NewGuid().ToString("N")+".tmp";try{ZipFile.CreateFromDirectory(reportDir,temp);File.Move(temp,d.FileName,true);}finally{if(File.Exists(temp))File.Delete(temp);}SummaryLabel.Text=L("ZIP exported.","ZIP esportato.","ZIP exportado.","ZIP exportado.");}catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
