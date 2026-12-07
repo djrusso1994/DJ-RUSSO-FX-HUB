@@ -43,6 +43,9 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 ### Contenuti
 
 - [ ] CT-01 — FL Studio Themes: aggiungere catalogo remoto dei temi nuovi, inclusi quelli creati separatamente senza marchio DJ RUSSO; anteprima, download e aggiornamento indipendente. Conservare il tema Neon Ghost esistente, salvaguardare temi personali e cartella utente personalizzata, non attivare temi senza consenso.
+- [ ] CT-01a — Inventariare e recuperare i file dei temi FL Studio già preparati/proposti: Purple Core, Red Reactor, Ice Circuit, Toxic Pulse, Sunset Drive, Amber Noir, Sakura Night e Carbon Zero; mantenere Neon Ghost. Le nuove varianti devono essere prive di logo/scritte DJ RUSSO. Verificare effettiva disponibilità dei file, compatibilità, anteprime e installazione prima di pubblicarle; i nomi elencati non attestano che tutti i pacchetti siano pronti.
+- [ ] CT-01b — Organizzare i contenuti aggiuntivi nella sezione Bonus & Extras coerente con HUB, con accesso ai cataloghi temi, wallpaper, preset/espansioni e altri extra senza duplicare le sezioni già presenti.
+
 - [ ] CT-02 — Wallpaper Collection: galleria remota, anteprime, risoluzione e peso; download singolo, inclusi wallpaper 4K. Non imporre il cambio di sfondo.
 - [ ] CT-03 — Official Remix Packs: integrare/estendere il catalogo remoto già presente; aggiungere pack, cover, titoli, video e aggiornamenti senza nuovo installer. Conservare player YouTube separato e spostabile, selezione corretta, download ed estrazione, licenze e invio remix via email.
 - [ ] CT-04 — Manuali HTML/PDF: risorse versionate per prodotto e lingua, accesso dall'icona libro e Documentation Center, loghi ufficiali, cache offline; completare manuali dettagliati e PDF senza dichiararli già disponibili. FX SHELL deve spiegare tutti e tre gli effetti; verificare controlli avanzati di DRIVE X e PITCH X.
@@ -72,6 +75,8 @@ Standard permanente per tutti i futuri VST3, standalone EXE e nuove finestre, ta
 - [ ] DS-05 — Predisporre registrazione prodotto e asset: logo ufficiale per HUB/impostazioni/manuali, icona vettoriale unica per tutte le operazioni HUB, .ico soltanto per gli eseguibili Windows che ne necessitano; non imporlo ai VST3 puri.
 - [ ] DS-06 — Integrare pipeline di manuali HTML localizzati, packaging, versioni, checksum, catalogo, installazione/rilevamento/aggiornamento/disinstallazione; usare CT-04a e PU-01..07, senza duplicare i sistemi.
 - [ ] DS-07 — Creare galleria di riferimento e controlli di build/rilascio per asset, traduzioni e manuali; test visivi e manuali delle animazioni, DPI, accessibilità, carico CPU/GPU, profilo Eco e stabilità audio. Non dichiarare verificati test non eseguiti.
+- [ ] DS-09 — Standard condiviso dei controlli non disponibili: sfondo, bordi, testo e icone grigi, stato realmente disabilitato, niente hover, bounce, Particular o Liquid Glass su quel controllo; riattivazione coerente con lo stile. Applicarlo a HUB, utility e futuri prodotti, senza cambiare arbitrariamente i default grafici degli altri programmi.
+
 - [ ] DS-08 — Applicare lo standard a VOCAL REMOVER X come primo nuovo prodotto; per ogni successivo concentrare lo sviluppo su motore DSP/AI, funzioni specifiche, logo e layout. Aggiornare le librerie condivise in modo versionato e testare/ricompilare i prodotti interessati; non modificare automaticamente quelli già installati.
 
 Nessuna modifica alla Winter Update pubblica; nessun merge/promozione su main senza approvazione. Le attività DS restano aperte fino a implementazione e verifica reale.
@@ -156,6 +161,9 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 - [ ] QA-04 — Test su Titan, Geekom IT12 e PC di lavoro a bassa potenza, preservando profili Eco/Bilanciato/Ultra, slider, snow e animazioni; misurare senza promettere FPS non rilevati.
 - [ ] QA-05 — Controllare fullscreen, tray, offline, ricerca, progressi reali, popup, guide e coerenza grafica senza introdurre regressioni.
 - [ ] QA-06 — Verificare mantenimento delle funzionalità della Winter Update: Analyzer 41 fasi, Auto Optimizer e ripristino, player Remix, cinque lingue HUB, VirusTotal senza upload automatico, installazione singola e multipla.
+- [ ] QA-06a — Collaudare Analyzer e Auto Optimizer senza regressioni: finestra coerente, interfaccia principale bloccata e audio in muto durante analisi automatica, avanzamento/ETA, report finale esportabile ZIP, ripristino profilo e apertura HUB solo al termine; chiudere Analyzer non deve riaprire automaticamente HUB. Preservare modalità di registrazione lag reale dove prevista.
+- [ ] QA-06b — Controllare nomi dei temi leggibili, menu a tendina compatti, traduzioni complete e dimensioni della scheda social già concordate; verificare i fix esistenti prima di modificarli. Ogni build TEST deve riportare identificativo/versione coerente e ogni rilascio effettivo incrementare la propria versione; gli aggiornamenti di soli contenuti non cambiano la versione HUB.
+
 - [ ] QA-07 — Verificare startup, installazione da zero e aggiornamento sul posto, backup e rollback, checksum, ripristino impostazioni.
 - [ ] QA-08 — Prima della release: eliminare diciture TEST pubbliche, escludere anteprime stagionali di sviluppo, aggiornare versione applicazione/installer/manuali/README/GIF/changelog/badge, backup completo privato e approvazione esplicita.
 
@@ -173,5 +181,7 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 | 6 dicembre 2026 | Product Template / Unified Design System | Standard approvato e requisiti DS-01..08 registrati; implementazione da fare |
 
 | 7 dicembre 2026 | VOCAL REMOVER X TEST 2.21 e integrazione HUB | Sorgenti aggiornati nel ramo dedicato; manuale, collaudo finale, integrazione e distribuzione modulare ancora aperti (VR-15..17). Confermati CT-01..07, CM-01..09 e PU-01..07 per aggiornamenti indipendenti di plugin, temi FL Studio, wallpaper, remix pack, preset, espansioni e manuali. |
+
+| 7 dicembre 2026 | Verifica richieste precedenti | Specificati inventario temi, Bonus & Extras, controlli disabilitati, regressioni Analyzer e controlli UI/versioni (CT-01a/b, DS-09, QA-06a/b). Attività aperte, nessuna modifica applicativa. |
 
 **Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
