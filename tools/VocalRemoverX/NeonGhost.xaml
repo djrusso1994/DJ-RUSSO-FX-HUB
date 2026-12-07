@@ -67,6 +67,7 @@
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
+<Style x:Key="ExportActionButton" TargetType="Button" BasedOn="{StaticResource NavNeonButton}"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".48"/><Setter Property="Foreground" Value="#B4B5C0"/><Setter Property="BorderBrush" Value="#666875"/><Setter Property="Background" Value="#242631"/><Setter Property="Cursor" Value="Arrow"/></Trigger></Style.Triggers></Style>
 <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/></Style><SolidColorBrush x:Key="ComboSurfaceBrush" Color="#171B35"/>
  <SolidColorBrush x:Key="ComboTextBrush" Color="#F5F7FF"/>
  <SolidColorBrush x:Key="ComboBorderBrush" Color="#946BDE"/>

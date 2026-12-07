@@ -34,7 +34,7 @@ public partial class MainWindow{
    if(ReferenceEquals(node,Stems)||ReferenceEquals(node,this))break;
   }
   if(source==null||(!exportAllArmed&&item==null))return;
-  if(exportAllArmed?!CanDragAll():!TryExportPath(item!,out _)){ExportStatus.Text=preparingExport?WaitExportText():T("Export not ready","Esportazione non pronta","Exportación no lista","Exportação não pronta");if(lastExportError!=null)ExportStatus.ToolTip=lastExportError;ResetExportGesture();return;}
+  if(exportAllArmed?!CanDragAll():!TryExportPath(item!,out _)){if(!preparingExport)ExportStatus.Text=T("Export not ready","Esportazione non pronta","Exportación no lista","Exportação não pronta");if(lastExportError!=null)ExportStatus.ToolTip=lastExportError;ResetExportGesture();return;}
   draggedStem=item;exportSource=source;exportGestureFormat=SelectedExport;exportOriginScreen=PointToScreen(args.GetPosition(this));exportGestureArmed=true;
   // A dedicated handle captures the pointer even if it leaves the tile immediately.
   // Normal clicks on the tile continue to select/preview, and mixer controls are untouched.

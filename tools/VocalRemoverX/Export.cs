@@ -18,27 +18,34 @@ public partial class MainWindow{
  private void RefreshExportLabel(){if(ExportStatus==null||Stems==null||Stems.Items.Count==0)return;if(SelectedExport=="wav")ExportStatus.Text=T("WAV ready","WAV pronti","WAV listos","WAV prontos");else if(SelectedExport=="mid"&&!MidiInstalled)ExportStatus.Text=T("Install offline MIDI AI module","Installa il modulo MIDI AI offline","Instala el módulo MIDI IA offline","Instale o módulo MIDI IA offline");else if(!preparingExport)ExportStatus.Text=exportFiles.Count+"/"+Stems.Items.Count+" "+T("ready","pronti","listos","prontos");}
  private void ExportChanged(object s,SelectionChangedEventArgs e){if(settingsReady&&ReferenceEquals(e.Source,ExportFormat))RefreshExport();}
  private bool TryExportPath(StemItem item,out string path){
-  path="";return !isBusy&&StemExportEngine.Ready(item.FullName,SelectedExport,midiQuantize,out path);
+  path="";return !isBusy&&!preparingExport&&StemExportEngine.Ready(item.FullName,SelectedExport,midiQuantize,out path);
+ }
+ private void SetExportProgress(int processed,int total,bool visible){
+  if(ExportProgressPanel==null||ExportProgress==null||ExportPercent==null)return;
+  ExportProgressPanel.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+  int percent=total<=0?0:Math.Clamp((int)(100L*processed/total),0,100);
+  ExportProgress.Value=percent;ExportPercent.Text=percent+"%";
+  ExportProgressPanel.ToolTip=processed+"/"+total+" "+T("stems processed","stem elaborati","pistas procesadas","faixas processadas");
  }
  private string WaitExportText()=>T("Preparing selected format…","Preparazione formato selezionato…","Preparando formato seleccionado…","Preparando formato escolhido…");
  private bool CanDragAll(){if(isBusy||preparingExport||Stems==null)return false;var items=Stems.Items.OfType<StemItem>().ToArray();return items.Length>0&&(SelectedExport=="mid"?items.Any(i=>TryExportPath(i,out _)):items.All(i=>TryExportPath(i,out _)));}
  private void UpdateExportButtons(){if(SaveStem==null||DragAll==null||Stems==null)return;bool ready=!isBusy&&Stems.SelectedItem is StemItem item&&TryExportPath(item,out _);SaveStem.IsEnabled=ready;DragAll.IsEnabled=CanDragAll();foreach(var stem in Stems.Items.OfType<StemItem>()){stem.ExportReady=TryExportPath(stem,out var path);stem.ExportName=stem.ExportReady?Path.GetFileName(path):Path.GetFileName(StemExportEngine.Target(stem.FullName,SelectedExport,midiQuantize));stem.DragTip=SelectedExport=="mid"&&midiFailures.TryGetValue(stem.FullName,out var problem)?problem:stem.ExportReady?T("Drag file to DAW or folder","Trascina il file nella DAW o in una cartella","Arrastra el archivo a la DAW o carpeta","Arraste o ficheiro para a DAW ou pasta"):preparingExport?WaitExportText():T("Export not ready","Esportazione non pronta","Exportación no lista","Exportação não pronta");}if(MidiRetryButton!=null){MidiRetryButton.Visibility=SelectedExport=="mid"?Visibility.Visible:Visibility.Collapsed;MidiRetryButton.IsEnabled=!isBusy&&!preparingExport&&Stems.Items.Count>0;MidiRetryButton.ToolTip=T("Retry MIDI AI conversion","Riprova conversione MIDI AI","Reintentar conversión MIDI IA","Repetir conversão MIDI IA");}if(MidiPreviewButton!=null){MidiPreviewButton.Visibility=SelectedExport=="mid"?Visibility.Visible:Visibility.Collapsed;MidiPreviewButton.IsEnabled=ready&&SelectedExport=="mid";}}
  private async void RefreshExport(){
   if(ExportFormat==null||ExportStatus==null||Stems==null)return;
-  exportCts?.Cancel();exportCts=null;exportFiles.Clear();preparingExport=false;lastExportError=null;midiFailures.Clear();ExportStatus.ToolTip=null;ResetExportGesture();
+  exportCts?.Cancel();exportCts=null;exportFiles.Clear();preparingExport=false;SetExportProgress(0,0,false);lastExportError=null;midiFailures.Clear();ExportStatus.ToolTip=null;ResetExportGesture();
   var items=Stems.Items.OfType<StemItem>().ToArray();var format=SelectedExport;
   if(items.Length==0||isBusy){ExportStatus.Text="";UpdateExportButtons();return;}
   if(format=="mid"&&!MidiInstalled){LogExportError(new FileNotFoundException("MIDI runtime incomplete: python.exe or READY.txt missing in midi-engine."),format);RefreshExportLabel();ExportStatus.ToolTip=lastExportError;UpdateExportButtons();return;}
   if(format=="wav"){foreach(var item in items)if(File.Exists(item.FullName))exportFiles[item.FullName]=item.FullName;ExportStatus.Text=T("WAV ready","WAV pronti","WAV listos","WAV prontos");UpdateExportButtons();return;}
   var cts=new CancellationTokenSource();exportCts=cts;preparingExport=true;UpdateExportButtons();
-  int quantize=midiQuantize;int total=items.Count(i=>Eligible(i,format)),done=0,failed=0;
+  int quantize=midiQuantize;int total=items.Count(i=>Eligible(i,format)),done=0,failed=0;SetExportProgress(0,total,true);
   try{
    if(format=="mid"&&midiHealthRoot!=AppContext.BaseDirectory){ExportStatus.Text=T("Checking MIDI AI engine…","Verifica motore MIDI AI…","Comprobando motor MIDI IA…","Verificando motor MIDI IA…");await Task.Run(()=>StemExportEngine.CheckMidiAsync(AppContext.BaseDirectory,cts.Token),cts.Token);cts.Token.ThrowIfCancellationRequested();midiHealthRoot=AppContext.BaseDirectory;}
    foreach(var item in items.Where(i=>Eligible(i,format))){
     cts.Token.ThrowIfCancellationRequested();
     ExportStatus.Text=T("Preparing ","Preparazione ","Preparando ","Preparando ")+format.ToUpperInvariant()+" · "+(done+failed+1)+"/"+total;
-    try{string caption=item.Label+" · "+(done+failed+1)+"/"+total;Action<string>? stage=format=="mid"?message=>Dispatcher.BeginInvoke(new Action(()=>{if(exportCts==cts&&!cts.IsCancellationRequested)ExportStatus.Text=caption+" · "+MidiStage(message);})):null;var file=await Task.Run(()=>StemExportEngine.ConvertAsync(AppContext.BaseDirectory,item.FullName,format,quantize,cts.Token,stage),cts.Token);if(cts.IsCancellationRequested||exportCts!=cts)return;exportFiles[item.FullName]=file;done++;UpdateExportButtons();}
-    catch(OperationCanceledException){throw;}catch(Exception ex){if(cts.IsCancellationRequested||exportCts!=cts)return;failed++;if(format=="mid")midiFailures[item.FullName]=ex.Message.Contains("VX:NO_NOTES")?T("No confident notes in this stem","Nessuna nota affidabile in questo stem","Sin notas fiables en esta pista","Sem notas confiáveis nesta faixa"):T("MIDI failed · see export status","MIDI non riuscito · vedi stato export","MIDI falló · ver estado","MIDI falhou · veja o estado");LogExportError(ex,format);ExportStatus.ToolTip=lastExportError;UpdateExportButtons();}
+    try{string caption=item.Label+" · "+(done+failed+1)+"/"+total;Action<string>? stage=format=="mid"?message=>Dispatcher.BeginInvoke(new Action(()=>{if(exportCts==cts&&!cts.IsCancellationRequested)ExportStatus.Text=caption+" · "+MidiStage(message);})):null;var file=await Task.Run(()=>StemExportEngine.ConvertAsync(AppContext.BaseDirectory,item.FullName,format,quantize,cts.Token,stage),cts.Token);if(cts.IsCancellationRequested||exportCts!=cts)return;exportFiles[item.FullName]=file;done++;SetExportProgress(done+failed,total,true);UpdateExportButtons();}
+    catch(OperationCanceledException){throw;}catch(Exception ex){if(cts.IsCancellationRequested||exportCts!=cts)return;failed++;if(format=="mid")midiFailures[item.FullName]=ex.Message.Contains("VX:NO_NOTES")?T("No confident notes in this stem","Nessuna nota affidabile in questo stem","Sin notas fiables en esta pista","Sem notas confiáveis nesta faixa"):T("MIDI failed · see export status","MIDI non riuscito · vedi stato export","MIDI falló · ver estado","MIDI falhou · veja o estado");LogExportError(ex,format);ExportStatus.ToolTip=lastExportError;SetExportProgress(done+failed,total,true);UpdateExportButtons();}
    }
    if(!cts.IsCancellationRequested&&exportCts==cts){ExportStatus.Text=done+"/"+total+" "+T("ready","pronti","listos","prontos")+(format=="mid"?" · MIDI AI":"")+(failed>0?T(" · unavailable · click for details"," · non disponibili · clicca per dettagli"," · no disponibles · pulsa para detalles"," · indisponíveis · clique para detalhes"):"");}
   }catch(OperationCanceledException){}catch(Exception ex){if(exportCts==cts){midiHealthRoot=null;LogExportError(ex,format);ExportStatus.Text=T("MIDI AI engine error · click for details","Errore motore MIDI AI · clicca per dettagli","Error motor MIDI IA · pulsa para detalles","Erro motor MIDI IA · clique para detalhes");ExportStatus.ToolTip=lastExportError;}}finally{if(exportCts==cts){exportCts=null;preparingExport=false;UpdateExportButtons();}cts.Dispose();}
@@ -62,9 +69,9 @@ public partial class MainWindow{
   try{var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJ Russo","Vocal Remover X");Directory.CreateDirectory(dir);var log=Path.Combine(dir,"export-errors.log");if(File.Exists(log)&&new FileInfo(log).Length>262144)File.Delete(log);File.AppendAllText(log,DateTime.Now.ToString("s")+" "+format+" "+ex+Environment.NewLine);}catch{}
  }
  private void DragExport(DependencyObject source,StemItem[] items){
-  if(isBusy||items.Length==0)return;
+  if(isBusy||preparingExport||items.Length==0)return;
   var paths=new List<string>();
-  foreach(var item in items){if(!TryExportPath(item,out var file)){if(SelectedExport=="mid"&&items.Length>1&&!preparingExport)continue;ExportStatus.Text=T("Wait for the selected export format","Attendi il completamento del formato scelto","Espera al formato elegido","Aguarde o formato escolhido");return;}paths.Add(file);}
+  foreach(var item in items){if(!TryExportPath(item,out var file)){if(SelectedExport=="mid"&&items.Length>1)continue;ExportStatus.Text=T("Wait for the selected export format","Attendi il completamento del formato scelto","Espera al formato elegido","Aguarde o formato escolhido");return;}paths.Add(file);}
   if(paths.Count>0)DragFiles(source,paths.ToArray());
  }
  private void SaveStemClick(object s,RoutedEventArgs e){
