@@ -17,7 +17,7 @@ public static class LiquidHover
     public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty,value);
     public static bool GetEnabled(DependencyObject target) => (bool)target.GetValue(EnabledProperty);
     private static readonly System.Collections.Generic.List<Reflection> activeReflections=new();internal static bool LegacyLargeSurface{get;set;}
-    private sealed class MoveStamp{internal long Last;}private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement,MoveStamp> moveStamps=new();
+    private sealed class MoveStamp{internal long Last;}private static long lastEnter;private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<FrameworkElement,MoveStamp> moveStamps=new();
     private static readonly DependencyProperty ReflectionProperty = DependencyProperty.RegisterAttached(
         "Reflection", typeof(Reflection), typeof(LiquidHover), new PropertyMetadata(null));
 
@@ -48,10 +48,11 @@ public static class LiquidHover
         double intensity=hub?.LiquidHoverIntensity ?? .25;if(hub!=null&&!hub.GraphicsMotionActive)return;
         if(intensity<=0)return;
         hub?.NoteSeasonalHover();
-        if(!HubPerformanceTrace.UiScenario){foreach(var old in activeReflections.ToArray())if(!ReferenceEquals(old.AdornedElement,element)&&ReferenceEquals(old.Owner,Window.GetWindow(element))&&old.AdornedElement is FrameworkElement stale){Remove(stale);}}
         var reflection=element.GetValue(ReflectionProperty) as Reflection;
         if(reflection==null)
         {
+            long now=Environment.TickCount64;if(!HubPerformanceTrace.UiScenario&&now-lastEnter<55)return;lastEnter=now;
+            if(!HubPerformanceTrace.UiScenario){var ownerWindow=Window.GetWindow(element);for(int i=activeReflections.Count-1;i>=0;i--){var old=activeReflections[i];if(ReferenceEquals(old.Owner,ownerWindow)&&old.AdornedElement is FrameworkElement stale)Remove(stale);}}
             var layer=AdornerLayer.GetAdornerLayer(element);
             if(layer==null)return;
             reflection=new Reflection(element,layer);
@@ -84,9 +85,8 @@ public static class LiquidHover
     }
     private static void Move(object sender, MouseEventArgs e)
     {
-        using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(sender is not FrameworkElement element || !element.IsEnabled || !element.IsMouseOver)return;
-        var stamp=moveStamps.GetValue(element,_=>new MoveStamp());long now=Environment.TickCount64;if(now-stamp.Last<16)return;stamp.Last=now;
+        var stamp=moveStamps.GetValue(element,_=>new MoveStamp());long now=Environment.TickCount64;if(now-stamp.Last<16)return;stamp.Last=now;using var trace=HubPerformanceTrace.Measure("mouse.glass.move");
         if(!OwnsPointer(element,e.OriginalSource as DependencyObject)){if(element.GetValue(ReflectionProperty) is Reflection parent)parent.FadeOut(()=>{if(ReferenceEquals(element.GetValue(ReflectionProperty),parent))Remove(element);});return;}
         if(element.GetValue(ReflectionProperty) is not Reflection reflection){
             Enter(sender,e);return;

@@ -2,7 +2,7 @@ using System.Diagnostics;using System.Runtime.CompilerServices;using System.Wind
 namespace VocalRemoverX;
 internal static class ClickParticles
 {
-    private static bool registered;
+    private static bool registered;private static long lastBurst;
     private static readonly ConditionalWeakTable<FrameworkElement,HoverStamp> stamps=new();
     internal static double Intensity=20;
     private sealed class HoverStamp{public long Last; }
@@ -25,7 +25,7 @@ internal static class ClickParticles
         if(window!=null&&GlassModal.IsBlurred(window))return;
         if(Intensity<=0 || window?.WindowState==WindowState.Minimized || !el.IsVisible || !el.IsEnabled || el.ActualWidth<8 || el.ActualHeight<5)return;
         var stamp=stamps.GetValue(el,_=>new HoverStamp());long now=Environment.TickCount64;
-        if(now-stamp.Last<(Application.Current.MainWindow is MainWindow m&&m.IsSeparating?650:350))return;stamp.Last=now;
+        if(now-stamp.Last<(Application.Current.MainWindow is MainWindow m&&m.IsSeparating?650:350)||now-lastBurst<100)return;stamp.Last=now;lastBurst=now;
         (Application.Current.MainWindow as MainWindow)?.NoteSeasonalHover();
         var layer=AdornerLayer.GetAdornerLayer(el);if(layer==null)return;
         try{
@@ -72,7 +72,7 @@ internal static class ClickParticles
         // of a menu from leaving an unbounded trail of obsolete animations.
         int same=0;
         for(int i=activeSparks.Count-1;i>=0;i--)
-            if(ReferenceEquals(activeSparks[i].Owner,spark.Owner)&&++same>=4)activeSparks[i].Stop();
+            if(ReferenceEquals(activeSparks[i].Owner,spark.Owner)&&++same>=2)activeSparks[i].Stop();
         activeSparks.Add(spark);
     }
     private sealed class PerimeterSpark:AnimatedDrawingAdorner{
