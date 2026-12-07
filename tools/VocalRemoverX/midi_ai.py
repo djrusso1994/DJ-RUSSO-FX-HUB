@@ -7,7 +7,9 @@ os.environ.setdefault("NUMBA_NUM_THREADS","2")
 import numpy as np
 import librosa
 import pretty_midi
-from basic_pitch import ICASSP_2022_MODEL_PATH, FilenameSuffix, build_icassp_2022_model_path
+from basic_pitch import FilenameSuffix, build_icassp_2022_model_path
+from basic_pitch import note_creation
+import onnxruntime
 from basic_pitch.inference import predict
 
 def tempo_key(y,sr):
@@ -29,13 +31,28 @@ def key_from_notes(notes):
     scores=[(float(np.dot(hist,np.roll(p,i))/np.linalg.norm(p)),names[i]+" "+mode) for mode,p in [("major",major),("minor",minor)] for i in range(12)]
     return max(scores)[1]
 
+def stage(message):
+    print("VX:MIDI:"+message,flush=True)
+
+def health():
+    model=build_icassp_2022_model_path(FilenameSuffix.onnx)
+    if not model.is_file():raise RuntimeError("Bundled ONNX model missing: "+str(model))
+    sess=onnxruntime.InferenceSession(model.read_bytes(),providers=["CPUExecutionProvider"])
+    if not sess.get_inputs():raise RuntimeError("Invalid ONNX model")
+    stage("READY")
+
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=="--health":health();return
     source,target=sys.argv[1:3]
     quant=int(sys.argv[3]) if len(sys.argv)>3 else 0
+    stage("READING")
     y,sr=librosa.load(source,sr=22050,mono=True)
+    if not len(y) or float(np.max(np.abs(y)))<1e-5:raise ValueError("VX:NO_NOTES: silent stem")
+    stage("TEMPO")
     bpm=tempo_key(y,sr)
     drum=Path(source).stem.lower()=="drums"
     if drum:
+        stage("DRUMS")
         midi=pretty_midi.PrettyMIDI(initial_tempo=bpm,resolution=480)
         ins=pretty_midi.Instrument(0,is_drum=True)
         onset=librosa.onset.onset_detect(y=y,sr=sr,units="samples",backtrack=True)
@@ -55,10 +72,15 @@ def main():
     else:
         model=build_icassp_2022_model_path(FilenameSuffix.onnx)
         if not model.is_file():raise RuntimeError("Bundled ONNX model missing")
-        _,midi,_=predict(source,model_or_model_path=model,onset_threshold=.50,frame_threshold=.30,minimum_note_length=80.0,multiple_pitch_bends=True,midi_tempo=bpm)
+        stage("INFERENCE")
+        output,midi,_=predict(source,model_or_model_path=model,onset_threshold=.50,frame_threshold=.30,minimum_note_length=80.0,multiple_pitch_bends=True,midi_tempo=bpm)
         method="Basic Pitch ONNX"
+        if not any(i.notes for i in midi.instruments):
+            stage("RETRY_NOTES")
+            midi,_=note_creation.model_output_to_notes(output,onset_thresh=.35,frame_thresh=.22,min_note_len=5,multiple_pitch_bends=True,midi_tempo=bpm)
+            method="Basic Pitch ONNX · sensitive detection"
     notes=[n for i in midi.instruments for n in i.notes]
-    if not notes: raise ValueError("No confident notes")
+    if not notes: raise ValueError("VX:NO_NOTES: no confident notes")
     if quant>0:
         step=(60.0/bpm)*4/quant
         # Quantize start only; retain note lengths and adjust bends using original time map.
@@ -72,6 +94,8 @@ def main():
                     start,end,_=min(old,key=lambda z:0 if z[0]<=bend.time<=z[1] else min(abs(bend.time-z[0]),abs(bend.time-z[1])))
                     bend.time=max(0,bend.time+(max(0,round(start/step)*step)-start))
     key="—" if drum else key_from_notes(notes)
+    stage("WRITING")
     midi.write(target)
     Path(target+".json").write_text(json.dumps({"bpm":bpm,"key":key,"method":method,"notes":[{"start":float(n.start),"end":float(n.end),"pitch":int(n.pitch),"velocity":int(n.velocity)} for n in sorted(notes,key=lambda n:n.start)]},ensure_ascii=False,allow_nan=False),encoding="utf-8")
+    stage("DONE")
 if __name__=="__main__":main()

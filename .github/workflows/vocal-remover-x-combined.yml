@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.15.1 COMPLETE UPDATE
+name: VOCAL REMOVER X - TEST 2.16 COMPLETE UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -38,7 +38,7 @@ jobs:
           Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/midi-python.zip"
           Expand-Archive "$env:RUNNER_TEMP/midi-python.zip" $dest -Force
           Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
-          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.11" "setuptools==69.5.1" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2" "imageio-ffmpeg==0.6.0"
+          python -m pip install --target "$dest/Lib/site-packages" "numpy==1.26.4" "numba==0.60.0" "llvmlite==0.43.0" "onnxruntime==1.20.1" "librosa==0.10.2.post1" "scipy==1.13.1" "pretty_midi==0.2.11" "setuptools==69.5.1" "mir_eval==0.7" "resampy==0.4.2" "scikit-learn==1.5.2" "imageio-ffmpeg==0.6.0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip install --no-deps --target "$dest/Lib/site-packages" "basic-pitch==0.4.0"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -59,7 +59,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           & "$dest/python.exe" -c "import pretty_midi; from pathlib import Path; m=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/chord.mid'); notes=[n for i in m.instruments for n in i.notes]; assert any(a.pitch!=b.pitch and min(a.end,b.end)>max(a.start,b.start)+.05 for a in notes for b in notes),notes; d=pretty_midi.PrettyMIDI(r'$env:RUNNER_TEMP/drums.mid'); assert any(i.is_drum and i.notes for i in d.instruments); import json; data=json.loads(Path(r'$env:RUNNER_TEMP/chord.mid.json').read_text(encoding='utf-8')); assert data['notes'] and all(isinstance(n['pitch'],int) and isinstance(n['velocity'],int) for n in data['notes']); assert json.loads(Path(r'$env:RUNNER_TEMP/drums.mid.json').read_text(encoding='utf-8'))['notes']"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Set-Content "$dest/READY.txt" "MIDI AI 1.0.2 / ONNX / Windows x64" -Encoding ascii
+          Set-Content "$dest/READY.txt" "MIDI AI 1.0.3 / ONNX / Windows x64" -Encoding ascii
       - name: Assemble complete verified update
         shell: pwsh
         run: |
@@ -74,18 +74,25 @@ jobs:
           if (-not $ff) { throw 'Export FFmpeg missing' }
           Copy-Item $ff.FullName 'app-update/export-tools/ffmpeg.exe'
           @(
-            'TEST 2.15.1 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
+            'TEST 2.16 COMPLETE UPDATE / AGGIORNAMENTO COMPLETO'
             'Close Vocal Remover X and extract ALL files into the existing application folder, replacing application files. Keep engine/ and model-cache/ intact. MIDI AI works offline after extraction.'
             'Chiudi Vocal Remover X ed estrai TUTTI i file nella cartella esistente, sovrascrivendo i file applicativi. Mantieni engine/ e model-cache/. MIDI AI funziona offline dopo l estrazione.'
           ) | Set-Content 'app-update/UPDATE.txt' -Encoding utf8
       - name: Verify actual export conversion and Windows file-drop payload
         shell: pwsh
         run: |
-          dotnet run --project tools/VocalRemoverX.ExportSmoke/VocalRemoverX.ExportSmoke.csproj -c Release -- "$PWD/app-update" "$env:RUNNER_TEMP/chord.wav" "$env:RUNNER_TEMP/drums.wav"
+          $root = Join-Path $env:RUNNER_TEMP "Vocal Remover X - Test Locale"
+          New-Item -ItemType Directory -Force $root | Out-Null
+          Copy-Item app-update/* $root -Recurse -Force
+          $sample = Join-Path $env:RUNNER_TEMP "Audio test musica 01"
+          New-Item -ItemType Directory -Force $sample | Out-Null
+          Copy-Item "$env:RUNNER_TEMP/chord.wav" "$sample/other.wav"
+          Copy-Item "$env:RUNNER_TEMP/drums.wav" "$sample/drums.wav"
+          dotnet run --project tools/VocalRemoverX.ExportSmoke/VocalRemoverX.ExportSmoke.csproj -c Release -- "$root" "$sample/other.wav" "$sample/drums.wav"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.19-TEST2.15.1-COMPLETE-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.20-TEST2.16-COMPLETE-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error

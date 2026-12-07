@@ -11,7 +11,7 @@ public partial class MainWindow{
  private sealed record MidiNote(double Start,double End,int Pitch,int Velocity);
  private sealed record MidiInfo(double Bpm,string Key,string Method,MidiNote[] Notes);
  private void MidiPreviewClick(object sender,RoutedEventArgs args){
-  if(Stems.SelectedItem is not StemItem stem||!exportFiles.TryGetValue(stem.FullName,out var file)||!File.Exists(file+".json"))return;
+  if(Stems.SelectedItem is not StemItem stem||!TryExportPath(stem,out var file)||!File.Exists(file+".json"))return;
   try{
    var data=JsonSerializer.Deserialize<MidiInfo>(File.ReadAllText(file+".json"),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});
    if(data?.Notes==null||data.Notes.Length==0)return;

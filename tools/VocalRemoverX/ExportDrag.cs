@@ -47,7 +47,7 @@ public partial class MainWindow{
   if(args.LeftButton!=MouseButtonState.Pressed||isBusy||analyzerRunning||exportGestureFormat!=SelectedExport){ResetExportGesture();return;}
   var point=PointToScreen(args.GetPosition(this));var dpi=VisualTreeHelper.GetDpi(this);
   if(Math.Abs(point.X-exportOriginScreen.X)<SystemParameters.MinimumHorizontalDragDistance*dpi.DpiScaleX&&Math.Abs(point.Y-exportOriginScreen.Y)<SystemParameters.MinimumVerticalDragDistance*dpi.DpiScaleY)return;
-  var items=exportAllArmed?Stems.Items.OfType<StemItem>().ToArray():draggedStem is StemItem item?new[]{item}:Array.Empty<StemItem>();
+  var items=exportAllArmed?Stems.Items.OfType<StemItem>().Where(i=>SelectedExport!="mid"||TryExportPath(i,out _)).ToArray():draggedStem is StemItem item?new[]{item}:Array.Empty<StemItem>();
   ResetExportGesture();args.Handled=true;
   if(items.Length>0)DragExport(this,items);
  }
