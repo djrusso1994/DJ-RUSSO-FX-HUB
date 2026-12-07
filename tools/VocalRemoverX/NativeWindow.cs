@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Controls;
+using System.Globalization;
+using System.Windows.Media;
 
 namespace VocalRemoverX;
 public partial class MainWindow{
@@ -29,7 +31,7 @@ public partial class MainWindow{
  }
  private void UpdateResponsiveLayout(){
   if(StemRow==null||HeaderLogo==null||Stems==null||ProcessPanel==null||ImportPanel==null)return;
-  double h=ActualHeight,w=ActualWidth;
+  double h=ActualHeight,w=ActualWidth;UpdateHistoryWidth();
   HeaderLogo.Height=h>880?88:h>760?76:h>700?58:45;
   ImportPanel.Padding=new Thickness(h<760?8:12);
   ProcessPanel.Margin=new Thickness(0,h<760?4:8,0,h<760?4:8);
@@ -47,6 +49,15 @@ public partial class MainWindow{
   Stems.MaxHeight=224;
   ScrollViewer.SetVerticalScrollBarVisibility(Stems,count<=2?ScrollBarVisibility.Disabled:height>=desired?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto);
   Stems.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
+ }
+ private void UpdateHistoryWidth(){
+  if(History==null||HistoryDock==null)return;
+  string label=(History.SelectedItem as StemSession)?.Label??"";
+  var text=new FormattedText(label,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface(History.FontFamily,History.FontStyle,History.FontWeight,History.FontStretch),12,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+  double maximum=Math.Max(300,Math.Min(450,Math.Max(0,ActualWidth-100)*.53));
+  double width=Math.Clamp(Math.Ceiling(text.WidthIncludingTrailingWhitespace+52),300,maximum);
+  if(Math.Abs(History.Width-width)>.5)History.Width=width;
+  History.ToolTip=string.IsNullOrEmpty(label)?T("Previous separations","Separazioni precedenti","Separaciones anteriores","Separações anteriores"):label;
  }
  internal void LockAnalyzerOwner(bool locked,bool blur){
   if(!IsLoaded)return;Surface.Effect=locked&&blur?new System.Windows.Media.Effects.BlurEffect{Radius=6}:null;
