@@ -75,8 +75,8 @@ public partial class MainWindow{
   ApplyEvolutionProducts();
   if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();};
  }
- private async Task RefreshEvolutionFeedAsync(){
-  if(evolutionFeedBusy)return;evolutionFeedBusy=true;
+ private async Task<bool> RefreshEvolutionFeedAsync(){
+  if(evolutionFeedBusy)return false;evolutionFeedBusy=true;
   try{
    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
    using var http=new HttpClient();http.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/Evolution");
@@ -85,10 +85,10 @@ public partial class MainWindow{
    await using var stream=await response.Content.ReadAsStreamAsync(timeout.Token);using var memory=new MemoryStream();var buffer=new byte[8192];
    while(true){int read=await stream.ReadAsync(buffer.AsMemory(),timeout.Token);if(read==0)break;if(memory.Length+read>262144)throw new InvalidDataException("Content catalog too large.");memory.Write(buffer,0,read);}
    var raw=Encoding.UTF8.GetString(memory.ToArray());var next=ParseEvolutionFeed(raw);
-   if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return;
+   if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return false;
    Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);evolutionFeed=next;
-   ApplyEvolutionProducts();if(ready)Refresh(false);
-  }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);}
+   ApplyEvolutionProducts();if(ready)Refresh(false);return true;
+  }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);return false;}
   finally{evolutionFeedBusy=false;RefreshEvolutionBell();}
  }
  private EvolutionManual? RemoteManual(string id){
