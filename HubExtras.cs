@@ -490,7 +490,7 @@ public partial class MainWindow
             "Vor einer älteren Installation sichern. Ältere Versionen erkennen neue Plugins eventuell nicht.")));
         body.Children.Add(ExtraCard(hub));
         var packages=new StackPanel();
-        packages.Children.Add(ExtraText(T2("Bundled plugin versions","Versioni dei plugin inclusi","Versiones incluidas","Versions incluses","Enthaltene Plugin-Versionen"),true));
+        packages.Children.Add(ExtraText(HubBuildIdentity.IsTest?T2("Product versions","Versioni dei prodotti","Versiones de productos","Versions des produits","Produktversionen"):T2("Bundled plugin versions","Versioni dei plugin inclusi","Versiones incluidas","Versions incluses","Enthaltene Plugin-Versionen"),true));
         packages.Children.Add(ExtraText(T2("Only verified current packages are available for installation. Historical VST replacement is not enabled yet.",
             "Solo i pacchetti correnti verificati sono installabili. La sostituzione con VST precedenti non è ancora abilitata.",
             "Solo se pueden instalar paquetes actuales verificados. La sustitución por versiones anteriores aún no está habilitada.",
@@ -501,8 +501,22 @@ public partial class MainWindow
             var glyph=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));DockPanel.SetDock(glyph,Dock.Left);row.Children.Add(glyph);
             var label=new StackPanel();label.Children.Add(ExtraText(name+"  •  "+version,true));if(status.Length>0)label.Children.Add(ExtraText(status));row.Children.Add(label);var wrapper=new StackPanel();wrapper.Children.Add(row);packages.Children.Add(ExtraCard(wrapper));
         }
-        VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");
-        foreach(var p in ActiveCatalog().Where(p=>!IsShellProduct(p.id)))VersionRow(p.name,CatalogVersion(p),p.kind=="standalone"?(StandaloneDetected(p)?T2("Detected","Rilevato","Detectado","Détecté","Erkannt"):T2("Not detected","Non rilevato","No detectado","Non détecté","Nicht erkannt")):"");
+        if(HubBuildIdentity.IsTest){
+            foreach(var r in AllModularReleases(evolutionFeed)){
+                var p=plugins.FirstOrDefault(x=>x.id==r.productId||r.effectIds?.Contains(x.id)==true);
+                if(p==null)continue;
+                var installed=KnownInstalledVersion(r.productId);
+                var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(installed==null?"—":"v"+installed)+"  •  "+T2("Available: ","Disponibile: ","Disponible: ","Disponible : ","Verfügbar: ")+"v"+r.version;
+                VersionRow(r.productId=="fx-shell"?"FX SHELL":p.name,"v"+r.version,state+(HasEvolutionUpdate(r.productId)?"\n"+EvolutionUpdateLabel:""));
+                if(HasEvolutionUpdate(r.productId)){
+                    var id=p.id;
+                    packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}));
+                }
+            }
+        }else{
+            VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");
+            foreach(var p in ActiveCatalog().Where(p=>!IsShellProduct(p.id)))VersionRow(p.name,CatalogVersion(p),p.kind=="standalone"?(StandaloneDetected(p)?T2("Detected","Rilevato","Detectado","Détecté","Erkannt"):T2("Not detected","Non rilevato","No detectado","Non détecté","Nicht erkannt")):"");
+        }
         packages.Children.Add(ExtraAction(T2("Create HUB backup","Crea backup HUB","Crear copia HUB","Créer une sauvegarde HUB","HUB sichern"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{dialog.Close();Dispatcher.BeginInvoke(new Action(()=>Backup_Click(this,new RoutedEventArgs())));}));
         packages.Children.Add(ExtraAction(T2("Open backups","Apri backup","Abrir copias","Ouvrir les sauvegardes","Backups öffnen"),"M2,5 H8 L10,7 H18 V17 H2 Z",(_,_)=>OpenBackupFolder_Click(this,new RoutedEventArgs())));
         body.Children.Add(ExtraCard(packages));
