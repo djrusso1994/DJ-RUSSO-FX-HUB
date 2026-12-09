@@ -1,12 +1,36 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 5,
+  "revision": 6,
   "themes": [
+    {
+      "id": "neon-ghost",
+      "name": "DJ RUSSO Neon Ghost",
+      "version": "0.1.0",
+      "palette": [
+        "#090C12",
+        "#191E28",
+        "#65548C",
+        "#719AB5",
+        "#F4F4F4",
+        "#9BA6B5",
+        "#364A60"
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "99356471accaaea2eb00ad6f309caf9afda8ba3940e647b210be019ce9dec1d8",
+          "sizeBytes": 650291
+        },
+        "preview": {
+          "sha256": "ebc2df532416e6f615e136ec7a6abaed8b2439983c9a0026f5fe22ffe68aaf1d",
+          "sizeBytes": 16028
+        }
+      }
+    },
     {
       "id": "purple-core",
       "name": "Purple Core",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#100C1D",
         "#231735",
@@ -15,12 +39,22 @@
         "#F2EDFF",
         "#A293B5",
         "#1A1429"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "9e28d277109a7d62761df55f83e594941057509387f479d9076bc5eb7ddd90ab",
+          "sizeBytes": 357710
+        },
+        "preview": {
+          "sha256": "2ac744e05f3747cc7d843f0aa1cd931f39dbc3e4faa6d878efd26c5779af0bab",
+          "sizeBytes": 13672
+        }
+      }
     },
     {
       "id": "red-reactor",
       "name": "Red Reactor",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#17090E",
         "#34141E",
@@ -29,12 +63,22 @@
         "#FFF1F2",
         "#B4939C",
         "#251017"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "17a536aadbb6031aa4351c8ff6d5fc5c8c767a691c9be3df065cee7855c2297f",
+          "sizeBytes": 356933
+        },
+        "preview": {
+          "sha256": "77d893d5d9f41d20564179bb4ad0b211ee0e56cc083f01dfaab4f80c21b8d520",
+          "sizeBytes": 13726
+        }
+      }
     },
     {
       "id": "ice-circuit",
       "name": "Ice Circuit",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#08151E",
         "#142D40",
@@ -43,12 +87,22 @@
         "#EDF9FF",
         "#83A7B9",
         "#102333"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "d4c0344f871d6957feabe73300f178223880e4b175df7a7b302e5e6f0cfe20ca",
+          "sizeBytes": 387742
+        },
+        "preview": {
+          "sha256": "048a372c370fe9f025e4db8757941b78e8b66b3f453ae81f758d72b19515545e",
+          "sizeBytes": 14877
+        }
+      }
     },
     {
       "id": "toxic-pulse",
       "name": "Toxic Pulse",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#0B170A",
         "#20341B",
@@ -57,12 +111,22 @@
         "#F4FFEC",
         "#91AE81",
         "#162514"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "a48c695d0b30db6b6024399a66ea43486265b59209e1b58f93ef85850443c167",
+          "sizeBytes": 405946
+        },
+        "preview": {
+          "sha256": "0a9ec4c6a7158e963c9366349f242e0fda94c393117daed4a83d20ac010f55fe",
+          "sizeBytes": 15388
+        }
+      }
     },
     {
       "id": "sunset-drive",
       "name": "Sunset Drive",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#1B101A",
         "#362133",
@@ -71,12 +135,22 @@
         "#FFF2F6",
         "#B89AAE",
         "#281C29"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "0dd7b1df8e41fca4cf3bead08595a35723227146361f8b9685ac768bc712d325",
+          "sizeBytes": 372337
+        },
+        "preview": {
+          "sha256": "cec621025fe748006e6898504b95f7d2a513e2dba5a55c218e712b20d9f54eae",
+          "sizeBytes": 14227
+        }
+      }
     },
     {
       "id": "amber-noir",
       "name": "Amber Noir",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#171209",
         "#302619",
@@ -85,12 +159,22 @@
         "#FFF6E6",
         "#B6A387",
         "#251D13"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "3fbfdf71c93112cd0224cbea0e4c7395bb3191e0cceaa352279b2d037eaa5090",
+          "sizeBytes": 399723
+        },
+        "preview": {
+          "sha256": "4a6e1f9aad1218104ad17a1a136c7915d448055c77d3a4242d6c464756cdc880",
+          "sizeBytes": 15211
+        }
+      }
     },
     {
       "id": "sakura-night",
       "name": "Sakura Night",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#1B101D",
         "#362238",
@@ -99,12 +183,22 @@
         "#FFF0FA",
         "#B69DB8",
         "#2A1A2C"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "66ac5aeabdb8d36558e201b878cf152654a41a9f73e9a98d1a25d4bacb0b0193",
+          "sizeBytes": 371038
+        },
+        "preview": {
+          "sha256": "1d71dd65c9fd6b8645a5fa60fd3c42bb86df3deec801720c0521028b35ea1184",
+          "sizeBytes": 13799
+        }
+      }
     },
     {
       "id": "carbon-zero",
       "name": "Carbon Zero",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "palette": [
         "#101114",
         "#24262A",
@@ -113,7 +207,17 @@
         "#F1F3F6",
         "#9299A4",
         "#191C20"
-      ]
+      ],
+      "artwork": {
+        "wallpaper": {
+          "sha256": "b58cad39d35727b1d967cbd6aa1216676bd402b87d87c882d7e622c593d892e5",
+          "sizeBytes": 368790
+        },
+        "preview": {
+          "sha256": "773a2e1b649f3dbb7e15730c78d361903f55eb856875420205661f72c5b3e408",
+          "sizeBytes": 13728
+        }
+      }
     }
   ],
   "news": [
