@@ -911,13 +911,17 @@ public partial class MainWindow : Window
   return "1.2.6";
  }
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
- private string CatalogVersion(PluginInfo p)=>string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
+ private string CatalogVersion(PluginInfo p)=>p.status=="Planned"&&string.IsNullOrWhiteSpace(p.version)?"—":string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
  private IEnumerable<PluginInfo> ActiveCatalog()=>plugins.Where(p=>p.status=="Released"||(HubBuildIdentity.IsTest&&p.status=="ReleaseCandidate"));
  private IEnumerable<PluginInfo> StandaloneCatalog()=>ActiveCatalog().Where(p=>p.kind=="standalone"||p.id=="meter-x");
  private IEnumerable<PluginInfo> VstCatalog()=>ActiveCatalog().Where(p=>p.kind!="standalone"&&p.id!="meter-x");
  private bool StandaloneDetected(PluginInfo p)=>p.detector switch{"vocal-preview"=>VocalPreviewDetected,"meter-exe"=>File.Exists(MeterExePath),_=>p.id=="meter-x"&&File.Exists(MeterExePath)};
  private string StandalonePath(PluginInfo p)=>p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""};
- private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>p.name+" "+CatalogVersion(p)+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"))));
+ private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
+   var path=StandalonePath(p);
+   var status=p.name+" "+CatalogVersion(p)+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
+   return status+(string.IsNullOrWhiteSpace(path)?"":"\n"+path);
+  }));
 
  private void Diagnostics_Click(object sender,RoutedEventArgs e){
   if(!DiagnosticsButton.IsEnabled||OperationBusy)return;
@@ -1032,7 +1036,7 @@ public partial class MainWindow : Window
   var packageStatus=ShellInstaller.HasExpectedPayload()?T("diagPackageValid"):T("diagPackageInvalid");
   var flStatus=flPaths.Any(Directory.Exists)?T("diagFlFound"):T("diagFlMissing");
   // Read-only detection of known standalone file names. Presence does not prove VST3 identity.
-  var knownVst3Names=new[]{"DJ RUSSO SIDECHAIN X.vst3","DJ RUSSO REVERSE FX.vst3","DJ RUSSO STUTTER FX.vst3","DJ RUSSO VOCAL FX.vst3","DJ RUSSO REVERB X.vst3","DJ RUSSO DELAY X.vst3","DJ RUSSO COMPRESSOR X.vst3","DJ RUSSO EQ X.vst3","DJ RUSSO DRIVE X.vst3","DJ RUSSO STEREO X.vst3","DJ RUSSO AUTO MASTER X.vst3","DJ RUSSO TRANSIENT X.vst3","DJ RUSSO PITCH X.vst3"};
+  var knownVst3Names=VstCatalog().Select(p=>"DJ RUSSO "+p.name+".vst3").Append("DJ RUSSO VOCAL FX.vst3").Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
   var foundStandalone=knownVst3Names.Where(name=>{
     var path=Path.Combine(vst,name);
     return File.Exists(path)||Directory.Exists(path);
@@ -1951,53 +1955,12 @@ public partial class MainWindow : Window
          string vstDetail=names.Length>0
              ? (Index==1?"FX SHELL (file VST3 rilevato): ":Index==2?"FX SHELL (archivo VST3 detectado): ":Index==3?"FX SHELL (fichier VST3 détecté) : ":Index==4?"FX SHELL (VST3-Datei erkannt): ":"FX SHELL (VST3 file detected): ")+string.Join(", ",names)
              : (Index==1?"FX SHELL: non rilevato.":Index==2?"FX SHELL: no detectado.":Index==3?"FX SHELL : non détecté.":Index==4?"FX SHELL: nicht erkannt.":"FX SHELL: not detected.");
-         string meterDetail=meterInstalled
-             ? (Index==1?"METER X: INSTALLATO (EXE trovato).":Index==2?"METER X: INSTALADO (EXE encontrado).":Index==3?"METER X : INSTALLÉ (EXE trouvé).":Index==4?"METER X: INSTALLIERT (EXE gefunden).":"METER X: INSTALLED (EXE found).")
-             : (Index==1?"METER X: NON INSTALLATO.":Index==2?"METER X: NO INSTALADO.":Index==3?"METER X : NON INSTALLÉ.":Index==4?"METER X: NICHT INSTALLIERT.":"METER X: NOT INSTALLED.");
-         string reverbDetail=found.Contains("reverb-x")
-             ? (new[]{"REVERB X: INSTALLED (verified VST3).","REVERB X: INSTALLATO (VST3 verificato).","REVERB X: INSTALADO (VST3 verificado).","REVERB X : INSTALLÉ (VST3 vérifié).","REVERB X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"REVERB X: NOT INSTALLED.","REVERB X: NON INSTALLATO.","REVERB X: NO INSTALADO.","REVERB X : NON INSTALLÉ.","REVERB X: NICHT INSTALLIERT."}[Index]);
-         string delayDetail=found.Contains("delay-x")
-             ? (new[]{"DELAY X: INSTALLED (verified VST3).","DELAY X: INSTALLATO (VST3 verificato).","DELAY X: INSTALADO (VST3 verificado).","DELAY X : INSTALLÉ (VST3 vérifié).","DELAY X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"DELAY X: NOT INSTALLED.","DELAY X: NON INSTALLATO.","DELAY X: NO INSTALADO.","DELAY X : NON INSTALLÉ.","DELAY X: NICHT INSTALLIERT."}[Index]);
-         string compressorDetail=found.Contains("compressor-x")
-             ? (new[]{"COMPRESSOR X: INSTALLED (verified VST3).","COMPRESSOR X: INSTALLATO (VST3 verificato).","COMPRESSOR X: INSTALADO (VST3 verificado).","COMPRESSOR X : INSTALLÉ (VST3 vérifié).","COMPRESSOR X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"COMPRESSOR X: NOT INSTALLED.","COMPRESSOR X: NON INSTALLATO.","COMPRESSOR X: NO INSTALADO.","COMPRESSOR X : NON INSTALLÉ.","COMPRESSOR X: NICHT INSTALLIERT."}[Index]);
-         string eqDetail=found.Contains("eq-x")
-             ? (new[]{"EQ X: INSTALLED (verified VST3).","EQ X: INSTALLATO (VST3 verificato).","EQ X: INSTALADO (VST3 verificado).","EQ X : INSTALLÉ (VST3 vérifié).","EQ X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"EQ X: NOT INSTALLED.","EQ X: NON INSTALLATO.","EQ X: NO INSTALADO.","EQ X : NON INSTALLÉ.","EQ X: NICHT INSTALLIERT."}[Index]);
-         string driveDetail=found.Contains("drive-x")
-             ? (new[]{"DRIVE X: INSTALLED (verified VST3).","DRIVE X: INSTALLATO (VST3 verificato).","DRIVE X: INSTALADO (VST3 verificado).","DRIVE X : INSTALLÉ (VST3 vérifié).","DRIVE X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"DRIVE X: NOT INSTALLED.","DRIVE X: NON INSTALLATO.","DRIVE X: NO INSTALADO.","DRIVE X : NON INSTALLÉ.","DRIVE X: NICHT INSTALLIERT."}[Index]);
-         string stereoDetail=found.Contains("stereo-x")
-             ? (new[]{"STEREO X: INSTALLED (verified VST3).","STEREO X: INSTALLATO (VST3 verificato).","STEREO X: INSTALADO (VST3 verificado).","STEREO X : INSTALLÉ (VST3 vérifié).","STEREO X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"STEREO X: NOT INSTALLED.","STEREO X: NON INSTALLATO.","STEREO X: NO INSTALADO.","STEREO X : NON INSTALLÉ.","STEREO X: NICHT INSTALLIERT."}[Index]);
-         string autoMasterDetail=found.Contains("auto-master-x")
-             ? (new[]{"AUTO MASTER X: INSTALLED (verified VST3).","AUTO MASTER X: INSTALLATO (VST3 verificato).","AUTO MASTER X: INSTALADO (VST3 verificado).","AUTO MASTER X : INSTALLÉ (VST3 vérifié).","AUTO MASTER X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"AUTO MASTER X: NOT INSTALLED.","AUTO MASTER X: NON INSTALLATO.","AUTO MASTER X: NO INSTALADO.","AUTO MASTER X : NON INSTALLÉ.","AUTO MASTER X: NICHT INSTALLIERT."}[Index]);
-         string transientDetail=found.Contains("transient-x")
-             ? (new[]{"TRANSIENT X: INSTALLED (verified VST3).","TRANSIENT X: INSTALLATO (VST3 verificato).","TRANSIENT X: INSTALADO (VST3 verificado).","TRANSIENT X : INSTALLÉ (VST3 vérifié).","TRANSIENT X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"TRANSIENT X: NOT INSTALLED.","TRANSIENT X: NON INSTALLATO.","TRANSIENT X: NO INSTALADO.","TRANSIENT X : NON INSTALLÉ.","TRANSIENT X: NICHT INSTALLIERT."}[Index]);
-         string pitchDetail=found.Contains("pitch-x")
-             ? (new[]{"PITCH X: INSTALLED (verified VST3).","PITCH X: INSTALLATO (VST3 verificato).","PITCH X: INSTALADO (VST3 verificado).","PITCH X : INSTALLÉ (VST3 vérifié).","PITCH X: INSTALLIERT (VST3 geprüft)."}[Index])
-             : (new[]{"PITCH X: NOT INSTALLED.","PITCH X: NON INSTALLATO.","PITCH X: NO INSTALADO.","PITCH X : NON INSTALLÉ.","PITCH X: NICHT INSTALLIERT."}[Index]);
-         string detail=vstDetail+"\n"+reverbDetail+"\n"+delayDetail+"\n"+compressorDetail+"\n"+eqDetail+"\n"+driveDetail+"\n"+stereoDetail+"\n"+autoMasterDetail+"\n"+transientDetail+"\n"+pitchDetail+"\n"+meterDetail;
-         if(VstConflict("delay-x"))detail+="\nDELAY X: "+ConflictLabel;
-         else if(VstExternal("delay-x"))detail+="\nDELAY X: "+ExternalLabel;
-         if(VstConflict("compressor-x"))detail+="\nCOMPRESSOR X: "+ConflictLabel;
-         else if(VstExternal("compressor-x"))detail+="\nCOMPRESSOR X: "+ExternalLabel;
-         if(VstConflict("eq-x"))detail+="\nEQ X: "+ConflictLabel;
-         else if(VstExternal("eq-x"))detail+="\nEQ X: "+ExternalLabel;
-         if(VstConflict("drive-x"))detail+="\nDRIVE X: "+ConflictLabel;
-         else if(VstExternal("drive-x"))detail+="\nDRIVE X: "+ExternalLabel;
-         if(VstConflict("stereo-x"))detail+="\nSTEREO X: "+ConflictLabel;
-         else if(VstExternal("stereo-x"))detail+="\nSTEREO X: "+ExternalLabel;
-         if(VstConflict("auto-master-x"))detail+="\nAUTO MASTER X: "+ConflictLabel;
-         else if(VstExternal("auto-master-x"))detail+="\nAUTO MASTER X: "+ExternalLabel;
-         if(VstConflict("transient-x"))detail+="\nTRANSIENT X: "+ConflictLabel;
-         else if(VstExternal("transient-x"))detail+="\nTRANSIENT X: "+ExternalLabel;
-         if(VstConflict("pitch-x"))detail+="\nPITCH X: "+ConflictLabel;
-         else if(VstExternal("pitch-x"))detail+="\nPITCH X: "+ExternalLabel;
+         string detail=vstDetail;
+         foreach(var product in VstCatalog().Where(p=>!IsShellProduct(p.id))){
+          var status=VstConflict(product.id)?ConflictLabel:VstExternal(product.id)?ExternalLabel:found.Contains(product.id)?T2("Installed (verified VST3)","Installato (VST3 verificato)","Instalado (VST3 verificado)","Installé (VST3 vérifié)","Installiert (VST3 geprüft)"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+          detail+="\n"+product.name+": "+status;
+         }
+         foreach(var product in StandaloneCatalog())detail+="\n"+product.name+": "+T(StandaloneDetected(product)?"diagMeterFound":"diagMeterMissing");
          if(state==ShellInstaller.State.Conflict || state==ShellInstaller.State.ModifiedManaged)
              detail+="\n"+T(state==ShellInstaller.State.ModifiedManaged?"shellModified":"shellOther");
          Refresh(false);
