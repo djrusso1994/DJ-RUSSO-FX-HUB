@@ -5,7 +5,8 @@ on:
     paths: ['.github/workflows/evolution-audit-vocal-draft.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  # Draft releases require push access even for read-only inspection.
+  contents: write
 jobs:
   audit:
     if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
@@ -15,6 +16,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
