@@ -73,6 +73,7 @@ public partial class MainWindow{
   if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();ShowEvolutionHint();};
  }
  private async Task RefreshEvolutionFeedAsync(){
+  if(evolutionFeedBusy)return;evolutionFeedBusy=true;
   try{
    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
    using var http=new HttpClient();http.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/Evolution");
@@ -85,15 +86,53 @@ public partial class MainWindow{
    Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);evolutionFeed=next;
    ApplyEvolutionProducts();if(ready)Refresh(false);
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);}
-  finally{RefreshEvolutionBell();}
+  finally{evolutionFeedBusy=false;RefreshEvolutionBell();}
  }
  private EvolutionManual? RemoteManual(string id){
   if(evolutionFeed is not { } feed || !feed.manuals.TryGetValue(id,out var local) || local is null)return null;
   var locale=new[]{"en","it","es","fr","de"}[Index];return local.TryGetValue(locale,out var translated)?translated:local.TryGetValue("en",out var english)?english:null;
  }
+ private bool evolutionFeedBusy;
+ private string? KnownInstalledVersion(string id){
+  if(id==VocalPreview.ProductId)return VocalPreviewDetected?VocalPreview.InstalledVersion(vocalPreviewFolder):null;
+  var managed=GenericInstalledVersion(id);if(managed!=null)return managed;
+  // Legacy VST adapters only report a version when the pinned binary is detected.
+  if(id=="meter-x"){
+   try{if(File.Exists(MeterExePath)&&string.Equals(HashThemeFile(MeterExePath),HashThemeFile(BundledMeterPath),StringComparison.OrdinalIgnoreCase))return BundledVersion(id);}catch{}
+   return null;
+  }
+  var known=id switch{
+   "fx-shell" or "sidechain-x" or "reverse-fx" or "stutter-fx"=>ShellInstaller.GetState() is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary,
+   "reverb-x"=>ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary,
+   "delay-x"=>DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary,
+   "compressor-x"=>CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary,
+   "eq-x"=>EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary,
+   "drive-x"=>DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary,
+   "stereo-x"=>StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary,
+   "auto-master-x"=>AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary,
+   "transient-x"=>TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary,
+   "pitch-x"=>PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary,
+   _=>false};
+  return known?BundledVersion(id):null;
+ }
+ private bool HasEvolutionUpdate(string id)=>ModularReleaseFor(id) is { } r&&Version.TryParse(r.version,out var remote)&&Version.TryParse(KnownInstalledVersion(id),out var local)&&remote>local;
+ private string EvolutionUpdateLabel=>T2("Update available","Aggiornamento disponibile","Actualización disponible","Mise à jour disponible","Update verfügbar");
+ private string EvolutionVersionLabel(PluginInfo p){
+  var installed=KnownInstalledVersion(p.id);
+  return installed!=null&&ModularReleaseFor(p.id) is { } r?"v"+installed+(HasEvolutionUpdate(p.id)?" → v"+r.version:""):CatalogVersion(p);
+ }
  private List<EvolutionNews> EvolutionNewsItems(){
   var list=evolutionFeed?.news.ToList()??new List<EvolutionNews>();
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>())list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",new[]{t.name,t.name,t.name,t.name,t.name},new[]{"FL Studio theme · test v"+t.version,"Tema FL Studio · test v"+t.version,"Tema FL Studio · prueba v"+t.version,"Thème FL Studio · test v"+t.version,"FL Studio Theme · Test v"+t.version}));
+  foreach(var r in AllModularReleases(evolutionFeed)){
+   if(!HasEvolutionUpdate(r.productId))continue;
+   var product=plugins.FirstOrDefault(p=>p.id==r.productId||r.effectIds?.Contains(p.id)==true);
+   if(product==null)continue;
+   var name=r.productId=="fx-shell"?"FX SHELL":product.name;
+   var change="v"+KnownInstalledVersion(r.productId)+" → v"+r.version;
+   list.Add(new EvolutionNews("update-"+r.productId+"@"+r.version,"product:"+product.id,new[]{name,name,name,name,name},
+    new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));
+  }
   return list;
  }
  private int EvolutionUnreadCount=>EvolutionNewsItems().Count(n=>!EvolutionIsRead(n.id));
