@@ -1,4 +1,4 @@
-name: Evolution - suspend legacy Vocal Remover X distribution
+name: Evolution - remove legacy HTDemucs distribution
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 jobs:
-  quarantine:
+  cleanup:
     if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
     runs-on: ubuntu-latest
     env:
@@ -15,15 +16,21 @@ jobs:
       RELEASE_ID: '475319287'
       TAG: vocal-remover-x-test-v0.1.41-modular
     steps:
-      - name: Suspend legacy public prerelease without deleting backups
+      - name: Delete only quarantined legacy release assets and matching legacy engine artifacts
         run: |
           set -euo pipefail
           endpoint="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
           gh api "$endpoint" > "$RUNNER_TEMP/legacy.json"
-          jq -e '.tag_name == env.TAG and .prerelease == true' "$RUNNER_TEMP/legacy.json" >/dev/null
-          if ! jq -e '.draft == true' "$RUNNER_TEMP/legacy.json" >/dev/null; then
-            gh api --method PATCH "$endpoint" -F draft=true -F prerelease=true -f make_latest=false -f name="Vocal Remover X v0.1.41 - QUARANTINED (license review)" >/dev/null
-          fi
-          gh api "$endpoint" --jq '{id,tag_name,draft,prerelease}' | tee "$RUNNER_TEMP/result.json"
-          jq -e '.draft == true and .tag_name == env.TAG' "$RUNNER_TEMP/result.json" >/dev/null
-          echo "Legacy prerelease suspended. No stable release or local installation changed." >> "$GITHUB_STEP_SUMMARY"
+          jq -e '.tag_name == env.TAG and .draft == true and .prerelease == true' "$RUNNER_TEMP/legacy.json" >/dev/null
+          while read -r asset; do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$asset"
+            echo "Deleted quarantined legacy release asset $asset"
+          done < <(jq -r '.assets[].id' "$RUNNER_TEMP/legacy.json")
+          gh api "$endpoint" --jq '.assets | length' | grep -Fx 0
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false and (.name | test("^VOCAL-REMOVER-X-(RC-.*-MODULAR-ZIP9-TEST|v0\\.1\\.[0-9]+-TEST.*-UNIVERSAL.*)$"))) | [.id,.name] | @tsv' > "$RUNNER_TEMP/legacy-artifacts.tsv"
+          while IFS=$'\t' read -r id name; do
+            test -n "$id" || continue
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            echo "Deleted $name ($id)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/legacy-artifacts.tsv"
+          echo "Quarantined release assets removed. No other product assets or local files changed." >> "$GITHUB_STEP_SUMMARY"
