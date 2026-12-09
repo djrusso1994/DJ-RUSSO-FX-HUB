@@ -1,0 +1,72 @@
+name: Evolution - publish theme artwork independently
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['content/themes/**','.github/workflows/evolution-theme-artwork.yml','tools/publish-theme-artwork.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: evolution-theme-artwork-catalog
+  cancel-in-progress: false
+jobs:
+  index:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop/v0.8.50-content-manager
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Seed original eight approved procedural variants and normalize uploaded images
+        shell: pwsh
+        run: |
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet run --project tools/ThemeArtworkSeed/ThemeArtworkSeed.csproj -c Release -- "$PWD"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/publish-theme-artwork.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $before = git diff -- evolution-content.json
+          python tools/publish-theme-artwork.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $after = git diff -- evolution-content.json
+          if (($before -join "`n") -ne ($after -join "`n")) { throw 'Theme publishing is not idempotent' }
+      - name: Verify all generated asset hashes and dimensions
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json
+          from pathlib import Path
+          from PIL import Image
+          d=json.loads(Path("evolution-content.json").read_text(encoding="utf-8-sig"))
+          assert len(d["themes"])>=9
+          for t in d["themes"]:
+              for key,size in (("preview",(640,360)),("wallpaper",(3840,2160))):
+                  a=t["artwork"][key]
+                  p=Path("content/theme-assets")/(a["sha256"]+".jpg")
+                  b=p.read_bytes()
+                  assert len(b)==a["sizeBytes"] and hashlib.sha256(b).hexdigest()==a["sha256"]
+                  with Image.open(p) as im:
+                      assert im.format=="JPEG" and im.size==size
+                      im.verify()
+          print("Verified",len(d["themes"]),"remote themes")
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Commit only images and catalog, without a HUB release
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- content/themes content/theme-assets evolution-content.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host "Nothing to update"; exit 0 }
+          git commit -m "Publish independently versioned FL Studio artwork [skip ci]"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git push origin HEAD:develop/v0.8.50-content-manager
+          if ($LASTEXITCODE) { throw 'Catalog changed concurrently. No force push. Re-run the artwork workflow to re-index the latest files.' }
