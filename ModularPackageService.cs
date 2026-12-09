@@ -26,6 +26,43 @@ internal static class ModularPackageService
     internal record Entry(string path,long sizeBytes,string sha256);
     internal record Receipt(string productId,string version,string executable,string executableSha256,Dictionary<string,string> components,Dictionary<string,string> files);
     internal record ProgressInfo(string phase,string component,long bytes,long total,double bytesPerSecond);
+    // Pausing closes the active HTTP stream rather than holding a connection idle.
+    // The verified cache and .partial file survive; resume requests the next byte.
+    internal sealed class TransferControl
+    {
+        private readonly object sync=new();
+        private CancellationTokenSource? active;
+        private TaskCompletionSource<bool>? paused;
+        internal bool IsPaused { get { lock(sync)return paused!=null; } }
+        internal bool Pause(){
+            lock(sync){
+                if(paused!=null||active==null)return false;
+                paused=new(TaskCreationOptions.RunContinuationsAsynchronously);
+                active.Cancel();return true;
+            }
+        }
+        internal void Resume(){
+            TaskCompletionSource<bool>? signal;
+            lock(sync){signal=paused;paused=null;}
+            signal?.TrySetResult(true);
+        }
+        internal async Task<CancellationTokenSource> BeginAsync(CancellationToken ct){
+            while(true){
+                Task? wait;
+                lock(sync){
+                    if(paused==null){ct.ThrowIfCancellationRequested();active=CancellationTokenSource.CreateLinkedTokenSource(ct);return active;}
+                    wait=paused.Task;
+                }
+                await wait.WaitAsync(ct).ConfigureAwait(false);
+            }
+        }
+        internal void End(CancellationTokenSource attempt){lock(sync){if(ReferenceEquals(active,attempt))active=null;attempt.Dispose();}}
+        internal async Task WaitAsync(CancellationToken ct){
+            Task? wait;lock(sync)wait=paused?.Task;
+            if(wait!=null)await wait.WaitAsync(ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+        }
+    }
     private const long MaxPart=1750L*1024*1024, MaxInventory=48L*1024*1024, MaxInstalled=50L*1024*1024*1024;
     private const string ReceiptName=".hub-package-receipt.json";
     private const string ReleaseBase="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/";
@@ -118,45 +155,50 @@ internal static class ModularPackageService
 
     // Cache is SHA-addressed. A canceled remote transfer keeps its partial file;
     // a resumed server must answer with a matching 206 range, otherwise restart.
-    private static async Task<string> GetAssetAsync(Asset asset,string cache,Release? release,string? local,IProgress<ProgressInfo>? progress,string component,CancellationToken ct)
+    private static async Task<string> GetAssetAsync(Asset asset,string cache,Release? release,string? local,IProgress<ProgressInfo>? progress,string component,CancellationToken ct,TransferControl? control=null)
     {
         Directory.CreateDirectory(cache);SafeTree(cache);
         string dest=Path.Combine(cache,asset.sha256.ToLowerInvariant()+"-"+asset.fileName);
         string partial=dest+".partial";SafeTree(dest);SafeTree(partial);
         if(Verified(dest,asset.sizeBytes,asset.sha256,ct))return dest;
         if(File.Exists(dest))File.Delete(dest);
-        if(local!=null)
-        {
-            string from=Path.Combine(local,asset.fileName);SafeTree(from);
-            if(!File.Exists(from)||new FileInfo(from).Length!=asset.sizeBytes)throw new InvalidDataException("Local package asset missing or wrong size: "+asset.fileName);
-            if(File.Exists(partial))File.Delete(partial);
-            using(var src=File.OpenRead(from))
-            using(var dst=new FileStream(partial,FileMode.CreateNew,FileAccess.Write,FileShare.None,1024*1024,true))
-                await CopyBoundedAsync(src,dst,0,asset.sizeBytes,progress,"copy",component,ct).ConfigureAwait(false);
-        }
-        else
-        {
-            if(release==null)throw new InvalidOperationException("No approved online package source.");
-            long offset=File.Exists(partial)?new FileInfo(partial).Length:0;
-            if(offset>asset.sizeBytes){File.Delete(partial);offset=0;}
-            if(offset<asset.sizeBytes)
-            {
-                using var request=new HttpRequestMessage(HttpMethod.Get,ReleaseUrl(release,asset.fileName));
-                if(offset>0)request.Headers.Range=new RangeHeaderValue(offset,null);
-                using var response=await Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct).ConfigureAwait(false);
-                response.EnsureSuccessStatusCode();
-                if(offset>0&&response.StatusCode==HttpStatusCode.PartialContent)
-                {
-                    var range=response.Content.Headers.ContentRange;
-                    if(range==null||range.From!=offset||range.To!=asset.sizeBytes-1||range.Length!=asset.sizeBytes)throw new InvalidDataException("Invalid resume range.");
+        while(true){
+            var attempt=control==null?CancellationTokenSource.CreateLinkedTokenSource(ct):await control.BeginAsync(ct).ConfigureAwait(false);
+            var token=attempt.Token;
+            try{
+                long offset=File.Exists(partial)?new FileInfo(partial).Length:0;
+                if(offset>asset.sizeBytes){File.Delete(partial);offset=0;}
+                if(local!=null){
+                    string from=Path.Combine(local,asset.fileName);SafeTree(from);
+                    if(!File.Exists(from)||new FileInfo(from).Length!=asset.sizeBytes)throw new InvalidDataException("Local package asset missing or wrong size: "+asset.fileName);
+                    if(offset<asset.sizeBytes){
+                        using var src=File.OpenRead(from);src.Position=offset;
+                        using var dst=new FileStream(partial,offset==0?FileMode.Create:FileMode.Append,FileAccess.Write,FileShare.None,1024*1024,true);
+                        await CopyBoundedAsync(src,dst,offset,asset.sizeBytes,progress,"copy",component,token).ConfigureAwait(false);
+                    }
+                }else{
+                    if(release==null)throw new InvalidOperationException("No approved online package source.");
+                    if(offset<asset.sizeBytes){
+                        using var request=new HttpRequestMessage(HttpMethod.Get,ReleaseUrl(release,asset.fileName));
+                        if(offset>0)request.Headers.Range=new RangeHeaderValue(offset,null);
+                        using var response=await Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false);
+                        response.EnsureSuccessStatusCode();
+                        if(offset>0&&response.StatusCode==HttpStatusCode.PartialContent){
+                            var range=response.Content.Headers.ContentRange;
+                            if(range==null||range.From!=offset||range.To!=asset.sizeBytes-1||range.Length!=asset.sizeBytes)throw new InvalidDataException("Invalid resume range.");
+                        }else if(response.StatusCode==HttpStatusCode.OK)offset=0;
+                        else throw new InvalidDataException("Unexpected download response.");
+                        using var src=await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+                        using var dst=new FileStream(partial,offset==0?FileMode.Create:FileMode.Append,FileAccess.Write,FileShare.None,1024*1024,true);
+                        await CopyBoundedAsync(src,dst,offset,asset.sizeBytes,progress,"download",component,token).ConfigureAwait(false);
+                    }
                 }
-                else if(response.StatusCode==HttpStatusCode.OK)offset=0;
-                else throw new InvalidDataException("Unexpected download response.");
-                using var src=await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                using var dst=new FileStream(partial,offset==0?FileMode.Create:FileMode.Append,FileAccess.Write,FileShare.None,1024*1024,true);
-                await CopyBoundedAsync(src,dst,offset,asset.sizeBytes,progress,"download",component,ct).ConfigureAwait(false);
-            }
+                token.ThrowIfCancellationRequested();break;
+            }catch(OperationCanceledException) when(!ct.IsCancellationRequested&&attempt.IsCancellationRequested&&control!=null){
+                // Resume (even if clicked before cancellation reaches the worker) uses actual file length.
+            }finally{if(control!=null)control.End(attempt);else attempt.Dispose();}
         }
+        if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
         if(!Verified(partial,asset.sizeBytes,asset.sha256,ct)){File.Delete(partial);throw new InvalidDataException("SHA-256 mismatch: "+asset.fileName);}
         File.Move(partial,dest,false);
         return dest;
@@ -177,10 +219,10 @@ internal static class ModularPackageService
         progress?.Report(new ProgressInfo(phase,component,done,total,(done-offset)/Math.Max(.1,sw.Elapsed.TotalSeconds)));
     }
 
-    internal static async Task<byte[]> FetchManifestAsync(Release release,string cache,IProgress<ProgressInfo>? progress,CancellationToken ct)
+    internal static async Task<byte[]> FetchManifestAsync(Release release,string cache,IProgress<ProgressInfo>? progress,CancellationToken ct,TransferControl? control=null)
     {
         ValidateRelease(release);
-        string file=await GetAssetAsync(new Asset(release.manifestFile,release.manifestSizeBytes,release.manifestSha256),cache,release,null,progress,"manifest",ct).ConfigureAwait(false);
+        string file=await GetAssetAsync(new Asset(release.manifestFile,release.manifestSizeBytes,release.manifestSha256),cache,release,null,progress,"manifest",ct,control).ConfigureAwait(false);
         return await File.ReadAllBytesAsync(file,ct).ConfigureAwait(false);
     }
 
@@ -294,7 +336,7 @@ internal static class ModularPackageService
         }
     }
 
-    internal static async Task<string> InstallAsync(byte[] manifestBytes,string productId,string? expectedVersion,string executable,Version hub,string settings,Release? release,string? local,IProgress<ProgressInfo>? progress,CancellationToken ct)
+    internal static async Task<string> InstallAsync(byte[] manifestBytes,string productId,string? expectedVersion,string executable,Version hub,string settings,Release? release,string? local,IProgress<ProgressInfo>? progress,CancellationToken ct,TransferControl? control=null)
     {
         if(!ValidName(executable)||!executable.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Invalid executable name.");
         if(release!=null){ValidateRelease(release);if(release.productId!=productId||release.executable!=executable||!Same(Convert.ToHexString(SHA256.HashData(manifestBytes)),release.manifestSha256)||manifestBytes.Length!=release.manifestSizeBytes)throw new InvalidDataException("Release identity mismatch.");}
@@ -315,13 +357,13 @@ internal static class ModularPackageService
             foreach(var c in m.components)
             {
                 ct.ThrowIfCancellationRequested();
-                var inventoryPath=await GetAssetAsync(c.inventory,cache,release,local,progress,c.id,ct).ConfigureAwait(false);
+                var inventoryPath=await GetAssetAsync(c.inventory,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false);
                 var entries=ReadInventory(inventoryPath,c);
                 foreach(var entry in entries)if(!all.TryAdd(entry.path,entry.sha256))throw new InvalidDataException("Overlapping component file: "+entry.path);
                 if(CanReuse(current,c,entries,old,ct))Reuse(current,stage,c,entries,progress,ct);
                 else{
                     var parts=new List<string>();
-                    foreach(var part in c.parts)parts.Add(await GetAssetAsync(part,cache,release,local,progress,c.id,ct).ConfigureAwait(false));
+                    foreach(var part in c.parts)parts.Add(await GetAssetAsync(part,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false));
                     var zip=await JoinPartsAsync(c,parts.ToArray(),cache,ct).ConfigureAwait(false);
                     Extract(zip,stage,c,entries,progress,ct);
                 }
@@ -331,6 +373,7 @@ internal static class ModularPackageService
             PreserveUserFiles(current,stage,old,all,ct);
             var receipt=new Receipt(productId,m.version,executable,exeHash,components,all);
             File.WriteAllBytes(Path.Combine(stage,ReceiptName),JsonSerializer.SerializeToUtf8Bytes(receipt,Json));
+            if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
             progress?.Report(new ProgressInfo("commit","",1,1,0));
             if(Directory.Exists(current)){
