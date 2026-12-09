@@ -1,4 +1,4 @@
-TEST 2.32 APP UPDATE / AGGIORNAMENTO
+TEST 2.33 APP UPDATE / AGGIORNAMENTO
 Close Vocal Remover X, extract ALL files into your existing TEST 2.17 installation and replace application files. Keep engine/, model-cache/, midi-engine/ and export-tools/ intact. This is not a full installer.
 Chiudi Vocal Remover X, estrai TUTTI i file nella cartella del TEST 2.17 e sostituisci i file applicativi. NON cancellare engine/, model-cache/, midi-engine/ ed export-tools/. Non e un installer completo.
 The MIDI runtime and separation models are reused. The updated root run_demucs.py is selected automatically.
@@ -20,3 +20,5 @@ Timeline readability: larger high-contrast semibold timestamps, aligned adaptive
 Version label correction: application header and title are generated from the running assembly version and build metadata, not hardcoded text. Prior builds since TEST 2.25 could still show TEST 2.24 in the header. Rendering unchanged.
 
 Resize experiment: retain the existing raster throughout a resize gesture, stretch both original and played images, request at most one snapshot if missing, and retain the snapshot until the final-size raster completes. Zoom and idle rendering unchanged. Final resolution is restored after resize; transient scaling may be softer. Analyzer and timeline retained.
+
+Window-size experiment: retain the previous same-viewport bitmap across non-interactive size and DPI changes (maximize/restore); skip unchanged viewport resets. Replace with final-size raster after settling. Clear preview on actual source or viewport changes. No change to wheel zoom, effects or timeline. Compare window-state transitions against TEST 2.32.

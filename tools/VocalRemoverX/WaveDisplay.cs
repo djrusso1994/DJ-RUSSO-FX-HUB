@@ -5,7 +5,7 @@ public sealed class WaveDisplay:FrameworkElement{
  private string placeholder="WAVEFORM";public string Placeholder{get=>placeholder;set{if(placeholder==value)return;placeholder=value;InvalidateVisual();}}
  public bool HasPeaks=>peaks.Length>0;public double Duration{get=>duration;set{if(Math.Abs(duration-value)<.00001)return;duration=value;timeline=null;InvalidateVisual();}} public double FractionAt(double x)=>Math.Clamp(offset+Math.Clamp(x/Math.Max(1,ActualWidth),0,1)/zoom,0,1); internal (double Zoom,double Offset) Viewport=>(zoom,offset);
  internal bool Interacting=>interactiveResize||Environment.TickCount64-gestureAt<180;
- internal void RestoreViewport(double z,double o){zoom=Math.Clamp(z,1,16);offset=Math.Clamp(o,0,1-1/zoom);ClearResizePreview();cachedWave=null;InvalidateRaster();InvalidateVisual();}
+ internal void RestoreViewport(double z,double o){double nz=Math.Clamp(z,1,16),no=Math.Clamp(o,0,1-1/nz);if(nz==zoom&&no==offset)return;zoom=nz;offset=no;ClearResizePreview();cachedWave=null;InvalidateRaster();InvalidateVisual();}
  public void ResetZoom()=>RestoreViewport(1,0);
  internal void ZoomAt(double u,int delta){if(peaks.Length==0)return;using var trace=HubPerformanceTrace.Measure("wave.zoom.input");u=Math.Clamp(u,0,1);double anchor=offset+u/zoom;double next=Math.Clamp(zoom*Math.Pow(1.35,delta/120d),1,16);if(Math.Abs(next-zoom)<.00001)return;zoom=next;offset=Math.Clamp(anchor-u/zoom,0,1-1/zoom);gestureAt=Environment.TickCount64;ClearResizePreview();cachedWave=null;InvalidateRaster();InvalidateVisual();}
  internal void SetInteractiveResize(bool active){
@@ -16,12 +16,13 @@ public sealed class WaveDisplay:FrameworkElement{
    rasterDelay.Stop();
    HubPerformanceTrace.Mark(waveBitmap!=null||resizePreview!=null?"wave.resize.snapshot.reuse":"wave.resize.snapshot.request");
   }else{
-   if(waveBitmap!=null){resizePreview=waveBitmap;resizePlayedPreview=playedBitmap;}
+   RetainSizePreview();
    cachedWave=null;InvalidateRaster();
   }
   InvalidateVisual();
  }
  private void ClearResizePreview(){resizePreview=null;resizePlayedPreview=null;}
+ private void RetainSizePreview(){if(waveBitmap==null)return;resizePreview=waveBitmap;resizePlayedPreview=playedBitmap;HubPerformanceTrace.Mark("wave.size.snapshot.retained");}
  protected override void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e){if(peaks.Length==0)return;ZoomAt(e.GetPosition(this).X/Math.Max(1,ActualWidth),e.Delta);e.Handled=true;}public int Profile{get=>profile;set{if(profile==value)return;profile=value;InvalidateVisual();}}
  public bool Processing{get=>processing;set{if(processing==value)return;processing=value;if(value&&IsLoaded)timer.Start();else if(!completionActive)timer.Stop();InvalidateVisual();}}public double ScanProgress{get;set;}
  public double Playhead{get=>playhead;set{if(Math.Abs(playhead-value)>.00005){playhead=value;DrawPlayback();}}}
@@ -40,7 +41,7 @@ public sealed class WaveDisplay:FrameworkElement{
    if(image!=null){ReportRasterPath(true);dc.DrawImage(image,new Rect(0,0,w,h));}
    else{if(cachedWave==null)BuildGeometry(w,h);ReportRasterPath(false);DrawCachedGeometry(dc,WavePen,w,h);}
   }else{
-   if(cachedWave==null||cachedSize!=new Size(w,h)||geometryInteractive!=Interacting){BuildGeometry(w,h);InvalidateRaster();}
+   if(cachedWave==null||cachedSize!=new Size(w,h)||geometryInteractive!=Interacting){if(cachedWave!=null&&cachedSize!=new Size(w,h))RetainSizePreview();BuildGeometry(w,h);InvalidateRaster();}
    EnsureBitmaps(w,h);
    var image=waveBitmap??resizePreview;ReportRasterPath(image!=null);
    if(image!=null)dc.DrawImage(image,new Rect(0,0,w,h));else dc.DrawGeometry(null,WavePen,cachedWave);
@@ -87,7 +88,7 @@ public sealed class WaveDisplay:FrameworkElement{
  }
  private void EnsureBitmaps(double width,double height){
   if(cachedWave==null||peaks.Length==0)return;var dpi=VisualTreeHelper.GetDpi(this);
-  if(bitmapDpiX!=dpi.DpiScaleX||bitmapDpiY!=dpi.DpiScaleY){InvalidateRaster();bitmapDpiX=dpi.DpiScaleX;bitmapDpiY=dpi.DpiScaleY;}
+  if(bitmapDpiX!=dpi.DpiScaleX||bitmapDpiY!=dpi.DpiScaleY){RetainSizePreview();InvalidateRaster();bitmapDpiX=dpi.DpiScaleX;bitmapDpiY=dpi.DpiScaleY;}
   if(waveBitmap!=null||rasterPending||workerRunning||!settled||Interacting||!IsLoaded)return;
   RequestRaster(width,height);
  }
