@@ -99,20 +99,37 @@ public partial class MainWindow{
  private void EvolutionBell_Click(object sender,RoutedEventArgs e){
   CloseEvolutionHint();
   if(evolutionPopup?.IsOpen==true){evolutionPopup.IsOpen=false;return;}
-  var stack=new System.Windows.Controls.StackPanel{Width=350,Margin=new Thickness(12)};
-  stack.Children.Add(ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true));
+  var root=new System.Windows.Controls.DockPanel{Width=300,Margin=new Thickness(9)};
+  var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
+  System.Windows.Controls.DockPanel.SetDock(heading,System.Windows.Controls.Dock.Top);root.Children.Add(heading);
   var news=EvolutionNewsItems();
-  if(news.Count==0)stack.Children.Add(ExtraText(T2("No notifications","Nessuna notifica","Sin notificaciones","Aucune notification","Keine Meldungen")));
-  foreach(var item in news){
-   var card=new System.Windows.Controls.StackPanel();
-   card.Children.Add(ExtraText((EvolutionIsRead(item.id)?"":"●  ")+item.title[Index],true));
-   card.Children.Add(ExtraText(item.text[Index]));
-   card.Children.Add(ExtraAction(T2("Open","Apri","Abrir","Ouvrir","Öffnen"),(_,_)=>{MarkEvolutionRead(item.id);evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else ShowDocumentation(null);}));
-   stack.Children.Add(ExtraCard(card));
+  var mark=ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),"M2,10 L6,14 L13,5 M10,13 L12,15 L19,6",(_,_)=>{foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;});
+  mark.MinHeight=28;mark.Height=32;mark.FontSize=12;mark.Margin=new Thickness(0,6,0,0);mark.IsEnabled=EvolutionUnreadCount>0;
+  System.Windows.Controls.DockPanel.SetDock(mark,System.Windows.Controls.Dock.Bottom);root.Children.Add(mark);
+  var rows=new System.Windows.Controls.StackPanel();
+  if(news.Count==0)rows.Children.Add(ExtraText(T2("No notifications","Nessuna notifica","Sin notificaciones","Aucune notification","Keine Meldungen")));
+  var groups=new System.Collections.Generic.List<EvolutionNews[]>();
+  foreach(var item in news.Where(x=>!x.id.StartsWith("theme-",StringComparison.Ordinal)))groups.Add(new[]{item});
+  var themes=news.Where(x=>x.id.StartsWith("theme-",StringComparison.Ordinal)).ToArray();if(themes.Length>0)groups.Add(themes);
+  foreach(var group in groups){
+   var item=group[0];bool unread=group.Any(x=>!EvolutionIsRead(x.id));bool isTheme=item.id.StartsWith("theme-",StringComparison.Ordinal);
+   var title=isTheme?group.Length+" "+T2("FL Studio themes","temi FL Studio","temas FL Studio","thèmes FL Studio","FL-Studio-Themes"):item.title[Index];
+   var description=isTheme?string.Join(" · ",group.Select(x=>x.title[Index])):item.text[Index];
+   var row=new System.Windows.Controls.Grid();row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});
+   var icon=NeonDialog.CreateProductIcon(isTheme?"FL Studio":"@info",(System.Windows.Media.Brush)FindResource("PanelBrush"),(System.Windows.Media.Brush)FindResource("SecondaryBrush"));icon.Width=24;icon.Height=24;icon.Margin=new Thickness(0,0,6,0);row.Children.Add(icon);
+   var labels=new System.Windows.Controls.StackPanel();
+   var titleText=ExtraText((unread?"●  ":"")+title,true);titleText.FontSize=13;titleText.Margin=new Thickness(0,0,0,2);labels.Children.Add(titleText);
+   var descriptionText=ExtraText(description);descriptionText.FontSize=11;descriptionText.MaxHeight=36;descriptionText.TextTrimming=System.Windows.TextTrimming.CharacterEllipsis;descriptionText.Margin=new Thickness(0);labels.Children.Add(descriptionText);
+   System.Windows.Controls.Grid.SetColumn(labels,1);row.Children.Add(labels);
+   var arrow=new System.Windows.Shapes.Path{Data=System.Windows.Media.Geometry.Parse("M5,3 L11,9 L5,15"),Stroke=(System.Windows.Media.Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,Width=9,Height=15,Stretch=System.Windows.Media.Stretch.Uniform,Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center};
+   System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
+   var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
+   button.Click+=(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else ShowDocumentation(null);};
+   LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
-  stack.Children.Add(ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),(_,_)=>{foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;}));
-  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(160,Math.Min(580,ActualHeight-90)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=stack};
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-320,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=scroll}};
+  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(290,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
+  root.Children.Add(scroll);
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-260,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
   evolutionPopup.IsOpen=true;
  }
 }
