@@ -57,12 +57,12 @@ public partial class MainWindow
     private Image ThemeCardImage(EvolutionTheme t)
     {
         var image=new Image{Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,2,0,6)};
-        if(t.artwork==null){image.Source=LocalThemePreview(t);return image;}
+        var artwork=t.artwork;if(artwork==null){image.Source=LocalThemePreview(t);return image;}
         image.ToolTip=T2("Loading preview…","Caricamento anteprima…","Cargando vista previa…","Chargement de l’aperçu…","Vorschau wird geladen…");
         image.Loaded+=async (_,_)=>{
             if(image.Source!=null)return;
             try{
-                var path=await GetThemeAssetAsync(t.artwork.preview,true);
+                var path=await GetThemeAssetAsync(artwork.preview,true);
                 using var stream=File.OpenRead(path);
                 var bitmap=new BitmapImage();bitmap.BeginInit();bitmap.CacheOption=BitmapCacheOption.OnLoad;bitmap.StreamSource=stream;bitmap.EndInit();bitmap.Freeze();
                 image.Source=bitmap;image.ToolTip=null;
