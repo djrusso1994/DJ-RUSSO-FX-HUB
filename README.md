@@ -4,7 +4,7 @@
 
 # DJ RUSSO FX HUB
 
-> **Development branch — next version v0.8.50.** Public stable downloads remain v0.8.49 Winter Update. [Open the implementation checklist](docs/IMPLEMENTATION-BACKLOG.md).
+> **Evolution Update · v0.8.50 TEST 1** — **New architecture. New possibilities.** Public stable downloads remain v0.8.49 Winter Update. This test integrates Vocal Remover X RC (v0.1.41 / TEST 2.37) by linking an existing installation. No public release or online AI installer yet. [Open the implementation checklist](docs/IMPLEMENTATION-BACKLOG.md).
 ### NEON GHOST · WINTER UPDATE
 
 <img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />
@@ -84,7 +84,7 @@ All eleven packages below are included in FX HUB v0.8.49. Download individual Wi
 
 FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are raw binaries pinned to verified commits, not setup installers.
 
-**Coming soon:** SYNTH X and VOCAL REMOVER X.
+**In integrated testing:** VOCAL REMOVER X RC — *Separate. Convert. Create.* · *100% Free · 100% Local*. **Coming soon:** SYNTH X and 15 other planned tools.
 
 ---
 

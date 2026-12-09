@@ -3,8 +3,27 @@ using System.Windows;
 namespace DJRussoFXHub;
 public partial class App : Application
 {
+    private System.Threading.Mutex? testMutex;
+    private System.Threading.EventWaitHandle? testActivate;
+    private System.Threading.RegisteredWaitHandle? testWait;
+    private bool testOwns;
+    private bool StartTestInstance(){
+        testMutex=new System.Threading.Mutex(false,@"Local\DJRusso.FXHub.EvolutionTest");
+        testActivate=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\DJRusso.FXHub.EvolutionTest.Activate");
+        try{testOwns=testMutex.WaitOne(0);}catch(System.Threading.AbandonedMutexException){testOwns=true;}
+        if(!testOwns){testActivate.Set();return false;}
+        testWait=System.Threading.ThreadPool.RegisterWaitForSingleObject(testActivate,(_,timedOut)=>{
+            if(!timedOut&&!Dispatcher.HasShutdownStarted)Dispatcher.BeginInvoke(new Action(()=>{
+                var w=MainWindow;if(w==null)return;if(!w.IsVisible)w.Show();if(w.WindowState==WindowState.Minimized)w.WindowState=WindowState.Normal;w.Activate();
+            }));
+        },null,-1,false);
+        return true;
+    }
+    private void StopTestInstance(){testWait?.Unregister(null);testActivate?.Dispose();if(testOwns)testMutex?.ReleaseMutex();testMutex?.Dispose();}
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        if(HubBuildIdentity.IsTest&&e.Args.Length>0&&e.Args[0]!="--remix-preview"){Shutdown(8);return;}
         if((e.Args.Length==2||e.Args.Length==3)&&BulkVstWorker.IsVerb(e.Args[0]))Environment.Exit(BulkVstWorker.Run(e.Args[0],e.Args[1],e.Args.Length==3?e.Args[2]:null));
         if (e.Args.Length == 1 && ShellInstaller.IsWorkerArgument(e.Args[0]))
             Environment.Exit(ShellInstaller.RunElevatedWorker(e.Args[0]));
@@ -30,6 +49,7 @@ public partial class App : Application
             base.OnStartup(e);ShutdownMode=ShutdownMode.OnMainWindowClose;
             if(!RemixPreviewWindow.TryOpen(e.Args))Shutdown(2);return;
         }
+        if(HubBuildIdentity.IsTest&&!StartTestInstance()){Shutdown();return;}
         HubPerformanceTrace.Start();
         if(HubPerformanceTrace.Enabled){
             DispatcherUnhandledException+=(_,args)=>HubPerformanceTrace.Error("dispatcher.unhandled",args.Exception);
@@ -38,5 +58,5 @@ public partial class App : Application
         base.OnStartup(e);
         var window=new MainWindow();MainWindow=window;window.Show();
     }
-    protected override void OnExit(ExitEventArgs e){HubPerformanceTrace.Stop();base.OnExit(e);}
+    protected override void OnExit(ExitEventArgs e){StopTestInstance();HubPerformanceTrace.Stop();base.OnExit(e);}
 }

@@ -1,0 +1,59 @@
+name: DJ RUSSO FX HUB - Evolution TEST 1
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['**/*.cs','**/*.xaml','**/*.csproj','plugins.json','Assets/**','.github/workflows/evolution-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: evolution-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Fetch frozen Vocal Remover X candidate
+        uses: actions/download-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.41-TEST2.37-APP-UPDATE
+          run-id: 48308138093
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/vocal-rc
+      - name: Build test-only portable HUB
+        shell: pwsh
+        run: |
+          dotnet publish DJRussoFXHub.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o publish
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/PerformanceAnalyzer/build-icon.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o analyzer-output
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item analyzer-output/DJRussoHubPerformanceAnalyzer.exe publish/DJRussoHubPerformanceAnalyzer.exe -Force
+          $exe = Get-Item "$env:RUNNER_TEMP/vocal-rc/DJRussoVocalRemoverX.exe"
+          if ($exe.VersionInfo.FileVersion -notlike '0.1.41*') { throw 'Incorrect RC executable version' }
+          @{version='0.1.41';build='TEST 2.37';sourceCommit='8be17a442982be17253f0f20fd34994af2abe297';sizeBytes=$exe.Length;sha256=(Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} | ConvertTo-Json | Set-Content publish/vocal-preview.json -Encoding utf8
+          $catalog = Get-Content publish/plugins.json -Raw | ConvertFrom-Json
+          if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
+          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.8.50*') { throw 'Wrong HUB version' }
+          'Evolution Update TEST 1 — portable preview. Existing stable installation is not replaced. Select VOCAL REMOVER X, link the already installed TEST 2.37 executable, then Launch. AI download and complete uninstall are not enabled in TEST 1. Do not copy this portable package into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
+      - name: Smoke-test HUB startup
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/DJRussoFXHub.exe -WorkingDirectory (Resolve-Path publish).Path -PassThru
+          try { Start-Sleep -Seconds 8; $p.Refresh(); if ($p.HasExited) { throw "HUB startup exited: $($p.ExitCode)" } }
+          finally { $p.Refresh(); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: DJ-RUSSO-FX-HUB-v0.8.50-TEST1-EVOLUTION-PORTABLE
+          path: publish/
+          compression-level: 6
+          if-no-files-found: error

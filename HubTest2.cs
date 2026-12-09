@@ -18,7 +18,8 @@ namespace DJRussoFXHub;
 
 public partial class MainWindow
 {
-    private static string Test2BuildSuffix =>
+    private static string Test2BuildSuffix => HubBuildIdentity.IsTest?" · "+HubBuildIdentity.Label:LegacyBuildSuffix;
+    private static string LegacyBuildSuffix =>
 #if HUB_049_TEST39 || HUB_049_TEST38 || HUB_049_TEST37 || HUB_049_TEST36 || HUB_049_TEST35
         "";
 #elif HUB_049_TEST34
