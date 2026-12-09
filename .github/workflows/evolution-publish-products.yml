@@ -1,0 +1,88 @@
+name: Evolution - publish existing products test packages
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['.github/workflows/evolution-publish-products.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: evolution-publish-products
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: evolution-products-baseline-test-v1
+      PACKAGE_DIR: ${{ github.workspace }}/.evolution-packages
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify and package every existing binary
+        run: python tools/package-evolution-products.py "$GITHUB_WORKSPACE" "$PACKAGE_DIR" "$TAG"
+      - name: Publish isolated prerelease with independent manifests
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/existing.json"
+          if ! test -s "$RUNNER_TEMP/existing.json"; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Evolution modular product baseline TEST" --notes "Verified existing VST3 and EXE binaries. Test channel only; no stable HUB update. Each package has its own manifest, version, inventory and archive."
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/existing.json"
+          fi
+          jq -se 'length == 1 and .[0].prerelease == true' "$RUNNER_TEMP/existing.json" >/dev/null
+          id=$(jq -r '.id' "$RUNNER_TEMP/existing.json")
+          if jq -e '.draft == true' "$RUNNER_TEMP/existing.json" >/dev/null; then
+            gh release upload "$TAG" "$PACKAGE_DIR"/* --clobber
+          fi
+          echo "RELEASE_ID=$id" >> "$GITHUB_ENV"
+      - name: Verify release assets and publish
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > "$RUNNER_TEMP/release.json"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          r=json.loads(Path(os.environ["RUNNER_TEMP"],"release.json").read_text())
+          assert r["tag_name"]==os.environ["TAG"] and r["prerelease"] is True
+          root=Path(os.environ["PACKAGE_DIR"])
+          assets={a["name"]:a for a in r["assets"]}
+          assert set(assets)=={p.name for p in root.iterdir()} and len(assets)==33
+          for p in root.iterdir():
+              a=assets[p.name]
+              assert a["state"]=="uploaded" and a["size"]==p.stat().st_size
+              with p.open("rb") as f: assert a.get("digest")=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
+          PY
+          if jq -e '.draft == true' "$RUNNER_TEMP/release.json" >/dev/null; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false -F prerelease=true -f make_latest=false >/dev/null
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '{draft,prerelease,tag_name,html_url}' | tee "$RUNNER_TEMP/published.json"
+          jq -e '.draft == false and .prerelease == true and .tag_name == env.TAG' "$RUNNER_TEMP/published.json"
+      - name: Update only the remote test catalog
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin develop/v0.8.50-content-manager
+          git reset --hard origin/develop/v0.8.50-content-manager
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path("evolution-content.json")
+          feed=json.loads(p.read_text(encoding="utf-8"))
+          assert feed["schemaVersion"]==1 and feed["channel"]=="test"
+          descriptors=json.loads(Path(os.environ["RUNNER_TEMP"],"evolution-product-descriptors.json").read_text())
+          old={r["productId"]:r for r in feed.get("releases",[])}
+          for r in descriptors:
+              current=old.get(r["productId"])
+              if current is None or tuple(map(int,current["version"].split(".")))<=tuple(map(int,r["version"].split("."))):old[r["productId"]]=r
+          new=list(old.values())
+          if new!=feed.get("releases",[]):
+              feed["releases"]=new
+              feed["revision"]+=1
+              p.write_text(json.dumps(feed,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+          git add evolution-content.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Enable all existing verified products in remote Evolution catalog [skip ci]"
+            git push origin HEAD:develop/v0.8.50-content-manager
+          fi
