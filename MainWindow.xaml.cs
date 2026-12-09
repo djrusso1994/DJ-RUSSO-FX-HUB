@@ -2721,17 +2721,17 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
   }
   foreach(var p in ActiveCatalog()){
     var product=p;
-    if(!sectionLinks.TryGetValue(product.name.ToUpperInvariant(),out var target)){
+    if(!sectionLinks.TryGetValue(product.name.ToUpperInvariant(),out var productSection)){
      var heading=new StackPanel{Orientation=Orientation.Horizontal};heading.Children.Add(SectionIcon(product.name));var label=ExtraText(product.name,true);label.Margin=new Thickness(0);heading.Children.Add(label);
-     target=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
-     guideBody.Children.Add(target);sectionLinks[product.name.ToUpperInvariant()]=target;
+     productSection=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
+     guideBody.Children.Add(productSection);sectionLinks[product.name.ToUpperInvariant()]=productSection;
      var remote=RemoteManual(product.id);
      var shortGuide=remote?.body??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());
      foreach(var line in shortGuide.Take(2))guideBody.Children.Add(ExtraText(line));
-     var jump=SectionNavigationButton(product.name,product.name,out _);var captured=target;jump.Click+=(_,_)=>navigation.Navigate(captured);guideGroups[1].Children.Add(jump);
+     var jump=SectionNavigationButton(product.name,product.name,out _);var captured=productSection;jump.Click+=(_,_)=>navigation.Navigate(captured);guideGroups[1].Children.Add(jump);
      guideBody.Children.Add(ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
     }else{
-     int next=guideBody.Children.IndexOf(target)+1;
+     int next=guideBody.Children.IndexOf(productSection)+1;
      while(next<guideBody.Children.Count&&guideBody.Children[next] is not Border)next++;
      guideBody.Children.Insert(next,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
     }
