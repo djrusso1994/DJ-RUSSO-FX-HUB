@@ -125,7 +125,7 @@ public partial class MainWindow{
   InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");UpdateSelectedProductPanel();
   var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
    if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused)return;
-   bool phase=p.phase=="download"||p.phase=="copy";if(phase!=modularTransferPhase){modularTransferPhase=phase;UpdatePluginDownloadStop();}
+   bool downloading=p.phase=="download"||p.phase=="copy";if(downloading!=modularTransferPhase){modularTransferPhase=downloading;UpdatePluginDownloadStop();}
    if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
    string phase=p.phase switch{
