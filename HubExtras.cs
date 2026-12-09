@@ -141,8 +141,8 @@ public partial class MainWindow
         dialog.Width=Math.Min(1060,Math.Max(680,ActualWidth-48));
         dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));
         var themeCard=new StackPanel();
-        themeCard.Children.Add(ExtraText(HubBuildIdentity.IsTest?"FL STUDIO · "+T2("THEME COLLECTION","COLLEZIONE TEMI","COLECCIÓN DE TEMAS","COLLECTION DE THÈMES","THEME-SAMMLUNG"):"FL STUDIO · NEON GHOST",true));
-        themeCard.Children.Add(ExtraText(T2(
+        if(!HubBuildIdentity.IsTest)themeCard.Children.Add(ExtraText(HubBuildIdentity.IsTest?"FL STUDIO · "+T2("THEME COLLECTION","COLLEZIONE TEMI","COLECCIÓN DE TEMAS","COLLECTION DE THÈMES","THEME-SAMMLUNG"):"FL STUDIO · NEON GHOST",true));
+        if(!HubBuildIdentity.IsTest)themeCard.Children.Add(ExtraText(T2(
             "Install the DJ RUSSO theme and its 4K wallpaper in the FL Studio user Themes folder. Select the theme manually inside FL Studio.",
             "Installa il tema DJ RUSSO e il wallpaper 4K nella cartella utente Themes di FL Studio. Seleziona il tema manualmente dentro FL Studio.",
             "Instala el tema DJ RUSSO y el fondo 4K en la carpeta Themes del usuario. Selecciónalo manualmente en FL Studio.",
@@ -163,7 +163,7 @@ public partial class MainWindow
                 T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
             refreshVariantCards?.Invoke();
         }
-        themeCard.Children.Add(ExtraAction(T2("Choose Themes folder","Scegli cartella Themes","Elegir carpeta Themes","Choisir le dossier Themes","Themes-Ordner wählen"),"M2,5 H8 L10,7 H18 V17 H2 Z",(_,_)=>{
+        var chooseThemeFolder=ExtraAction(T2("Choose folder","Scegli cartella","Elegir carpeta","Choisir le dossier","Ordner wählen"),"M2,5 H8 L10,7 H18 V17 H2 Z",(_,_)=>{
             var picker=new Microsoft.Win32.OpenFolderDialog { Title=T2("Choose FL Studio Settings\\Themes","Seleziona Settings\\Themes di FL Studio","Elegir Settings\\Themes","Choisir Settings\\Themes","Settings\\Themes auswählen"),
                 InitialDirectory=Directory.Exists(path)?path:Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),Multiselect=false };
             if(picker.ShowDialog(dialog)!=true)return;
@@ -173,10 +173,17 @@ public partial class MainWindow
                 return;
             }
             path=selected;SaveFlThemesPath(path);Refresh();
-        }));
-        themeCard.Children.Add(ExtraAction(T2("Restore default folder","Ripristina cartella predefinita","Restaurar carpeta predeterminada","Rétablir le dossier par défaut","Standardordner wiederherstellen"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",(_,_)=>{
+        });
+        var restoreThemeFolder=ExtraAction(T2("Restore default folder","Ripristina cartella predefinita","Restaurar carpeta predeterminada","Rétablir le dossier par défaut","Standardordner wiederherstellen"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",(_,_)=>{
             path=DefaultFlThemes;SaveFlThemesPath(path);Refresh();
-        }));
+        });
+        if(!HubBuildIdentity.IsTest){themeCard.Children.Add(chooseThemeFolder);themeCard.Children.Add(restoreThemeFolder);}
+        else{
+          var menu=new ContextMenu();var custom=new MenuItem{Header=T2("Choose custom folder","Scegli cartella personalizzata","Elegir carpeta personalizada","Choisir un dossier personnalisé","Benutzerordner wählen")};
+          custom.Click+=(_,_)=>chooseThemeFolder.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.Items.Add(custom);
+          var reset=new MenuItem{Header=restoreThemeFolder.Content};reset.Click+=(_,_)=>restoreThemeFolder.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.Items.Add(reset);
+          chooseThemeFolder.ContextMenu=menu;
+        }
         var neonInstall=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{
             try{
                 if(!IsFlThemesFolder(path))throw new IOException(T2("Invalid Themes folder.","Cartella Themes non valida.","Carpeta Themes no válida.","Dossier Themes non valide.","Ungültiger Themes-Ordner."));
@@ -204,14 +211,14 @@ public partial class MainWindow
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         });
         if(!HubBuildIdentity.IsTest)themeCard.Children.Add(neonInstall);
-        themeCard.Children.Add(ExtraAction(T2("Open Themes folder","Apri cartella Themes","Abrir Themes","Ouvrir Themes","Themes öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
+        var openThemeFolder=ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
             try{if(!Directory.Exists(path))throw new DirectoryNotFoundException(path);Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
             catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
-        }));
-        if(!HubBuildIdentity.IsTest)themeCard.Children.Add(status);Refresh();
+        });
+        if(HubBuildIdentity.IsTest){var folderButtons=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};openThemeFolder.Margin=new Thickness(0,0,3,6);chooseThemeFolder.Margin=new Thickness(3,0,0,6);folderButtons.Children.Add(openThemeFolder);folderButtons.Children.Add(chooseThemeFolder);themeCard.Children.Add(folderButtons);chooseThemeFolder.ToolTip=T2("Right-click to restore default folder","Tasto destro per ripristinare il percorso predefinito","Clic derecho para restaurar la carpeta","Clic droit pour rétablir le dossier","Rechtsklick für Standardordner");}else{themeCard.Children.Add(openThemeFolder);themeCard.Children.Add(status);}Refresh();
         var wallpaperCard=new StackPanel();
-        wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
-        wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));
+        if(!HubBuildIdentity.IsTest)wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
+        if(!HubBuildIdentity.IsTest)wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));
         var neonSave=ExtraAction(T2("Save wallpaper 4K","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
             try{
                 var picker=new Microsoft.Win32.SaveFileDialog{FileName=NeonWallpaperFile,DefaultExt=".jpg",Filter="JPEG (*.jpg)|*.jpg",OverwritePrompt=true,AddExtension=true};
@@ -286,7 +293,7 @@ public partial class MainWindow
         detail.Children.Add(detailContent);
         var themeFrame=ExtraCard(themeCard);var wallpaperFrame=ExtraCard(wallpaperCard);
         var remixFrame=BuildOfficialRemixCatalog(dialog);
-        if(preview!=null)
+        if(preview!=null&&!HubBuildIdentity.IsTest)
         {
             foreach(var panel in new[]{themeCard,wallpaperCard}){
                 panel.Children.Insert(1,new Border{CornerRadius=new CornerRadius(8),ClipToBounds=true,Margin=new Thickness(0,0,0,10),
