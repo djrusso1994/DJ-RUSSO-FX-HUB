@@ -42,11 +42,11 @@ public partial class MainWindow{
    MasterVolumePanel.Margin=compact?new Thickness(0,6,0,0):new Thickness(16,0,0,0);
    MasterVolumePanel.HorizontalAlignment=compact?HorizontalAlignment.Right:HorizontalAlignment.Stretch;
   }
-  int count=Stems.Items.Count;double desired=count<=2?112:224;
-  double budget=Math.Max(112,h-(w<950?555:465)-(SeparationProgressPanel.Visibility==Visibility.Visible?36:0)-(ExportProgressPanel.Visibility==Visibility.Visible?34:0));
-  double height=count<=2?112:Math.Min(desired,budget);
-  StemRow.Height=count==0?new GridLength(0):new GridLength(height);StemRow.MaxHeight=224;
-  Stems.MaxHeight=224;
+  int count=Stems.Items.Count;double desired=count<=2?124:248;
+  double budget=Math.Max(124,h-(w<950?555:465)-(SeparationProgressPanel.Visibility==Visibility.Visible?36:0)-(ExportProgressPanel.Visibility==Visibility.Visible?34:0));
+  double height=count<=2?124:Math.Min(desired,budget);
+  StemRow.Height=count==0?new GridLength(0):new GridLength(height);StemRow.MaxHeight=248;
+  Stems.MaxHeight=248;
   ScrollViewer.SetVerticalScrollBarVisibility(Stems,count<=2?ScrollBarVisibility.Disabled:height>=desired?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto);
   Stems.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
  }
@@ -54,8 +54,9 @@ public partial class MainWindow{
   if(History==null||HistoryDock==null)return;
   string label=(History.SelectedItem as StemSession)?.Label??"";
   var text=new FormattedText(label,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface(History.FontFamily,History.FontStyle,History.FontWeight,History.FontStretch),12,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
-  double maximum=Math.Max(300,Math.Min(450,Math.Max(0,ActualWidth-100)*.53));
-  double width=Math.Clamp(Math.Ceiling(text.WidthIncludingTrailingWhitespace+52),300,maximum);
+  double available=HistoryHeader.ActualWidth>0?HistoryHeader.ActualWidth:Math.Max(0,ActualWidth-100);
+  double maximum=Math.Max(190,Math.Min(450,available-170));
+  double width=Math.Clamp(Math.Ceiling(text.WidthIncludingTrailingWhitespace+48),190,maximum);
   if(Math.Abs(History.Width-width)>.5)History.Width=width;
   History.ToolTip=string.IsNullOrEmpty(label)?T("Previous separations","Separazioni precedenti","Separaciones anteriores","Separações anteriores"):label;
  }

@@ -55,16 +55,16 @@ public partial class MainWindow{
     if(quantizing)return;int selected=new[]{0,4,8,16,32}[Math.Max(0,quant.SelectedIndex)];if(selected==midiQuantize)return;
     quantizing=true;double position=audio.Position;audio.Pause();UpdateTransport(false);
     apply.IsEnabled=play.IsEnabled=stop.IsEnabled=quant.IsEnabled=roll.IsEnabled=false;if(save!=null)save.IsEnabled=false;if(close!=null)close.IsEnabled=false;
-    quantProgress.BeginAnimation(OpacityProperty,null);quantProgress.Opacity=1;quantProgress.Visibility=Visibility.Visible;qbar.Value=0;qtext.Text=T("Preparing notes…","Preparazione note…","Preparando notas…","Preparando notas…");
+    quantProgress.BeginAnimation(OpacityProperty,null);quantProgress.Opacity=1;quantProgress.Visibility=Visibility.Visible;qbar.Value=0;if(TaskbarItemInfo!=null){TaskbarItemInfo.ProgressState=System.Windows.Shell.TaskbarItemProgressState.Normal;TaskbarItemInfo.ProgressValue=0;}qtext.Text=T("Preparing notes…","Preparazione note…","Preparando notas…","Preparando notas…");
     using var token=new CancellationTokenSource();
     try{
-     Action<string> stage=message=>win.Dispatcher.BeginInvoke(new Action(()=>{if(!quantizing)return;qbar.Value=Math.Max(qbar.Value,message=="WRITING"?85:message=="QUANTIZE"?50:message=="DONE"?95:15);qtext.Text=message=="QUANTIZE"?T("Quantizing…","Quantizzazione…","Cuantizando…","Quantizando…"):MidiStage(message);}));
+     Action<string> stage=message=>win.Dispatcher.BeginInvoke(new Action(()=>{if(!quantizing)return;qbar.Value=Math.Max(qbar.Value,message=="WRITING"?85:message=="QUANTIZE"?50:message=="DONE"?95:15);if(TaskbarItemInfo!=null)TaskbarItemInfo.ProgressValue=qbar.Value/100;qtext.Text=message=="QUANTIZE"?T("Quantizing…","Quantizzazione…","Cuantizando…","Quantizando…"):MidiStage(message);}));
      string next=await Task.Run(()=>StemExportEngine.ConvertAsync(AppContext.BaseDirectory,stem.FullName,"mid",selected,token.Token,stage));
      var nextData=JsonSerializer.Deserialize<MidiInfo>(File.ReadAllText(next+".json"),new JsonSerializerOptions{PropertyNameCaseInsensitive=true});if(nextData?.Notes==null||nextData.Notes.Length==0)throw new IOException("MIDI notes missing");
      var nextAudio=new MidiPreviewAudio(nextData.Notes,kind=="drums",kind=="bass");audio.Dispose();audio=nextAudio;audio.Seek(position);roll.ReplaceNotes(nextData.Notes,audio.Duration);UpdateTransport(false);
      file=next;midiQuantize=selected;changedQuant=true;qbar.Value=100;qtext.Text=T("Done","Completato","Completado","Concluído");
     }catch(Exception ex){quant.SelectedIndex=Math.Max(0,Array.IndexOf(new[]{0,4,8,16,32},midiQuantize));qtext.Text=T("Failed","Non riuscito","Error","Falhou");LogExportError(ex,"mid");MessageBox.Show(win,ex.Message,win.Title);}
-    finally{quantizing=false;apply.IsEnabled=play.IsEnabled=stop.IsEnabled=quant.IsEnabled=roll.IsEnabled=true;if(save!=null)save.IsEnabled=true;if(close!=null)close.IsEnabled=true;
+    finally{quantizing=false;RefreshTaskbarProgress();apply.IsEnabled=play.IsEnabled=stop.IsEnabled=quant.IsEnabled=roll.IsEnabled=true;if(save!=null)save.IsEnabled=true;if(close!=null)close.IsEnabled=true;
      var fade=new DoubleAnimation(1,0,TimeSpan.FromMilliseconds(240)){BeginTime=TimeSpan.FromMilliseconds(700),FillBehavior=FillBehavior.Stop};
      fade.Completed+=(_,_)=>{if(!quantizing)quantProgress.Visibility=Visibility.Collapsed;};quantProgress.BeginAnimation(OpacityProperty,fade);}
    };

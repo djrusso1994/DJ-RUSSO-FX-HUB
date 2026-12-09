@@ -117,7 +117,7 @@
       <Border x:Name="ComboFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9">
        <Grid>
         <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" Margin="10,3,30,3" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
-        <Path Data="M0,0 L5,5 L10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Stroke="{DynamicResource ComboTextBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
+        <Path x:Name="ComboArrow" Data="M0,0 L5,5 L10,0" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Stroke="{DynamicResource ComboTextBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Fill="Transparent"/>
         <ToggleButton x:Name="DropDownToggle" ClickMode="Press" Focusable="False" BorderThickness="0" Background="Transparent" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
          <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
         </ToggleButton>
@@ -137,7 +137,7 @@
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboFrame" Property="BorderBrush" Value="{DynamicResource ComboFocusBrush}"/></Trigger>
       <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboFrame" Property="BorderBrush" Value="{DynamicResource ComboFocusBrush}"/></Trigger>
       <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="ComboFrame" Property="BorderBrush" Value="{DynamicResource ComboFocusBrush}"/></Trigger>
-      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ComboFrame" Property="Opacity" Value="0.45"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ComboFrame" Property="Background" Value="#252730"/><Setter TargetName="ComboFrame" Property="BorderBrush" Value="#51535F"/><Setter TargetName="ComboArrow" Property="Stroke" Value="#858793"/><Setter Property="Foreground" Value="#858793"/><Setter Property="local:LiquidHover.Enabled" Value="False"/></Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
    </Setter.Value>

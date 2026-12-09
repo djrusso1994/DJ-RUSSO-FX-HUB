@@ -9,22 +9,22 @@ using Microsoft.Win32;
 namespace VocalRemoverX;
 public partial class MainWindow : Window
 {
-    private string? input, output;
+    private string? input, output, processingOutput;
     private Process? running;
     private bool cancelled;
     private readonly MediaPlayer player = new();
     private long lastMouseSample;private long lastHoverWake;private StemItem? draggedStem; private bool isBusy, internalDrag; private readonly List<StemSession> sessions=new(); private bool switchingHistory; private double lastVolume=.8; private bool playing,mixMode,loadingWave,settingsReady,playerOpened;private double pendingSeek;private readonly Dictionary<string,double> durations=new(StringComparer.OrdinalIgnoreCase); private double particleIntensity=40,glassIntensity=100; private StemMixer? mixer; private CancellationTokenSource? tilesCts; private readonly Dictionary<string,float[]> peakCache=new(StringComparer.OrdinalIgnoreCase);
     private static string Engine => Path.Combine(AppContext.BaseDirectory,"engine","python.exe");
     private static string Cache => Path.Combine(AppContext.BaseDirectory,"model-cache");
-    public MainWindow() { InitializeComponent(); ConfigureNativeWindow(); ConfigureExportDrag(); Wave.LostMouseCapture+=(_,_)=>waveSeeking=false; SizeChanged+=(_,_)=>UpdateResponsiveLayout(); ((System.Collections.Specialized.INotifyCollectionChanged)Stems.Items).CollectionChanged+=(_,_)=>UpdateResponsiveLayout(); Loaded+=(_,_)=>UpdateResponsiveLayout(); Surface.PreviewMouseMove+=(_,_)=>{long now=Environment.TickCount64;if(now-lastMouseSample>=16){lastMouseSample=now;HubPerformanceTrace.Mark("mouse.real.sample");NoteSeasonalHover();}}; ClickParticles.Register(); ControlBounce.Register(); LoadPreferences();settingsReady=true;SavePreferences();LoadHistory();RefreshExport();RefreshActionAvailability(); player.Volume=.8; player.MediaOpened+=(_,_)=>{if(!playerOpened||mixMode)return;mediaReady=true;if(player.NaturalDuration.HasTimeSpan){Wave.Duration=player.NaturalDuration.TimeSpan.TotalSeconds;player.Position=TimeSpan.FromSeconds(Math.Clamp(pendingSeek,0,Wave.Duration));}if(playing)player.Play();else player.Pause();}; player.MediaEnded+=(_,_)=>{player.Stop();playing=false;RefreshPlay();}; player.MediaFailed+=(_,a)=>{playing=false;playerOpened=false;mediaReady=false;RefreshPlay();Status.Text=a.ErrorException.Message;}; clock.Tick+=(_,_)=>TickUi(); clock.Start(); Closing+=ConfirmProgramExit; Closed += (_,_) => { SavePreferences();clock.Stop(); CancelProcess(); previewCts?.Cancel();tilesCts?.Cancel();exportCts?.Cancel();mixer?.Dispose(); player.Close(); }; }
-    private void Pick(string path) { using var trace=HubPerformanceTrace.Measure("import.ui");if(analyzerRunning||running != null || !File.Exists(path) || !new[]{".wav",".mp3",".flac"}.Contains(Path.GetExtension(path).ToLowerInvariant())) return; HubPerformanceTrace.Mark("import.begin");ClearVisibleSession();input=path;RemoveInput.IsEnabled=true; InputLabel.Text=Path.GetFileName(path); Progress.Value=0;progressValue=0;Percent.Text="0%";TimerLabel.Text="";Status.Text=T("Ready","Pronto","Listo","Pronto");Stems.SelectedIndex=-1;SelectPreview(path); }
-    private void ImportClick(object s,RoutedEventArgs e) { var d=new OpenFileDialog{Title=T("Import audio","Importa audio","Importar audio","Importar áudio"),Filter=T("Audio files","File audio","Archivos de audio","Ficheiros de áudio")+"|*.wav;*.mp3;*.flac"}; if(d.ShowDialog()==true) Pick(d.FileName); }
-    private void FileDragOver(object s,DragEventArgs e) { e.Effects=!analyzerRunning&&!internalDrag&&running==null&&e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None; e.Handled=true; }
+    public MainWindow() { InitializeComponent(); ConfigureNativeWindow(); ConfigureExportDrag(); Wave.LostMouseCapture+=(_,_)=>waveSeeking=false; SizeChanged+=(_,_)=>UpdateResponsiveLayout(); ((System.Collections.Specialized.INotifyCollectionChanged)Stems.Items).CollectionChanged+=(_,_)=>UpdateResponsiveLayout(); Loaded+=(_,_)=>UpdateResponsiveLayout(); Surface.PreviewMouseMove+=(_,_)=>{long now=Environment.TickCount64;if(now-lastMouseSample>=16){lastMouseSample=now;HubPerformanceTrace.Mark("mouse.real.sample");NoteSeasonalHover();}}; ClickParticles.Register(); ControlBounce.Register(); LoadPreferences();settingsReady=true;SavePreferences();LoadHistory();RefreshExport();RefreshActionAvailability(); player.Volume=.8; player.MediaOpened+=(_,_)=>{if(!playerOpened||mixMode)return;mediaReady=true;if(player.NaturalDuration.HasTimeSpan){Wave.Duration=player.NaturalDuration.TimeSpan.TotalSeconds;player.Position=TimeSpan.FromSeconds(Math.Clamp(pendingSeek,0,Wave.Duration));}if(playing)player.Play();else player.Pause();RefreshActionAvailability();}; player.MediaEnded+=(_,_)=>{player.Stop();playing=false;pendingSeek=0;Wave.Playhead=0;RefreshPlay();}; player.MediaFailed+=(_,a)=>{playing=false;playerOpened=false;mediaReady=false;RefreshPlay();Status.Text=a.ErrorException.Message;}; clock.Tick+=(_,_)=>TickUi(); clock.Start(); Closing+=ConfirmProgramExit; Closed += (_,_) => { SavePreferences();clock.Stop(); CancelProcess(); previewCts?.Cancel();tilesCts?.Cancel();exportCts?.Cancel();mixer?.Dispose(); player.Close(); }; }
+    private void Pick(string path) { using var trace=HubPerformanceTrace.Measure("import.ui");if(analyzerRunning||isBusy||preparingExport||running != null || !File.Exists(path) || !new[]{".wav",".mp3",".flac"}.Contains(Path.GetExtension(path).ToLowerInvariant())) return; HubPerformanceTrace.Mark("import.begin");ClearVisibleSession();input=path;InputLabel.Text=Path.GetFileName(path); Progress.Value=0;progressValue=0;Percent.Text="0%";TimerLabel.Text="";Status.Text=T("Ready","Pronto","Listo","Pronto");Stems.SelectedIndex=-1;SelectPreview(path); }
+    private void ImportClick(object s,RoutedEventArgs e) { if(isBusy||preparingExport||analyzerRunning)return;var d=new OpenFileDialog{Title=T("Import audio","Importa audio","Importar audio","Importar áudio"),Filter=T("Audio files","File audio","Archivos de audio","Ficheiros de áudio")+"|*.wav;*.mp3;*.flac"}; if(d.ShowDialog()==true) Pick(d.FileName); }
+    private void FileDragOver(object s,DragEventArgs e) { e.Effects=!analyzerRunning&&!isBusy&&!preparingExport&&!internalDrag&&running==null&&e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None; e.Handled=true; }
     private void FileDrop(object s,DragEventArgs e) { e.Handled=true;if(internalDrag)return;if(e.Data.GetData(DataFormats.FileDrop) is string[] f && f.Length>0&&!sessions.SelectMany(q=>q.Paths).Any(p=>string.Equals(p,f[0],StringComparison.OrdinalIgnoreCase))) Pick(f[0]); }
-    private void SetBusy(bool busy) { StartButton.IsEnabled=ImportButton.IsEnabled=Mode.IsEnabled=Device.IsEnabled=!busy; isBusy=busy;RefreshActionAvailability();RemoveInput.IsEnabled=!busy&&(input!=null||Stems.Items.Count>0);MixButton.IsEnabled=!busy&&Stems.Items.Count>0;CancelButton.IsEnabled=busy;CancelButton.Visibility=busy?Visibility.Visible:Visibility.Collapsed;UpdateExportButtons();History.IsEnabled=!busy;Progress.IsIndeterminate=false; Wave.Processing=busy; Particles.Paused=busy||SettingsOverlay.Visibility==Visibility.Visible; Wave.Profile=busy?Math.Min(GraphicsProfile,1):GraphicsProfile; if(busy){LiquidHover.ClearAll(this);tilesCts?.Cancel();var pending=exportCts;exportCts=null;pending?.Cancel();preparingExport=false;SetExportProgress(0,0,false);ExportStatus.Text="";UpdateExportButtons();}ApplyEffects(); if(busy){processClock.Restart();phaseClock.Reset();phase="loading";progressValue=0;Progress.Value=0;Percent.Text="0%";lastActualDevice=null;ShowProgressPanel(SeparationProgressPanel);ShowProgressPanel(TimerLabel);RefreshDeviceStatus();RefreshSeparationTimer();}else{processClock.Stop();Wave.Processing=false;RefreshSeparationTimer();RefreshDeviceStatus();if(progressValue==100){FadeCompletedProgress(SeparationProgressPanel);FadeCompletedProgress(TimerLabel);}else{HideProgressPanel(SeparationProgressPanel);HideProgressPanel(TimerLabel);}} }
+    private void SetBusy(bool busy) { isBusy=busy;RefreshActionAvailability();UpdateExportButtons();Progress.IsIndeterminate=false; Wave.Processing=busy; Particles.Paused=busy||SettingsOverlay.Visibility==Visibility.Visible; Wave.Profile=busy?Math.Min(GraphicsProfile,1):GraphicsProfile; if(busy){LiquidHover.ClearAll(this);tilesCts?.Cancel();var pending=exportCts;exportCts=null;pending?.Cancel();preparingExport=false;SetExportProgress(0,0,false);ExportStatus.Text="";UpdateExportButtons();}ApplyEffects(); if(busy){processClock.Restart();phaseClock.Reset();phase="loading";progressValue=0;Progress.Value=0;Percent.Text="0%";lastActualDevice=null;ShowProgressPanel(SeparationProgressPanel);ShowProgressPanel(TimerLabel);RefreshDeviceStatus();RefreshSeparationTimer();RefreshTaskbarProgress();}else{processClock.Stop();Wave.Processing=false;RefreshSeparationTimer();RefreshDeviceStatus();if(progressValue==100){FadeCompletedProgress(SeparationProgressPanel);FadeCompletedProgress(TimerLabel);}else{HideProgressPanel(SeparationProgressPanel);HideProgressPanel(TimerLabel);}} }
     private async void StartClick(object s,RoutedEventArgs e)
     {
-        if(analyzerRunning||running!=null) return;
+        if(analyzerRunning||isBusy||preparingExport||running!=null) return;
         if(input==null){Status.Text=T("Import audio first.","Importa prima un audio.","Importa audio primero.","Importe áudio primeiro.");return;}
         if(!File.Exists(Engine)){Status.Text=T("Engine missing. Extract the full ZIP.","Motore mancante. Estrai tutto lo ZIP.","Motor ausente. Extrae todo el ZIP.","Motor ausente. Extraia todo o ZIP.");return;}
         string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyMusic),"DJ RUSSO","Vocal Remover X",Path.GetFileNameWithoutExtension(input)+"_"+Guid.NewGuid().ToString("N")[..8]);
@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         StopPlayback(); Stems.SelectedIndex=-1; SelectPreview(input); cancelled=false; Progress.Value=0; SetBusy(true); Status.Text=T("Separating audio…","Separazione audio…","Separando audio…","Separando áudio…");
         var log=new System.Text.StringBuilder();
         try {
-            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(folder);processingOutput=folder;RefreshActionAvailability();
             using var p=new Process{StartInfo=info};
             p.ErrorDataReceived+=(_,a)=>{if(a.Data!=null){lock(log){if(log.Length>16000)log.Remove(0,8000);log.AppendLine(a.Data);}var line=a.Data;Dispatcher.BeginInvoke(new Action(()=>HandleEngine(line,p)));}};
             p.OutputDataReceived+=(_,a)=>{if(a.Data!=null){lock(log){if(log.Length>16000)log.Remove(0,8000);log.AppendLine(a.Data);}var line=a.Data;Dispatcher.BeginInvoke(new Action(()=>HandleEngine(line,p)));}};
@@ -51,15 +51,16 @@ public partial class MainWindow : Window
             var files=Directory.GetFiles(folder,"*.wav",SearchOption.AllDirectories);
             var results=names.Select(n=>files.FirstOrDefault(f=>Path.GetFileNameWithoutExtension(f).Equals(n,StringComparison.OrdinalIgnoreCase))).ToArray();
             if(results.Any(f=>f==null||new FileInfo(f).Length<=44))throw new InvalidOperationException("Expected stems missing.");
-            var session=new StemSession(folder,results.Select(f=>f!).ToArray(),Path.GetFileNameWithoutExtension(input)+" · "+results.Length+" STEM",input);sessions.Add(session);SaveHistory();History.Items.Add(session);History.Visibility=Visibility.Visible;History.SelectedItem=session;Progress.Value=100;progressValue=100;Percent.Text="100%";Wave.Complete();ClickParticles.Completion(Wave);Status.Text=CompletedText(results.Length);
+            var session=new StemSession(folder,results.Select(f=>f!).ToArray(),Path.GetFileNameWithoutExtension(input)+" · "+results.Length+" STEM",input);sessions.Add(session);SaveHistory();History.Items.Add(session);History.Visibility=Visibility.Visible;switchingHistory=true;try{History.SelectedItem=session;}finally{switchingHistory=false;}ShowSession(session);Progress.Value=100;progressValue=100;Percent.Text="100%";Wave.Complete();ClickParticles.Completion(Wave);Status.Text=CompletedText(results.Length);
         } catch(Exception ex){Status.Text=ex.Message;}
-        finally{running=null;SetBusy(false);if(Stems.Items.Count>0)LoadTilePeaks();RefreshExport();}
+        finally{running=null;processingOutput=null;SetBusy(false);if(Stems.Items.Count>0)LoadTilePeaks();RefreshExport();}
     }
     private void CancelProcess(){cancelled=true;try{if(running is {HasExited:false})running.Kill(entireProcessTree:true);}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}}
-    private void CancelClick(object s,RoutedEventArgs e)=>CancelProcess();
+    private void CancelClick(object s,RoutedEventArgs e){CancelProcess();RefreshActionAvailability();}
     private void PreviewClick(object s,RoutedEventArgs e){try{if(playing){if(mixMode)mixer?.Pause();else player.Pause();playing=false;}else if(mixMode&&mixer!=null){mixer.Play();playing=true;}else if(previewPath!=null){playing=true;if(!playerOpened){playerOpened=true;mediaReady=false;player.Open(new Uri(previewPath));}else if(mediaReady)player.Play();}RefreshPlay();}catch(Exception ex){playing=false;RefreshPlay();Status.Text=ex.Message;}}
     private void StopClick(object s,RoutedEventArgs e)=>StopPlayback();
-    private void OpenOutputClick(object s,RoutedEventArgs e){if(output!=null)Process.Start(new ProcessStartInfo(output){UseShellExecute=true});}
+    private string? ActiveOutput=>isBusy?processingOutput:output;
+    private void OpenOutputClick(object s,RoutedEventArgs e){var folder=ActiveOutput;if(folder==null||!Directory.Exists(folder))return;try{Process.Start(new ProcessStartInfo(folder){UseShellExecute=true});}catch(Exception ex){Status.Text=ex.Message;}}
 
 
 
@@ -106,13 +107,13 @@ public partial class MainWindow : Window
     private void HandleEngine(string line,Process owner){
       if(running!=owner||cancelled)return;
       if(line.StartsWith("VX:DEVICE:")){lastActualDevice=line[10..].Trim().ToUpperInvariant();RefreshDeviceStatus();return;}
-      if(line.StartsWith("VX:STAGE:")){var next=line[9..].Trim();if(next=="separating"&&!phaseClock.IsRunning)phaseClock.Restart();phase=next;Status.Text=phase switch{"decode"=>T("Decoding audio…","Decodifica audio…","Decodificando audio…","Decodificando áudio…"),"model"=>T("Loading AI model…","Caricamento modello AI…","Cargando modelo IA…","Carregando modelo IA…"),"separating"=>T("Separating stems…","Separazione stem…","Separando stems…","Separando stems…"),"saving"=>T("Saving output…","Salvataggio tracce…","Guardando pistas…","Salvando faixas…"),_=>T("Preparing AI…","Preparazione AI…","Preparando IA…","Preparando IA…")};RefreshSeparationTimer();return;}
+      if(line.StartsWith("VX:STAGE:")){var next=line[9..].Trim();if(next=="separating"&&!phaseClock.IsRunning)phaseClock.Restart();phase=next;Status.Text=phase switch{"decode"=>T("Decoding audio…","Decodifica audio…","Decodificando audio…","Decodificando áudio…"),"model"=>T("Loading AI model…","Caricamento modello AI…","Cargando modelo IA…","Carregando modelo IA…"),"separating"=>T("Separating stems…","Separazione stem…","Separando stems…","Separando stems…"),"saving"=>T("Saving output…","Salvataggio tracce…","Guardando pistas…","Salvando faixas…"),_=>T("Preparing AI…","Preparazione AI…","Preparando IA…","Preparando IA…")};RefreshTaskbarProgress();RefreshSeparationTimer();return;}
       // Also accept progress from older Demucs engines that do not emit stage messages.
       var m=System.Text.RegularExpressions.Regex.Match(line,@"(\d{1,3})\s*%\s*\|");
       if(m.Success&&int.TryParse(m.Groups[1].Value,out int value)){
         if(!phaseClock.IsRunning)phaseClock.Restart();phase="separating";
         progressValue=Math.Max(progressValue,Math.Clamp(value,0,99));Progress.Value=progressValue;Percent.Text=$"{progressValue:0}%";Wave.ScanProgress=progressValue/100;
-        RefreshSeparationTimer();
+        RefreshTaskbarProgress();RefreshSeparationTimer();
       }
     }
     private static string TimeText(double seconds)=>TimeSpan.FromSeconds(Math.Clamp(seconds,0,359999)).ToString(seconds>=3600?@"hh\:mm\:ss":@"mm\:ss");
@@ -125,15 +126,15 @@ public partial class MainWindow : Window
     
     private void VolumeChanged(object s,RoutedPropertyChangedEventArgs<double> e){player.Volume=e.NewValue;if(mixer!=null)mixer.Master=(float)e.NewValue;if(VolumeText!=null)VolumeText.Text=$"{e.NewValue:P0}";if(VolumeGlyph!=null)VolumeGlyph.Data=(Geometry)FindResource(e.NewValue==0?"MuteGeometry":"VolumeGeometry");}
     private bool waveSeeking;
-    private void SeekWave(object s,MouseButtonEventArgs e){if(Wave.ActualWidth<=0||!Wave.HasPeaks)return;if(e.ClickCount==2){Wave.ResetZoom();return;}waveSeeking=true;Wave.CaptureMouse();SeekWavePosition(e.GetPosition(Wave).X);e.Handled=true;}
+    private void SeekWave(object s,MouseButtonEventArgs e){if(isBusy||Wave.ActualWidth<=0||!Wave.HasPeaks)return;if(e.ClickCount==2){Wave.ResetZoom();return;}waveSeeking=true;Wave.CaptureMouse();SeekWavePosition(e.GetPosition(Wave).X);e.Handled=true;}
     private void SeekWaveMove(object s,MouseEventArgs e){if(waveSeeking&&e.LeftButton==MouseButtonState.Pressed)SeekWavePosition(e.GetPosition(Wave).X);}
     private void SeekWaveUp(object s,MouseButtonEventArgs e){if(!waveSeeking)return;SeekWavePosition(e.GetPosition(Wave).X);waveSeeking=false;Wave.ReleaseMouseCapture();e.Handled=true;}
-    private void SeekWavePosition(double x){double fraction=Wave.FractionAt(x);if(mixMode&&mixer!=null)mixer.Seek(fraction*mixer.Duration);else if(previewPath!=null){pendingSeek=fraction*Wave.Duration;if(mediaReady)player.Position=TimeSpan.FromSeconds(pendingSeek);}Wave.Playhead=fraction;SetText(PlaybackTime,TimeText(fraction*Wave.Duration)+" / "+TimeText(Wave.Duration));}
+    private void SeekWavePosition(double x){double fraction=Wave.FractionAt(x);if(mixMode&&mixer!=null)mixer.Seek(fraction*mixer.Duration);else if(previewPath!=null){pendingSeek=fraction*Wave.Duration;if(mediaReady)player.Position=TimeSpan.FromSeconds(pendingSeek);}Wave.Playhead=fraction;SetText(PlaybackTime,TimeText(fraction*Wave.Duration)+" / "+TimeText(Wave.Duration));RefreshActionAvailability();}
 
     private async void SelectPreview(string path){
       if(path==previewPath&&!mixMode)return;StopPlayback();mixMode=false;previewPath=path;mediaReady=false;playerOpened=false;pendingSeek=0;player.Close();WaveTitle.Text=string.Equals(input,path,StringComparison.OrdinalIgnoreCase)?T("Original audio","Audio originale","Audio original","Áudio original"):Stems.Items.OfType<StemItem>().FirstOrDefault(f=>f.FullName==path)?.Label??Path.GetFileName(path);Wave.SetPeaks(Array.Empty<float>());Wave.Duration=0;Wave.ResetZoom();Wave.Playhead=0;PlaybackTime.Text="00:00 / 00:00";RefreshSource();
-      previewCts?.Cancel();if(peakCache.TryGetValue(path,out var cached)){Wave.SetPeaks(cached);RefreshActionAvailability();if(durations.TryGetValue(path,out double d)){Wave.Duration=d;SetText(PlaybackTime,"00:00 / "+TimeText(d));}loadingWave=false;ApplyEffects();return;}var cts=new CancellationTokenSource();previewCts=cts;loadingWave=true;HubPerformanceTrace.Mark("wave.load.begin");LiquidHover.ClearAll(this);ClickParticles.ClearTransient();ApplyEffects();
-      try{var peaks=await Task.Run(()=>ReadPeaks(path,cts.Token));if(!cts.IsCancellationRequested&&previewPath==path&&!mixMode){HubPerformanceTrace.Mark("wave.load.complete");CachePeaks(path,peaks.Peaks);durations[path]=peaks.Duration;Wave.SetPeaks(peaks.Peaks);RefreshActionAvailability();Wave.Duration=peaks.Duration;SetText(PlaybackTime,"00:00 / "+TimeText(peaks.Duration));}}catch(OperationCanceledException){}catch(Exception ex){if(!cts.IsCancellationRequested&&running==null)Status.Text=ex.Message;}finally{if(previewCts==cts){previewCts=null;loadingWave=false;ApplyEffects();}cts.Dispose();}
+      previewCts?.Cancel();if(peakCache.TryGetValue(path,out var cached)){Wave.SetPeaks(cached);RefreshActionAvailability();if(durations.TryGetValue(path,out double d)){Wave.Duration=d;SetText(PlaybackTime,"00:00 / "+TimeText(d));}loadingWave=false;ApplyEffects();RefreshActionAvailability();return;}var cts=new CancellationTokenSource();previewCts=cts;loadingWave=true;RefreshActionAvailability();HubPerformanceTrace.Mark("wave.load.begin");LiquidHover.ClearAll(this);ClickParticles.ClearTransient();ApplyEffects();
+      try{var peaks=await Task.Run(()=>ReadPeaks(path,cts.Token));if(!cts.IsCancellationRequested&&previewPath==path&&!mixMode){HubPerformanceTrace.Mark("wave.load.complete");CachePeaks(path,peaks.Peaks);durations[path]=peaks.Duration;Wave.SetPeaks(peaks.Peaks);RefreshActionAvailability();Wave.Duration=peaks.Duration;SetText(PlaybackTime,"00:00 / "+TimeText(peaks.Duration));}}catch(OperationCanceledException){}catch(Exception ex){if(!cts.IsCancellationRequested&&running==null)Status.Text=ex.Message;}finally{if(previewCts==cts){previewCts=null;loadingWave=false;ApplyEffects();RefreshActionAvailability();}cts.Dispose();}
     }
     private sealed record PeakData(float[] Peaks,double Duration);
     private static readonly SemaphoreSlim DecoderGate=new(1,1);
@@ -162,13 +163,13 @@ public partial class MainWindow : Window
       DeviceHint.Text=Device.SelectedIndex switch{1=>T("CPU: processor only; may take longer.","CPU: solo processore; può richiedere più tempo.","CPU: solo procesador; puede tardar más.","CPU: apenas processador; pode demorar mais."),2=>T("NVIDIA CUDA: compatible NVIDIA GPU required.","NVIDIA CUDA: richiede una GPU NVIDIA compatibile.","NVIDIA CUDA: requiere GPU NVIDIA compatible.","NVIDIA CUDA: requer GPU NVIDIA compatível."),_=>T("Auto: NVIDIA CUDA when available, otherwise CPU.","Auto: NVIDIA CUDA se disponibile, altrimenti CPU.","Auto: NVIDIA CUDA si disponible, de lo contrario CPU.","Auto: NVIDIA CUDA quando disponível, senão CPU.")};Mode.ToolTip=ModeInfo.ToolTip=ModeHint.Text;Device.ToolTip=DeviceInfo.ToolTip=DeviceHint.Text;}
 
     public sealed record StemSession(string Folder,string[] Paths,string Label,string? Original=null);
-    private void HistoryChanged(object s,SelectionChangedEventArgs e){if(!ReferenceEquals(e.Source,History))return;UpdateHistoryWidth();if(!switchingHistory&&History.SelectedItem is StemSession q)ShowSession(q);}
-    private void ShowSession(StemSession q){switchingHistory=true;try{StopPlayback();mixer?.Dispose();mixer=null;mixMode=false;input=q.Original!=null&&File.Exists(q.Original)?q.Original:null;InputLabel.Text=input!=null?Path.GetFileName(input):T("Original file unavailable","File originale non disponibile","Archivo original no disponible","Arquivo original indisponível");RemoveInput.IsEnabled=!isBusy;Stems.Items.Clear();foreach(var path in q.Paths)if(File.Exists(path))Stems.Items.Add(MakeStem(path));output=q.Folder;OutputButton.IsEnabled=Directory.Exists(output);Stems.SelectedIndex=Stems.Items.Count>0?0:-1;MixButton.IsEnabled=!isBusy&&Stems.Items.Count>0;UpdateExportButtons();DragHint.Visibility=Visibility.Collapsed;if(!isBusy)LoadTilePeaks();}finally{switchingHistory=false;}if(!isBusy)RefreshExport();}
+    private void HistoryChanged(object s,SelectionChangedEventArgs e){if(!ReferenceEquals(e.Source,History))return;UpdateHistoryWidth();if(!switchingHistory&&!isBusy&&!preparingExport&&History.SelectedItem is StemSession q)ShowSession(q);}
+    private void ShowSession(StemSession q){switchingHistory=true;try{StopPlayback();mixer?.Dispose();mixer=null;mixMode=false;input=q.Original!=null&&File.Exists(q.Original)?q.Original:null;InputLabel.Text=input!=null?Path.GetFileName(input):T("Original file unavailable","File originale non disponibile","Archivo original no disponible","Arquivo original indisponível");Stems.Items.Clear();foreach(var path in q.Paths)if(File.Exists(path))Stems.Items.Add(MakeStem(path));output=q.Folder;Stems.SelectedIndex=Stems.Items.Count>0?0:-1;UpdateExportButtons();RefreshActionAvailability();DragHint.Visibility=Visibility.Collapsed;if(!isBusy)LoadTilePeaks();}finally{switchingHistory=false;}if(!isBusy)RefreshExport();}
 
 
     private void RefreshPlay(){if(PlayButton==null)return;RefreshActionAvailability();PlayButton.Tag=playing?"Pause":"Play";PlayButton.Content=playing?T("PAUSE","PAUSA","PAUSA","PAUSA"):T("PLAY","ASCOLTA","ESCUCHAR","OUVIR");}
-    private void StopPlayback(){if(playerOpened)player.Stop();mixer?.Stop();playing=false;pendingSeek=0;RefreshPlay();Wave.Playhead=0;SetText(PlaybackTime,"00:00 / "+TimeText(Wave.Duration));}
-    private void RemoveClick(object s,RoutedEventArgs e){if(isBusy||analyzerRunning)return;ClearVisibleSession();}
+    private void StopPlayback(){if(playerOpened)player.Stop();mixer?.Stop();playing=false;pendingSeek=0;Wave.Playhead=0;RefreshPlay();SetText(PlaybackTime,"00:00 / "+TimeText(Wave.Duration));}
+    private void RemoveClick(object s,RoutedEventArgs e){if(isBusy||preparingExport||analyzerRunning)return;ClearVisibleSession();}
     private void ClearVisibleSession(){using var trace=HubPerformanceTrace.Measure("session.clear");
       switchingHistory=true;
       try{
@@ -179,7 +180,7 @@ public partial class MainWindow : Window
         loadingWave=false;preparingExport=false;exportFiles.Clear();SetExportProgress(0,0,false);
         previewPath=null;input=null;output=null;mediaReady=false;playerOpened=false;pendingSeek=0;player.Close();
         ResetExportGesture();History.SelectedIndex=-1;Stems.SelectedIndex=-1;Stems.Items.Clear();
-        RemoveInput.IsEnabled=false;MixButton.IsEnabled=false;OutputButton.IsEnabled=false;
+        RefreshActionAvailability();
         InputLabel.Text=T("Drop WAV, MP3 or FLAC here","Trascina WAV, MP3 o FLAC","Suelta WAV, MP3 o FLAC","Solte WAV, MP3 ou FLAC");
         Wave.SetPeaks(Array.Empty<float>());Wave.ResetZoom();Wave.Playhead=0;Wave.Duration=0;
         WaveTitle.Text=T("Original audio","Audio originale","Audio original","Áudio original");
@@ -203,6 +204,27 @@ public partial class MainWindow : Window
 
     private static void SetText(TextBlock target,string text){if(target.Text!=text)target.Text=text;}
     private void TranslateStem(StemItem item){item.DragTip=T("Drag file to DAW or folder","Trascina il file nella DAW o in una cartella","Arrastra el archivo a la DAW o carpeta","Arraste o ficheiro para a DAW ou pasta");item.SoloTip=T("Solo this stem","Ascolta solo questo stem","Escuchar solo esta pista","Ouvir só esta faixa");item.MuteTip=T("Mute this stem","Silenzia questo stem","Silenciar esta pista","Silenciar esta faixa");item.GainTip=T("Stem volume","Volume dello stem","Volumen de pista","Volume da faixa");}
-    private void RefreshActionAvailability(){if(StartButton==null||PlayButton==null||StopButton==null||Wave==null||ZoomReset==null||ExportFormat==null||Stems==null)return;StartButton.IsEnabled=!isBusy&&input!=null&&File.Exists(input);bool source=playing||(mixMode&&mixer!=null)||(previewPath!=null&&File.Exists(previewPath));PlayButton.IsEnabled=source;StopButton.IsEnabled=source;ZoomReset.IsEnabled=Wave.HasPeaks;ExportFormat.IsEnabled=!isBusy&&Stems.Items.Count>0;}
-    private void RefreshSource(){if(OriginalButton==null)return;RefreshActionAvailability();var original=input??(History?.SelectedItem as StemSession)?.Original;OriginalButton.IsEnabled=original!=null&&File.Exists(original);bool active=!mixMode&&previewPath!=null&&string.Equals(previewPath,original,StringComparison.OrdinalIgnoreCase);OriginalButton.BorderBrush=(Brush)FindResource(active?"SecondaryBrush":"CardStrokeBrush");}
+    private void RefreshActionAvailability(){
+      if(StartButton==null||PlayButton==null||StopButton==null||Wave==null||ZoomReset==null||ExportFormat==null||Stems==null||OutputButton==null||AnalyzerButton==null||SettingsClose==null)return;
+      bool idle=!isBusy&&!preparingExport, hasInput=input!=null&&File.Exists(input), hasStems=Stems.Items.Count>0;
+      bool source=playing||(mixMode&&mixer!=null)||(previewPath!=null&&File.Exists(previewPath));
+      ImportButton.IsEnabled=Mode.IsEnabled=Device.IsEnabled=idle;
+      StartButton.IsEnabled=idle&&hasInput;RemoveInput.IsEnabled=idle&&(hasInput||hasStems);
+      CancelButton.IsEnabled=isBusy&&!cancelled;CancelButton.Visibility=isBusy?Visibility.Visible:Visibility.Collapsed;
+      History.IsEnabled=idle&&History.Items.Count>0;Stems.IsEnabled=!isBusy;
+      MixButton.IsEnabled=!isBusy&&hasStems;ExportFormat.IsEnabled=!isBusy&&hasStems;
+      PlayButton.IsEnabled=!isBusy&&source;StopButton.IsEnabled=!isBusy&&source&&(playing||Wave.Playhead>0||pendingSeek>0);
+      var original=input??(History.SelectedItem as StemSession)?.Original;
+      OriginalButton.IsEnabled=!isBusy&&original!=null&&File.Exists(original);
+      ZoomReset.IsEnabled=!isBusy&&Wave.HasPeaks;AnalyzerButton.IsEnabled=idle&&!loadingWave&&!analyzerRunning;
+      var folder=ActiveOutput;OutputButton.IsEnabled=folder!=null&&Directory.Exists(folder);
+      RefreshTaskbarProgress();
+    }
+    private void RefreshTaskbarProgress(){
+      var bar=TaskbarItemInfo;if(bar==null)return;
+      if(isBusy){bar.ProgressState=progressValue>0?System.Windows.Shell.TaskbarItemProgressState.Normal:System.Windows.Shell.TaskbarItemProgressState.Indeterminate;bar.ProgressValue=Math.Clamp(progressValue/100,0,1);}
+      else if(preparingExport){bar.ProgressState=exportTotal>0?System.Windows.Shell.TaskbarItemProgressState.Normal:System.Windows.Shell.TaskbarItemProgressState.Indeterminate;bar.ProgressValue=exportTotal>0?Math.Clamp((double)exportProcessed/exportTotal,0,1):0;}
+      else {bar.ProgressState=System.Windows.Shell.TaskbarItemProgressState.None;bar.ProgressValue=0;}
+    }
+    private void RefreshSource(){if(OriginalButton==null)return;RefreshActionAvailability();var original=input??(History?.SelectedItem as StemSession)?.Original;bool active=!mixMode&&previewPath!=null&&string.Equals(previewPath,original,StringComparison.OrdinalIgnoreCase);OriginalButton.BorderBrush=(Brush)FindResource(active?"SecondaryBrush":"CardStrokeBrush");}
 }
