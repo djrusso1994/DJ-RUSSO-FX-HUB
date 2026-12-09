@@ -332,6 +332,11 @@ internal static class NeonDialog
             Product("@update")?"M17,8 A7,7 0 0 0 4,6 M17,3 V8 H12 M3,12 A7,7 0 0 0 16,14 M3,17 V12 H8":
             Product("@download")?"M10,2 V13 M6,9 L10,13 L14,9 M2,14 V18 H18 V14":
             Product("@security")?"M10,2 L17,5 V11 Q17,16 10,19 Q3,16 3,11 V5 Z M6,10 L9,13 L14,8":
+            Product("@cpu")?"M5,5 H15 V15 H5 Z M8,8 H12 V12 H8 Z M2,7 H5 M2,13 H5 M15,7 H18 M15,13 H18 M7,2 V5 M13,2 V5 M7,15 V18 M13,15 V18":
+            Product("@models")?"M10,2 L3,6 L10,10 L17,6 Z M3,10 L10,14 L17,10 M3,14 L10,18 L17,14":
+            Product("@midi")?"M2,4 H18 V16 H2 Z M6,4 V16 M10,4 V16 M14,4 V16 M4,4 V10 H8 V4 M12,4 V10 H16 V4":
+            Product("@export")?"M3,2 H12 L17,7 V18 H3 Z M12,2 V7 H17 M6,13 H14 M10,9 V15":
+            Product("@path")?"M2,5 H8 L10,7 H18 V17 H2 Z":
             Product("@monitor")?"M2,3 H18 V14 H2 Z M10,14 V18 M6,18 H14":
             Product("@diagnostic")?"M1,10 H5 L8,3 L12,17 L15,10 H19":
             Product("@settings")?"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z":
@@ -438,6 +443,7 @@ internal static class NeonDialog
             var packages=blocks[2].Split('\n');
             int installed=0,valid=0,attention=0;
             for(int i=1;i<components.Length;i++){
+                if(components[i].StartsWith("  @",StringComparison.Ordinal))continue;
                 var value=Status(components[i]);
                 if(Is(good,value))installed++;
                 if(Is(warning,value)||Is(bad,value))attention++;
@@ -451,7 +457,7 @@ internal static class NeonDialog
                 summary.Children.Add(new Border{Child=content,Background=cardSurface,CornerRadius=new CornerRadius(10),
                     BorderBrush=subtle,BorderThickness=new Thickness(1),Padding=new Thickness(12,9,12,9),Margin=new Thickness(3,0,3,0)});
             }
-            Metric(installed+"/"+(components.Length-1),new[]{"Installed packages","Pacchetti installati","Paquetes instalados","Paquets installés","Installierte Pakete"}[language],secondary);
+            Metric(installed+"/"+components.Skip(1).Count(s=>!s.StartsWith("  @",StringComparison.Ordinal)&&Status(s).Length>0),new[]{"Installed packages","Pacchetti installati","Paquetes instalados","Paquets installés","Installierte Pakete"}[language],secondary);
             Metric(valid+"/"+(packages.Length-1),new[]{"Valid integrity","Integrità valida","Integridad válida","Intégrité valide","Integrität gültig"}[language],valid==packages.Length-1?success:fg);
             Metric(attention.ToString(),new[]{"Component issues","Problemi componenti","Problemas de componentes","Problèmes composants","Komponentenprobleme"}[language],attention==0?success:fg);
             stack.Children.Add(summary);
@@ -459,7 +465,18 @@ internal static class NeonDialog
         foreach(var block in blocks){
             var lines=block.Split('\n');
             var section=new StackPanel();
-            foreach(var line in lines){
+            StackPanel? details=null;
+            foreach(var rawLine in lines){
+                bool child=rawLine.StartsWith("  @",StringComparison.Ordinal)&&rawLine.Contains('|');
+                string? detailIcon=null;string line=rawLine;
+                if(child){
+                    int pipe=rawLine.IndexOf('|');detailIcon=rawLine.Substring(2,pipe-2);line=rawLine.Substring(pipe+1);
+                    if(details==null){
+                        details=new StackPanel{Margin=new Thickness(10,4,0,6)};
+                        section.Children.Add(new Expander{Header=new[]{"Components and installation path","Componenti e percorso di installazione","Componentes y ruta de instalación","Composants et chemin d’installation","Komponenten und Installationspfad"}[language],Foreground=secondary,Content=details,Margin=new Thickness(38,0,0,5),IsExpanded=false});
+                    }
+                }else details=null;
+                var target=child&&details!=null?details:section;
                 int split=line.IndexOf(": ",StringComparison.Ordinal);
                 string value=split>=0?line.Substring(split+2):"";
                 bool Has(string[] values)=>Array.Exists(values,x=>string.Equals(x,value,StringComparison.Ordinal));
@@ -470,7 +487,8 @@ internal static class NeonDialog
                     row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
                     var name=line.Substring(0,split);
                     var namePanel=new StackPanel{Orientation=Orientation.Horizontal};
-                    var iconFrame=CreateProductIcon(name,bg,secondary);
+                    var iconFrame=CreateProductIcon(detailIcon??name,bg,secondary);
+                    if(child){iconFrame.Width=25;iconFrame.Height=25;row.Margin=new Thickness(0,2,0,2);}
                     namePanel.Children.Add(iconFrame);
                     var names=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
                     int versionAt=name.LastIndexOf(" v",StringComparison.Ordinal);
@@ -487,7 +505,7 @@ internal static class NeonDialog
                     var pill=new Border{Child=status,Background=bg,BorderBrush=subtle,BorderThickness=new Thickness(1),
                         CornerRadius=new CornerRadius(8),Padding=new Thickness(9,4,9,4),Margin=new Thickness(10,0,0,0),
                         HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=VerticalAlignment.Center};
-                    Grid.SetColumn(pill,1);row.Children.Add(pill);section.Children.Add(row);
+                    Grid.SetColumn(pill,1);row.Children.Add(pill);target.Children.Add(row);
                 }else{
                     bool heading=lines.Length>1&&line==lines[0]&&split<0;
                     var label=Label(line,heading?secondary:fg,heading?16:13);
@@ -502,7 +520,8 @@ internal static class NeonDialog
                     }
                     if(heading)label.FontWeight=FontWeights.SemiBold;
                     label.Margin=new Thickness(0,3,0,heading?9:3);
-                    section.Children.Add(label);
+                    if(child&&detailIcon=="@path"){label.Foreground=muted;label.FontSize=11;}
+                    target.Children.Add(label);
                 }
             }
             stack.Children.Add(new Border{Child=section,Background=cardSurface,BorderBrush=subtle,
