@@ -16,16 +16,26 @@ internal static class VocalPreview{
  internal static string DefaultFolder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","VocalRemoverX");
  internal static string LinkFile=>Path.Combine(HubBuildIdentity.SettingsRoot,"vocal-preview-path.txt");
  internal static string ManifestFile=>Path.Combine(AppContext.BaseDirectory,"vocal-preview.json");
+ internal const string ProductId="vocal-remover-x";
+ internal static string ManagedFolder=>ModularPackageService.CurrentFolder(HubBuildIdentity.SettingsRoot,ProductId);
+ internal static string LocalPackageManifest=>Path.Combine(AppContext.BaseDirectory,"vocal-remover-x-test-manifest.json");
+ internal static bool IsManagedFolder(string? folder){
+  try{return !string.IsNullOrWhiteSpace(folder)&&string.Equals(Path.GetFullPath(folder),Path.GetFullPath(ManagedFolder),StringComparison.OrdinalIgnoreCase)&&ModularPackageService.ReadReceipt(folder,ProductId)!=null;}catch{return false;}
+ }
+ internal static string InstalledVersion(string? folder)=>IsManagedFolder(folder)?ModularPackageService.ReadReceipt(folder!,ProductId)?.version??Version:Version;
  internal static readonly string[] Components={"engine/python.exe","model-cache","midi-engine/READY.txt","export-tools/ffmpeg.exe","run_demucs.py","midi_ai.py"};
  internal static bool HasComponent(string folder,string relative)=>relative=="model-cache"?Directory.Exists(Path.Combine(folder,relative))&&Directory.EnumerateFiles(Path.Combine(folder,relative),"*.th",SearchOption.TopDirectoryOnly).Any()||relative=="model-cache"&&Directory.Exists(Path.Combine(folder,relative,"hub","checkpoints"))&&Directory.EnumerateFiles(Path.Combine(folder,relative,"hub","checkpoints"),"*.th",SearchOption.TopDirectoryOnly).Any():File.Exists(Path.Combine(folder,relative));
  internal static bool Detect(string? folder){
-  try{if(string.IsNullOrWhiteSpace(folder)||!File.Exists(ManifestFile))return false;
+  try{if(string.IsNullOrWhiteSpace(folder))return false;
    var exe=Path.Combine(folder,Executable);if(!File.Exists(exe))return false;
-   var v=FileVersionInfo.GetVersionInfo(exe);return v.FileMajorPart==0&&v.FileMinorPart==1&&v.FileBuildPart==41&&Components.All(q=>HasComponent(folder,q));
+   if(!IsManagedFolder(folder)&&!File.Exists(ManifestFile))return false;
+   var expected=System.Version.Parse(InstalledVersion(folder));var v=FileVersionInfo.GetVersionInfo(exe);
+   return v.FileMajorPart==expected.Major&&v.FileMinorPart==expected.Minor&&v.FileBuildPart==expected.Build&&Components.All(q=>HasComponent(folder,q));
   }catch{return false;}
  }
  internal static void Verify(string folder){
-  if(!Detect(folder))throw new InvalidDataException("Expected TEST 2.37 / v0.1.41 and all local runtime components.");
+  if(!Detect(folder))throw new InvalidDataException("Expected a compatible application version and all local runtime components.");
+  if(IsManagedFolder(folder)){ModularPackageService.VerifyExecutable(folder,ProductId,Executable);return;}
   using var doc=JsonDocument.Parse(File.ReadAllText(ManifestFile));
   var root=doc.RootElement;if(root.GetProperty("version").GetString()!=Version||root.GetProperty("build").GetString()!=Build)throw new InvalidDataException("Test manifest mismatch.");
   using var stream=File.OpenRead(Path.Combine(folder,Executable));
@@ -37,31 +47,119 @@ internal static class VocalPreview{
 public partial class MainWindow{
  private string? vocalPreviewFolder;
  private bool VocalPreviewDetected=>VocalPreview.Detect(vocalPreviewFolder);
- private string VocalPreviewBadgeTip=>VocalPreviewDetected?T2("RC detected; application hash checked at launch","RC rilevata; hash applicazione verificato all’avvio","RC detectada; hash al iniciar","RC détectée ; hash au lancement","RC erkannt; Hash beim Start"):T2("Release candidate — link existing installation","Release Candidate — collega installazione esistente","Versión candidata — vincular instalación","Version candidate — lier l’installation","Release Candidate — Installation verknüpfen");
+ private string VocalPreviewBadgeTip=>VocalPreviewDetected?T2("Detected · executable verified at launch","Rilevato · verifica eseguibile all’avvio","Detectado · verificación al iniciar","Détecté · vérification au lancement","Erkannt · Prüfung beim Start"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+ private ModularPackageService.Release? VocalOnlineRelease(){
+  var release=ModularReleaseFor(VocalPreview.ProductId);
+  return release!=null&&release.executable==VocalPreview.Executable?release:null;
+ }
  private void InitializeVocalPreview(){
   if(!HubBuildIdentity.IsTest)return;
-  try{vocalPreviewFolder=File.Exists(VocalPreview.LinkFile)?File.ReadAllText(VocalPreview.LinkFile).Trim():VocalPreview.DefaultFolder;}catch{vocalPreviewFolder=VocalPreview.DefaultFolder;}
+  try{vocalPreviewFolder=VocalPreview.IsManagedFolder(VocalPreview.ManagedFolder)?VocalPreview.ManagedFolder:File.Exists(VocalPreview.LinkFile)?File.ReadAllText(VocalPreview.LinkFile).Trim():VocalPreview.DefaultFolder;}catch{vocalPreviewFolder=VocalPreview.DefaultFolder;}
  }
  private void UpdateVocalPreviewPanel(string name){
-  bool found=VocalPreviewDetected;
-  ProductPanelTitle.Text=name;ProductPanelVersion.Text="v"+VocalPreview.Version+" · "+VocalPreview.Build+" · RC";
+  bool found=VocalPreviewDetected,managed=VocalPreview.IsManagedFolder(vocalPreviewFolder);
+  var release=VocalOnlineRelease();
+  var installed=VocalPreview.InstalledVersion(vocalPreviewFolder);
+  var available=release?.version??VocalPreview.Version;
+  bool update=managed&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
+  bool older=managed&&System.Version.TryParse(available,out var previous)&&System.Version.TryParse(installed,out var current)&&previous<current;
+  ProductPanelTitle.Text=name;ProductPanelVersion.Text=found?"v"+installed+(update?" → v"+available:""):"v"+available;
   ProductPanelLogo.Source=Asset("vocal-remover-x-banner")??Asset("vocal-remover-x");
   ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Visibility=Visibility.Visible;
-  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local","Separa. Converti. Crea.\n100% gratuito · 100% offline","Separa. Convierte. Crea.\n100% gratis · 100% local","Séparez. Convertissez. Créez.\n100% gratuit · 100% local","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal")+"\n\n"+T2("AI stem separation & MIDI extraction. 2/4 stems, CPU/NVIDIA CUDA, waveform, MIDI piano roll and quantization. WAV / MP3 / FLAC / MIDI.","Separazione stem AI e conversione MIDI. 2/4 stem, CPU/NVIDIA CUDA, waveform, piano roll e quantizzazione. WAV / MP3 / FLAC / MIDI.","Separación de pistas IA y extracción MIDI. 2/4 pistas, CPU/NVIDIA CUDA, forma de onda y cuantización.","Séparation IA et extraction MIDI. 2/4 pistes, CPU/NVIDIA CUDA, forme d’onde et quantification.","KI-Stem-Trennung und MIDI-Extraktion. 2/4 Stems, CPU/NVIDIA CUDA, Wellenform und Quantisierung.")+"\n\n"+T2("Test channel: reuse your existing complete RC; online package delivery is not enabled yet.","Canale test: riutilizza la RC completa già installata; download online non ancora attivo.","Canal de prueba: reutiliza la RC existente; descarga en línea pendiente.","Canal test : réutilisez la RC existante ; téléchargement en ligne en attente.","Testkanal: vorhandene RC wiederverwenden; Online-Download noch nicht aktiv.");
+  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local\n\nAI separation · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale\n\nSeparazione AI · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local\n\nSeparación IA · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\n\nSéparation IA · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal\n\nKI-Trennung · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
   PluginDownloadButton.Visibility=PluginUpdatesButton.Visibility=Visibility.Collapsed;
-  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.ManifestFile);
-  MeterPanelInstallButton.Content=T2("LINK INSTALLATION","COLLEGA INSTALLAZIONE","VINCULAR INSTALACIÓN","LIER L’INSTALLATION","INSTALLATION VERKNÜPFEN");
+  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&release!=null&&!older;
+  MeterPanelInstallButton.Content=update?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):managed&&release!=null?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):T2("DOWNLOAD","DOWNLOAD","DESCARGAR","TÉLÉCHARGER","HERUNTERLADEN");
+  ApplyExtraActionIcon(MeterPanelInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");
   MeterPanelLaunchButton.Visibility=Visibility.Visible;MeterPanelLaunchButton.IsEnabled=found&&!OperationBusy;
-  MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");
-  MeterPanelRemoveButton.Visibility=Visibility.Visible;MeterPanelRemoveButton.IsEnabled=found&&!OperationBusy;
-  MeterPanelRemoveButton.Content=T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
-  MeterPanelState.Text=VocalPreviewBadgeTip;
-  VocalComponents.Visibility=Visibility.Visible;VocalComponents.Header=T2("Components","Componenti","Componentes","Composants","Komponenten");
+  MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
+  MeterPanelRemoveButton.Visibility=Visibility.Visible;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
+  MeterPanelRemoveButton.Content=managed?T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN"):T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
+  ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
+  MeterPanelState.Text=VocalPreviewBadgeTip+(release==null?"\n"+T2("Online packages not published; local test import available in Components when bundled.","Pacchetti online non pubblicati; importazione test locale in Componenti se disponibile.","Paquetes en línea no publicados; importación local en Componentes si está disponible.","Paquets en ligne non publiés ; import local dans Composants si disponible.","Online-Pakete nicht veröffentlicht; lokaler Import unter Komponenten, sofern verfügbar."):"");
+  VocalComponents.Visibility=Visibility.Visible;
+  VocalImportButton.Content=T2("IMPORT TEST PACKAGES","IMPORTA PACCHETTI TEST","IMPORTAR PAQUETES DE PRUEBA","IMPORTER LES PAQUETS TEST","TESTPAKETE IMPORTIEREN");VocalImportButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.LocalPackageManifest);
+  ApplyExtraActionIcon(VocalImportButton,"M3,5 H8 L10,7 H17 V17 H3 Z");
+  VocalLinkButton.Content=T2("LINK EXISTING INSTALLATION","COLLEGA INSTALLAZIONE ESISTENTE","VINCULAR INSTALACIÓN EXISTENTE","LIER UNE INSTALLATION EXISTANTE","VORHANDENE INSTALLATION VERKNÜPFEN");VocalLinkButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.ManifestFile)&&!managed;
+  ApplyExtraActionIcon(VocalLinkButton,"M8,5 L11,2 Q16,0 18,5 Q19,8 15,11 L12,14 M8,6 L5,9 Q1,12 3,16 Q6,20 10,17 L13,14 M7,13 L13,7");
   var folder=vocalPreviewFolder??"";
-  string Check(string relative){try{return !string.IsNullOrWhiteSpace(folder)&&VocalPreview.HasComponent(folder,relative)?"✓":"—";}catch{return "—";}}
-  VocalComponentsText.Text=(found?"✓":"—")+" APP · v"+VocalPreview.Version+"\n"+Check("engine/python.exe")+" "+T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine")+"\n"+Check("model-cache")+" "+T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle")+"\n"+Check("midi-engine/READY.txt")+" "+T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine")+"\n"+Check("export-tools/ffmpeg.exe")+" "+T2("Export tools","Strumenti di esportazione","Herramientas de exportación","Outils d’exportation","Exportwerkzeuge");
+  bool Present(params string[] files){try{return !string.IsNullOrWhiteSpace(folder)&&files.All(file=>VocalPreview.HasComponent(folder,file));}catch{return false;}}
+  var components=new[]{
+   (Present(VocalPreview.Executable,"run_demucs.py","midi_ai.py"),T2("Application","Applicazione","Aplicación","Application","Anwendung")),
+   (Present("engine/python.exe"),T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine")),
+   (Present("model-cache"),T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle")),
+   (Present("midi-engine/READY.txt"),T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine")),
+   (Present("export-tools/ffmpeg.exe"),T2("Export tools","Strumenti di esportazione","Herramientas de exportación","Outils d’exportation","Exportwerkzeuge"))
+  };
+  VocalComponents.Header=T2("Components","Componenti","Componentes","Composants","Komponenten")+" · "+components.Count(c=>c.Item1)+"/5";
+  VocalComponentsText.Text=string.Join("\n",components.Select(c=>(c.Item1?"✓ ":"— ")+c.Item2));
   VocalLocationText.Text=string.IsNullOrWhiteSpace(folder)?VocalPreview.DefaultFolder:folder;
+  UpdatePluginDownloadStop();
+ }
+ private void VocalImport_Click(object sender,RoutedEventArgs e)=>InstallVocalPackages(true);
+ private void VocalLink_Click(object sender,RoutedEventArgs e)=>LinkVocalPreview();
+ private static bool VocalProcessRunning(){
+  var processes=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(VocalPreview.Executable));
+  try{return processes.Length>0;}finally{foreach(var p in processes)p.Dispose();}
+ }
+ private async void InstallVocalPackages(bool local)
+ {
+  if(OperationBusy||!HubBuildIdentity.IsTest)return;
+  if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X before installing or updating.","Chiudi Vocal Remover X prima di installare o aggiornare.","Cierra Vocal Remover X antes de instalar o actualizar.","Fermez Vocal Remover X avant l’installation.","Vocal Remover X vor der Installation schließen."),"VOCAL REMOVER X");return;}
+  var release=local?null:VocalOnlineRelease();string? source=null;byte[]? pinned=null;
+  try{
+   if(local){
+    if(!File.Exists(VocalPreview.LocalPackageManifest))throw new IOException("Verified local package manifest not included.");
+    pinned=File.ReadAllBytes(VocalPreview.LocalPackageManifest);
+    var picker=new OpenFileDialog{FileName="vocal-remover-x-test-manifest.json",Filter="Package manifest (*.json)|*.json",CheckFileExists=true,Multiselect=false,Title=T2("Choose the extracted official test manifest","Seleziona il manifest del pacchetto test ufficiale estratto","Elige el manifiesto oficial extraído","Choisissez le manifeste de test extrait","Entpacktes offizielles Testmanifest wählen")};
+    if(picker.ShowDialog(this)!=true)return;
+    if(!ModularPackageService.MatchManifest(picker.FileName,pinned))throw new InvalidDataException("Local manifest does not match the verified test build.");
+    source=Path.GetDirectoryName(picker.FileName)!;
+   }else if(release==null)return;
+  }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
+  pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
+  using var cancellation=new System.Threading.CancellationTokenSource();pluginDownloadCancellation=cancellation;
+  PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
+  InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");UpdateSelectedProductPanel();
+  var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
+   if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped)return;
+   if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
+   PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
+   string phase=p.phase switch{
+    "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
+    "copy"=>T2("Import","Importazione","Importación","Importation","Import"),
+    "extract"=>T2("Extract and verify","Estrazione e verifica","Extracción y verificación","Extraction et vérification","Entpacken und prüfen"),
+    "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
+    _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
+   var detail=p.bytesPerSecond>0?" · "+(p.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((p.total-p.bytes)/p.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
+   InlineProgressStatus.Text=phase+" · "+p.component+" · "+PluginDownloadProgress.Value.ToString("F0")+"%"+detail;
+  });
+  try{
+   var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId),"cache");
+   byte[] manifest=pinned??await Task.Run(()=>ModularPackageService.FetchManifestAsync(release!,cache,progress,cancellation.Token));
+   var hub=typeof(MainWindow).Assembly.GetName().Version??new System.Version(0,8,55);
+   string version=release?.version??VocalPreview.Version;
+   var parsed=ModularPackageService.ParseManifest(manifest,VocalPreview.ProductId,version,hub);
+   var size=parsed.totalDownloadBytes/1073741824d;
+   var confirm=T2("Install verified modules in the isolated test folder? Unchanged verified components are reused. Existing external installations are not changed.","Installare i moduli verificati nella cartella di test separata? I componenti invariati e verificati vengono riutilizzati. Le installazioni esterne non vengono modificate.","¿Instalar módulos verificados en la carpeta de prueba? Se reutilizan componentes verificados sin cambios. No se modifican instalaciones externas.","Installer les modules vérifiés dans le dossier test isolé ? Les modules inchangés sont réutilisés ; les installations externes sont préservées.","Geprüfte Module im separaten Testordner installieren? Unveränderte Module werden wiederverwendet; externe Installationen bleiben unverändert.");
+   if(NeonDialog.Show(this,confirm+"\n\nv"+parsed.version+" · "+size.ToString("F2")+" GB (max)\n"+VocalPreview.ManagedFolder,"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+   var folder=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,VocalPreview.ProductId,version,VocalPreview.Executable,hub,HubBuildIdentity.SettingsRoot,release,source,progress,cancellation.Token));
+   await Task.Run(()=>VocalPreview.Verify(folder));
+   VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;
+   PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
+   InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();
+   NeonToast.Show(this,T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
+  }catch(OperationCanceledException){NeonToast.Show(this,T2("Operation canceled; previous installation preserved.","Operazione annullata; installazione precedente conservata.","Operación cancelada; instalación anterior conservada.","Opération annulée ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
+  catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
+ }
+ private void RemoveVocalInstallation(){
+  if(!VocalPreview.IsManagedFolder(vocalPreviewFolder)){UnlinkVocalPreview();return;}
+  if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X first.","Chiudi prima Vocal Remover X.","Cierra Vocal Remover X.","Fermez Vocal Remover X.","Vocal Remover X zuerst schließen."),"VOCAL REMOVER X");return;}
+  if(NeonDialog.Show(this,T2("Remove the managed test installation? It will be moved to a local backup; personal files will not be deleted.","Disinstallare l’installazione di test gestita? Verrà spostata in un backup locale; i file personali non verranno eliminati.","¿Eliminar la instalación de prueba? Se moverá a una copia local; no se borrarán archivos personales.","Retirer l’installation de test ? Elle sera déplacée vers une sauvegarde locale.","Testinstallation entfernen? Sie wird in eine lokale Sicherung verschoben; persönliche Dateien bleiben erhalten."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+  try{ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId);VocalPreview.SaveLink(null);vocalPreviewFolder=null;Refresh();}
+  catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private async void LinkVocalPreview(){
   var picker=new OpenFileDialog{FileName=VocalPreview.Executable,Filter="Vocal Remover X (DJRussoVocalRemoverX.exe)|DJRussoVocalRemoverX.exe",CheckFileExists=true,Multiselect=false,Title=T2("Select the existing TEST 2.37 EXE","Seleziona l’EXE TEST 2.37 esistente","Selecciona el EXE existente","Sélectionnez l’EXE existant","Vorhandene TEST-EXE wählen")};
@@ -84,9 +182,7 @@ public partial class MainWindow{
   if(NeonDialog.Show(this,T2("Unlink only? No files will be deleted.","Scollegare soltanto? Nessun file verrà eliminato.","¿Desvincular sin borrar archivos?","Délier sans supprimer les fichiers ?","Nur Verknüpfung lösen? Keine Dateien werden gelöscht."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
   try{VocalPreview.SaveLink(null);vocalPreviewFolder=null;Refresh();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X");}
  }
- private void OpenVocalPreviewGuide(){
-  NeonDialog.Show(this,T2("RC TEST 2.37: link the existing complete installation, then Launch. Import WAV/MP3/FLAC, choose 2 or 4 stems and CPU/Auto/CUDA, separate, preview or mix stems. Export WAV/MP3/FLAC/MIDI; MIDI estimates notes, tempo and key, drum extraction is heuristic. The full localized manual and online installer are still pending.","RC TEST 2.37: collega l’installazione completa già presente, poi Avvia. Importa WAV/MP3/FLAC, scegli 2/4 stem e CPU/Auto/CUDA, separa, ascolta o miscela gli stem. Esporta WAV/MP3/FLAC/MIDI; MIDI stima note, BPM e tonalità, batteria euristica. Manuale completo localizzato e installer online ancora da completare.","RC TEST 2.37: vincula la instalación existente e inicia. Importa WAV/MP3/FLAC, separa 2/4 pistas y exporta WAV/MP3/FLAC/MIDI. Manual completo e instalador pendientes.","RC TEST 2.37 : liez l’installation existante et lancez. Importez WAV/MP3/FLAC, séparez 2/4 pistes, exportez WAV/MP3/FLAC/MIDI. Manuel complet et installateur à venir.","RC TEST 2.37: vorhandene Installation verknüpfen und starten. WAV/MP3/FLAC importieren, 2/4 Stems trennen, WAV/MP3/FLAC/MIDI exportieren. Vollständiges Handbuch und Installer folgen."),"VOCAL REMOVER X");
- }
+ private void OpenVocalPreviewGuide()=>OpenProductManual(VocalPreview.ProductId,"VOCAL REMOVER X");
  private System.Windows.Controls.Primitives.Popup? evolutionPopup;
  private void RefreshEvolutionBell(){
   if(EvolutionBell==null||EvolutionBadge==null)return;
