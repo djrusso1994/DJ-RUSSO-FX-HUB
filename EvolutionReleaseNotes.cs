@@ -29,7 +29,7 @@ public partial class MainWindow
     {
         var all=evolutionFeed?.releaseNotes??new List<EvolutionReleaseNote>();
         string? scope=productId==null?null:ModularReleaseFor(productId)?.productId??productId;
-        return all.Where(n=>scope==null||n.productId==scope||n.productId==productId).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.build!=null&&int.TryParse(n.build.Replace("TEST ",""),out var build)?build:0).ThenByDescending(n=>n.id,StringComparer.Ordinal);
+        return all.Where(n=>scope==null||n.productId==scope||n.productId==productId||(scope=="themes"&&evolutionFeed?.themes.Any(t=>t.id==n.productId)==true)).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.build!=null&&int.TryParse(n.build.Replace("TEST ",""),out var build)?build:0).ThenByDescending(n=>n.id,StringComparer.Ordinal);
     }
     private string NoteProductName(string id)=>id=="hub"?"DJ RUSSO FX HUB":id=="themes"?T2("FL Studio themes","Temi FL Studio","Temas FL Studio","Thèmes FL Studio","FL-Studio-Themes"):id=="fx-shell"?"FX SHELL":plugins.FirstOrDefault(p=>p.id==id)?.name??evolutionFeed?.themes.FirstOrDefault(t=>t.id==id)?.name??id;
     private void RefreshProductReleaseNotes(string id)
@@ -54,10 +54,10 @@ public partial class MainWindow
         if(notes.Length==0)body.Children.Add(ExtraText(T2("No release notes available.","Nessun changelog disponibile.","No hay notas de versión.","Aucune note de version disponible.","Keine Versionshinweise verfügbar.")));
         foreach(var note in notes){
             var card=new StackPanel();
-            card.Children.Add(ExtraText(note.title[Index],true));
+            if(!string.Equals(note.title[Index],NoteProductName(note.productId),StringComparison.OrdinalIgnoreCase))card.Children.Add(ExtraText(note.title[Index],true));
             var version=NoteProductName(note.productId)+" · v"+note.version+(note.build==null?"":" · "+note.build)+" · "+DateTime.ParseExact(note.date,"yyyy-MM-dd",CultureInfo.InvariantCulture).ToString("dd/MM/yyyy",CultureInfo.InvariantCulture);
-            card.Children.Add(ExtraText(version));
-            if(note.status=="preview")card.Children.Add(ExtraText(T2("Test / preview — not a stable release","Test / anteprima — non è una release stabile","Prueba / vista previa — no es una versión estable","Test / aperçu — pas de version stable","Test / Vorschau — keine stabile Version")));
+            var versionLabel=ExtraText(version,true);versionLabel.FontSize=14;card.Children.Add(versionLabel);
+            if(note.status=="preview"){var previewLabel=ExtraText(T2("Test channel","Canale di test","Canal de prueba","Canal de test","Testkanal"));previewLabel.FontSize=11;previewLabel.Margin=new Thickness(0,0,0,4);card.Children.Add(previewLabel);}
             foreach(var section in note.sections){
                 var label=section.kind switch{
                     "new"=>T2("New features","Novità","Novedades","Nouveautés","Neuerungen"),
