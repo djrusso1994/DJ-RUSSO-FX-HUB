@@ -30,6 +30,22 @@ try
     byte[] Manifest(string version,params M.Component[] parts)=>JsonSerializer.SerializeToUtf8Bytes(new M.Manifest(1,"test",id,version,"win-x64","0.8.50",parts,parts.Sum(c=>c.archiveSizeBytes),parts.Sum(c=>c.uncompressedSizeBytes)));
     Task<string> Install(byte[] manifest,string version)=>M.InstallAsync(manifest,id,version,"app.exe",new Version(0,8,55),settings,null,source,null,CancellationToken.None);
 
+    var transfer=new M.TransferControl();
+    using(var cancel=new CancellationTokenSource()){
+        var attempt=await transfer.BeginAsync(cancel.Token);
+        Check(transfer.Pause()&&attempt.IsCancellationRequested&&transfer.IsPaused,"pause interrupts active stream");
+        transfer.End(attempt);
+        var resumed=transfer.BeginAsync(cancel.Token);
+        Check(!resumed.IsCompleted,"paused worker waits without discarding partial data");
+        transfer.Resume();
+        var next=await resumed;
+        Check(!next.IsCancellationRequested&&!transfer.IsPaused,"resume starts a fresh transfer token");
+        Check(transfer.Pause(),"pause again");
+        transfer.End(next);
+        var canceled=transfer.BeginAsync(cancel.Token);
+        cancel.Cancel();bool stopped=false;try{await canceled;}catch(OperationCanceledException){stopped=true;}
+        Check(stopped,"cancel while paused");
+    }
     var app=Pack("app","0.1.41","app.exe","first executable");
     var engine=Pack("engine","test2.2","engine/data.bin","immutable runtime");
     var current=await Install(Manifest("0.1.41",app,engine),"0.1.41");
