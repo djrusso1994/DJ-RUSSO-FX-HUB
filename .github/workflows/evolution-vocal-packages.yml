@@ -1,0 +1,60 @@
+name: Vocal Remover X - RC modular packaging (test only)
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['tools/package-vocal-rc.py','.github/workflows/evolution-vocal-packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check frozen source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          check() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$1" --jq '.digest' | grep -Fx "$2"
+          }
+          check 16054208377 sha256:a1a06488284059c8077996944e0c817b6f94f08d36cda00668578aca0623bc66
+          check 16081529230 sha256:4374e9dfb2d4000ea935c3e0cf43c2641380143bd4fbf49252ffd289ce8fbb81
+          check 16287476515 sha256:7cdfbb6be2d4b98a62f9f48108f7144c957398a116abfc80aed9dbdd16d11237
+          df -h "$RUNNER_TEMP"
+      - name: Fetch frozen universal AI engine and models
+        uses: actions/download-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.3-TEST2.2-UNIVERSAL
+          run-id: 47806092291
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/vocal-universal
+      - name: Fetch verified MIDI and export tools
+        uses: actions/download-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.21-TEST2.17-COMPLETE-UPDATE
+          run-id: 47871016671
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/vocal-midi
+      - name: Fetch frozen RC application
+        uses: actions/download-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-v0.1.41-TEST2.37-APP-UPDATE
+          run-id: 48308138093
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/vocal-app
+      - name: Build verified modular ZIP9 baseline
+        run: |
+          df -h "$RUNNER_TEMP"
+          python tools/package-vocal-rc.py --universal "$RUNNER_TEMP/vocal-universal" --midi "$RUNNER_TEMP/vocal-midi" --app "$RUNNER_TEMP/vocal-app" --out "$RUNNER_TEMP/vocal-packages"
+          cat "$RUNNER_TEMP/vocal-packages/vocal-remover-x-test-manifest.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-REMOVER-X-RC-v0.1.41-MODULAR-ZIP9-TEST
+          path: ${{ runner.temp }}/vocal-packages/
+          compression-level: 0
+          if-no-files-found: error
