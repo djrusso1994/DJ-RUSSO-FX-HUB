@@ -425,15 +425,16 @@ public partial class MainWindow : Window
          var logo=fx.logo!=null?Asset(fx.logo):fx.id switch {"sidechain-x"=>Asset("sidechain"),"reverse-fx"=>Asset(theme=="light"?"reverse_light":"reverse"),"stutter-fx"=>Asset("stutter"),"meter-x"=>Asset("meter-x"),"reverb-x"=>Asset("logo-reverb-x"),"delay-x"=>Asset("logo-delay-x"),"compressor-x"=>Asset("logo-compressor-x"),"eq-x"=>Asset("eq-x"),_=>Asset(fx.id)};
          var category=fx.category switch {"Dynamics"=>"dynamics","Creative FX"=>"creative","Analysis"=>"analysis","Mastering"=>"mastering","Vocal"=>"vocal","EQ"=>"eq","Spatial"=>"spatial","Saturation"=>"saturation","AI Offline"=>"ai",_=>"creative"};
          bool installed=fx.id=="vocal-remover-x" ? VocalPreviewDetected : fx.id=="meter-x" ? File.Exists(MeterExePath) : fx.id=="reverb-x" ? ReverbInstaller.GetState() is ReverbInstaller.State.Managed or ReverbInstaller.State.ExternalSameBinary : fx.id=="delay-x" ? DelayInstaller.GetState() is DelayInstaller.State.Managed or DelayInstaller.State.ExternalSameBinary : fx.id=="compressor-x" ? CompressorInstaller.GetState() is CompressorInstaller.State.Managed or CompressorInstaller.State.ExternalSameBinary :fx.id=="eq-x" ? EqInstaller.GetState() is EqInstaller.State.Managed or EqInstaller.State.ExternalSameBinary :fx.id=="drive-x" ? DriveInstaller.GetState() is DriveInstaller.State.Managed or DriveInstaller.State.ExternalSameBinary :fx.id=="stereo-x" ? StereoInstaller.GetState() is StereoInstaller.State.Managed or StereoInstaller.State.ExternalSameBinary :fx.id=="auto-master-x" ? AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Managed or AutoMasterInstaller.State.ExternalSameBinary : fx.id=="transient-x" ? TransientInstaller.GetState() is TransientInstaller.State.Managed or TransientInstaller.State.ExternalSameBinary : fx.id=="pitch-x" ? PitchInstaller.GetState() is PitchInstaller.State.Managed or PitchInstaller.State.ExternalSameBinary : (!planned && verifiedIds.Contains(fx.id));
-         bool conflict=VstConflict(fx.id),external=VstExternal(fx.id);
+         bool managed=GenericDetected(fx.id);installed=installed||managed;
+         bool conflict=!managed&&VstConflict(fx.id),external=!managed&&VstExternal(fx.id);
          cards.Add(new PluginCard {SelectTip=T2("Select product","Seleziona prodotto","Seleccionar producto","Sélectionner le produit","Produkt auswählen"),
              Id=fx.id,IsSelected=fx.id==selectedProductId,IsReady=false,
              BadgeSymbol=conflict?"!":installed?"✓":planned?"…":"✕",
              BadgeBrush=conflict?System.Windows.Media.Brushes.Orange:installed?System.Windows.Media.Brushes.LimeGreen:planned?System.Windows.Media.Brushes.MediumPurple:System.Windows.Media.Brushes.IndianRed,
-             BadgeTip=fx.id=="vocal-remover-x"?VocalPreviewBadgeTip:conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
+             BadgeTip=fx.id=="vocal-remover-x"?VocalPreviewBadgeTip:managed?T2("Managed test installation","Installazione di test gestita","Instalación de prueba gestionada","Installation de test gérée","Verwaltete Testinstallation"):conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
                  (planned?(new[]{"Not released yet","Non ancora rilasciato","Aún no publicado","Pas encore publié","Noch nicht veröffentlicht"}[Index]):(new[]{"Not installed","Non installato","No instalado","Non installé","Nicht installiert"}[Index])),
              FallbackName=logo==null?fx.name:"",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=!HubBuildIdentity.IsTest && fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,planned||fx.logo!=null),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=fx.category=="Instrument"?T2("Instrument","Strumento","Instrumento","Instrument","Instrument"):fx.category=="Restoration"?T2("Restoration","Restauro audio","Restauración","Restauration","Audiorestaurierung"):T(category),
-             Footer=fx.id=="meter-x"? (VersionDisplay("meter-x")+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+VersionDisplay(fx.id)
+             Footer=fx.id=="meter-x"? (CatalogVersion(fx)+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+CatalogVersion(fx)
          });
      }
      catalogCards=cards;
@@ -915,11 +916,11 @@ public partial class MainWindow : Window
  private IEnumerable<PluginInfo> ActiveCatalog()=>plugins.Where(p=>p.status=="Released"||(HubBuildIdentity.IsTest&&p.status=="ReleaseCandidate"));
  private IEnumerable<PluginInfo> StandaloneCatalog()=>ActiveCatalog().Where(p=>p.kind=="standalone"||p.id=="meter-x");
  private IEnumerable<PluginInfo> VstCatalog()=>ActiveCatalog().Where(p=>p.kind!="standalone"&&p.id!="meter-x");
- private bool StandaloneDetected(PluginInfo p)=>p.detector switch{"vocal-preview"=>VocalPreviewDetected,"meter-exe"=>File.Exists(MeterExePath),_=>p.id=="meter-x"&&File.Exists(MeterExePath)};
- private string StandalonePath(PluginInfo p)=>p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""};
+ private bool StandaloneDetected(PluginInfo p)=>GenericDetected(p.id)|| (p.detector switch{"vocal-preview"=>VocalPreviewDetected,"meter-exe"=>File.Exists(MeterExePath),_=>p.id=="meter-x"&&File.Exists(MeterExePath)});
+ private string StandalonePath(PluginInfo p)=>GenericInstalledPath(p.id)??(p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""});
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
-   var status=p.name+" "+(p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalPreview.InstalledVersion(vocalPreviewFolder):CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
+   var status=p.name+" "+(GenericInstalledVersion(p.id) is { } installedVersion?"v"+installedVersion:p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalPreview.InstalledVersion(vocalPreviewFolder):CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
    var detail=status;
    if(!string.IsNullOrWhiteSpace(path))detail+="\n  @path|"+path;
    if(p.detector=="vocal-preview"){
@@ -1088,8 +1089,8 @@ public partial class MainWindow : Window
     ["pitch-x"]=(localizedPitchState,pitchPackageStatus,pitchHeading)
    };
    var independentVsts=VstCatalog().Where(p=>!IsShellProduct(p.id)).ToArray();
-   var installedReport=string.Join("\n",independentVsts.Select(p=>p.name+" "+CatalogVersion(p)+": "+Readable(knownChecks.TryGetValue(p.id,out var check)?check.state:T("diagShellUnknown"))));
-   var integrityReport=string.Join("\n",independentVsts.Select(p=>p.name+": "+Readable(knownChecks.TryGetValue(p.id,out var check)?check.package:T("diagShellUnknown"))));
+   var installedReport=string.Join("\n",independentVsts.Select(p=>p.name+" "+(GenericInstalledVersion(p.id) is { } v?"v"+v:CatalogVersion(p))+": "+Readable(GenericDetected(p.id)?T("diagMeterFound"):knownChecks.TryGetValue(p.id,out var check)?check.state:T("diagShellUnknown"))));
+   var integrityReport=string.Join("\n",independentVsts.Select(p=>p.name+": "+Readable(GenericDetected(p.id)?T(GenericVerified(p.id)?"diagPackageValid":"diagPackageInvalid"):knownChecks.TryGetValue(p.id,out var check)?check.package:T("diagShellUnknown"))));
   var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\n{installedReport}\n{CatalogStandaloneReport(Readable)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{integrityReport}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
   return (report,caption:"DJ RUSSO • "+T("diagTitle"),
    good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
@@ -1378,6 +1379,7 @@ public partial class MainWindow : Window
   MeterPanelRemoveButton.Visibility=meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient||pitchTool?Visibility.Visible:Visibility.Collapsed;
   if(HubBuildIdentity.IsTest){MeterPanelInstallButton.IsEnabled=false;MeterPanelRemoveButton.IsEnabled=false;}
   MeterPanelState.Text=VstConflict(fx.id)?"⚠ "+ConflictLabel:VstExternal(fx.id)?"● "+ExternalLabel:installed?new[]{"● Installed","● Installato","● Instalado","● Installé","● Installiert"}[Index]:meter||shell||reverb||delay||compressor||equalizer||drive||stereo||autoMaster||transient||pitchTool?new[]{"○ Not installed","○ Non installato","○ No instalado","○ Non installé","○ Nicht installiert"}[Index]:new[]{"◌ Coming soon","◌ In arrivo","◌ Próximamente","◌ À venir","◌ Demnächst"}[Index];
+  if(GenericRelease(fx.id) is { } modular)ApplyGenericPanel(modular,installed);
  }
  private bool pluginDownloadInProgress;
  private System.Threading.CancellationTokenSource? pluginDownloadCancellation;
@@ -1412,6 +1414,7 @@ public partial class MainWindow : Window
  }
  private string? SelectedProductFolder(){
   if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest)return vocalPreviewFolder;
+  if(GenericInstalledPath(selectedProductId) is { } installed)return Path.GetDirectoryName(installed);
   if(selectedProductId=="meter-x"&&File.Exists(MeterExePath))return Path.GetDirectoryName(MeterExePath);
   if(lastDownloadedFolder!=null&&Directory.Exists(lastDownloadedFolder))return lastDownloadedFolder;
   return null;
@@ -1485,6 +1488,7 @@ public partial class MainWindow : Window
  }
  private async void CheckPluginUpdates_Click(object sender,RoutedEventArgs e){
    if(OperationBusy)return;
+   if(HubBuildIdentity.IsTest){await RefreshEvolutionFeedAsync();UpdateSelectedProductPanel();return;}
    pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
    InlineProgressStatus.Text=T2("Checking catalog…","Controllo catalogo…","Consultando catálogo…","Vérification du catalogue…","Katalog wird geprüft…");
    PluginUpdatesButton.IsEnabled=false;
@@ -1567,6 +1571,7 @@ public partial class MainWindow : Window
  private void SelectedProductInstall_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){InstallVocalPackages(false);return;}
+  if(GenericRelease(selectedProductId) is { } modular){InstallGenericPackage(modular);return;}
   if(HubBuildIdentity.IsTest)return;
   ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();PitchInstaller.InvalidateStateCache();
   if(VstConflict(selectedProductId)){ResolveVstConflict();Refresh();return;}
@@ -1685,6 +1690,7 @@ public partial class MainWindow : Window
  private async void SelectedProductRemove_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){RemoveVocalInstallation();return;}
+  if(GenericRelease(selectedProductId) is { } modular){RemoveGenericPackage(modular);return;}
   if(HubBuildIdentity.IsTest)return;
   if(selectedProductId=="meter-x"){MeterRemove_Click(sender,e);return;}
   if(selectedProductId=="reverb-x"){RemoveSelectedReverb();return;}
@@ -1797,6 +1803,7 @@ public partial class MainWindow : Window
  }
  private void SelectedProductLaunch_Click(object sender,RoutedEventArgs e){
   if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){LaunchVocalPreview();return;}
+  if(GenericRelease(selectedProductId) is {kind:"standalone"} modular&&ManagedPackageReceipt(modular)!=null){LaunchGenericPackage(modular);return;}
   if(selectedProductId=="meter-x")MeterLaunch_Click(sender,e);
  }
  private void UpdateMeterUi(){ /* METER X controls live inside its existing card. */ }
