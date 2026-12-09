@@ -195,7 +195,7 @@ public partial class MainWindow{
  private void EvolutionBell_Click(object sender,RoutedEventArgs e){
   CloseEvolutionHint();
   if(evolutionPopup?.IsOpen==true){evolutionPopup.IsOpen=false;return;}
-  var root=new System.Windows.Controls.DockPanel{Width=300,Margin=new Thickness(9)};
+  var root=new System.Windows.Controls.DockPanel{Width=320,Margin=new Thickness(9)};
   var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
   System.Windows.Controls.DockPanel.SetDock(heading,System.Windows.Controls.Dock.Top);root.Children.Add(heading);
   var news=EvolutionNewsItems();
@@ -215,17 +215,17 @@ public partial class MainWindow{
    var icon=NeonDialog.CreateProductIcon(isTheme?"FL Studio":"@info",(System.Windows.Media.Brush)FindResource("PanelBrush"),(System.Windows.Media.Brush)FindResource("SecondaryBrush"));icon.Width=24;icon.Height=24;icon.Margin=new Thickness(0,0,6,0);row.Children.Add(icon);
    var labels=new System.Windows.Controls.StackPanel();
    var titleText=ExtraText((unread?"●  ":"")+title,true);titleText.FontSize=13;titleText.Margin=new Thickness(0,0,0,2);labels.Children.Add(titleText);
-   var descriptionText=ExtraText(description);descriptionText.FontSize=11;descriptionText.MaxHeight=36;descriptionText.TextTrimming=System.Windows.TextTrimming.CharacterEllipsis;descriptionText.Margin=new Thickness(0);labels.Children.Add(descriptionText);
+   var descriptionText=ExtraText(description);descriptionText.FontSize=11.5;descriptionText.TextWrapping=TextWrapping.Wrap;descriptionText.TextTrimming=TextTrimming.None;descriptionText.Margin=new Thickness(0);labels.Children.Add(descriptionText);
    System.Windows.Controls.Grid.SetColumn(labels,1);row.Children.Add(labels);
    var arrow=new System.Windows.Shapes.Path{Data=System.Windows.Media.Geometry.Parse("M5,3 L11,9 L5,15"),Stroke=(System.Windows.Media.Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,Width=9,Height=15,Stretch=System.Windows.Media.Stretch.Uniform,Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center};
    System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
-   var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
+   var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else ShowDocumentation(null);};
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
-  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(290,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
+  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
   root.Children.Add(scroll);
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-260,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-280,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
   evolutionPopup.IsOpen=true;
  }
 }
