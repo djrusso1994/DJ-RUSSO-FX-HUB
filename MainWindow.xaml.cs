@@ -1490,7 +1490,7 @@ public partial class MainWindow : Window
  }
  private async void CheckPluginUpdates_Click(object sender,RoutedEventArgs e){
    if(OperationBusy)return;
-   if(HubBuildIdentity.IsTest){await RefreshEvolutionFeedAsync();UpdateSelectedProductPanel();return;}
+   if(HubBuildIdentity.IsTest){await CheckEvolutionPluginUpdatesAsync();return;}
    pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
    InlineProgressStatus.Text=T2("Checking catalog…","Controllo catalogo…","Consultando catálogo…","Vérification du catalogue…","Katalog wird geprüft…");
    PluginUpdatesButton.IsEnabled=false;
@@ -2387,7 +2387,7 @@ public partial class MainWindow : Window
  private void ProductGuide_Click(object sender,RoutedEventArgs e){
   
   var product=plugins.FirstOrDefault(p=>p.id==selectedProductId);
-  if(product!=null)OpenProductManual(product.id,product.name);
+  if(product!=null)ShowDocumentation(product.name);
  }
 
  // Standalone offline product manuals. No WebView, external scripts or network dependencies.
@@ -2579,7 +2579,8 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    Directory.CreateDirectory(folder);
    string file=Path.Combine(folder,(shell?"fx-shell":requestedId)+".html");
    File.WriteAllText(file,html.ToString(),new System.Text.UTF8Encoding(false));
-   Process.Start(new ProcessStartInfo(file){UseShellExecute=true});
+   string anchor=shell?requestedId:"section0";
+   Process.Start(new ProcessStartInfo(new Uri(file).AbsoluteUri+"#"+anchor){UseShellExecute=true});
   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);
    NeonDialog.Show(this,T2("Unable to open the HTML manual: ","Impossibile aprire il manuale HTML: ","No se pudo abrir el manual HTML: ","Impossible d’ouvrir le manuel HTML : ","HTML-Handbuch konnte nicht geöffnet werden: ")+ex.Message,name,MessageBoxButton.OK,MessageBoxImage.Warning);
   }
@@ -2718,8 +2719,22 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     }
    }else guideBody.Children.Add(paragraph);
   }
-  foreach(var p in ActiveCatalog().Where(p=>!sectionLinks.ContainsKey(p.name))){
-    var product=p;var jump=SectionNavigationButton(product.name,product.name,out _);jump.Click+=(_,_)=>OpenProductManual(product.id,product.name);guideGroups[1].Children.Add(jump);
+  foreach(var p in ActiveCatalog()){
+    var product=p;
+    if(!sectionLinks.TryGetValue(product.name.ToUpperInvariant(),out var target)){
+     var heading=new StackPanel{Orientation=Orientation.Horizontal};heading.Children.Add(SectionIcon(product.name));var label=ExtraText(product.name,true);label.Margin=new Thickness(0);heading.Children.Add(label);
+     target=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
+     guideBody.Children.Add(target);sectionLinks[product.name.ToUpperInvariant()]=target;
+     var remote=RemoteManual(product.id);
+     var shortGuide=remote?.body??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());
+     foreach(var line in shortGuide.Take(2))guideBody.Children.Add(ExtraText(line));
+     var jump=SectionNavigationButton(product.name,product.name,out _);var captured=target;jump.Click+=(_,_)=>navigation.Navigate(captured);guideGroups[1].Children.Add(jump);
+     guideBody.Children.Add(ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
+    }else{
+     int next=guideBody.Children.IndexOf(target)+1;
+     while(next<guideBody.Children.Count&&guideBody.Children[next] is not Border)next++;
+     guideBody.Children.Insert(next,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
+    }
    }
   var bottomSpace=new Border{Height=0,IsHitTestVisible=false};
   guideBody.Children.Add(bottomSpace);
