@@ -353,6 +353,7 @@ internal static class NeonDialog
             Product("AUTO MASTER X")?"M2,10 L5,10 L7,5 L10,15 L13,7 L15,10 L18,10":
              Product("STEREO X")?"M10,3 L10,17 M8,5 L2,10 L8,15 M12,5 L18,10 L12,15":
             Product("DRIVE X")?"M2,16 L6,16 Q9,16 10,10 Q11,4 14,4 H18":
+            Product("VOCAL REMOVER X")?"M2,10 H5 M7,5 V15 M10,2 V18 M13,6 V14 M15,10 H18 M15,4 L18,7 M15,16 L18,13":
             Product("METER X")?"M3,18 V10 M8,18 V4 M13,18 V8 M18,18 V2":
             Product("FL Studio")?"M2,5 H7 L9,7 H18 V17 H2 Z M2,7 H9 M9,12 L11,14 L15,10":
             Product("VST3")?"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9":

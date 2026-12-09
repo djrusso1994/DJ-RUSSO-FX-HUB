@@ -254,3 +254,17 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 | 7 dicembre 2026 | Verifica richieste precedenti | Specificati inventario temi, Bonus & Extras, controlli disabilitati, regressioni Analyzer e controlli UI/versioni (CT-01a/b, DS-09, QA-06a/b). Attività aperte, nessuna modifica applicativa. |
 
 **Procedura a ogni sessione:** aprire questo file prima di intervenire; scegliere attività aperte per priorità, riportare ID/commit/build e distinguere implementato, compilato, testato da Giuseppe e rilasciato. Non segnare completato un lavoro non verificato. Inserire nuove richieste con ID e aggiornare lo stato senza cancellare la storia. Se una decisione non è stata presa, marcarla come da definire; non inventare conferme.
+
+
+### Evolution TEST 1 feedback — 9 December 2026
+- [ ] QA-EVO-01: official HTML manual and independent updates; verify full RC coverage and locales.
+- [ ] QA-EVO-02: official transparent logo everywhere; check visible bounds and original artist asset.
+- [ ] QA-EVO-03: localized compact product panel, reusable vector controls.
+- [ ] QA-EVO-04: online modular download, install/update, resume, rollback, repair and safe deep uninstall; verified assets and URLs required.
+- [ ] QA-EVO-05: diagnostics catalog-driven, component integrity and CUDA verification, all supported product kinds.
+- [ ] QA-EVO-06: scan catalog-driven, separate VST/standalone counts, paths, no false verified claims.
+- [ ] QA-EVO-07: nine FL Studio themes, actual verified files and previews, independent remote content install/update/remove.
+- [ ] QA-EVO-08: dynamic documentation index with product HTML manuals, no hardcoded new-product entries.
+- [ ] QA-EVO-09: dynamic Version Manager, installed vs available versions, per-product backup/rollback and verified historical assets.
+- [ ] QA-EVO-10: anchored notification center, remote feeds, persistent unread IDs, deep links, localized unobtrusive startup notice.
+TEST 2 initial changes: local catalog kinds and standalone views; Vocal Remover HTML manual in five HUB languages; existing banner in card; localized component labels; theme inventory placeholders only; anchored local notification panel; version bump. All ten remain open until validated on Windows, remote catalog/download implementation, real theme assets and remaining acceptance checks. Main unchanged.

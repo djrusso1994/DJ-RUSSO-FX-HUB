@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution TEST 1
+name: DJ RUSSO FX HUB - Evolution TEST 2
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -43,8 +43,8 @@ jobs:
           @{version='0.1.41';build='TEST 2.37';sourceCommit='8be17a442982be17253f0f20fd34994af2abe297';sizeBytes=$exe.Length;sha256=(Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} | ConvertTo-Json | Set-Content publish/vocal-preview.json -Encoding utf8
           $catalog = Get-Content publish/plugins.json -Raw | ConvertFrom-Json
           if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
-          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.8.50*') { throw 'Wrong HUB version' }
-          'Evolution Update TEST 1 — portable preview. Existing stable installation is not replaced. Select VOCAL REMOVER X, link the already installed TEST 2.37 executable, then Launch. AI download and complete uninstall are not enabled in TEST 1. Do not copy this portable package into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
+          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.8.51*') { throw 'Wrong HUB version' }
+          'Evolution Update TEST 2 — portable preview. Existing stable installation is not replaced. Select VOCAL REMOVER X, link the already installed TEST 2.37 executable, then Launch. AI download and complete uninstall are not enabled in TEST 2. Do not copy this portable package into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
       - name: Smoke-test HUB startup
         shell: pwsh
         run: |
@@ -53,7 +53,7 @@ jobs:
           finally { $p.Refresh(); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.8.50-TEST1-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.8.51-TEST2-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error

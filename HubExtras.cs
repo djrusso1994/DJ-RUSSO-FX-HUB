@@ -205,6 +205,7 @@ public partial class MainWindow
             catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
         themeCard.Children.Add(status);Refresh();
+        AppendPendingThemeCatalog(themeCard);
         var wallpaperCard=new StackPanel();
         wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
         wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));
@@ -486,8 +487,13 @@ public partial class MainWindow
             "Solo se pueden instalar paquetes actuales verificados. La sustitución por versiones anteriores aún no está habilitada.",
             "Seuls les paquets actuels vérifiés sont installables. Le remplacement par d'anciennes versions n'est pas encore activé.",
             "Nur geprüfte aktuelle Pakete sind installierbar. Der Austausch gegen ältere VST ist noch nicht aktiviert.")));
-        foreach(var id in new[]{"fx-shell","reverb-x","delay-x","compressor-x","eq-x","drive-x","stereo-x","auto-master-x","transient-x","pitch-x","meter-x"})
-            packages.Children.Add(ExtraText(id.ToUpperInvariant().Replace('-',' ')+"  •  "+VersionDisplay(id)));
+        void VersionRow(string name,string version,string status){
+            var row=new DockPanel{Margin=new Thickness(0,0,0,5)};
+            var glyph=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));DockPanel.SetDock(glyph,Dock.Left);row.Children.Add(glyph);
+            var label=new StackPanel();label.Children.Add(ExtraText(name+"  •  "+version,true));if(status.Length>0)label.Children.Add(ExtraText(status));row.Children.Add(label);var wrapper=new StackPanel();wrapper.Children.Add(row);packages.Children.Add(ExtraCard(wrapper));
+        }
+        VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");
+        foreach(var p in ActiveCatalog().Where(p=>!IsShellProduct(p.id)))VersionRow(p.name,CatalogVersion(p),p.kind=="standalone"?(StandaloneDetected(p)?T2("Detected","Rilevato","Detectado","Détecté","Erkannt"):T2("Not detected","Non rilevato","No detectado","Non détecté","Nicht erkannt")):"");
         packages.Children.Add(ExtraAction(T2("Create HUB backup","Crea backup HUB","Crear copia HUB","Créer une sauvegarde HUB","HUB sichern"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{dialog.Close();Dispatcher.BeginInvoke(new Action(()=>Backup_Click(this,new RoutedEventArgs())));}));
         packages.Children.Add(ExtraAction(T2("Open backups","Apri backup","Abrir copias","Ouvrir les sauvegardes","Backups öffnen"),"M2,5 H8 L10,7 H18 V17 H2 Z",(_,_)=>OpenBackupFolder_Click(this,new RoutedEventArgs())));
         body.Children.Add(ExtraCard(packages));

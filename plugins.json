@@ -3,180 +3,214 @@
     "id": "sidechain-x",
     "name": "SIDECHAIN X",
     "category": "Dynamics",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "reverse-fx",
     "name": "REVERSE FX",
     "category": "Creative FX",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "stutter-fx",
     "name": "STUTTER FX",
     "category": "Creative FX",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "meter-x",
     "name": "METER X",
     "category": "Analysis",
-    "status": "Released"
+    "status": "Released",
+    "kind": "standalone",
+    "detector": "meter-exe"
   },
   {
     "id": "auto-master-x",
     "name": "AUTO MASTER X",
     "category": "Mastering",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "compressor-x",
     "name": "COMPRESSOR X",
     "category": "Dynamics",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "pitch-x",
     "name": "PITCH X",
     "category": "Vocal",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "eq-x",
     "name": "EQ X",
     "category": "EQ",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "reverb-x",
     "name": "REVERB X",
     "category": "Spatial",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "delay-x",
     "name": "DELAY X",
     "category": "Spatial",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "drive-x",
     "name": "DRIVE X",
     "category": "Saturation",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "stereo-x",
     "name": "STEREO X",
     "category": "Spatial",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "transient-x",
     "name": "TRANSIENT X",
     "category": "Dynamics",
-    "status": "Released"
+    "status": "Released",
+    "kind": "vst3"
   },
   {
     "id": "vocal-remover-x",
     "name": "VOCAL REMOVER X",
     "category": "AI Offline",
-    "status": "ReleaseCandidate"
+    "status": "ReleaseCandidate",
+    "kind": "standalone",
+    "version": "0.1.41",
+    "logo": "vocal-remover-x-banner",
+    "detector": "vocal-preview"
   },
   {
     "id": "synth-x",
     "name": "SYNTH X",
     "category": "Instrument",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "limiter-x",
     "name": "LIMITER X",
     "category": "Mastering",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "de-esser-x",
     "name": "DE-ESSER X",
     "category": "Vocal",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "clipper-x",
     "name": "CLIPPER X",
     "category": "Mastering",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "multiband-x",
     "name": "MULTIBAND X",
     "category": "Dynamics",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "modulation-x",
     "name": "MODULATION X",
     "category": "Creative FX",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "denoise-x",
     "name": "DENOISE X",
     "category": "Restoration",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "gate-x",
     "name": "GATE X",
     "category": "Dynamics",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "glitch-x",
     "name": "GLITCH X",
     "category": "Creative FX",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "kick-x",
     "name": "KICK X",
     "category": "Instrument",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "filter-x",
     "name": "FILTER X",
     "category": "Creative FX",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "exciter-x",
     "name": "EXCITER X",
     "category": "Saturation",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "sampler-x",
     "name": "SAMPLER X",
     "category": "Instrument",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "morph-x",
     "name": "MORPH X",
     "category": "Creative FX",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "reference-x",
     "name": "REFERENCE X",
     "category": "Analysis",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   },
   {
     "id": "vocal-chain-x",
     "name": "VOCAL CHAIN X",
     "category": "Vocal",
-    "status": "Planned"
+    "status": "Planned",
+    "kind": "vst3"
   }
 ]
