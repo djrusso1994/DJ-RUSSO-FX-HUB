@@ -78,43 +78,35 @@ jobs:
           Path(os.environ["RUNNER_TEMP"], "vocal-release-descriptor.json").write_text(json.dumps(descriptor))
           print(json.dumps(descriptor, indent=2))
           PY
-      - name: Upload to isolated prerelease, never latest
+      - name: Locate isolated prerelease by ID
         run: |
           set -euo pipefail
-          if gh release view "$TAG" --json isDraft,isPrerelease > "$RUNNER_TEMP/release-state.json" 2>/dev/null; then
-            jq -e '.isPrerelease == true' "$RUNNER_TEMP/release-state.json" > /dev/null
-            if ! jq -e '.isDraft == true' "$RUNNER_TEMP/release-state.json" > /dev/null; then
-              echo 'Existing published test release; verifying immutable assets, no overwrite.'
-            else
-              gh release upload "$TAG" "$PACKAGE_DIR"/* --clobber
-            fi
-          else
-            gh release create "$TAG" --target "${GITHUB_SHA}" --draft --prerelease --latest=false --title "Vocal Remover X v0.1.41 - Evolution modular TEST" --notes "Test-only modular payloads for the Evolution HUB channel. Not a stable HUB release. Five verified components, SHA-256 inventories, and split archives where necessary."
-            gh release upload "$TAG" "$PACKAGE_DIR"/*
-          fi
-      - name: Verify all release asset names, lengths and SHA-256
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/matching-release.json"
+          jq -se 'length == 1 and .[0].prerelease == true' "$RUNNER_TEMP/matching-release.json" >/dev/null
+          id=$(jq -r '.id' "$RUNNER_TEMP/matching-release.json")
+          echo "RELEASE_ID=$id" >> "$GITHUB_ENV"
+      - name: Verify existing uploaded assets by release ID
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/vocal-release.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > "$RUNNER_TEMP/vocal-release.json"
           python - <<'PY'
           import hashlib,json,os
           from pathlib import Path
           root=Path(os.environ["PACKAGE_DIR"])
           r=json.loads(Path(os.environ["RUNNER_TEMP"],"vocal-release.json").read_text())
-          assert r["prerelease"] is True
+          assert r["tag_name"]==os.environ["TAG"] and r["prerelease"] is True
           assets={a["name"]:a for a in r["assets"]}
           assert set(assets)=={p.name for p in root.iterdir()}
           for p in root.iterdir():
               a=assets[p.name]
               assert a["state"]=="uploaded" and a["size"]==p.stat().st_size
-              with p.open("rb") as f:
-                  assert a.get("digest")=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
+              with p.open("rb") as f: assert a.get("digest")=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
           PY
-          if jq -e '.draft == true' "$RUNNER_TEMP/vocal-release.json" > /dev/null; then
-            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          if jq -e '.draft == true' "$RUNNER_TEMP/vocal-release.json" >/dev/null; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false -F prerelease=true -f make_latest=false >/dev/null
           fi
-          gh release view "$TAG" --json isDraft,isPrerelease,url
-          gh release view "$TAG" --json isDraft,isPrerelease | jq -e '.isDraft == false and .isPrerelease == true'
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '{draft,prerelease,tag_name,html_url}' | tee "$RUNNER_TEMP/published-release.json"
+          jq -e '.draft == false and .prerelease == true and .tag_name == env.TAG' "$RUNNER_TEMP/published-release.json"
       - name: Enable the download using only the verified test catalog
         run: |
           set -euo pipefail
