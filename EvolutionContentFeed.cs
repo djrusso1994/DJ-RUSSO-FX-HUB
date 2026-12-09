@@ -23,14 +23,14 @@ public partial class MainWindow{
  private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null);
  private record ThemeReceipt(string version,string path,string sha256,Dictionary<string,string>? files=null);
  private EvolutionFeed? evolutionFeed;
- private ModularPackageService.Release? ModularReleaseFor(string id)=>evolutionFeed?.releases?.FirstOrDefault(r=>r.productId==id);
+ private ModularPackageService.Release? ModularReleaseFor(string id)=>evolutionFeed?.releases?.FirstOrDefault(r=>r.productId==id||r.effectIds?.Contains(id,StringComparer.OrdinalIgnoreCase)==true);
  private List<PluginInfo>? bundledProductCatalog;
  // Remote additions are metadata only until a compatible verified installer is available.
  private void ApplyEvolutionProducts(){
   if(bundledProductCatalog==null)return;
   var additions=evolutionFeed?.products??new List<PluginInfo>();
   var reserved=bundledProductCatalog.Select(p=>p.id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-  plugins=bundledProductCatalog.Concat(additions.Where(p=>!reserved.Contains(p.id))).ToList();
+  plugins=bundledProductCatalog.Concat(additions.Where(p=>!reserved.Contains(p.id))).Select(p=>p.status=="Planned"&&ModularReleaseFor(p.id) is { } r&&r.kind==p.kind?p with {status="ReleaseCandidate",version=r.version}:p).ToList();
  }
  private readonly HashSet<string> evolutionRead=new(StringComparer.Ordinal);
  private Popup? evolutionHint;
@@ -59,6 +59,7 @@ public partial class MainWindow{
    if(x.releases.Count>50)throw new InvalidDataException("Too many modular releases.");
    foreach(var release in x.releases)ModularPackageService.ValidateRelease(release);
    if(x.releases.Select(r=>r.productId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=x.releases.Count)throw new InvalidDataException("Duplicate modular release.");
+   var claimed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);foreach(var r in x.releases)foreach(var id in new[]{r.productId}.Concat(r.effectIds??Array.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase))if(!claimed.Add(id))throw new InvalidDataException("Overlapping modular effect IDs.");
   }
   return x;
  }
