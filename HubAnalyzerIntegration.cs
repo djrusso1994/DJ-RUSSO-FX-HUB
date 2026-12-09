@@ -43,6 +43,7 @@ public partial class MainWindow
                 psi.ArgumentList.Add("--lang");psi.ArgumentList.Add(it?"it":"en");
                 psi.ArgumentList.Add("--run");psi.ArgumentList.Add(mode);
                 psi.ArgumentList.Add("--theme");psi.ArgumentList.Add(theme);
+                psi.ArgumentList.Add("--motion");psi.ArgumentList.Add(GraphicsProfile==0?"off":"on");
                 psi.ArgumentList.Add("--wait-pid");psi.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 using var launched=Process.Start(psi)??throw new InvalidOperationException(L("Unable to start the analyzer.","Impossibile avviare l'Analyzer."));
                 dialog.Close();
