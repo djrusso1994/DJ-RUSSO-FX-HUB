@@ -224,8 +224,9 @@ internal sealed partial class Analyzer:Form
         double Peak(IEnumerable<double> values)=>values.Where(double.IsFinite).DefaultIfEmpty(double.NaN).Max();
         var ram=Peak(completeResults.SelectMany(r=>r.Rows.Where(x=>x.Name=="memory.private.mb").Select(x=>x.Value)));
         var frame=Peak(completeResults.Select(r=>r.P95));
-        var cpu=Peak(completeResults.SelectMany(r=>r.Rows.Where(x=>x.Name=="cpu.process.percent").Select(x=>x.Value)));
-        var gpu=Peak(completeResults.SelectMany(r=>Read(Path.Combine(output??"","data",r.Mode+".gpu.tsv")).Where(x=>x.Kind=="metric"&&x.Name=="gpu.process.utilization.percent").Select(x=>x.Value)));
+        var cpu=Peak(completeResults.SelectMany(r=>r.Rows.Where(x=>x.Name=="cpu.percent.total").Select(x=>x.Value)));
+        double ReadGpuPeak(Result r){try{return output==null?double.NaN:Peak(Read(Path.Combine(output,"data",r.Mode+".gpu.tsv")).Where(x=>x.Kind=="metric"&&x.Name=="gpu.busiest.engine.percent").Select(x=>x.Value));}catch{return double.NaN;}}
+        var gpu=Peak(completeResults.Select(ReadGpuPeak));
         string Metric(double v,string unit)=>double.IsFinite(v)?v.ToString("0.0",CultureInfo.CurrentCulture)+unit:"—";
         summary.SetMetrics(Metric(cpu,"%"),Metric(gpu,"%"),Metric(ram," MB"),Metric(frame," ms"));
         intro.Text=(completedAll?L("Diagnostic ZIP ready. Save it or copy it to share. X closes only the Analyzer.","ZIP diagnostico pronto. Salvalo o copialo per condividerlo. La X chiude solo l’Analyzer."):checkedItems+"\r\n"+(hasZip?L("Save or copy the ZIP and attach it in your support chat. Closing with X does not restart HUB.","Salva o copia lo ZIP e allegalo nella chat di assistenza. La X chiude solo l’Analyzer."):L("Check the log and retry if needed.","Controlla il registro e riprova se necessario.")));
