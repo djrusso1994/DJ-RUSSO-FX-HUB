@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.37 APP UPDATE
+name: VOCAL REMOVER X - TEST 3.1 SCNet validation only
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -7,41 +7,90 @@ on:
 permissions:
   contents: read
 jobs:
-  update:
+  app:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
-      - name: Publish self-contained application only
-        id: package
+      - name: Compile app with SCNet adapter
         shell: pwsh
         run: |
-          [xml]$project = Get-Content tools/VocalRemoverX/VocalRemoverX.csproj -Raw
-          $version = [string]$project.Project.PropertyGroup.Version
-          $label = [string]$project.Project.PropertyGroup.BuildLabel
-          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $label -notmatch '^TEST \d+\.\d+(\.\d+)?$') { throw 'Invalid version or build label' }
-          $artifact = 'VOCAL-REMOVER-X-v' + $version + '-' + ($label -replace ' ','') + '-APP-UPDATE'
-          "name=$artifact" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "Build: v$version · $label" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
-          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o app-update
+          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o app-check
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (Test-Path app-update/engine) { throw "Engine must not be included" }
-          if (Test-Path app-update/model-cache) { throw "Model cache must not be included" }
-          Remove-Item app-update/*.pdb -ErrorAction SilentlyContinue
-          Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
-          Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
-          Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
-          Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
-      - name: Test MIDI preview, timeline and graphics preferences
+          if (!(Test-Path app-check/run_scnet.py) -or !(Test-Path app-check/THIRD-PARTY-NOTICES.md)) { throw "New adapter or notices missing" }
+          if ((Test-Path app-check/engine) -or (Test-Path app-check/model-cache) -or (Test-Path app-check/run_demucs.py)) { throw "Unexpected legacy or model payload" }
+      - name: Regression-test MIDI preview, timeline and graphics preferences
         shell: pwsh
         run: |
           dotnet run --project tools/VocalRemoverX.PreviewSmoke/VocalRemoverX.PreviewSmoke.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v6
+  separation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      SCNET_COMMIT: 5d95bf96b19c3eede63248d171efeca8e3abb948
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
-          name: ${{ steps.package.outputs.name }}
-          path: app-update/
-          compression-level: 6
-          if-no-files-found: error
+          python-version: '3.11'
+      - name: Install isolated CPU validation dependencies
+        run: |
+          python -m pip install --disable-pip-version-check torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --disable-pip-version-check numpy==1.26.4 soundfile==0.12.1 PyYAML==6.0.2 imageio-ffmpeg==0.6.0 gdown==5.2.0
+      - name: Obtain exact official SCNet source and original large checkpoint for runner-only validation
+        run: |
+          set -euo pipefail
+          git clone https://github.com/starrytong/SCNet.git "$RUNNER_TEMP/scnet"
+          git -C "$RUNNER_TEMP/scnet" checkout --detach "$SCNET_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/scnet" rev-parse HEAD)" = "$SCNET_COMMIT"
+          mkdir "$RUNNER_TEMP/scnet-model"
+          python -m gdown 1s7QvQwn8ag9oVstGDBQ6KZvacJkvyK7t -O "$RUNNER_TEMP/scnet-model/scnet-large.th"
+          python -m gdown 1qxK7SZx6-Gsp1s3wCrj98X7--UcI4O3K -O "$RUNNER_TEMP/scnet-model/config.yaml"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])/"scnet-model"
+          hashes={}
+          for name in ("scnet-large.th","config.yaml"):
+              f=p/name
+              with f.open("rb") as stream: hashes[name]=hashlib.file_digest(stream,"sha256").hexdigest()
+          (p/"identity.json").write_text(json.dumps({"sourceCommit":os.environ["SCNET_COMMIT"],"sha256":hashes},indent=2))
+          print("Observed original checkpoint/config hashes:",hashes)
+          PY
+      - name: Run real four-stem and two-stem CPU inference smoke tests
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os,numpy as np,soundfile as sf
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          t=np.arange(44100*2,dtype=np.float32)/44100
+          sf.write(p/"synthetic.wav",np.column_stack([.15*np.sin(2*np.pi*440*t),.12*np.sin(2*np.pi*660*t)]),44100,subtype="FLOAT")
+          PY
+          python tools/VocalRemoverX/run_scnet.py -d cpu --model-dir "$RUNNER_TEMP/scnet-model" --source-dir "$RUNNER_TEMP/scnet" -o "$RUNNER_TEMP/four" -- "$RUNNER_TEMP/synthetic.wav"
+          python tools/VocalRemoverX/run_scnet.py -d cpu --model-dir "$RUNNER_TEMP/scnet-model" --source-dir "$RUNNER_TEMP/scnet" -o "$RUNNER_TEMP/two" --two-stems vocals -- "$RUNNER_TEMP/synthetic.wav"
+          python - <<'PY'
+          import os,numpy as np,soundfile as sf
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          for mode,names in {"four":{"vocals","bass","drums","other"},"two":{"vocals","no_vocals"}}.items():
+              files=list((p/mode).glob("*.wav"))
+              assert {f.stem for f in files}==names
+              for f in files:
+                  x,sr=sf.read(f,always_2d=True)
+                  assert x.shape==(88200,2) and sr==44100 and np.isfinite(x).all()
+          mix,_=sf.read(p/"synthetic.wav")
+          v,_=sf.read(p/"two/vocals.wav")
+          inst,_=sf.read(p/"two/no_vocals.wav")
+          assert np.max(np.abs(mix-v-inst))<1e-5
+          print("SCNet actual inference and output contract passed; synthetic smoke test does not establish music separation quality.")
+          PY
+      - name: Licensing gate
+        run: |
+          echo "Validation only. No weights, runtime, or executable artifacts uploaded." >> "$GITHUB_STEP_SUMMARY"
+          echo "Full redistribution is blocked pending exact-artifact license/dependency review and Windows CUDA/music quality testing." >> "$GITHUB_STEP_SUMMARY"
