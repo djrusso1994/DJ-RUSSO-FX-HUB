@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.31 APP UPDATE
+name: VOCAL REMOVER X - TEST 2.32 APP UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
