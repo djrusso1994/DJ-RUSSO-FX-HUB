@@ -1,4 +1,4 @@
-TEST 2.36 APP UPDATE / AGGIORNAMENTO
+TEST 2.37 APP UPDATE / AGGIORNAMENTO
 Close Vocal Remover X, extract ALL files into your existing TEST 2.17 installation and replace application files. Keep engine/, model-cache/, midi-engine/ and export-tools/ intact. This is not a full installer.
 Chiudi Vocal Remover X, estrai TUTTI i file nella cartella del TEST 2.17 e sostituisci i file applicativi. NON cancellare engine/, model-cache/, midi-engine/ ed export-tools/. Non e un installer completo.
 The MIDI runtime and separation models are reused. The updated root run_demucs.py is selected automatically.
@@ -28,3 +28,5 @@ Wheel zoom experiment: draw a bounded current-viewport raster preview (max 1536 
 Zoomed waveform: proportional horizontal scrollbar using existing Neon Ghost style, visible only when zoomed; pan changes viewport without seeking audio, using TEST 2.34 preview renderer. Small vector Play/Pause toggle shares existing transport state and commands. Reset hides scrollbar; UI labels localized.
 
 Final waveform polish: allow the first timestamp at the left margin, match compact play/pause and zoom button dimensions, keep the zoom scrollbar compact and reserve minimum waveform height while visible. Renderer and transport unchanged.
+
+Smart Action Pulse: after importing a new track, a localized start-separation hint and vector arrow guide the user. Subtle 2.4-second purple/cyan border pulse, no size animation or continuous blur; 20 fps animation request, disabled in Eco, busy, loading, settings, automatic analyzer, resize/zoom or minimized. Static guidance in Eco. Ends after pressing Separate Audio; errors and completion messages take precedence. Existing waveform renderer, transport and engines unchanged.
