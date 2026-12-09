@@ -21,49 +21,7 @@ jobs:
           [xml]$project = Get-Content tools/VocalRemoverX/VocalRemoverX.csproj -Raw
           $version = [string]$project.Project.PropertyGroup.Version
           $label = [string]$project.Project.PropertyGroup.BuildLabel
-          if ($version -notmatch '^\d+\.\d+\.\d+
-          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o app-update
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (Test-Path app-update/engine) { throw "Engine must not be included" }
-          if (Test-Path app-update/model-cache) { throw "Model cache must not be included" }
-          Remove-Item app-update/*.pdb -ErrorAction SilentlyContinue
-          Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
-          Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
-          Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
-          Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
-      - name: Test MIDI preview, timeline and graphics preferences
-        shell: pwsh
-        run: |
-          dotnet run --project tools/VocalRemoverX.PreviewSmoke/VocalRemoverX.PreviewSmoke.csproj -c Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v6
-        with:
-          name: ${{ steps.package.outputs.name }}
-          path: app-update/
-          compression-level: 6
-          if-no-files-found: error
- -or $label -notmatch '^TEST \d+\.\d+(\.\d+)?
-          dotnet publish tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o app-update
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (Test-Path app-update/engine) { throw "Engine must not be included" }
-          if (Test-Path app-update/model-cache) { throw "Model cache must not be included" }
-          Remove-Item app-update/*.pdb -ErrorAction SilentlyContinue
-          Copy-Item tools/VocalRemoverX/UPDATE.txt app-update/UPDATE.txt
-          Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
-          Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
-          Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
-      - name: Test MIDI preview, timeline and graphics preferences
-        shell: pwsh
-        run: |
-          dotnet run --project tools/VocalRemoverX.PreviewSmoke/VocalRemoverX.PreviewSmoke.csproj -c Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v6
-        with:
-          name: VOCAL-REMOVER-X-v0.1.34-TEST2.30-APP-UPDATE
-          path: app-update/
-          compression-level: 6
-          if-no-files-found: error
-) { throw 'Invalid version or build label' }
+          if ($version -notmatch '^\d+\.\d+\.\d+$' -or $label -notmatch '^TEST \d+\.\d+(\.\d+)?$') { throw 'Invalid version or build label' }
           $artifact = 'VOCAL-REMOVER-X-v' + $version + '-' + ($label -replace ' ','') + '-APP-UPDATE'
           "name=$artifact" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "Build: v$version · $label" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
@@ -83,7 +41,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.34-TEST2.30-APP-UPDATE
+          name: ${{ steps.package.outputs.name }}
           path: app-update/
           compression-level: 6
           if-no-files-found: error
