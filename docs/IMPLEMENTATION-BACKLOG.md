@@ -118,6 +118,8 @@ Nessuna modifica alla Winter Update pubblica; nessun merge/promozione su main se
 
 - [ ] VR-20 — Collaudo TEST 2.22 v0.1.26: storico compatto con icona adiacente; slider volume stem non tagliati; verifica stati attivi/disabilitati (grigio), compresi Importa audio, esportazione e annullamento; accesso alla cartella di elaborazione appena creata; avanzamento taskbar Windows durante separazione, conversione e quantizzazione MIDI; Single Instance (ST-07). Sorgenti aggiornati, compilazione e prova runtime da verificare prima del rilascio.
 
+- [ ] VR-22 — Branding di presentazione VOCAL REMOVER X approvato il 9 dicembre 2026: slogan **Separate. Convert. Create.**; sottotitolo descrittivo **AI STEM SEPARATION & MIDI EXTRACTION**; messaggio **100% Free · 100% Local**. Inserire nel README GitHub e nella scheda/annuncio di lancio quando il prodotto sarà effettivamente collaudato e pubblicato nell'HUB. Evidenziare separazione 2/4 stem, conversione MIDI, anteprima piano roll, quantizzazione, drag & drop, export WAV/MP3/FLAC/MIDI e CPU/CUDA, solo in base alle funzionalità validate. Non affermare unicità assoluta sul mercato. Non cambiare logo ufficiale già approvato né README pubblico Winter Update prima del rilascio.
+
 ### SYNTH X (strumento n.15, dopo Vocal Remover)
 
 - [ ] SY-01 — Logo definitivo coerente e originale; definire motore sonoro proprietario/indipendente, senza riprodurre librerie Nexus protette.
