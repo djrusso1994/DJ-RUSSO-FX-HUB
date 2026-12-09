@@ -1,0 +1,64 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using DJRussoFXHub;
+using M=DJRussoFXHub.ModularPackageService;
+
+var root=Path.Combine(Path.GetTempPath(),"hub-modular-test-"+Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(root);
+try
+{
+    var source=Path.Combine(root,"packages");Directory.CreateDirectory(source);
+    var settings=Path.Combine(root,"settings");
+    string id="fixture-product";
+    static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    static void Check(bool ok,string label){if(!ok)throw new Exception("FAILED: "+label);Console.WriteLine("PASS: "+label);}
+    M.Asset Asset(string file)=>new(Path.GetFileName(file),new FileInfo(file).Length,Hash(file));
+    M.Component Pack(string name,string version,string relative,string data)
+    {
+        byte[] bytes=Encoding.UTF8.GetBytes(data);
+        var zip=Path.Combine(source,name+".zip");
+        using(var archive=ZipFile.Open(zip,ZipArchiveMode.Create)){
+            var entry=archive.CreateEntry(relative,CompressionLevel.Optimal);entry.LastWriteTime=new DateTimeOffset(2020,1,1,0,0,0,TimeSpan.Zero);
+            using var stream=entry.Open();stream.Write(bytes);
+        }
+        var entryInfo=new M.Entry(relative,bytes.Length,Convert.ToHexString(SHA256.HashData(bytes)));
+        var inventory=Path.Combine(source,name+".files.json");File.WriteAllBytes(inventory,JsonSerializer.SerializeToUtf8Bytes(new[]{entryInfo}));
+        return new M.Component(name,version,"zip",new FileInfo(zip).Length,Hash(zip),bytes.Length,1,Asset(inventory),new[]{Asset(zip)});
+    }
+    byte[] Manifest(string version,params M.Component[] parts)=>JsonSerializer.SerializeToUtf8Bytes(new M.Manifest(1,"test",id,version,"win-x64","0.8.50",parts,parts.Sum(c=>c.archiveSizeBytes),parts.Sum(c=>c.uncompressedSizeBytes)));
+    Task<string> Install(byte[] manifest,string version)=>M.InstallAsync(manifest,id,version,"app.exe",new Version(0,8,55),settings,null,source,null,CancellationToken.None);
+
+    var app=Pack("app","0.1.41","app.exe","first executable");
+    var engine=Pack("engine","test2.2","engine/data.bin","immutable runtime");
+    var current=await Install(Manifest("0.1.41",app,engine),"0.1.41");
+    Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="first executable","initial install");
+    M.VerifyExecutable(current,id,"app.exe");
+    File.WriteAllText(Path.Combine(current,"personal.txt"),"keep me");
+    File.Delete(Path.Combine(source,"engine.zip"));
+    foreach(var file in Directory.EnumerateFiles(Path.Combine(M.ProductRoot(settings,id),"cache"),"*-engine.zip"))File.Delete(file);
+    File.Delete(Path.Combine(source,"app.zip"));
+    var app2=Pack("app","0.1.42","app.exe","second executable");
+    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","app-only update");
+    Check(File.ReadAllText(Path.Combine(current,"engine","data.bin"))=="immutable runtime","unchanged engine reused without archive");
+    Check(File.ReadAllText(Path.Combine(current,"personal.txt"))=="keep me","personal file preserved");
+    Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups")).Any(),"previous generation backed up");
+
+    File.Delete(Path.Combine(source,"app.zip"));
+    var app3=Pack("app","0.1.43","app.exe","third executable");
+    var tampered=File.ReadAllBytes(Path.Combine(source,"app.zip"));tampered[0]^=0x40;File.WriteAllBytes(Path.Combine(source,"app.zip"),tampered);
+    bool rejected=false;try{await Install(Manifest("0.1.43",app3,engine),"0.1.43");}catch(InvalidDataException){rejected=true;}
+    Check(rejected,"tampered archive rejected");
+    Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","failed update preserves current installation");
+
+    File.Delete(Path.Combine(source,"app.zip"));
+    var malicious=Pack("app","0.1.44","../escaped.exe","must not escape");
+    rejected=false;try{await Install(Manifest("0.1.44",malicious,engine),"0.1.44");}catch(InvalidDataException){rejected=true;}
+    Check(rejected&&!File.Exists(Path.Combine(M.ProductRoot(settings,id),"escaped.exe")),"unsafe inventory path rejected");
+    M.ArchiveInstallation(settings,id);
+    Check(!Directory.Exists(current),"managed installation archived without destructive deletion");
+    Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups"),"removed-*").Any(),"uninstall backup preserved");
+}
+finally{try{Directory.Delete(root,true);}catch{}}
