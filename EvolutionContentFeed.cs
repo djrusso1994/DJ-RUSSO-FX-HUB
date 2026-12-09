@@ -171,9 +171,14 @@ public partial class MainWindow{
    if(!IsFlThemesFolder(path))return false;
    var files=NeonManagedFiles(path);if(files.Any(p=>!NoReparse(p)||!File.Exists(p)))return false;
    if(new FileInfo(files[0]).Length>65536||new FileInfo(files[2]).Length>65536)return false;
-   var theme=File.ReadAllText(files[0]).TrimStart('\uFEFF').Replace("\r\n","\n").Trim();
-   var expected=BuildNeonTheme().TrimStart('\uFEFF').Replace("\r\n","\n").Trim();
-   if(theme!=expected)return false;
+   var theme=File.ReadAllText(files[0]).TrimStart('\uFEFF').Split(new[]{"\r\n","\n"},StringSplitOptions.RemoveEmptyEntries)
+    .Select(line=>line.Split('=',2)).Where(parts=>parts.Length==2)
+    .GroupBy(parts=>parts[0].Trim(),StringComparer.OrdinalIgnoreCase)
+    .ToDictionary(g=>g.Key,g=>g.Last()[1].Trim(),StringComparer.OrdinalIgnoreCase);
+   // FL Studio may save the same theme with reordered keys or user-adjusted colors.
+   // Require the specific official background references AND original image identity below.
+   if(!theme.TryGetValue("BackPicFilename",out var image)||!string.Equals(Path.GetFileName(image),NeonFlWallpaperFile,StringComparison.OrdinalIgnoreCase))return false;
+   if(!theme.TryGetValue("BackHTMLFileName",out var html)||!string.Equals(Path.GetFileName(html),NeonFlHtmlFile,StringComparison.OrdinalIgnoreCase))return false;
    if(File.ReadAllText(files[2]).TrimStart('\uFEFF')!=BuildAdaptiveFlWallpaper())return false;
    using var original=OpenApprovedWallpaper();
    if(!string.Equals(Convert.ToHexString(SHA256.HashData(original)),HashThemeFile(files[1]),StringComparison.OrdinalIgnoreCase))return false;
@@ -347,11 +352,11 @@ public partial class MainWindow{
     if(remove!=null)remove.IsEnabled=!busy&&owned;
    }
    install=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>{
-    if(busy)return;string p=currentPath();if(NeonDialog.Show(dialog,t.name+"\n"+p,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+    if(busy)return;string p=currentPath();if(NeonDialog.Show(dialog,t.name+"\n"+p+"\n\n"+T2("Existing verified theme files will be backed up before replacement.","I file del tema precedente verificati verranno salvati in un backup prima della sostituzione.","Se guardará una copia de los archivos verificados antes de sustituirlos.","Les fichiers vérifiés seront sauvegardés avant remplacement.","Geprüfte Dateien werden vor dem Ersetzen gesichert."),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     busy=true;Update();status.Text=T2("Preparing artwork…","Preparazione immagini…","Preparando imágenes…","Préparation des images…","Bilder werden vorbereitet…");
     try{var assets=await PrepareThemeArtworkAsync(t);if(!dialog.IsLoaded)return;InstallEvolutionTheme(t,p,assets.wallpaper,assets.preview);}catch(Exception ex){if(dialog.IsLoaded)NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}finally{busy=false;Update();}
    });
-   remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
+   remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p)+"\n\n"+T2("Move the verified theme files to a backup before removal?","Salvare i file verificati del tema in un backup prima di rimuoverli?","¿Guardar los archivos verificados antes de eliminarlos?","Sauvegarder les fichiers vérifiés avant suppression ?","Geprüfte Theme-Dateien vor Entfernung sichern?"),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
    var actions=new UniformGrid{Columns=2};install.Margin=new Thickness(0,0,3,4);remove.Margin=new Thickness(3,0,0,4);actions.Children.Add(install);actions.Children.Add(remove);
    card.Children.Add(actions);if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
   }
