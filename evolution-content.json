@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 2,
+  "revision": 3,
   "themes": [
     {
       "id": "purple-core",
@@ -202,5 +202,16 @@
         ]
       }
     }
-  }
+  },
+  "releases": [
+    {
+      "productId": "vocal-remover-x",
+      "version": "0.1.41",
+      "tag": "vocal-remover-x-test-v0.1.41-modular",
+      "manifestFile": "vocal-remover-x-test-manifest.json",
+      "manifestSizeBytes": 4672,
+      "manifestSha256": "eddacf6c311a2da0cb482a90632cb53d2df6d2668e0b8e28720a72469586e1fc",
+      "executable": "DJRussoVocalRemoverX.exe"
+    }
+  ]
 }
