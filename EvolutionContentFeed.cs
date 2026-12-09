@@ -20,9 +20,10 @@ public partial class MainWindow{
  private record EvolutionTheme(string id,string name,string version,string[] palette);
  private record EvolutionNews(string id,string action,string[] title,string[] text);
  private record EvolutionManual(string install,string[] body);
- private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null);
+ private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null);
  private record ThemeReceipt(string version,string path,string sha256,Dictionary<string,string>? files=null);
  private EvolutionFeed? evolutionFeed;
+ private ModularPackageService.Release? ModularReleaseFor(string id)=>evolutionFeed?.releases?.FirstOrDefault(r=>r.productId==id);
  private List<PluginInfo>? bundledProductCatalog;
  // Remote additions are metadata only until a compatible verified installer is available.
  private void ApplyEvolutionProducts(){
@@ -53,6 +54,11 @@ public partial class MainWindow{
     if(p==null||!SafeId(p.id)||!SafeText(p.name,80)||!SafeText(p.category,40)||p.status!="Planned"||(p.kind!="vst3"&&p.kind!="standalone")||p.detector!=null||(p.logo!=null&&!SafeId(p.logo))||(p.version!=null&&!Version.TryParse(p.version,out _)))throw new InvalidDataException("Unsupported remote product entry.");
    }
    if(x.products.Select(p=>p.id).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=x.products.Count)throw new InvalidDataException("Duplicate remote product ID.");
+  }
+  if(x.releases!=null){
+   if(x.releases.Count>50)throw new InvalidDataException("Too many modular releases.");
+   foreach(var release in x.releases)ModularPackageService.ValidateRelease(release);
+   if(x.releases.Select(r=>r.productId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=x.releases.Count)throw new InvalidDataException("Duplicate modular release.");
   }
   return x;
  }
