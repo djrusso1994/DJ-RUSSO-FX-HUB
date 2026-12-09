@@ -1312,6 +1312,7 @@ public partial class MainWindow : Window
   var fx=plugins.FirstOrDefault(p=>p.id==selectedProductId);
   if(fx==null){selectedProductId="meter-x";fx=plugins.FirstOrDefault(p=>p.id=="meter-x");}
   if(fx==null)return;
+  RefreshProductReleaseNotes(fx.id);
   if(fx.id=="vocal-remover-x"&&HubBuildIdentity.IsTest){UpdateVocalPreviewPanel(fx.name);return;}
   VocalComponents.Visibility=Visibility.Collapsed;
   RefreshProductFolder();
