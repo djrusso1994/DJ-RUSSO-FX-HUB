@@ -189,7 +189,8 @@ public partial class MainWindow{
  private void RefreshEvolutionBell(){
   if(EvolutionBell==null||EvolutionBadge==null)return;
   EvolutionBell.Visibility=HubBuildIdentity.IsTest?Visibility.Visible:Visibility.Collapsed;
-  var count=EvolutionUnreadCount;
+  var news=EvolutionNewsItems();var count=news.Count(n=>!EvolutionIsRead(n.id));
+  AnimateNewNotifications(news);
   EvolutionBadge.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
   if(EvolutionBadge.Child is System.Windows.Controls.TextBlock text){text.Text=count>99?"99+":count.ToString();EvolutionBadge.Width=count>9?23:14;}
   EvolutionBell.ToolTip=count==0?T2("Notifications","Notifiche","Notificaciones","Notifications","Benachrichtigungen"):count+" · "+T2("New notifications — open the bell","Nuove notifiche — apri la campanella","Nuevas notificaciones — abre la campana","Nouvelles notifications — ouvrez la cloche","Neue Meldungen — Glocke öffnen");
@@ -213,6 +214,8 @@ public partial class MainWindow{
    var item=group[0];bool unread=group.Any(x=>!EvolutionIsRead(x.id));bool isTheme=item.id.StartsWith("theme-",StringComparison.Ordinal);
    var title=isTheme?group.Length+" "+T2("FL Studio themes","temi FL Studio","temas FL Studio","thèmes FL Studio","FL-Studio-Themes"):item.title[Index];
    var description=isTheme?string.Join(" · ",group.Select(x=>x.title[Index])):item.text[Index];
+   string? notesScope=isTheme?"themes":item.action.StartsWith("product:",StringComparison.Ordinal)?item.action.Substring(8):item.id.StartsWith("evolution-",StringComparison.Ordinal)?"hub":item.id=="vocal-license-review"?"vocal-remover-x":null;
+   if(notesScope!=null&&ReleaseNotesFor(notesScope).Any())description+="\n"+NotesLabel;
    var row=new System.Windows.Controls.Grid();row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});
    var icon=NeonDialog.CreateProductIcon(isTheme?"FL Studio":"@info",(System.Windows.Media.Brush)FindResource("PanelBrush"),(System.Windows.Media.Brush)FindResource("SecondaryBrush"));icon.Width=24;icon.Height=24;icon.Margin=new Thickness(0,0,6,0);row.Children.Add(icon);
    var labels=new System.Windows.Controls.StackPanel();
@@ -223,6 +226,12 @@ public partial class MainWindow{
    System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}}}else ShowDocumentation(null);};
+   if(notesScope!=null&&ReleaseNotesFor(notesScope).Any()){
+    var capturedScope=notesScope;
+    var notes=ExtraAction(NotesLabel,NotesGlyph,(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();if(evolutionPopup!=null)evolutionPopup.IsOpen=false;ShowReleaseNotes(capturedScope);});
+    notes.MinHeight=25;notes.Height=28;notes.FontSize=11;notes.Margin=new Thickness(0,0,0,6);
+    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);rows.Children.Add(notes);continue;
+   }
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
   var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
