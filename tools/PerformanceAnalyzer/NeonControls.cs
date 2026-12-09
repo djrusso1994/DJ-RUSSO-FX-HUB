@@ -32,7 +32,7 @@ internal sealed class NeonActionButton:Button
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent?.BackColor??BackColor);
         if(Width<4||Height<4)return;
         var rect=new RectangleF(1,1,Width-3,Height-3);using var shape=Rounded(rect,11);
-        var top=Primary&&Enabled?NeonGlass.Mix(BackColor,Accent,.23f):NeonGlass.Mix(BackColor,Highlight,over&&Enabled?.13f:.055f);
+        var top=Primary&&Enabled?NeonGlass.Mix(BackColor,Accent,.23f):NeonGlass.Mix(BackColor,Highlight,over&&Enabled ? .13f : .055f);
         if(down)top=ControlPaint.Dark(top,.1f);
         using var fill=new LinearGradientBrush(rect,top,BackColor,90f);g.FillPath(fill,shape);
         using(var gloss=new Pen(Color.FromArgb(Primary?95:48,Highlight)))g.DrawLine(gloss,12,3,Math.Max(12,Width-13),3);
