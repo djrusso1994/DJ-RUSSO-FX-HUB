@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 3,
+  "revision": 4,
   "themes": [
     {
       "id": "purple-core",
@@ -212,6 +212,153 @@
       "manifestSizeBytes": 4672,
       "manifestSha256": "eddacf6c311a2da0cb482a90632cb53d2df6d2668e0b8e28720a72469586e1fc",
       "executable": "DJRussoVocalRemoverX.exe"
+    }
+  ],
+  "productReleases": [
+    {
+      "productId": "fx-shell",
+      "version": "3.0.3",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "fx-shell-3.0.3.manifest.json",
+      "manifestSizeBytes": 908,
+      "manifestSha256": "b3adae5cc6756d905461929cff9f9ece19439eafabd786290ec482f6d04a04a6",
+      "executable": "DJ RUSSO FX SHELL.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "sidechain-x",
+        "reverse-fx",
+        "stutter-fx"
+      ]
+    },
+    {
+      "productId": "meter-x",
+      "version": "1.2.6",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "meter-x-1.2.6.manifest.json",
+      "manifestSizeBytes": 900,
+      "manifestSha256": "609d6e0e457f4b177d2d358f6176594b044fded7aa4afb2307a4f7e25e96c9e6",
+      "executable": "DJ RUSSO METER X.exe",
+      "kind": "standalone",
+      "effectIds": [
+        "meter-x"
+      ]
+    },
+    {
+      "productId": "reverb-x",
+      "version": "1.3",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "reverb-x-1.3.manifest.json",
+      "manifestSizeBytes": 900,
+      "manifestSha256": "7cb502318799dd4ec2925f9f1d6560406344ca05a5b8a70d41b993533247262e",
+      "executable": "DJ RUSSO REVERB X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "reverb-x"
+      ]
+    },
+    {
+      "productId": "delay-x",
+      "version": "1.3",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "delay-x-1.3.manifest.json",
+      "manifestSizeBytes": 897,
+      "manifestSha256": "356dceaf8efa8c98fb769f851086eb0014710fe65e4c9b66289f7313dc3b493b",
+      "executable": "DJ RUSSO DELAY X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "delay-x"
+      ]
+    },
+    {
+      "productId": "compressor-x",
+      "version": "2.2",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "compressor-x-2.2.manifest.json",
+      "manifestSizeBytes": 914,
+      "manifestSha256": "11308ec8eb9a82b03f43b3b7b68d58af3a8275eaec1a12fb15bc5990560aeed7",
+      "executable": "DJ RUSSO COMPRESSOR X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "compressor-x"
+      ]
+    },
+    {
+      "productId": "eq-x",
+      "version": "1.1.1",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "eq-x-1.1.1.manifest.json",
+      "manifestSizeBytes": 898,
+      "manifestSha256": "926b51ca76d1255bc0ba9e2007873296f6852fe70acdb4419589169d4f4da6d7",
+      "executable": "DJ RUSSO EQ X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "eq-x"
+      ]
+    },
+    {
+      "productId": "drive-x",
+      "version": "1.3.3",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "drive-x-1.3.3.manifest.json",
+      "manifestSizeBytes": 907,
+      "manifestSha256": "efbd4e6abf179ac9e2c019c088469d2683c07b688f198f0fb4ea055af7d808f3",
+      "executable": "DJ RUSSO DRIVE X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "drive-x"
+      ]
+    },
+    {
+      "productId": "stereo-x",
+      "version": "1.2.0",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "stereo-x-1.2.0.manifest.json",
+      "manifestSizeBytes": 910,
+      "manifestSha256": "35681204132e5c3acb072998b809d7fe9f757193520fe11508fdf9b926eceaab",
+      "executable": "DJ RUSSO STEREO X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "stereo-x"
+      ]
+    },
+    {
+      "productId": "auto-master-x",
+      "version": "1.4.0",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "auto-master-x-1.4.0.manifest.json",
+      "manifestSizeBytes": 925,
+      "manifestSha256": "fe050478ecbec76432e2d0baa989a1c8aed234c0c95c19169b9226ca6c5cd769",
+      "executable": "DJ RUSSO AUTO MASTER X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "auto-master-x"
+      ]
+    },
+    {
+      "productId": "transient-x",
+      "version": "1.2.2",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "transient-x-1.2.2.manifest.json",
+      "manifestSizeBytes": 919,
+      "manifestSha256": "0b7185596fd78ffd2b86e614e54d0503d91d1f52d78380f4c88acabd1e60d5f4",
+      "executable": "DJ RUSSO TRANSIENT X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "transient-x"
+      ]
+    },
+    {
+      "productId": "pitch-x",
+      "version": "1.4.7",
+      "tag": "evolution-products-baseline-test-v1",
+      "manifestFile": "pitch-x-1.4.7.manifest.json",
+      "manifestSizeBytes": 907,
+      "manifestSha256": "4b1f8ec9e1d68e9a880005a0ac01643a15cf182377588efa673e5cc59412bf88",
+      "executable": "DJ RUSSO PITCH X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "pitch-x"
+      ]
     }
   ]
 }
