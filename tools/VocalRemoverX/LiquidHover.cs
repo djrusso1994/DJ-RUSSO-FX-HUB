@@ -301,7 +301,7 @@ public static class LiquidHover
                     }catch(InvalidOperationException){}
                 }
             }
-            double radius=AdornedElement is Border border?border.CornerRadius.TopLeft:AdornedElement is ComboBox or ComboBoxItem?8:Math.Min(12,h/3);
+            double radius=AdornedElement is Border border?border.CornerRadius.TopLeft:AdornedElement is ComboBox?Math.Min(11,h/2):AdornedElement is ComboBoxItem?Math.Min(8,h/2):AdornedElement is System.Windows.Controls.Button?Math.Min(11,h/2):Math.Min(12,h/3);
             if(strength<=0)return;
             var point=flowPoint;
             double nx=point.X*2-1,ny=point.Y*2-1;
