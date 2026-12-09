@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 7,
+  "revision": 8,
   "themes": [
     {
       "id": "neon-ghost",
@@ -292,50 +292,68 @@
         "Animation silencieuse de la cloche et notes dans le candidat TEST 12.",
         "Lautlose Glockenanimation und Versionshinweise im TEST-12-Kandidaten."
       ]
+    },
+    {
+      "id": "evolution-test13",
+      "action": "guide",
+      "title": [
+        "Evolution · TEST 13",
+        "Evolution · TEST 13",
+        "Evolution · TEST 13",
+        "Evolution · TEST 13",
+        "Evolution · TEST 13"
+      ],
+      "text": [
+        "Compact notifications, guides and galleries; visible plugin update check.",
+        "Notifiche, guide e griglie più ordinate; esito del controllo aggiornamenti.",
+        "Notificaciones, guías y galerías compactas; resultado de actualizaciones.",
+        "Notifications, guides et galeries compacts ; résultat des mises à jour.",
+        "Kompakte Meldungen, Anleitungen und Galerien; sichtbares Update-Ergebnis."
+      ]
     }
   ],
   "manuals": {
     "vocal-remover-x": {
       "en": {
-        "install": "Windows x64 standalone. Link the complete v0.1.41 installation in HUB and launch. Online download is not enabled. Keep the engine, models, MIDI and export tools beside the application.",
+        "install": "Windows x64 standalone. For the owner-only SCNet v0.1.42 test, import the verified local package manifest and keep all 12 draft assets in the same folder. Public download remains unavailable pending licensing review. Launch from HUB after installation. Keep the old installation separate.",
         "body": [
-          "Offline AI separates recordings into two or four stems and estimates MIDI from audio. CPU, Auto and NVIDIA CUDA are available; CUDA requires a compatible driver. Results are estimates, not original multitracks.",
+          "SCNet-large separates audio locally into two or four stems. MIDI estimation is a separate function. Windows CPU separation has passed validation; NVIDIA CUDA performance and musical quality still require real testing.",
           "Import WAV, MP3 or FLAC, choose 2/4 stems and device, then start separation. Follow progress and time. Preview with playback, waveform, zoom and seek; use MIX. MIDI preview, piano roll and quantization help inspect estimated notes, tempo and key; drum extraction is heuristic. Export WAV, MP3, FLAC or MIDI. History and settings support the local workflow; Analyzer measures UI performance. Eco reduces motion; adjust Liquid Glass and Particular as needed.",
           "Export stems to a new folder. Drag audio into the FL Studio Playlist and import MIDI into a compatible channel/Piano Roll. Align to project tempo and verify notes and levels. Not a VST3.",
           "If CUDA fails, try Auto or CPU; verify drivers, disk space and all five package components. Preserve original audio and exported files. Separation may contain bleed and MIDI wrong notes. Check Analyzer for UI issues. Unlink does not delete files."
         ]
       },
       "it": {
-        "install": "Standalone Windows x64. Collega l’installazione completa v0.1.41 nell’HUB e avviala. Download online non attivo. Mantieni motore, modelli, MIDI e strumenti di esportazione accanto all’applicazione.",
+        "install": "Standalone Windows x64. Per il test privato SCNet v0.1.42 del proprietario, importa il manifest verificato e conserva i 12 file della bozza nella stessa cartella. Download pubblico sospeso per verifica licenze. Avvia da HUB dopo l’installazione. Mantieni separata la vecchia installazione.",
         "body": [
-          "L’AI offline separa registrazioni in due o quattro stem e stima il MIDI dall’audio. CPU, Auto e NVIDIA CUDA sono disponibili; CUDA richiede driver compatibili. I risultati sono stime, non multitraccia originali.",
+          "SCNet-large separa l’audio localmente in due o quattro stem. La stima MIDI è una funzione separata. Il test di separazione su CPU Windows è riuscito; prestazioni CUDA e qualità musicale restano da verificare su brani reali.",
           "Importa WAV, MP3 o FLAC, scegli 2/4 stem e dispositivo, avvia la separazione. Segui avanzamento e tempi. Ascolta con player, waveform, zoom e seek; usa MIX. Anteprima MIDI, piano roll e quantizzazione aiutano a controllare note, BPM e tonalità stimati; la batteria è estratta in modo euristico. Esporta WAV, MP3, FLAC o MIDI. Cronologia e impostazioni supportano il flusso locale; Analyzer misura le prestazioni grafiche. Eco riduce le animazioni; regola Liquid Glass e Particular.",
           "Esporta gli stem in una nuova cartella. Trascina l’audio nella Playlist di FL Studio e importa il MIDI in un canale/Piano Roll compatibile. Allinea al BPM del progetto e verifica note e livelli. Non è un VST3.",
           "Se CUDA fallisce, prova Auto o CPU; verifica driver, spazio e tutti i cinque componenti. Conserva audio originale e file esportati. Gli stem possono contenere residui e il MIDI note errate. Consulta Analyzer per problemi grafici. Scollega non elimina file."
         ]
       },
       "es": {
-        "install": "Aplicación Windows x64. Vincula la instalación completa v0.1.41 y ejecuta. Descarga en línea no activa. Conserva motor, modelos y herramientas MIDI y de exportación.",
+        "install": "Aplicación Windows x64. Para la prueba privada SCNet v0.1.42 del propietario, importa el manifiesto verificado y conserva los 12 archivos del borrador en la misma carpeta. Descarga pública suspendida por revisión de licencias. Inicia desde HUB.",
         "body": [
-          "La IA local separa dos o cuatro pistas y estima MIDI. CPU, Auto y NVIDIA CUDA disponibles; CUDA necesita controlador compatible. Los resultados son estimaciones.",
+          "SCNet-large separa audio localmente en dos o cuatro pistas. La estimación MIDI es independiente. Separación validada en CPU Windows; CUDA y calidad musical pendientes de pruebas reales.",
           "Importa WAV, MP3 o FLAC, elige 2/4 pistas y dispositivo e inicia separación. Sigue progreso y tiempo. Escucha con reproductor, forma de onda, zoom y búsqueda; usa MIX. Revisa notas, tempo y tonalidad con vista MIDI, piano roll y cuantización; batería heurística. Exporta WAV, MP3, FLAC o MIDI. Historial y ajustes locales; Analyzer mide rendimiento gráfico. Eco reduce animaciones; ajusta Liquid Glass y Particular.",
           "Exporta pistas a una carpeta nueva. Arrastra audio a Playlist de FL Studio e importa MIDI en un canal/Piano Roll compatible. Alinea tempo y comprueba notas y niveles. No es VST3.",
           "Si falla CUDA, prueba Auto o CPU; comprueba controladores, espacio y cinco componentes. Conserva originales y exportaciones. Puede haber residuos y notas incorrectas. Revisa Analyzer. Desvincular no borra archivos."
         ]
       },
       "fr": {
-        "install": "Application Windows x64. Liez l’installation complète v0.1.41 et lancez-la. Téléchargement non actif. Conservez moteur, modèles et outils MIDI/export.",
+        "install": "Application Windows x64. Pour le test privé SCNet v0.1.42 du propriétaire, importez le manifeste vérifié et conservez les 12 fichiers du brouillon dans un même dossier. Téléchargement public suspendu pour vérification des licences. Lancez depuis le HUB.",
         "body": [
-          "L’IA locale sépare deux ou quatre pistes et estime le MIDI. CPU, Auto et NVIDIA CUDA disponibles ; CUDA exige un pilote compatible. Les résultats sont estimés.",
+          "SCNet-large sépare localement deux ou quatre pistes. L’estimation MIDI est indépendante. Séparation validée sur CPU Windows ; CUDA et qualité musicale restent à tester.",
           "Importez WAV, MP3 ou FLAC, choisissez 2/4 pistes et périphérique, puis séparez. Suivez progression et temps. Écoutez avec lecteur, forme d’onde, zoom et navigation ; utilisez MIX. Vérifiez notes, tempo et tonalité via MIDI, piano roll et quantification ; batterie heuristique. Exportez WAV, MP3, FLAC ou MIDI. Historique et réglages locaux ; Analyzer mesure les performances graphiques. Eco réduit les animations ; réglez Liquid Glass et Particular.",
           "Exportez dans un nouveau dossier. Glissez l’audio dans la Playlist FL Studio et importez MIDI dans un canal/Piano Roll compatible. Vérifiez tempo, notes et niveaux. Ce n’est pas un VST3.",
           "Si CUDA échoue, essayez Auto ou CPU ; vérifiez pilotes, espace et cinq composants. Conservez originaux et exports. Résidus et notes erronées possibles. Consultez Analyzer. Délier ne supprime pas les fichiers."
         ]
       },
       "de": {
-        "install": "Windows-x64-Anwendung. Vollständige Installation v0.1.41 verknüpfen und starten. Online-Download nicht aktiv. Engine, Modelle, MIDI und Exportwerkzeuge behalten.",
+        "install": "Windows-x64-Anwendung. Für den privaten SCNet-v0.1.42-Test des Eigentümers das geprüfte Manifest importieren und alle 12 Entwurfsdateien im selben Ordner behalten. Öffentlicher Download wegen Lizenzprüfung gesperrt. Über HUB starten.",
         "body": [
-          "Lokale KI trennt zwei oder vier Stems und schätzt MIDI. CPU, Auto und NVIDIA CUDA verfügbar; CUDA braucht kompatiblen Treiber. Ergebnisse sind Schätzungen.",
+          "SCNet-large trennt Audio lokal in zwei oder vier Stems. MIDI-Schätzung ist separat. Windows-CPU-Trennung geprüft; CUDA und musikalische Qualität müssen noch getestet werden.",
           "WAV, MP3 oder FLAC importieren, 2/4 Stems und Gerät wählen, Trennung starten. Fortschritt und Zeit beobachten. Mit Player, Wellenform, Zoom und Suche vorhören; MIX nutzen. MIDI-Vorschau, Piano Roll und Quantisierung prüfen geschätzte Noten, Tempo und Tonart; Schlagzeug heuristisch. WAV, MP3, FLAC oder MIDI exportieren. Verlauf und Einstellungen lokal; Analyzer misst UI-Leistung. Eco reduziert Animationen; Liquid Glass und Particular anpassen.",
           "Stems in neuen Ordner exportieren. Audio in FL-Studio-Playlist ziehen und MIDI in kompatiblen Kanal/Piano Roll importieren. Tempo, Noten und Pegel prüfen. Kein VST3.",
           "Bei CUDA-Fehler Auto oder CPU versuchen; Treiber, Speicherplatz und fünf Komponenten prüfen. Originale und Exporte behalten. Übersprechen und falsche MIDI-Noten möglich. Analyzer bei UI-Problemen nutzen. Verknüpfung lösen löscht keine Dateien."
@@ -719,14 +737,21 @@
       ],
       "sections": [
         {
-          "kind": "improved",
+          "kind": "new",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "Original DJ RUSSO design and FL Studio color settings retained.",
+              "Conservati il design originale DJ RUSSO e i colori di FL Studio.",
+              "Se conservan el diseño original DJ RUSSO y los colores de FL Studio.",
+              "Design DJ RUSSO d’origine et couleurs FL Studio conservés.",
+              "Originales DJ-RUSSO-Design und FL-Studio-Farben erhalten."
             ]
           ]
         }
@@ -750,11 +775,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -778,11 +810,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -806,11 +845,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -834,11 +880,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -862,11 +915,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -890,11 +950,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -918,11 +985,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -946,11 +1020,18 @@
           "kind": "improved",
           "lines": [
             [
-              "Artwork and previews now use independently versioned, verified remote images.",
-              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
-              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
-              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
-              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+              "Official 3840 × 2160 artwork and 640 × 360 preview now download separately from HUB updates.",
+              "Wallpaper 3840 × 2160 e anteprima 640 × 360 scaricabili senza aggiornare HUB.",
+              "Fondo 3840 × 2160 y vista previa 640 × 360 descargables sin actualizar HUB.",
+              "Fond 3840 × 2160 et aperçu 640 × 360 téléchargeables sans mise à jour du HUB.",
+              "3840 × 2160-Hintergrund und 640 × 360-Vorschau ohne HUB-Update herunterladbar."
+            ],
+            [
+              "The existing color palette is retained; the original matching procedural artwork is now served remotely.",
+              "Palette esistente conservata; lo sfondo coordinato generato in precedenza è ora distribuito da remoto.",
+              "Paleta existente conservada; fondo coordinado anterior distribuido de forma remota.",
+              "Palette existante conservée ; ancien fond coordonné distribué à distance.",
+              "Vorhandene Palette erhalten; bisheriger passender Hintergrund wird online bereitgestellt."
             ]
           ]
         }
@@ -1264,6 +1345,87 @@
         }
       ],
       "status": "preview"
+    },
+    {
+      "id": "hub-090-test13",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-09",
+      "title": [
+        "Evolution · refinements",
+        "Evolution · rifiniture",
+        "Evolution · ajustes",
+        "Evolution · améliorations",
+        "Evolution · Feinschliff"
+      ],
+      "build": "TEST 13",
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Notification cards use one compact action, with no duplicated release-note text.",
+              "Notifiche più compatte con un'unica azione e senza testi del changelog duplicati.",
+              "Notificaciones compactas con una acción y sin textos duplicados.",
+              "Notifications compactes avec une action, sans texte redondant.",
+              "Kompakte Meldungen mit einer Aktion ohne doppelte Versionshinweise."
+            ],
+            [
+              "Silent bell reminder repeats every 25 seconds while notifications remain unread; pauses when open, minimized or in Eco mode.",
+              "Campanella silenziosa ogni 25 secondi con notifiche non lette; in pausa con il centro aperto, HUB minimizzato o modalità Eco.",
+              "Campana silenciosa cada 25 segundos con avisos sin leer; pausa con centro abierto, minimizado o Eco.",
+              "Rappel silencieux toutes les 25 secondes tant que des notifications restent non lues ; pause si ouvert, réduit ou en Eco.",
+              "Lautlose Glocke alle 25 Sekunden bei ungelesenen Meldungen; Pause bei geöffnetem Zentrum, minimiertem HUB oder Eco."
+            ],
+            [
+              "Removed duplicate artwork above the galleries and wallpaper save actions from the theme cards; two folder controls remain.",
+              "Eliminate le immagini duplicate sopra le griglie e il salvataggio wallpaper dalle schede dei temi; due comandi per la cartella.",
+              "Eliminadas imágenes duplicadas y guardado de fondos en tarjetas de temas; dos controles de carpeta.",
+              "Images dupliquées et enregistrement des fonds supprimés des cartes de thèmes ; deux commandes de dossier.",
+              "Doppelte Bilder und Hintergrund-Speicheraktionen in Theme-Karten entfernt; zwei Ordneraktionen."
+            ],
+            [
+              "Brief guides are accessible within the HUB; complete HTML manuals open the selected product chapter.",
+              "Guide brevi nell’HUB; il manuale HTML completo si apre direttamente alla sezione del prodotto.",
+              "Guías breves dentro de HUB; el manual HTML abre la sección del producto.",
+              "Guides courts dans le HUB ; le manuel HTML ouvre le chapitre du produit.",
+              "Kurzanleitungen im HUB; HTML-Handbuch öffnet das Produktkapitel."
+            ]
+          ]
+        },
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Plugin update check reports verified online status, installed versions and available updates; cached catalog is explicitly identified on failure.",
+              "Controllo aggiornamenti con esito online, versioni installate e aggiornamenti disponibili; in caso di errore viene indicato il catalogo locale.",
+              "Comprobación de actualizaciones con estado en línea, versiones instaladas y disponibles; caché indicada al fallar.",
+              "Vérification des mises à jour avec état en ligne, versions installées et disponibles ; cache indiqué en cas d'échec.",
+              "Update-Prüfung mit Online-Status, installierten und verfügbaren Versionen; Cache bei Fehler gekennzeichnet."
+            ],
+            [
+              "Recognizable legacy Neon Ghost files can be updated or removed with a backup; unverified files remain protected.",
+              "I file riconoscibili del vecchio Neon Ghost possono essere aggiornati o rimossi con backup; i file non verificati restano protetti.",
+              "Archivos reconocibles de Neon Ghost se pueden actualizar o quitar con copia; archivos no verificados protegidos.",
+              "Fichiers Neon Ghost anciens identifiés actualisables ou supprimables avec sauvegarde ; fichiers non vérifiés protégés.",
+              "Erkannte alte Neon-Ghost-Dateien mit Sicherung aktualisierbar oder entfernbar; ungeprüfte Dateien bleiben geschützt."
+            ]
+          ]
+        },
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Owner-only SCNet local test import checks the pinned manifest and package inventory; public distribution remains disabled.",
+              "Importazione privata SCNet con verifica del manifest e dell’inventario; distribuzione pubblica ancora disabilitata.",
+              "Importación privada SCNet verifica manifiesto e inventario; distribución pública desactivada.",
+              "Import privé SCNet avec contrôle du manifeste et de l’inventaire ; distribution publique désactivée.",
+              "Privater SCNet-Import prüft Manifest und Inventar; öffentliche Verteilung bleibt deaktiviert."
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
