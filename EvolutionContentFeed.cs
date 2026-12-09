@@ -20,7 +20,7 @@ public partial class MainWindow{
  private record EvolutionTheme(string id,string name,string version,string[] palette,ThemeArtwork? artwork=null);
  private record EvolutionNews(string id,string action,string[] title,string[] text);
  private record EvolutionManual(string install,string[] body);
- private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null);
+ private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null,List<EvolutionReleaseNote>? releaseNotes=null);
  private record ThemeReceipt(string version,string path,string sha256,Dictionary<string,string>? files=null);
  private EvolutionFeed? evolutionFeed;
  private static IEnumerable<ModularPackageService.Release> AllModularReleases(EvolutionFeed? feed)=>(feed?.releases??new List<ModularPackageService.Release>()).Concat(feed?.productReleases??new List<ModularPackageService.Release>());
@@ -63,6 +63,7 @@ public partial class MainWindow{
   foreach(var release in allReleases)ModularPackageService.ValidateRelease(release);
   if(allReleases.Select(r=>r.productId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=allReleases.Length)throw new InvalidDataException("Duplicate modular release.");
   var claimed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);foreach(var r in allReleases)foreach(var id in new[]{r.productId}.Concat(r.effectIds??Array.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase))if(!claimed.Add(id))throw new InvalidDataException("Overlapping modular effect IDs.");
+  ValidateReleaseNotes(x.releaseNotes);
   return x;
  }
  private void InitializeEvolutionFeed(){
@@ -72,7 +73,7 @@ public partial class MainWindow{
   try{var cached=ParseEvolutionFeed(File.ReadAllText(EvolutionCache));if(evolutionFeed==null||cached.revision>=evolutionFeed.revision)evolutionFeed=cached;}catch{}
   try{foreach(var id in JsonSerializer.Deserialize<string[]>(File.ReadAllText(EvolutionReadFile))??Array.Empty<string>())if(id.Length<=160)evolutionRead.Add(id);}catch{}
   ApplyEvolutionProducts();
-  if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();ShowEvolutionHint();};
+  if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();};
  }
  private async Task RefreshEvolutionFeedAsync(){
   if(evolutionFeedBusy)return;evolutionFeedBusy=true;
@@ -271,7 +272,7 @@ public partial class MainWindow{
   }));grid.Children.Add(ExtraCard(original));}
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
    var card=new StackPanel();card.Children.Add(ExtraText(t.name,true));card.Children.Add(ThemeCardImage(t));
-   card.Children.Add(MakeWallpaperSave(t,dialog));grid.Children.Add(ExtraCard(card));
+   card.Children.Add(MakeWallpaperSave(t,dialog));if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));
   }
  }
  private Action AppendEvolutionThemes(StackPanel panel,Window dialog,Func<string> currentPath,Button neonInstall,Button neonSave,TextBlock neonStatus){
@@ -311,7 +312,7 @@ public partial class MainWindow{
    remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
    var save=MakeWallpaperSave(t,dialog);
    var actions=new UniformGrid{Columns=2};install.Margin=new Thickness(0,0,3,4);remove.Margin=new Thickness(3,0,0,4);actions.Children.Add(install);actions.Children.Add(remove);
-   card.Children.Add(actions);card.Children.Add(save);grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
+   card.Children.Add(actions);card.Children.Add(save);if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
   }
   return ()=>{foreach(var action in refresh)action();};
  }
