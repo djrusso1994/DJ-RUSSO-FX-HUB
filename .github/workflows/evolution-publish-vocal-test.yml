@@ -18,7 +18,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: vocal-remover-x-test-v0.1.41-modular
-      PACKAGE_DIR: ${{ runner.temp }}/vocal-modular
+      PACKAGE_DIR: ${{ github.workspace }}/.vocal-modular
     steps:
       - uses: actions/checkout@v5
         with:
