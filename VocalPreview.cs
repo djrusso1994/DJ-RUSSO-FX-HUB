@@ -19,6 +19,12 @@ internal static class VocalPreview{
  internal const string ProductId="vocal-remover-x";
  internal static string ManagedFolder=>ModularPackageService.CurrentFolder(HubBuildIdentity.SettingsRoot,ProductId);
  internal static string LocalPackageManifest=>Path.Combine(AppContext.BaseDirectory,"vocal-remover-x-test-manifest.json");
+ // This identity is for the verified, owner-only SCNet review draft. It grants no online distribution permission.
+ internal const string OwnerReviewManifestSha256="2a66adacd61ab5de768d0abb55affac182ead3ac99fc06328f7be15b9f568f7a";
+ internal const int OwnerReviewManifestSize=4856;
+ internal static bool MatchOwnerReviewManifest(string path){
+  try{if(new FileInfo(path).Length!=OwnerReviewManifestSize)return false;using var stream=File.OpenRead(path);return string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(stream)),OwnerReviewManifestSha256,StringComparison.OrdinalIgnoreCase);}catch{return false;}
+ }
  internal static bool IsManagedFolder(string? folder){
   try{return !string.IsNullOrWhiteSpace(folder)&&string.Equals(Path.GetFullPath(folder),Path.GetFullPath(ManagedFolder),StringComparison.OrdinalIgnoreCase)&&ModularPackageService.ReadReceipt(folder,ProductId)!=null;}catch{return false;}
  }
@@ -68,20 +74,20 @@ public partial class MainWindow{
   ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Visibility=Visibility.Visible;
   ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local\n\nSCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale\n\nSCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local\n\nSCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\n\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal\n\nSCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
-  PluginDownloadButton.Visibility=PluginUpdatesButton.Visibility=Visibility.Collapsed;
+  PluginDownloadButton.Visibility=Visibility.Collapsed;PluginUpdatesButton.Visibility=Visibility.Visible;PluginUpdatesButton.IsEnabled=!OperationBusy;
   MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&release!=null&&!older;
   MeterPanelInstallButton.Content=update?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):managed&&release!=null?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):T2("DOWNLOAD","DOWNLOAD","DESCARGAR","TÉLÉCHARGER","HERUNTERLADEN");
   ApplyExtraActionIcon(MeterPanelInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");
   MeterPanelLaunchButton.Visibility=Visibility.Visible;MeterPanelLaunchButton.IsEnabled=found&&!OperationBusy;
   MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
-  MeterPanelRemoveButton.Visibility=Visibility.Visible;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
+  MeterPanelRemoveButton.Visibility=(found||managed)?Visibility.Visible:Visibility.Collapsed;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
   MeterPanelRemoveButton.Content=managed?T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN"):T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
   ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
   MeterPanelState.Text=VocalPreviewBadgeTip+(release==null?"\n"+T2("Download not yet available: license review.","Download non ancora disponibile: verifica licenze.","Descarga no disponible: revisión de licencias.","Téléchargement indisponible : vérification des licences.","Download noch nicht verfügbar: Lizenzprüfung."):"");
   VocalComponents.Visibility=Visibility.Visible;
-  VocalImportButton.Visibility=File.Exists(VocalPreview.LocalPackageManifest)?Visibility.Visible:Visibility.Collapsed;
+  VocalImportButton.Visibility=release==null?Visibility.Visible:Visibility.Collapsed;
   VocalLinkButton.Visibility=File.Exists(VocalPreview.ManifestFile)&&!managed?Visibility.Visible:Visibility.Collapsed;
-  VocalImportButton.Content=T2("IMPORT TEST PACKAGES","IMPORTA PACCHETTI TEST","IMPORTAR PAQUETES DE PRUEBA","IMPORTER LES PAQUETS TEST","TESTPAKETE IMPORTIEREN");VocalImportButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.LocalPackageManifest);
+  VocalImportButton.Content=T2("IMPORT LOCAL TEST","IMPORTA TEST LOCALE","IMPORTAR TEST LOCAL","IMPORTER TEST LOCAL","LOKALEN TEST IMPORTIEREN");VocalImportButton.IsEnabled=!OperationBusy;
   ApplyExtraActionIcon(VocalImportButton,"M3,5 H8 L10,7 H17 V17 H3 Z");
   VocalLinkButton.Content=T2("LINK INSTALLATION","COLLEGA INSTALLAZIONE","VINCULAR INSTALACIÓN","LIER INSTALLATION","INSTALLATION VERKNÜPFEN");VocalLinkButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.ManifestFile)&&!managed;
   ApplyExtraActionIcon(VocalLinkButton,"M8,5 L11,2 Q16,0 18,5 Q19,8 15,11 L12,14 M8,6 L5,9 Q1,12 3,16 Q6,20 10,17 L13,14 M7,13 L13,7");
@@ -112,11 +118,12 @@ public partial class MainWindow{
   var release=local?null:VocalOnlineRelease();string? source=null;byte[]? pinned=null;
   try{
    if(local){
-    if(!File.Exists(VocalPreview.LocalPackageManifest))throw new IOException("Verified local package manifest not included.");
-    pinned=File.ReadAllBytes(VocalPreview.LocalPackageManifest);
+    if(NeonDialog.Show(this,T2("Import the owner-only SCNet review candidate already downloaded from the private draft? This is a local test, not a public release.","Importare il candidato SCNet di revisione già scaricato dalla bozza privata del proprietario? È un test locale, non una release pubblica.","¿Importar el candidato SCNet de revisión descargado del borrador privado? Es una prueba local.","Importer le candidat SCNet téléchargé depuis le brouillon privé ? Il s’agit d’un test local.","SCNet-Prüfkandidat aus dem privaten Entwurf importieren? Dies ist ein lokaler Test."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     var picker=new OpenFileDialog{FileName="vocal-remover-x-test-manifest.json",Filter="Package manifest (*.json)|*.json",CheckFileExists=true,Multiselect=false,Title=T2("Choose the extracted official test manifest","Seleziona il manifest del pacchetto test ufficiale estratto","Elige el manifiesto oficial extraído","Choisissez le manifeste de test extrait","Entpacktes offizielles Testmanifest wählen")};
     if(picker.ShowDialog(this)!=true)return;
-    if(!ModularPackageService.MatchManifest(picker.FileName,pinned))throw new InvalidDataException("Local manifest does not match the verified test build.");
+    if(!VocalPreview.MatchOwnerReviewManifest(picker.FileName))throw new InvalidDataException("Manifest does not match the owner review SCNet v0.1.42 candidate.");
+    pinned=File.ReadAllBytes(picker.FileName);
+    if(pinned.Length!=VocalPreview.OwnerReviewManifestSize||!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pinned)),VocalPreview.OwnerReviewManifestSha256,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Manifest changed while reading.");
     source=Path.GetDirectoryName(picker.FileName)!;
    }else if(release==null)return;
   }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
