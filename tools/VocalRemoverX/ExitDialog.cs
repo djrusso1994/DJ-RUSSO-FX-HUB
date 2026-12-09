@@ -27,6 +27,7 @@ public partial class MainWindow{
  }
  private void ConfirmProgramExit(object? sender,CancelEventArgs args){
   if(approvedExit)return;args.Cancel=true;if(exitDialogActive||analyzerRunning)return;
+  if(analyzer?.ManualRecording==true){analyzer.StopManual();return;}
   if(isBusy||preparingExport){MessageBox.Show(this,T("Finish or cancel the current operation before exiting.","Completa o annulla l’operazione in corso prima di uscire.","Finaliza o cancela la operación antes de salir.","Conclua ou cancele a operação antes de sair."),"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Information);return;}
   exitDialogActive=true;
   try{

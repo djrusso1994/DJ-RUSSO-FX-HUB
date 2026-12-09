@@ -1,6 +1,9 @@
-TEST 2.24 APP UPDATE / AGGIORNAMENTO
+TEST 2.25 APP UPDATE / AGGIORNAMENTO
 Close Vocal Remover X, extract ALL files into your existing TEST 2.17 installation and replace application files. Keep engine/, model-cache/, midi-engine/ and export-tools/ intact. This is not a full installer.
 Chiudi Vocal Remover X, estrai TUTTI i file nella cartella del TEST 2.17 e sostituisci i file applicativi. NON cancellare engine/, model-cache/, midi-engine/ ed export-tools/. Non e un installer completo.
 The MIDI runtime and separation models are reused. The updated root run_demucs.py is selected automatically.
 Il motore MIDI e i modelli di separazione vengono riutilizzati. Lo script run_demucs.py aggiornato nella cartella principale viene selezionato automaticamente.
 Fresh installations start in English, Ultra Liquid Glass, 40% Particular and 100% Liquid Glass. Existing preferences are preserved.
+
+Manual lag recording hides the analyzer; reopen it from Settings to stop early. Automatic analysis alone locks the main window.
+La registrazione lag manuale nasconde l'Analyzer; riaprilo dalle Impostazioni per fermarla prima. Solo il test automatico blocca la finestra principale.

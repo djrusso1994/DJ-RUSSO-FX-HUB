@@ -13,10 +13,10 @@ public partial class MainWindow{
  private bool analyzerRunning;
  private PerformanceAnalyzer? analyzer;
  private void AnalyzerClick(object s,RoutedEventArgs e){
+  if(analyzer!=null){if(!analyzerRunning)SettingsCloseClick(s,e);analyzer.Reopen();return;}
   if(isBusy||analyzerRunning||loadingWave||preparingExport){Status.Text=T("Finish current operation first.","Attendi la fine dell'operazione.","Finaliza la operación.","Conclua a operação.");return;}
-  if(analyzer!=null){analyzer.Activate();return;}
   SettingsCloseClick(s,e);analyzer=new PerformanceAnalyzer(this,lang){Owner=this};
-  analyzer.Closed+=(_,_)=>{LockAnalyzerOwner(false,false);analyzer=null;Activate();};LockAnalyzerOwner(true,true);try{analyzer.Show();}catch{LockAnalyzerOwner(false,false);analyzer=null;throw;}
+  analyzer.Closed+=(_,_)=>{LockAnalyzerOwner(false,false);analyzer=null;Activate();};try{analyzer.Show();}catch{LockAnalyzerOwner(false,false);analyzer=null;throw;}
  }
  internal string CaptureState()=>"profile="+GraphicsProfile+";glass="+glassIntensity+";particles="+particleIntensity+";loading="+loadingWave+";stems="+Stems.Items.Count+";wave="+Wave.HasPeaks+";waveSize="+Wave.ActualWidth.ToString("0")+"x"+Wave.ActualHeight.ToString("0")+";panelSize="+WavePanel.ActualWidth.ToString("0")+"x"+WavePanel.ActualHeight.ToString("0")+";window="+WindowState+";resize="+resizingWindow+";zoom="+Wave.Viewport.Zoom.ToString("0.00")+";dpi="+VisualTreeHelper.GetDpi(this).PixelsPerDip.ToString("0.00");
  internal bool AnalysisReady=>Wave.HasPeaks&&!isBusy&&!loadingWave&&!preparingExport;
@@ -42,11 +42,14 @@ public partial class MainWindow{
  internal void AnalysisMotion(string mode,int step){if(mode=="zoom"||mode=="fullzoom"){if(step%3==0)Wave.ZoomAt(.52,step%30<15?120:-120);}else if(mode=="resize"){double f=.5+.5*Math.Sin(step*.12);Width=Math.Max(MinWidth,Math.Min(SystemParameters.WorkArea.Width-32,900+f*330));Height=Math.Max(MinHeight,Math.Min(SystemParameters.WorkArea.Height-32,720+f*160));}}
  internal void EndAnalysis(GraphicsSnapshot old){
   try{SetResizeMode(false);WindowState=WindowState.Normal;if(!old.Bounds.IsEmpty&&old.Bounds.Width>0&&old.Bounds.Height>0){Left=old.Bounds.Left;Top=old.Bounds.Top;Width=old.Bounds.Width;Height=old.Bounds.Height;}WindowState=old.State;Wave.RestoreViewport(old.Zoom,old.Offset);LiquidHover.ClearAll(this);ClickParticles.ClearTransient();LiquidHover.LegacyLargeSurface=false;Graphics.SelectedIndex=old.Profile;GlassAmount.Value=old.Glass;ParticleAmount.Value=old.Particle;Wave.Visibility=old.WaveVisibility;Wave.Playhead=old.Head;ApplyEffects();}
-  finally{analyzerRunning=false;LockAnalyzerOwner(true,true);}
+  finally{analyzerRunning=false;LockAnalyzerOwner(false,false);}
  }
 }
 public partial class PerformanceAnalyzer:Window{
  private readonly MainWindow hub;private readonly int lang;private CancellationTokenSource? active;private string? reportDir;private bool closing;
+ internal bool ManualRecording{get;private set;}
+ internal void Reopen(){if(!IsVisible)Show();Activate();}
+ internal void StopManual(){if(ManualRecording)active?.Cancel();}
  private string L(string en,string it,string es,string pt)=>new[]{en,it,es,pt}[Math.Clamp(lang,0,3)];
  private sealed record Scenario(string Name,int Profile,double Glass,double Particle,bool Legacy,bool HideWave,bool Sweep,string Mode="normal");
  private sealed record Result(string Name,int Profile,double Glass,double Particle,bool Legacy,int Samples,double QueueP95,double QueueMax,double CallbackP95,double SlowPercent,double CpuPercent,double RamMB,Dictionary<string,double[]> Timings);
@@ -68,7 +71,7 @@ public partial class PerformanceAnalyzer:Window{
   var cts=new CancellationTokenSource();active=cts;RunButton.IsEnabled=false;ManualButton.IsEnabled=false;SaveButton.IsEnabled=false;CloseButton.Content=L("CANCEL","ANNULLA","CANCELAR","CANCELAR");
   var results=new List<Result>();MainWindow.GraphicsSnapshot? old=null;Task? gpu=null;CancellationTokenSource? gpuCts=null;var total=Stopwatch.StartNew();
   try{
-   old=hub.BeginAnalysis();reportDir=Path.Combine(Path.GetTempPath(),"DJRussoVocalAnalyzer",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(reportDir);
+   old=hub.BeginAnalysis();Topmost=true;Activate();reportDir=Path.Combine(Path.GetTempPath(),"DJRussoVocalAnalyzer",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(reportDir);
    gpuCts=CancellationTokenSource.CreateLinkedTokenSource(cts.Token);gpu=GpuSampler.RecordAsync(Environment.ProcessId,Path.Combine(reportDir,"gpu.tsv"),gpuCts.Token);
    var scenarios=new[]{new Scenario(L("Eco · no waveform","Eco · senza waveform","Eco · sin onda","Eco · sem onda"),0,0,0,false,true,true),new Scenario(L("Eco · waveform","Eco · con waveform","Eco · con onda","Eco · com onda"),0,0,0,false,false,true),new Scenario(L("Ultra · Glass only (legacy)","Ultra · solo Glass originale","Ultra · solo Glass original","Ultra · só Glass original"),2,100,0,true,false,true),new Scenario(L("Ultra · Particular only","Ultra · solo Particular","Ultra · solo Particular","Ultra · só Particular"),2,0,40,false,false,true),new Scenario(L("Ultra · original effects","Ultra · effetti originali","Ultra · efectos originales","Ultra · efeitos originais"),2,100,40,true,false,true),new Scenario(L("Ultra · optimized effects","Ultra · effetti ottimizzati","Ultra · efectos optimizados","Ultra · efeitos otimizados"),2,100,40,false,false,true),new Scenario(L("Balanced · optimized effects","Bilanciato · effetti ottimizzati","Equilibrado · efectos optimizados","Equilibrado · efeitos otimizados"),1,100,40,false,false,true),new Scenario(L("Ultra · idle","Ultra · a riposo","Ultra · reposo","Ultra · em repouso"),2,100,40,false,false,false),new Scenario("Ultra · maximized / cursor",2,100,40,false,false,true,"full"),new Scenario("Ultra · continuous resize",2,100,40,false,false,false,"resize"),new Scenario("Ultra · wheel zoom",2,100,40,false,false,false,"zoom"),new Scenario("Ultra · maximized wheel zoom",2,100,40,false,false,false,"fullzoom"),new Scenario("Eco · maximized wheel zoom",0,0,0,false,false,false,"fullzoom")};
    using var proc=Process.GetCurrentProcess();
@@ -89,7 +92,7 @@ public partial class PerformanceAnalyzer:Window{
   }catch(OperationCanceledException){PhaseLabel.Text=L("Cancelled","Annullato","Cancelado","Cancelado");SummaryLabel.Text=L("Partial report available if any test finished.","Report parziale disponibile se un test è terminato.","Informe parcial si terminó alguna prueba.","Relatório parcial se algum teste terminou.");}
   catch(Exception ex){PhaseLabel.Text=L("Analysis error","Errore analisi","Error de análisis","Erro de análise");SummaryLabel.Text=ex.GetType().Name;}
   finally{
-   if(old!=null)hub.EndAnalysis(old);gpuCts?.Cancel();if(gpu!=null)try{await gpu;}catch{}gpuCts?.Dispose();
+   try{if(old!=null)hub.EndAnalysis(old);}finally{Topmost=false;}gpuCts?.Cancel();if(gpu!=null)try{await gpu;}catch{}gpuCts?.Dispose();
    if(reportDir!=null&&results.Count>0){try{
     var options=new JsonSerializerOptions{WriteIndented=true,NumberHandling=System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals};
     File.WriteAllText(Path.Combine(reportDir,"results.json"),JsonSerializer.Serialize(results,options));
@@ -101,7 +104,7 @@ public partial class PerformanceAnalyzer:Window{
   }
  }
  private async void ManualClick(object s,RoutedEventArgs e){
-  if(active!=null)return;var cts=new CancellationTokenSource();active=cts;RunButton.IsEnabled=false;ManualButton.IsEnabled=false;SaveButton.IsEnabled=false;
+  if(active!=null)return;var cts=new CancellationTokenSource();active=cts;ManualRecording=true;RunButton.IsEnabled=false;ManualButton.IsEnabled=false;SaveButton.IsEnabled=false;
   CloseButton.Content=L("STOP","TERMINA","PARAR","PARAR");PhaseLabel.Text=L("Recording real activity","Registrazione attività reale","Grabando actividad","Gravando atividade");
   SummaryLabel.Text=L("Switch to Vocal Remover X, load audio, maximize, resize and zoom the waveform. Do not separate stems yet.","Torna a Vocal Remover X, carica una traccia, massimizza, ridimensiona e usa lo zoom della waveform. Non separare ancora gli stem.","Vuelve a Vocal Remover X, carga audio, maximiza, cambia tamaño y zoom. No separes aún.","Volte ao Vocal Remover X, carregue áudio, maximize, redimensione e amplie a onda. Não separe ainda.");
   ResultsLabel.Text="";Bar.Value=0;PercentLabel.Text="0%";
@@ -113,8 +116,8 @@ public partial class PerformanceAnalyzer:Window{
    reportDir=Path.Combine(Path.GetTempPath(),"DJRussoVocalAnalyzer",Guid.NewGuid().ToString("N"));Directory.CreateDirectory(reportDir);
    gpu=GpuSampler.RecordAsync(Environment.ProcessId,Path.Combine(reportDir,"gpu.tsv"),cts.Token);
    HubPerformanceTrace.Begin();HubPerformanceTrace.UiScenario=false;tracing=true;CompositionTarget.Rendering+=rendering;
-   probe=Task.Run(()=>Probe(Dispatcher,queue,cts.Token));hub.LockAnalyzerOwner(false,false);hub.Activate();
-   while(watch.Elapsed.TotalSeconds<60){cts.Token.ThrowIfCancellationRequested();proc.Refresh();states.Add(watch.Elapsed.TotalSeconds.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)+"s | "+hub.CaptureState()+";ramMB="+(proc.WorkingSet64/1048576));double progress=Math.Min(100,watch.Elapsed.TotalSeconds/60*100);Bar.Value=progress;PercentLabel.Text=$"{progress:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 01:00";await Task.Delay(250,cts.Token);}
+   Topmost=false;hub.LockAnalyzerOwner(false,false);Hide();hub.Activate();watch.Restart();probe=Task.Run(()=>Probe(Dispatcher,queue,cts.Token));
+   while(watch.Elapsed.TotalSeconds<60){cts.Token.ThrowIfCancellationRequested();proc.Refresh();states.Add(watch.Elapsed.TotalSeconds.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture)+"s | "+hub.CaptureState()+";ramMB="+(proc.WorkingSet64/1048576));double progress=Math.Min(100,watch.Elapsed.TotalSeconds/60*100);if(IsVisible){Bar.Value=progress;PercentLabel.Text=$"{progress:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 01:00";}await Task.Delay(250,cts.Token);}
   }catch(OperationCanceledException){}catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}
   finally{
    CompositionTarget.Rendering-=rendering;if(tracing)timings=HubPerformanceTrace.End();cts.Cancel();if(probe!=null)try{await probe;}catch{}if(gpu!=null)try{await gpu;}catch{}
@@ -128,7 +131,7 @@ public partial class PerformanceAnalyzer:Window{
     ResultsLabel.Text="UI p95: "+N(P95(waits))+" ms · "+L("peak","picco","pico","pico")+": "+N(waits.Length>0?waits.Max():double.NaN)+" ms\n"+L("Mouse samples: ","Campioni mouse: ","Muestras ratón: ","Amostras rato: ")+(timings.TryGetValue("mouse.real.sample",out var moves)?moves.Length:0);
     SaveButton.IsEnabled=true;PhaseLabel.Text=L("Recording finished","Registrazione conclusa","Grabación finalizada","Gravação concluída");SummaryLabel.Text=L("Export ZIP and share the report.","Esporta lo ZIP e inviami il report.","Exporta el ZIP y comparte el informe.","Exporte o ZIP e partilhe o relatório.");
    }catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
-   hub.LockAnalyzerOwner(true,true);active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");if(closing)Close();else Activate();
+   hub.LockAnalyzerOwner(false,false);ManualRecording=false;active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");Bar.Value=Math.Min(100,watch.Elapsed.TotalSeconds/60*100);PercentLabel.Text=$"{Bar.Value:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 01:00";if(closing)Close();else Reopen();
   }
  }
  private void SaveClick(object s,RoutedEventArgs e){if(reportDir==null)return;var d=new SaveFileDialog{FileName="VocalRemoverX_Performance_"+DateTime.Now.ToString("yyyyMMdd_HHmmss")+".zip",Filter="ZIP|*.zip",AddExtension=true,OverwritePrompt=true};if(d.ShowDialog()!=true)return;try{string temp=d.FileName+"."+Guid.NewGuid().ToString("N")+".tmp";try{ZipFile.CreateFromDirectory(reportDir,temp);File.Move(temp,d.FileName,true);}finally{if(File.Exists(temp))File.Delete(temp);}SummaryLabel.Text=L("ZIP exported.","ZIP esportato.","ZIP exportado.","ZIP exportado.");}catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
