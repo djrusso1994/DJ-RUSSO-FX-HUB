@@ -77,11 +77,13 @@ public partial class MainWindow{
   MeterPanelRemoveButton.Visibility=Visibility.Visible;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
   MeterPanelRemoveButton.Content=managed?T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN"):T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
   ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
-  MeterPanelState.Text=VocalPreviewBadgeTip+(release==null?"\n"+T2("Online packages not published; local test import available in Components when bundled.","Pacchetti online non pubblicati; importazione test locale in Componenti se disponibile.","Paquetes en línea no publicados; importación local en Componentes si está disponible.","Paquets en ligne non publiés ; import local dans Composants si disponible.","Online-Pakete nicht veröffentlicht; lokaler Import unter Komponenten, sofern verfügbar."):"");
+  MeterPanelState.Text=VocalPreviewBadgeTip+(release==null?"\n"+T2("Download not yet available: license review.","Download non ancora disponibile: verifica licenze.","Descarga no disponible: revisión de licencias.","Téléchargement indisponible : vérification des licences.","Download noch nicht verfügbar: Lizenzprüfung."):"");
   VocalComponents.Visibility=Visibility.Visible;
+  VocalImportButton.Visibility=File.Exists(VocalPreview.LocalPackageManifest)?Visibility.Visible:Visibility.Collapsed;
+  VocalLinkButton.Visibility=File.Exists(VocalPreview.ManifestFile)&&!managed?Visibility.Visible:Visibility.Collapsed;
   VocalImportButton.Content=T2("IMPORT TEST PACKAGES","IMPORTA PACCHETTI TEST","IMPORTAR PAQUETES DE PRUEBA","IMPORTER LES PAQUETS TEST","TESTPAKETE IMPORTIEREN");VocalImportButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.LocalPackageManifest);
   ApplyExtraActionIcon(VocalImportButton,"M3,5 H8 L10,7 H17 V17 H3 Z");
-  VocalLinkButton.Content=T2("LINK EXISTING INSTALLATION","COLLEGA INSTALLAZIONE ESISTENTE","VINCULAR INSTALACIÓN EXISTENTE","LIER UNE INSTALLATION EXISTANTE","VORHANDENE INSTALLATION VERKNÜPFEN");VocalLinkButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.ManifestFile)&&!managed;
+  VocalLinkButton.Content=T2("LINK INSTALLATION","COLLEGA INSTALLAZIONE","VINCULAR INSTALACIÓN","LIER INSTALLATION","INSTALLATION VERKNÜPFEN");VocalLinkButton.IsEnabled=!OperationBusy&&File.Exists(VocalPreview.ManifestFile)&&!managed;
   ApplyExtraActionIcon(VocalLinkButton,"M8,5 L11,2 Q16,0 18,5 Q19,8 15,11 L12,14 M8,6 L5,9 Q1,12 3,16 Q6,20 10,17 L13,14 M7,13 L13,7");
   var folder=vocalPreviewFolder??"";
   bool Present(params string[] files){try{return !string.IsNullOrWhiteSpace(folder)&&files.All(file=>VocalPreview.HasComponent(folder,file));}catch{return false;}}
@@ -196,9 +198,9 @@ public partial class MainWindow{
   EvolutionBell.ToolTip=count==0?T2("Notifications","Notifiche","Notificaciones","Notifications","Benachrichtigungen"):count+" · "+T2("New notifications — open the bell","Nuove notifiche — apri la campanella","Nuevas notificaciones — abre la campana","Nouvelles notifications — ouvrez la cloche","Neue Meldungen — Glocke öffnen");
  }
  private void EvolutionBell_Click(object sender,RoutedEventArgs e){
-  CloseEvolutionHint();
+  CloseEvolutionHint();StopBellSwing();
   if(evolutionPopup?.IsOpen==true){evolutionPopup.IsOpen=false;return;}
-  var root=new System.Windows.Controls.DockPanel{Width=320,Margin=new Thickness(9)};
+  var root=new System.Windows.Controls.DockPanel{Width=336,Margin=new Thickness(8)};
   var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
   System.Windows.Controls.DockPanel.SetDock(heading,System.Windows.Controls.Dock.Top);root.Children.Add(heading);
   var news=EvolutionNewsItems();
@@ -215,28 +217,27 @@ public partial class MainWindow{
    var title=isTheme?group.Length+" "+T2("FL Studio themes","temi FL Studio","temas FL Studio","thèmes FL Studio","FL-Studio-Themes"):item.title[Index];
    var description=isTheme?string.Join(" · ",group.Select(x=>x.title[Index])):item.text[Index];
    string? notesScope=isTheme?"themes":item.action.StartsWith("product:",StringComparison.Ordinal)?item.action.Substring(8):item.id.StartsWith("evolution-",StringComparison.Ordinal)?"hub":item.id=="vocal-license-review"?"vocal-remover-x":null;
-   if(notesScope!=null&&ReleaseNotesFor(notesScope).Any())description+="\n"+NotesLabel;
+   bool hasNotes=notesScope!=null&&ReleaseNotesFor(notesScope).Any();
    var row=new System.Windows.Controls.Grid();row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});
    var icon=NeonDialog.CreateProductIcon(isTheme?"FL Studio":"@info",(System.Windows.Media.Brush)FindResource("PanelBrush"),(System.Windows.Media.Brush)FindResource("SecondaryBrush"));icon.Width=24;icon.Height=24;icon.Margin=new Thickness(0,0,6,0);row.Children.Add(icon);
    var labels=new System.Windows.Controls.StackPanel();
-   var titleText=ExtraText((unread?"●  ":"")+title,true);titleText.FontSize=13;titleText.Margin=new Thickness(0,0,0,2);labels.Children.Add(titleText);
-   var descriptionText=ExtraText(description);descriptionText.FontSize=11.5;descriptionText.TextWrapping=TextWrapping.Wrap;descriptionText.TextTrimming=TextTrimming.None;descriptionText.Margin=new Thickness(0);labels.Children.Add(descriptionText);
+   var titleText=ExtraText((unread?"●  ":"")+title,true);titleText.FontSize=13;titleText.FontStyle=FontStyles.Normal;titleText.Margin=new Thickness(0,0,0,2);labels.Children.Add(titleText);
+   var descriptionText=ExtraText(description);descriptionText.FontSize=12;descriptionText.FontStyle=FontStyles.Normal;descriptionText.FontWeight=FontWeights.Normal;descriptionText.TextWrapping=TextWrapping.Wrap;descriptionText.TextTrimming=TextTrimming.None;descriptionText.Margin=new Thickness(0);labels.Children.Add(descriptionText);
    System.Windows.Controls.Grid.SetColumn(labels,1);row.Children.Add(labels);
    var arrow=new System.Windows.Shapes.Path{Data=System.Windows.Media.Geometry.Parse("M5,3 L11,9 L5,15"),Stroke=(System.Windows.Media.Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,Width=9,Height=15,Stretch=System.Windows.Media.Stretch.Uniform,Margin=new Thickness(6,0,0,0),VerticalAlignment=VerticalAlignment.Center};
    System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
-   button.Click+=(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}}}else ShowDocumentation(null);};
-   if(notesScope!=null&&ReleaseNotesFor(notesScope).Any()){
-    var capturedScope=notesScope;
-    var notes=ExtraAction(NotesLabel,NotesGlyph,(_,_)=>{foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();if(evolutionPopup!=null)evolutionPopup.IsOpen=false;ShowReleaseNotes(capturedScope);});
-    notes.MinHeight=25;notes.Height=28;notes.FontSize=11;notes.Margin=new Thickness(0,0,0,6);
-    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);rows.Children.Add(notes);continue;
-   }
+   button.Click+=(_,_)=>{
+    foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;
+    if(hasNotes){ShowReleaseNotes(notesScope);return;}
+    if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}}}else ShowDocumentation(null);
+   };
+   if(hasNotes)button.ToolTip=NotesLabel+" · "+title;
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
   var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
   root.Children.Add(scroll);
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-280,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-296,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
   evolutionPopup.IsOpen=true;
  }
 }
