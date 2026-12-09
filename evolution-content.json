@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 6,
+  "revision": 7,
   "themes": [
     {
       "id": "neon-ghost",
@@ -274,6 +274,24 @@
         "Huit fonds assortis et aperçus à tester.",
         "Acht passende Hintergründe und Vorschauen zum Testen."
       ]
+    },
+    {
+      "id": "evolution-test12",
+      "action": "guide",
+      "title": [
+        "Evolution · TEST 12",
+        "Evolution · TEST 12",
+        "Evolution · TEST 12",
+        "Evolution · TEST 12",
+        "Evolution · TEST 12"
+      ],
+      "text": [
+        "Silent bell animation and release notes are included in the TEST 12 candidate.",
+        "Animazione silenziosa della campanella e changelog inclusi nel candidato TEST 12.",
+        "Animación silenciosa de la campana y notas en el candidato TEST 12.",
+        "Animation silencieuse de la cloche et notes dans le candidat TEST 12.",
+        "Lautlose Glockenanimation und Versionshinweise im TEST-12-Kandidaten."
+      ]
     }
   ],
   "manuals": {
@@ -471,6 +489,781 @@
       "effectIds": [
         "pitch-x"
       ]
+    }
+  ],
+  "releaseNotes": [
+    {
+      "id": "hub-090-test12",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-09",
+      "title": [
+        "Evolution · notification center",
+        "Evolution · centro notifiche",
+        "Evolution · centro de notificaciones",
+        "Evolution · centre de notifications",
+        "Evolution · Benachrichtigungszentrale"
+      ],
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Release history with localized notes for HUB, products and themes.",
+              "Storico aggiornamenti con note tradotte per HUB, prodotti e temi.",
+              "Historial de versiones con notas traducidas para HUB, productos y temas.",
+              "Historique des versions avec notes traduites pour le HUB, les produits et les thèmes.",
+              "Versionsverlauf mit übersetzten Hinweisen für HUB, Produkte und Themes."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Silent bell swing for newly detected unread notifications; no continuous animation.",
+              "Oscillazione silenziosa della campanella per nuove notifiche non lette; nessuna animazione continua.",
+              "Movimiento silencioso de la campana con nuevas notificaciones sin leer; sin animación continua.",
+              "Oscillation silencieuse de la cloche lors de nouvelles notifications non lues ; pas d’animation continue.",
+              "Lautloses Klingeln bei neuen ungelesenen Meldungen; keine Daueranimation."
+            ],
+            [
+              "Release notes can be corrected remotely without a HUB rebuild.",
+              "Le note di aggiornamento possono essere corrette da remoto senza ricompilare l’HUB.",
+              "Las notas se pueden corregir de forma remota sin recompilar el HUB.",
+              "Les notes peuvent être corrigées à distance sans recompiler le HUB.",
+              "Versionshinweise lassen sich online ohne neuen HUB-Build korrigieren."
+            ]
+          ]
+        }
+      ],
+      "build": "TEST 12",
+      "status": "preview"
+    },
+    {
+      "id": "hub-090-test11",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-09",
+      "title": [
+        "Evolution · modular artwork",
+        "Evolution · immagini modulari",
+        "Evolution · imágenes modulares",
+        "Evolution · images modulaires",
+        "Evolution · modulare Bilder"
+      ],
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Nine FL Studio themes use a common grid and independent remote artwork.",
+              "Nove temi FL Studio in una griglia comune con immagini remote indipendenti.",
+              "Nueve temas FL Studio en una cuadrícula común con imágenes remotas independientes.",
+              "Neuf thèmes FL Studio dans une grille commune avec images distantes indépendantes.",
+              "Neun FL-Studio-Themes im gemeinsamen Raster mit unabhängigen Online-Bildern."
+            ],
+            [
+              "Upload-only wallpaper publishing generates previews, checksums and catalog versions.",
+              "Il caricamento dei wallpaper genera anteprime, checksum e versioni del catalogo.",
+              "La carga de fondos genera vistas previas, sumas de comprobación y versiones del catálogo.",
+              "Le dépôt des fonds génère les aperçus, les sommes de contrôle et les versions du catalogue.",
+              "Das Hochladen erzeugt Vorschauen, Prüfsummen und Katalogversionen."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Verified image cache supports previously downloaded artwork offline.",
+              "Cache verificata delle immagini per usare offline gli artwork già scaricati.",
+              "La caché verificada permite usar imágenes ya descargadas sin conexión.",
+              "Le cache vérifié permet d’utiliser hors ligne les images téléchargées.",
+              "Der geprüfte Cache unterstützt bereits geladene Bilder offline."
+            ]
+          ]
+        }
+      ],
+      "build": "TEST 11",
+      "status": "preview"
+    },
+    {
+      "id": "hub-090-test10",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-09",
+      "title": [
+        "Evolution · modular product updates",
+        "Evolution · aggiornamenti modulari",
+        "Evolution · actualizaciones modulares",
+        "Evolution · mises à jour modulaires",
+        "Evolution · modulare Updates"
+      ],
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Independent product catalog, version comparison and update notifications.",
+              "Catalogo prodotti indipendente, confronto versioni e notifiche di aggiornamento.",
+              "Catálogo independiente, comparación de versiones y avisos de actualización.",
+              "Catalogue indépendant, comparaison des versions et notifications de mise à jour.",
+              "Unabhängiger Produktkatalog, Versionsvergleich und Update-Meldungen."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Verified package installation, component reuse and pause/resume/cancel in the modular installer.",
+              "Installazione verificata, riutilizzo componenti e pausa/ripresa/annullamento nell’installer modulare.",
+              "Instalación verificada, reutilización de componentes y pausa/reanudación/cancelación.",
+              "Installation vérifiée, réutilisation des composants et pause/reprise/annulation.",
+              "Geprüfte Installation, Wiederverwendung von Komponenten und Pause/Fortsetzen/Abbrechen."
+            ]
+          ]
+        },
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Withdrawn HTDemucs package descriptors are rejected by the new Vocal Remover integration.",
+              "I descrittori dei pacchetti HTDemucs ritirati vengono rifiutati dalla nuova integrazione Vocal Remover.",
+              "La nueva integración rechaza los descriptores de paquetes HTDemucs retirados.",
+              "La nouvelle intégration rejette les descripteurs des paquets HTDemucs retirés.",
+              "Die neue Integration lehnt zurückgezogene HTDemucs-Paketbeschreibungen ab."
+            ]
+          ]
+        }
+      ],
+      "build": "TEST 10",
+      "status": "preview"
+    },
+    {
+      "id": "vocal-scnet-0142",
+      "productId": "vocal-remover-x",
+      "version": "0.1.42",
+      "date": "2026-12-09",
+      "title": [
+        "SCNet-large · candidate",
+        "SCNet-large · candidato",
+        "SCNet-large · candidato",
+        "SCNet-large · candidat",
+        "SCNet-large · Kandidat"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Replaced HTDemucs with SCNet-large; two- and four-stem inference passed Windows CPU validation.",
+              "HTDemucs sostituito con SCNet-large; separazione a due e quattro stem verificata su CPU Windows.",
+              "HTDemucs sustituido por SCNet-large; separación de dos y cuatro pistas verificada en CPU Windows.",
+              "HTDemucs remplacé par SCNet-large ; séparation à deux et quatre pistes validée sur CPU Windows.",
+              "HTDemucs durch SCNet-large ersetzt; Trennung in zwei und vier Stems auf Windows-CPU geprüft."
+            ],
+            [
+              "The modular candidate is prepared, but online distribution remains disabled pending licensing review. CUDA and musical quality require real testing.",
+              "Pacchetto modulare preparato, ma distribuzione online sospesa per verifica licenze. CUDA e qualità musicale richiedono test reali.",
+              "Paquete modular preparado; distribución en línea suspendida por revisión de licencias. CUDA y calidad musical pendientes de pruebas reales.",
+              "Paquet modulaire préparé ; distribution en ligne suspendue pour vérification des licences. CUDA et qualité musicale restent à tester.",
+              "Modulares Paket vorbereitet; Online-Verteilung bis zur Lizenzprüfung gesperrt. CUDA und Musikqualität müssen noch getestet werden."
+            ]
+          ]
+        }
+      ],
+      "build": "TEST 3.1",
+      "status": "preview"
+    },
+    {
+      "id": "themes-remote-1",
+      "productId": "themes",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Nine remote themes",
+        "Nove temi remoti",
+        "Nueve temas remotos",
+        "Neuf thèmes distants",
+        "Neun Online-Themes"
+      ],
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-neon-ghost-0-1-0",
+      "productId": "neon-ghost",
+      "version": "0.1.0",
+      "date": "2026-12-09",
+      "title": [
+        "DJ RUSSO Neon Ghost",
+        "DJ RUSSO Neon Ghost",
+        "DJ RUSSO Neon Ghost",
+        "DJ RUSSO Neon Ghost",
+        "DJ RUSSO Neon Ghost"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-purple-core-0-1-2",
+      "productId": "purple-core",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Purple Core",
+        "Purple Core",
+        "Purple Core",
+        "Purple Core",
+        "Purple Core"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-red-reactor-0-1-2",
+      "productId": "red-reactor",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Red Reactor",
+        "Red Reactor",
+        "Red Reactor",
+        "Red Reactor",
+        "Red Reactor"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-ice-circuit-0-1-2",
+      "productId": "ice-circuit",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Ice Circuit",
+        "Ice Circuit",
+        "Ice Circuit",
+        "Ice Circuit",
+        "Ice Circuit"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-toxic-pulse-0-1-2",
+      "productId": "toxic-pulse",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Toxic Pulse",
+        "Toxic Pulse",
+        "Toxic Pulse",
+        "Toxic Pulse",
+        "Toxic Pulse"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-sunset-drive-0-1-2",
+      "productId": "sunset-drive",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Sunset Drive",
+        "Sunset Drive",
+        "Sunset Drive",
+        "Sunset Drive",
+        "Sunset Drive"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-amber-noir-0-1-2",
+      "productId": "amber-noir",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Amber Noir",
+        "Amber Noir",
+        "Amber Noir",
+        "Amber Noir",
+        "Amber Noir"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-sakura-night-0-1-2",
+      "productId": "sakura-night",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Sakura Night",
+        "Sakura Night",
+        "Sakura Night",
+        "Sakura Night",
+        "Sakura Night"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "art-carbon-zero-0-1-2",
+      "productId": "carbon-zero",
+      "version": "0.1.2",
+      "date": "2026-12-09",
+      "title": [
+        "Carbon Zero",
+        "Carbon Zero",
+        "Carbon Zero",
+        "Carbon Zero",
+        "Carbon Zero"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Artwork and previews now use independently versioned, verified remote images.",
+              "Wallpaper e anteprime ora usano immagini remote verificate e aggiornabili indipendentemente.",
+              "Los fondos y las vistas previas usan imágenes remotas verificadas con versiones independientes.",
+              "Les fonds et aperçus utilisent des images distantes vérifiées et versionnées indépendamment.",
+              "Hintergründe und Vorschauen nutzen nun geprüfte, unabhängig versionierte Online-Bilder."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-fx-shell-3-0-3",
+      "productId": "fx-shell",
+      "version": "3.0.3",
+      "date": "2026-12-09",
+      "title": [
+        "FX SHELL",
+        "FX SHELL",
+        "FX SHELL",
+        "FX SHELL",
+        "FX SHELL"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-meter-x-1-2-6",
+      "productId": "meter-x",
+      "version": "1.2.6",
+      "date": "2026-12-09",
+      "title": [
+        "METER X",
+        "METER X",
+        "METER X",
+        "METER X",
+        "METER X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-reverb-x-1-3",
+      "productId": "reverb-x",
+      "version": "1.3",
+      "date": "2026-12-09",
+      "title": [
+        "REVERB X",
+        "REVERB X",
+        "REVERB X",
+        "REVERB X",
+        "REVERB X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-delay-x-1-3",
+      "productId": "delay-x",
+      "version": "1.3",
+      "date": "2026-12-09",
+      "title": [
+        "DELAY X",
+        "DELAY X",
+        "DELAY X",
+        "DELAY X",
+        "DELAY X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-compressor-x-2-2",
+      "productId": "compressor-x",
+      "version": "2.2",
+      "date": "2026-12-09",
+      "title": [
+        "COMPRESSOR X",
+        "COMPRESSOR X",
+        "COMPRESSOR X",
+        "COMPRESSOR X",
+        "COMPRESSOR X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-eq-x-1-1-1",
+      "productId": "eq-x",
+      "version": "1.1.1",
+      "date": "2026-12-09",
+      "title": [
+        "EQ X",
+        "EQ X",
+        "EQ X",
+        "EQ X",
+        "EQ X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-drive-x-1-3-3",
+      "productId": "drive-x",
+      "version": "1.3.3",
+      "date": "2026-12-09",
+      "title": [
+        "DRIVE X",
+        "DRIVE X",
+        "DRIVE X",
+        "DRIVE X",
+        "DRIVE X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-stereo-x-1-2-0",
+      "productId": "stereo-x",
+      "version": "1.2.0",
+      "date": "2026-12-09",
+      "title": [
+        "STEREO X",
+        "STEREO X",
+        "STEREO X",
+        "STEREO X",
+        "STEREO X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-auto-master-x-1-4-0",
+      "productId": "auto-master-x",
+      "version": "1.4.0",
+      "date": "2026-12-09",
+      "title": [
+        "AUTO MASTER X",
+        "AUTO MASTER X",
+        "AUTO MASTER X",
+        "AUTO MASTER X",
+        "AUTO MASTER X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-transient-x-1-2-2",
+      "productId": "transient-x",
+      "version": "1.2.2",
+      "date": "2026-12-09",
+      "title": [
+        "TRANSIENT X",
+        "TRANSIENT X",
+        "TRANSIENT X",
+        "TRANSIENT X",
+        "TRANSIENT X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
+    },
+    {
+      "id": "modular-pitch-x-1-4-7",
+      "productId": "pitch-x",
+      "version": "1.4.7",
+      "date": "2026-12-09",
+      "title": [
+        "PITCH X",
+        "PITCH X",
+        "PITCH X",
+        "PITCH X",
+        "PITCH X"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
+              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
+              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
+              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
+              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+            ]
+          ]
+        }
+      ],
+      "status": "preview"
     }
   ]
 }
