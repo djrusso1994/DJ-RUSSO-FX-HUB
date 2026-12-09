@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 1,
+  "revision": 2,
   "themes": [
     {
       "id": "purple-core",
       "name": "Purple Core",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#100C1D",
         "#231735",
@@ -20,7 +20,7 @@
     {
       "id": "red-reactor",
       "name": "Red Reactor",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#17090E",
         "#34141E",
@@ -34,7 +34,7 @@
     {
       "id": "ice-circuit",
       "name": "Ice Circuit",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#08151E",
         "#142D40",
@@ -48,7 +48,7 @@
     {
       "id": "toxic-pulse",
       "name": "Toxic Pulse",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#0B170A",
         "#20341B",
@@ -62,7 +62,7 @@
     {
       "id": "sunset-drive",
       "name": "Sunset Drive",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#1B101A",
         "#362133",
@@ -76,7 +76,7 @@
     {
       "id": "amber-noir",
       "name": "Amber Noir",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#171209",
         "#302619",
@@ -90,7 +90,7 @@
     {
       "id": "sakura-night",
       "name": "Sakura Night",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#1B101D",
         "#362238",
@@ -104,7 +104,7 @@
     {
       "id": "carbon-zero",
       "name": "Carbon Zero",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "palette": [
         "#101114",
         "#24262A",
@@ -133,6 +133,24 @@
         "El catálogo de contenidos se actualiza de forma independiente. Ocho variantes están disponibles para probar en FL Studio.",
         "Le catalogue de contenus se met à jour indépendamment. Huit variantes sont disponibles pour tester dans FL Studio.",
         "Der Inhaltskatalog kann unabhängig aktualisiert werden. Acht Varianten stehen zum FL-Studio-Test bereit."
+      ]
+    },
+    {
+      "id": "theme-artwork-2",
+      "action": "themes",
+      "title": [
+        "4K theme artwork",
+        "Wallpaper 4K per i temi",
+        "Fondos 4K para temas",
+        "Fonds 4K pour les thèmes",
+        "4K-Theme-Hintergründe"
+      ],
+      "text": [
+        "Eight matching wallpaper designs and theme previews for testing.",
+        "Otto sfondi coordinati e anteprime dei temi da collaudare.",
+        "Ocho fondos y vistas previas a juego para probar.",
+        "Huit fonds assortis et aperçus à tester.",
+        "Acht passende Hintergründe und Vorschauen zum Testen."
       ]
     }
   ],
