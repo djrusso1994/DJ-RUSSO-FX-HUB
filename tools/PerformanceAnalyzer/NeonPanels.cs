@@ -73,34 +73,47 @@ internal sealed class NeonLog:Control{
 }
 internal sealed class NeonSummary:Control{
     private Color bg,panel,fg,accent,cyan;private string elapsed="00:00";private int count,expected,errors;private bool italian,complete;
-    private double reveal=1;private readonly System.Windows.Forms.Timer animation=new(){Interval=25};
+    private double reveal=1;
+    internal bool QuietMotion;
+    private string[] metrics={"—","—","—","—"};
+    internal void SetMetrics(string cpu,string gpu,string ram,string frame){metrics=new[]{cpu,gpu,ram,frame};Invalidate();}private readonly System.Windows.Forms.Timer animation=new(){Interval=25};
     internal NeonSummary(){DoubleBuffered=true;animation.Tick+=(_,_)=>{reveal=Math.Min(1,reveal+.12);Invalidate();if(reveal>=1)animation.Stop();};}
     internal void SetPalette(Color b,Color p,Color f,Color a,Color c){bg=b;panel=p;fg=f;accent=a;cyan=c;Invalidate();}
     internal void SetResult(string duration,int done,int total,int issues,bool it,bool all){elapsed=duration;count=done;expected=total;errors=issues;italian=it;complete=all;Invalidate();}
-    internal void AnimateComplete(){reveal=0;animation.Start();Invalidate();}
+    internal void AnimateComplete(){if(QuietMotion){reveal=1;Invalidate();return;}reveal=0;animation.Start();Invalidate();}
     protected override void Dispose(bool disposing){if(disposing)animation.Dispose();base.Dispose(disposing);}
     protected override void OnPaint(PaintEventArgs e){
         var g=e.Graphics;g.Clear(bg);if(Width<10||Height<10)return;g.SmoothingMode=SmoothingMode.AntiAlias;
         int S(int x)=>Math.Max(1,(int)Math.Round(x*DeviceDpi/96d));
         using var strong=new Font(Font.FontFamily,12,FontStyle.Bold);using var small=new Font(Font.FontFamily,9);
-        Color green=Color.FromArgb(85,225,164);
+        Color green=complete?Color.FromArgb(85,225,164):Color.FromArgb(225,181,96);
         using(var pen=new Pen(green,S(2)){StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round}){
             g.DrawEllipse(pen,S(7),S(4),S(28),S(28));
             var a=new PointF(S(14),S(18));var b=new PointF(S(20),S(24));var c=new PointF(S(29),S(13));
-            if(reveal<=.4)g.DrawLine(pen,a,new PointF(a.X+(b.X-a.X)*(float)(reveal/.4),a.Y+(b.Y-a.Y)*(float)(reveal/.4)));
+            if(!complete){g.DrawLine(pen,S(21),S(12),S(21),S(20));g.DrawEllipse(pen,S(20),S(24),S(2),S(2));}
+            else if(reveal<=.4)g.DrawLine(pen,a,new PointF(a.X+(b.X-a.X)*(float)(reveal/.4),a.Y+(b.Y-a.Y)*(float)(reveal/.4)));
             else{g.DrawLine(pen,a,b);float f=(float)((reveal-.4)/.6);g.DrawLine(pen,b,new PointF(b.X+(c.X-b.X)*f,b.Y+(c.Y-b.Y)*f));}
         }
-        TextRenderer.DrawText(g,italian?"Report pronto":"Report ready",strong,new Rectangle(S(44),0,Math.Max(1,Width-S(144)),S(38)),fg,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
-        TextRenderer.DrawText(g,"100%",strong,new Rectangle(Math.Max(0,Width-S(94)),0,S(90),S(38)),cyan,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
-        var track=new Rectangle(S(3),S(40),Math.Max(1,Width-S(6)),S(7));using(var brush=new LinearGradientBrush(track,cyan,accent,0f))g.FillRectangle(brush,track);
+        TextRenderer.DrawText(g,complete?(italian?"Report pronto":"Report ready"):(italian?"Report parziale":"Partial report"),strong,new Rectangle(S(44),0,Math.Max(1,Width-S(144)),S(38)),fg,TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+        TextRenderer.DrawText(g,complete?"100%":count+"/"+expected,strong,new Rectangle(Math.Max(0,Width-S(94)),0,S(90),S(38)),cyan,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
+        var track=new Rectangle(S(3),S(40),Math.Max(1,Width-S(6)),S(7));using(var brush=new LinearGradientBrush(track,cyan,accent,0f))g.FillRectangle(brush,new Rectangle(track.X,track.Y,(int)(track.Width*(complete?1:Math.Clamp(count/(double)Math.Max(1,expected),0,1))),track.Height));
         var vals=new[]{elapsed,count+"/"+expected,errors.ToString()};var names=italian?new[]{"Durata","Fasi","Errori"}:new[]{"Duration","Phases","Errors"};
         int gap=S(7),cw=Math.Max(1,(Width-gap*2)/3);
         for(int i=0;i<3;i++){
-            var rect=new Rectangle(i*(cw+gap),S(58),cw,Math.Max(1,Height-S(62)));
-            using var brush=new SolidBrush(panel);g.FillRectangle(brush,rect);using var pen=new Pen(Color.FromArgb(140,accent));g.DrawRectangle(pen,rect);
+            var rect=new Rectangle(i*(cw+gap),S(58),cw,S(65));
+            NeonGlass.Card(g,rect,panel,accent,cyan,S(10));
             TextRenderer.DrawText(g,vals[i],strong,new Rectangle(rect.X,rect.Y+S(8),rect.Width,S(26)),i==2&&errors==0?green:fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g,names[i],small,new Rectangle(rect.X,rect.Y+S(36),rect.Width,S(24)),cyan,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
         }
+        var names2=italian?new[]{"CPU max","GPU engine max","RAM privata max","Frame p95 max"}:new[]{"Peak CPU","Peak GPU engine","Peak private RAM","Worst frame p95"};
+        int cell=Math.Max(1,(Width-gap*3)/4);
+        for(int i=0;i<4;i++){
+            var rect=new Rectangle(i*(cell+gap),S(132),cell,S(65));
+            NeonGlass.Card(g,rect,panel,accent,cyan,S(10));
+            TextRenderer.DrawText(g,metrics[i],strong,new Rectangle(rect.X,rect.Y+S(5),rect.Width,S(26)),fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+            TextRenderer.DrawText(g,names2[i],small,new Rectangle(rect.X,rect.Y+S(31),rect.Width,S(30)),cyan,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
+        }
+        TextRenderer.DrawText(g,italian?"— = dato non disponibile":"— = metric unavailable",small,new Rectangle(0,S(199),Width,S(18)),fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
     }
 }
 internal sealed class NeonStatusStrip:Control{
