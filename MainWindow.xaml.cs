@@ -920,7 +920,19 @@ public partial class MainWindow : Window
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
    var status=p.name+" "+CatalogVersion(p)+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
-   return status+(string.IsNullOrWhiteSpace(path)?"":"\n"+path);
+   var detail=status+(string.IsNullOrWhiteSpace(path)?"":"\n"+path);
+   if(p.detector=="vocal-preview"){
+    foreach(var component in VocalPreview.Components){
+     bool present=false;
+     try{present=!string.IsNullOrWhiteSpace(path)&&VocalPreview.HasComponent(path,component);}catch{}
+     detail+="\n"+component+": "+readable(T(present?"diagMeterFound":"diagMeterMissing"));
+    }
+    if(StandaloneDetected(p)){
+     bool verified=false;try{VocalPreview.Verify(path);verified=true;}catch{}
+     detail+="\n"+VocalPreview.Executable+" · SHA-256: "+readable(T(verified?"diagPackageValid":"diagPackageInvalid"));
+    }
+   }
+   return detail;
   }));
 
  private void Diagnostics_Click(object sender,RoutedEventArgs e){
@@ -1061,7 +1073,21 @@ public partial class MainWindow : Window
   var pitchHeading=new[]{"PITCH X package","Pacchetto PITCH X","Paquete PITCH X","Paquet PITCH X","PITCH X-Paket"}[Index];
   var installedHeading=new[]{"Installed components","Componenti installati","Componentes instalados","Composants installés","Installierte Komponenten"}[Index];
   var packageGroup=new[]{"Package integrity","Integrità dei pacchetti","Integridad de paquetes","Intégrité des paquets","Paketintegrität"}[Index];
-  var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\nREVERB X {VersionDisplay("reverb-x")}: {Readable(localizedReverbState)}\nDELAY X {VersionDisplay("delay-x")}: {Readable(localizedDelayState)}\nCOMPRESSOR X {VersionDisplay("compressor-x")}: {Readable(localizedCompressorState)}\nEQ X {VersionDisplay("eq-x")}: {Readable(localizedEqState)}\nDRIVE X {VersionDisplay("drive-x")}: {Readable(localizedDriveState)}\nSTEREO X {VersionDisplay("stereo-x")}: {Readable(localizedStereoState)}\nAUTO MASTER X {VersionDisplay("auto-master-x")}: {Readable(localizedAutoMasterState)}\nTRANSIENT X {VersionDisplay("transient-x")}: {Readable(localizedTransientState)}\nPITCH X {VersionDisplay("pitch-x")}: {Readable(localizedPitchState)}\n{CatalogStandaloneReport(Readable)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{reverbHeading}: {Readable(reverbPackageStatus)}\n{delayHeading}: {Readable(delayPackageStatus)}\n{compressorHeading}: {Readable(compressorPackageStatus)}\n{eqHeading}: {Readable(eqPackageStatus)}\n{driveHeading}: {Readable(drivePackageStatus)}\n{stereoHeading}: {Readable(stereoPackageStatus)}\n{autoMasterHeading}: {Readable(autoMasterPackageStatus)}\n{transientHeading}: {Readable(transientPackageStatus)}\n{pitchHeading}: {Readable(pitchPackageStatus)}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
+   var knownChecks=new Dictionary<string,(string state,string package,string heading)>(StringComparer.OrdinalIgnoreCase){
+    ["reverb-x"]=(localizedReverbState,reverbPackageStatus,reverbHeading),
+    ["delay-x"]=(localizedDelayState,delayPackageStatus,delayHeading),
+    ["compressor-x"]=(localizedCompressorState,compressorPackageStatus,compressorHeading),
+    ["eq-x"]=(localizedEqState,eqPackageStatus,eqHeading),
+    ["drive-x"]=(localizedDriveState,drivePackageStatus,driveHeading),
+    ["stereo-x"]=(localizedStereoState,stereoPackageStatus,stereoHeading),
+    ["auto-master-x"]=(localizedAutoMasterState,autoMasterPackageStatus,autoMasterHeading),
+    ["transient-x"]=(localizedTransientState,transientPackageStatus,transientHeading),
+    ["pitch-x"]=(localizedPitchState,pitchPackageStatus,pitchHeading)
+   };
+   var independentVsts=VstCatalog().Where(p=>!IsShellProduct(p.id)).ToArray();
+   var installedReport=string.Join("\n",independentVsts.Select(p=>p.name+" "+CatalogVersion(p)+": "+Readable(knownChecks.TryGetValue(p.id,out var check)?check.state:T("diagShellUnknown"))));
+   var integrityReport=string.Join("\n",independentVsts.Select(p=>p.name+": "+Readable(knownChecks.TryGetValue(p.id,out var check)?check.package:T("diagShellUnknown"))));
+  var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\n{installedReport}\n{CatalogStandaloneReport(Readable)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{integrityReport}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
   return (report,caption:"DJ RUSSO • "+T("diagTitle"),
    good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
    neutral:new[]{"diagShellMissing","diagMeterMissing","diagShellUnknown"}.Select(k=>Readable(T(k))).ToArray(),
