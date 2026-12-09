@@ -148,7 +148,7 @@ internal static class ModularPackageService
                 if(offset>0&&response.StatusCode==HttpStatusCode.PartialContent)
                 {
                     var range=response.Content.Headers.ContentRange;
-                    if(range?.From!=offset||range.To!=asset.sizeBytes-1||range.Length!=asset.sizeBytes)throw new InvalidDataException("Invalid resume range.");
+                    if(range==null||range.From!=offset||range.To!=asset.sizeBytes-1||range.Length!=asset.sizeBytes)throw new InvalidDataException("Invalid resume range.");
                 }
                 else if(response.StatusCode==HttpStatusCode.OK)offset=0;
                 else throw new InvalidDataException("Unexpected download response.");
@@ -233,7 +233,7 @@ internal static class ModularPackageService
     private static void Extract(string archive,string stage,Component component,Entry[] inventory,IProgress<ProgressInfo>? progress,CancellationToken ct)
     {
         var expected=inventory.ToDictionary(x=>x.path,StringComparer.OrdinalIgnoreCase);
-        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long done=0;
+        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long done=0;var timer=Stopwatch.StartNew();long last=-1000;
         using var zip=ZipFile.OpenRead(archive);
         if(zip.Entries.Count!=inventory.Length)throw new InvalidDataException("ZIP entry count mismatch.");
         var buffer=new byte[1024*1024];
@@ -255,7 +255,7 @@ internal static class ModularPackageService
                 }
                 if(count!=spec.sizeBytes||!Same(Convert.ToHexString(sha.GetHashAndReset()),spec.sha256))throw new InvalidDataException("Extracted file SHA-256 mismatch: "+spec.path);
             }
-            progress?.Report(new ProgressInfo("extract",component.id,done,component.uncompressedSizeBytes,0));
+            if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,component.uncompressedSizeBytes,0));}
         }
         if(seen.Count!=inventory.Length||done!=component.uncompressedSizeBytes)throw new InvalidDataException("Incomplete extraction.");
     }
@@ -267,13 +267,13 @@ internal static class ModularPackageService
     }
     private static void Reuse(string current,string stage,Component component,Entry[] entries,IProgress<ProgressInfo>? progress,CancellationToken ct)
     {
-        long done=0;
+        long done=0;var timer=Stopwatch.StartNew();long last=-1000;
         foreach(var entry in entries){
             ct.ThrowIfCancellationRequested();
             string src=Inside(current,entry.path),dst=Inside(stage,entry.path);SafeTree(src);SafeTree(dst);
             Directory.CreateDirectory(Path.GetDirectoryName(dst)!);File.Copy(src,dst,false);
             if(!Verified(dst,entry.sizeBytes,entry.sha256,ct))throw new InvalidDataException("Component changed while being reused.");
-            done+=entry.sizeBytes;progress?.Report(new ProgressInfo("reuse",component.id,done,component.uncompressedSizeBytes,0));
+            done+=entry.sizeBytes;if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("reuse",component.id,done,component.uncompressedSizeBytes,0));}
         }
     }
 
