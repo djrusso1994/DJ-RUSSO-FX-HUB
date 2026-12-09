@@ -488,6 +488,7 @@ public partial class MainWindow
             "Haz una copia antes de instalar una versión anterior. Puede no reconocer plugins nuevos.",
             "Sauvegardez avant d'installer une ancienne version. Elle peut ignorer les nouveaux plugins.",
             "Vor einer älteren Installation sichern. Ältere Versionen erkennen neue Plugins eventuell nicht.")));
+        if(HubBuildIdentity.IsTest){hub.Children.Add(MakeReleaseNotesButton("hub",dialog));hub.Children.Add(ExtraAction(T2("All release notes","Tutti i changelog","Todas las notas","Toutes les notes","Alle Versionshinweise"),NotesGlyph,(_,_)=>ShowReleaseNotes(null,dialog)));}
         body.Children.Add(ExtraCard(hub));
         var packages=new StackPanel();
         packages.Children.Add(ExtraText(HubBuildIdentity.IsTest?T2("Product versions","Versioni dei prodotti","Versiones de productos","Versions des produits","Produktversionen"):T2("Bundled plugin versions","Versioni dei plugin inclusi","Versiones incluidas","Versions incluses","Enthaltene Plugin-Versionen"),true));
@@ -508,6 +509,7 @@ public partial class MainWindow
                 var installed=KnownInstalledVersion(r.productId);
                 var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(installed==null?"—":"v"+installed)+"  •  "+T2("Available: ","Disponibile: ","Disponible: ","Disponible : ","Verfügbar: ")+"v"+r.version;
                 VersionRow(r.productId=="fx-shell"?"FX SHELL":p.name,"v"+r.version,state+(HasEvolutionUpdate(r.productId)?"\n"+EvolutionUpdateLabel:""));
+                if(ReleaseNotesFor(r.productId).Any())packages.Children.Add(MakeReleaseNotesButton(r.productId,dialog));
                 if(HasEvolutionUpdate(r.productId)){
                     var id=p.id;
                     packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}));
