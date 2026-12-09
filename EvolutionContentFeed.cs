@@ -155,9 +155,31 @@ public partial class MainWindow{
  private string ThemeFile(EvolutionTheme t,string path)=>IsOriginalTheme(t)?Path.Combine(path,"DJ RUSSO Themes",NeonThemeFile):Path.Combine(path,"Evolution Themes",t.name+".flstheme");
  private string ThemeReceiptFile(EvolutionTheme t,string path)=>Path.Combine(HubBuildIdentity.SettingsRoot,"theme-receipts",t.id+"-"+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant())))+".json");
  private ThemeReceipt? ReadThemeReceipt(EvolutionTheme t,string path){
-  try{var receipt=ThemeReceiptFile(t,path);if(File.Exists(receipt))return JsonSerializer.Deserialize<ThemeReceipt>(File.ReadAllText(receipt));
-   if(IsOriginalTheme(t)&&OwnedNeonTheme(path)){var dest=ThemeFile(t,path);var pack=Path.GetDirectoryName(dest)!;return new ThemeReceipt("0.1.0",dest,HashThemeFile(dest),ThemeArtworkFiles(t).ToDictionary(n=>n,n=>HashThemeFile(Path.Combine(pack,n)),StringComparer.Ordinal));}
+  try{
+   var receipt=ThemeReceiptFile(t,path);
+   if(File.Exists(receipt)){var data=JsonSerializer.Deserialize<ThemeReceipt>(File.ReadAllText(receipt));if(data!=null&&!string.IsNullOrEmpty(data.version)&&!string.IsNullOrEmpty(data.path))return data;}
+   if(IsOriginalTheme(t)&&(OwnedNeonTheme(path)||RecognizeLegacyOriginalTheme(path))){
+    var dest=ThemeFile(t,path);var pack=Path.GetDirectoryName(dest)!;
+    return new ThemeReceipt("0.0.0",dest,HashThemeFile(dest),ThemeArtworkFiles(t).ToDictionary(n=>n,n=>HashThemeFile(Path.Combine(pack,n)),StringComparer.Ordinal));
+   }
   }catch{}return null;
+ }
+ // Legacy stable installer used the exact same four names, embedded wallpaper and adaptive HTML.
+ // Never infer ownership from a filename alone.
+ private bool RecognizeLegacyOriginalTheme(string path){
+  try{
+   if(!IsFlThemesFolder(path))return false;
+   var files=NeonManagedFiles(path);if(files.Any(p=>!NoReparse(p)||!File.Exists(p)))return false;
+   if(new FileInfo(files[0]).Length>65536||new FileInfo(files[2]).Length>65536)return false;
+   var theme=File.ReadAllText(files[0]).TrimStart('\uFEFF').Replace("\r\n","\n").Trim();
+   var expected=BuildNeonTheme().TrimStart('\uFEFF').Replace("\r\n","\n").Trim();
+   if(theme!=expected)return false;
+   if(File.ReadAllText(files[2]).TrimStart('\uFEFF')!=BuildAdaptiveFlWallpaper())return false;
+   using var original=OpenApprovedWallpaper();
+   if(!string.Equals(Convert.ToHexString(SHA256.HashData(original)),HashThemeFile(files[1]),StringComparison.OrdinalIgnoreCase))return false;
+   using var thumbnail=new MemoryStream();RenderNeonWallpaper(thumbnail,352,192);
+   return string.Equals(Convert.ToHexString(SHA256.HashData(thumbnail.ToArray())),HashThemeFile(files[3]),StringComparison.OrdinalIgnoreCase);
+  }catch{return false;}
  }
  private static bool NoReparse(string path){try{for(var p=Path.GetFullPath(path);!string.IsNullOrEmpty(p);p=Path.GetDirectoryName(p)){if((File.Exists(p)||Directory.Exists(p))&&File.GetAttributes(p).HasFlag(FileAttributes.ReparsePoint))return false;if(p==Path.GetPathRoot(p))break;}return true;}catch{return false;}}
  private static string ThemeWallpaper(EvolutionTheme t)=>IsOriginalTheme(t)?NeonFlWallpaperFile:t.id+"-4k.jpg";
@@ -167,7 +189,7 @@ public partial class MainWindow{
  private bool OwnedTheme(EvolutionTheme t,string path){try{
   var dest=ThemeFile(t,path);var receipt=ReadThemeReceipt(t,path);
   if(receipt==null||!File.Exists(dest)||!NoReparse(dest)||!string.Equals(receipt.path,dest,StringComparison.OrdinalIgnoreCase)||!string.Equals(receipt.sha256,HashThemeFile(dest),StringComparison.OrdinalIgnoreCase))return false;
-  if(receipt.files==null)return true;
+  if(receipt.files==null)return false;
   if(receipt.files.Count!=3||!ThemeArtworkFiles(t).All(receipt.files.ContainsKey))return false;
   var pack=Path.GetDirectoryName(dest)!;
   return receipt.files.All(kv=>{var p=Path.Combine(pack,kv.Key);return NoReparse(p)&&File.Exists(p)&&string.Equals(kv.Value,HashThemeFile(p),StringComparison.OrdinalIgnoreCase);});
@@ -222,8 +244,18 @@ public partial class MainWindow{
   if(!OwnedTheme(t,path))throw new IOException("Theme or artwork changed.");
   var receipt=ReadThemeReceipt(t,path)??throw new IOException("Receipt missing.");
   var dest=ThemeFile(t,path);var pack=Path.GetDirectoryName(dest)!;
-  foreach(var name in receipt.files?.Keys.AsEnumerable()??Enumerable.Empty<string>())File.Delete(Path.Combine(pack,name));
-  File.Delete(dest);File.Delete(ThemeReceiptFile(t,path));if(IsOriginalTheme(t))File.Delete(NeonReceiptPath(path));
+  var files=new[]{Path.GetFileName(dest)}.Concat(ThemeArtworkFiles(t)).ToArray();
+  var backup=Path.Combine(HubBuildIdentity.SettingsRoot,"ThemeBackups",t.id+"-removed-"+Guid.NewGuid().ToString("N"));
+  if(!NoReparse(backup))throw new IOException("Unsafe backup folder.");
+  Directory.CreateDirectory(backup);
+  foreach(var name in files)File.Copy(Path.Combine(pack,name),Path.Combine(backup,name),false);
+  if(!OwnedTheme(t,path))throw new IOException("Theme changed during backup.");
+  var removed=new List<string>();
+  try{
+   foreach(var name in files){File.Delete(Path.Combine(pack,name));removed.Add(name);}
+   File.Delete(ThemeReceiptFile(t,path));
+  }catch{foreach(var name in removed)if(!File.Exists(Path.Combine(pack,name)))File.Copy(Path.Combine(backup,name),Path.Combine(pack,name),false);throw;}
+  // Leave the shared FL Studio index and unrelated files untouched.
  }
  private string NeonReceiptPath(string path)=>Path.Combine(HubBuildIdentity.SettingsRoot,"theme-receipts","neon-ghost-"+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant())))+".json");
  private string[] NeonManagedFiles(string path){
@@ -276,8 +308,8 @@ public partial class MainWindow{
   }
  }
  private Action AppendEvolutionThemes(StackPanel panel,Window dialog,Func<string> currentPath,Button neonInstall,Button neonSave,TextBlock neonStatus){
-  panel.Children.Add(ExtraText(T2("FL Studio theme collection · test","Collezione temi FL Studio · test","Colección FL Studio · prueba","Collection FL Studio · test","FL Studio Themes · Test"),true));
-  panel.Children.Add(ExtraText(T2("4K wallpapers and matching unbranded palettes. Select the theme in FL Studio; compatibility needs testing.","Wallpaper 4K e palette coordinate senza marchio. Seleziona il tema in FL Studio; compatibilità da collaudare.","Fondos 4K y paletas sin marca. Selecciona el tema en FL Studio; compatibilidad por probar.","Fonds 4K et palettes sans marque. Sélectionnez le thème dans FL Studio ; compatibilité à tester.","4K-Hintergründe und Paletten ohne Branding. Theme in FL Studio wählen; Kompatibilität noch zu testen.")));
+
+
   var grid=new UniformGrid{Columns=2};panel.Children.Add(grid);var refresh=new List<Action>();
   if(evolutionFeed?.themes.Any(IsOriginalTheme)!=true){
   var original=new StackPanel();original.Children.Add(ExtraText("Neon Ghost · Original",true));
@@ -290,7 +322,7 @@ public partial class MainWindow{
    try{ArchiveNeonTheme(p);foreach(var action in refresh)action();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
   });
   var originalActions=new UniformGrid{Columns=2};neonInstall.Margin=new Thickness(0,0,3,4);neonRemove.Margin=new Thickness(3,0,0,4);originalActions.Children.Add(neonInstall);originalActions.Children.Add(neonRemove);
-  original.Children.Add(originalActions);original.Children.Add(neonSave);grid.Children.Add(ExtraCard(original));
+  original.Children.Add(originalActions);grid.Children.Add(ExtraCard(original));
   refresh.Add(()=>{
    var p=currentPath();bool present=File.Exists(Path.Combine(p,"DJ RUSSO Themes",NeonThemeFile));bool owned=OwnedNeonTheme(p);
    neonStatus.Text=present?T2("Installed","Installato","Instalado","Installé","Installiert"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
@@ -303,16 +335,25 @@ public partial class MainWindow{
    foreach(var color in t.palette)swatches.Children.Add(new Border{Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),CornerRadius=new CornerRadius(3),Margin=new Thickness(1)});
    card.Children.Add(swatches);var status=ExtraText("");card.Children.Add(status);
    Button? remove=null;Button? install=null;bool busy=false;
-   void Update(){string p=currentPath();bool owned=OwnedTheme(t,p);var receipt=ReadThemeReceipt(t,p);bool present=File.Exists(ThemeFile(t,p));status.Text=owned?T2("Installed","Installato","Instalado","Installé","Installiert")+" · v"+receipt!.version:present?T2("External / modified","Esterno / modificato","Externo / modificado","Externe / modifié","Extern / verändert"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");if(install!=null){install.Content=owned?T2("Update / reinstall","Aggiorna / reinstalla","Actualizar / reinstalar","Mettre à jour / réinstaller","Aktualisieren / neu installieren"):T2("Install","Installa","Instalar","Installer","Installieren");install.IsEnabled=!busy&&(!present||owned);}if(remove!=null)remove.IsEnabled=!busy&&owned;}
+   void Update(){
+    string p=currentPath();var receipt=ReadThemeReceipt(t,p);bool owned=OwnedTheme(t,p);bool present=File.Exists(ThemeFile(t,p));
+    bool legacy=owned&&receipt?.version=="0.0.0";
+    bool newer=owned&&Version.TryParse(receipt?.version,out var local)&&Version.TryParse(t.version,out var remote)&&remote>local;
+    status.Text=legacy?T2("Previous HUB theme · update available","Tema HUB precedente · aggiornamento disponibile","Tema HUB anterior · actualización disponible","Ancien thème HUB · mise à jour disponible","Älteres HUB-Theme · Update verfügbar"):
+     owned?(newer?EvolutionUpdateLabel+" · v"+receipt!.version+" → v"+t.version:T2("Installed","Installato","Instalado","Installé","Installiert")+" · v"+receipt!.version):
+     present?T2("Existing theme · ownership not verified","Tema presente · da verificare","Tema existente · sin verificar","Thème présent · à vérifier","Theme vorhanden · ungeprüft"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+    status.Foreground=owned&&!newer?(Brush)FindResource("NeonGreenBrush"):(Brush)FindResource("FgBrush");
+    if(install!=null){install.Content=newer?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):owned?T2("Reinstall","Reinstalla","Reinstalar","Réinstaller","Neu installieren"):T2("Install","Installa","Instalar","Installer","Installieren");install.IsEnabled=!busy&&(!present||owned);}
+    if(remove!=null)remove.IsEnabled=!busy&&owned;
+   }
    install=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>{
     if(busy)return;string p=currentPath();if(NeonDialog.Show(dialog,t.name+"\n"+p,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     busy=true;Update();status.Text=T2("Preparing artwork…","Preparazione immagini…","Preparando imágenes…","Préparation des images…","Bilder werden vorbereitet…");
     try{var assets=await PrepareThemeArtworkAsync(t);if(!dialog.IsLoaded)return;InstallEvolutionTheme(t,p,assets.wallpaper,assets.preview);}catch(Exception ex){if(dialog.IsLoaded)NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}finally{busy=false;Update();}
    });
    remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
-   var save=MakeWallpaperSave(t,dialog);
    var actions=new UniformGrid{Columns=2};install.Margin=new Thickness(0,0,3,4);remove.Margin=new Thickness(3,0,0,4);actions.Children.Add(install);actions.Children.Add(remove);
-   card.Children.Add(actions);card.Children.Add(save);if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
+   card.Children.Add(actions);if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
   }
   return ()=>{foreach(var action in refresh)action();};
  }
