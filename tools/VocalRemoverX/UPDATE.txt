@@ -1,4 +1,4 @@
-TEST 2.34 APP UPDATE / AGGIORNAMENTO
+TEST 2.35 APP UPDATE / AGGIORNAMENTO
 Close Vocal Remover X, extract ALL files into your existing TEST 2.17 installation and replace application files. Keep engine/, model-cache/, midi-engine/ and export-tools/ intact. This is not a full installer.
 Chiudi Vocal Remover X, estrai TUTTI i file nella cartella del TEST 2.17 e sostituisci i file applicativi. NON cancellare engine/, model-cache/, midi-engine/ ed export-tools/. Non e un installer completo.
 The MIDI runtime and separation models are reused. The updated root run_demucs.py is selected automatically.
@@ -24,3 +24,5 @@ Resize experiment: retain the existing raster throughout a resize gesture, stret
 Window-size experiment: retain the previous same-viewport bitmap across non-interactive size and DPI changes (maximize/restore); skip unchanged viewport resets. Replace with final-size raster after settling. Clear preview on actual source or viewport changes. No change to wheel zoom, effects or timeline. Compare window-state transitions against TEST 2.32.
 
 Wheel zoom experiment: draw a bounded current-viewport raster preview (max 1536 x 128 px) during interaction instead of repeatedly submitting vector strokes; preview is measured separately in Analyzer, retained until full-resolution raster completes. Temporary softness possible; exact time mapping and final raster unchanged. Resize and maximize/restore fixes retained.
+
+Zoomed waveform: proportional horizontal scrollbar using existing Neon Ghost style, visible only when zoomed; pan changes viewport without seeking audio, using TEST 2.34 preview renderer. Small vector Play/Pause toggle shares existing transport state and commands. Reset hides scrollbar; UI labels localized.
