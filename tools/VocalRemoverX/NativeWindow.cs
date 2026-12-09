@@ -17,7 +17,7 @@ public partial class MainWindow{
  private bool resizingWindow;private string? measuredHistoryLabel;private double measuredHistoryWidth;
  private void ConfigureNativeWindow(){
   SourceInitialized+=(_,_)=>{var source=HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);source?.AddHook(WindowMessage);};
-  StateChanged+=(_,_)=>{if(System.Windows.Shell.WindowChrome.GetWindowChrome(this) is { } chrome)chrome.CornerRadius=WindowState==WindowState.Maximized?new CornerRadius(0):new CornerRadius(14);UpdateResponsiveLayout();Particles.Wake();if(MaxButton!=null)MaxButton.ToolTip=WindowState==WindowState.Maximized?T("Restore","Ripristina","Restaurar","Restaurar"):T("Maximize","Massimizza","Maximizar","Maximizar");};
+  StateChanged+=(_,_)=>{HubPerformanceTrace.Mark("window.state."+WindowState);if(System.Windows.Shell.WindowChrome.GetWindowChrome(this) is { } chrome)chrome.CornerRadius=WindowState==WindowState.Maximized?new CornerRadius(0):new CornerRadius(14);UpdateResponsiveLayout();Particles.Wake();if(MaxButton!=null)MaxButton.ToolTip=WindowState==WindowState.Maximized?T("Restore","Ripristina","Restaurar","Restaurar"):T("Maximize","Massimizza","Maximizar","Maximizar");};
  }
  private IntPtr WindowMessage(IntPtr hwnd,int message,IntPtr wp,IntPtr lp,ref bool handled){
   if(message==0x231)SetResizeMode(true);else if(message==0x232)SetResizeMode(false);
