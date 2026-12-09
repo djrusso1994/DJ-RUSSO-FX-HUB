@@ -10,8 +10,8 @@ using Microsoft.Win32;
 namespace DJRussoFXHub;
 
 internal static class VocalPreview{
- internal const string Version="0.1.41";
- internal const string Build="TEST 2.37";
+ internal const string Version="0.1.42";
+ internal const string Build="TEST 3.1 SCNET";
  internal const string Executable="DJRussoVocalRemoverX.exe";
  internal static string DefaultFolder=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DJRusso","FXHub","VocalRemoverX");
  internal static string LinkFile=>Path.Combine(HubBuildIdentity.SettingsRoot,"vocal-preview-path.txt");
@@ -23,13 +23,13 @@ internal static class VocalPreview{
   try{return !string.IsNullOrWhiteSpace(folder)&&string.Equals(Path.GetFullPath(folder),Path.GetFullPath(ManagedFolder),StringComparison.OrdinalIgnoreCase)&&ModularPackageService.ReadReceipt(folder,ProductId)!=null;}catch{return false;}
  }
  internal static string InstalledVersion(string? folder)=>IsManagedFolder(folder)?ModularPackageService.ReadReceipt(folder!,ProductId)?.version??Version:Version;
- internal static readonly string[] Components={"engine/python.exe","model-cache","midi-engine/READY.txt","export-tools/ffmpeg.exe","run_demucs.py","midi_ai.py"};
- internal static bool HasComponent(string folder,string relative)=>relative=="model-cache"?Directory.Exists(Path.Combine(folder,relative))&&Directory.EnumerateFiles(Path.Combine(folder,relative),"*.th",SearchOption.TopDirectoryOnly).Any()||relative=="model-cache"&&Directory.Exists(Path.Combine(folder,relative,"hub","checkpoints"))&&Directory.EnumerateFiles(Path.Combine(folder,relative,"hub","checkpoints"),"*.th",SearchOption.TopDirectoryOnly).Any():File.Exists(Path.Combine(folder,relative));
+ internal static readonly string[] Components={"engine/python.exe","engine/scnet-source/scnet/SCNet.py","model-cache/scnet-large/scnet-large.th","model-cache/scnet-large/config.yaml","model-cache/scnet-large/identity.json","midi-engine/READY.txt","export-tools/ffmpeg.exe","run_scnet.py","midi_ai.py","THIRD-PARTY-NOTICES.md"};
+ internal static bool HasComponent(string folder,string relative)=>File.Exists(Path.Combine(folder,relative));
  internal static bool Detect(string? folder){
   try{if(string.IsNullOrWhiteSpace(folder))return false;
    var exe=Path.Combine(folder,Executable);if(!File.Exists(exe))return false;
    if(!IsManagedFolder(folder)&&!File.Exists(ManifestFile))return false;
-   var expected=System.Version.Parse(InstalledVersion(folder));var v=FileVersionInfo.GetVersionInfo(exe);
+   var expected=System.Version.Parse(InstalledVersion(folder));if(expected<System.Version.Parse(Version))return false;var v=FileVersionInfo.GetVersionInfo(exe);
    return v.FileMajorPart==expected.Major&&v.FileMinorPart==expected.Minor&&v.FileBuildPart==expected.Build&&Components.All(q=>HasComponent(folder,q));
   }catch{return false;}
  }
@@ -50,7 +50,7 @@ public partial class MainWindow{
  private string VocalPreviewBadgeTip=>VocalPreviewDetected?T2("Detected · executable verified at launch","Rilevato · verifica eseguibile all’avvio","Detectado · verificación al iniciar","Détecté · vérification au lancement","Erkannt · Prüfung beim Start"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
  private ModularPackageService.Release? VocalOnlineRelease(){
   var release=ModularReleaseFor(VocalPreview.ProductId);
-  return release!=null&&release.executable==VocalPreview.Executable?release:null;
+  return release!=null&&release.executable==VocalPreview.Executable&&System.Version.TryParse(release.version,out var candidate)&&candidate>=System.Version.Parse(VocalPreview.Version)?release:null;
  }
  private void InitializeVocalPreview(){
   if(!HubBuildIdentity.IsTest)return;
@@ -61,12 +61,12 @@ public partial class MainWindow{
   var release=VocalOnlineRelease();
   var installed=VocalPreview.InstalledVersion(vocalPreviewFolder);
   var available=release?.version??VocalPreview.Version;
-  bool update=managed&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
+  bool update=managed&&release!=null&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
   bool older=managed&&System.Version.TryParse(available,out var previous)&&System.Version.TryParse(installed,out var current)&&previous<current;
   ProductPanelTitle.Text=name;ProductPanelVersion.Text=found?"v"+installed+(update?" → v"+available:""):"v"+available;
   ProductPanelLogo.Source=Asset("vocal-remover-x-banner")??Asset("vocal-remover-x");
   ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Visibility=Visibility.Visible;
-  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local\n\nAI separation · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale\n\nSeparazione AI · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local\n\nSeparación IA · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\n\nSéparation IA · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal\n\nKI-Trennung · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
+  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local\n\nSCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale\n\nSCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local\n\nSCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\n\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal\n\nSCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
   PluginDownloadButton.Visibility=PluginUpdatesButton.Visibility=Visibility.Collapsed;
   MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&release!=null&&!older;
@@ -86,9 +86,9 @@ public partial class MainWindow{
   var folder=vocalPreviewFolder??"";
   bool Present(params string[] files){try{return !string.IsNullOrWhiteSpace(folder)&&files.All(file=>VocalPreview.HasComponent(folder,file));}catch{return false;}}
   var components=new[]{
-   (Present(VocalPreview.Executable,"run_demucs.py","midi_ai.py"),T2("Application","Applicazione","Aplicación","Application","Anwendung")),
-   (Present("engine/python.exe"),T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine")),
-   (Present("model-cache"),T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle")),
+   (Present(VocalPreview.Executable,"run_scnet.py","midi_ai.py","THIRD-PARTY-NOTICES.md"),T2("Application","Applicazione","Aplicación","Application","Anwendung")),
+   (Present("engine/python.exe","engine/scnet-source/scnet/SCNet.py"),T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine")),
+   (Present("model-cache/scnet-large/scnet-large.th","model-cache/scnet-large/config.yaml","model-cache/scnet-large/identity.json"),T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle")),
    (Present("midi-engine/READY.txt"),T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine")),
    (Present("export-tools/ffmpeg.exe"),T2("Export tools","Strumenti di esportazione","Herramientas de exportación","Outils d’exportation","Exportwerkzeuge"))
   };
@@ -140,7 +140,7 @@ public partial class MainWindow{
   try{
    var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId),"cache");
    byte[] manifest=pinned??await Task.Run(()=>ModularPackageService.FetchManifestAsync(release!,cache,progress,cancellation.Token,transfer));
-   var hub=typeof(MainWindow).Assembly.GetName().Version??new System.Version(0,8,55);
+   var hub=typeof(MainWindow).Assembly.GetName().Version??new System.Version(0,9,0);
    string version=release?.version??VocalPreview.Version;
    var parsed=ModularPackageService.ParseManifest(manifest,VocalPreview.ProductId,version,hub);
    var size=parsed.totalDownloadBytes/1073741824d;
