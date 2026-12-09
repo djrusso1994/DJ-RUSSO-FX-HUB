@@ -97,7 +97,7 @@
     "category": "AI Offline",
     "status": "ReleaseCandidate",
     "kind": "standalone",
-    "version": "0.1.41",
+    "version": "0.1.42",
     "logo": "vocal-remover-x-banner",
     "detector": "vocal-preview"
   },
