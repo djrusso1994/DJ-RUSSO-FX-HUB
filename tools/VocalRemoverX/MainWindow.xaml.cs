@@ -66,7 +66,7 @@ public partial class MainWindow : Window
 
     private int lang;
     internal int GraphicsProfile => Graphics?.SelectedIndex is int n && n>=0?n:2;
-    internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized; internal bool GraphicsMotionActive=>GraphicsActive&&!loadingWave; internal bool IsSeparating=>isBusy; internal double LiquidHoverIntensity => GraphicsProfile==0?0:Math.Clamp(glassIntensity/100*(isBusy||loadingWave?.12:GraphicsProfile==2?.85:.58),0,1);
+    internal bool GraphicsActive=>IsVisible&&WindowState!=WindowState.Minimized; internal bool GraphicsMotionActive=>GraphicsActive&&!loadingWave&&!resizingWindow&&!(Wave?.Interacting??false); internal bool IsSeparating=>isBusy; internal double LiquidHoverIntensity => GraphicsProfile==0?0:Math.Clamp(glassIntensity/100*(isBusy||loadingWave?.12:GraphicsProfile==2?.85:.58),0,1);
     internal bool LiquidHoverLightTheme=>false;
     internal void NoteSeasonalHover(){long now=Environment.TickCount64;if(now-lastHoverWake<50)return;lastHoverWake=now;if(!loadingWave&&!isBusy&&GraphicsProfile!=0&&particleIntensity>0)Particles?.Wake();}
     private string CompletedText(int count)=>T("Done · ","Completato · ","Listo · ","Concluído · ")+count+T(" stems"," stem"," pistas"," faixas");
@@ -197,7 +197,7 @@ public partial class MainWindow : Window
     private void MixControlChanged(object s,RoutedEventArgs e){}
     private void MixGainChanged(object s,RoutedPropertyChangedEventArgs<double> e){}
     private void EffectsChanged(object s,RoutedPropertyChangedEventArgs<double> e){if(ParticleAmount==null||GlassAmount==null||ParticleValue==null||GlassValue==null)return;particleIntensity=ParticleAmount.Value;glassIntensity=GlassAmount.Value;ApplyEffects();SavePreferences();}
-    private void ApplyEffects(){ClickParticles.Intensity=particleIntensity*(isBusy||loadingWave?.4:1);if(ParticleValue!=null)ParticleValue.Text=$"{particleIntensity:0}%";if(GlassValue!=null)GlassValue.Text=$"{glassIntensity:0}%";if(Particles!=null){Particles.Intensity=particleIntensity;Particles.Reduced=isBusy||loadingWave||preparingExport||resizingWindow;Particles.Paused=SettingsOverlay.Visibility==Visibility.Visible||Surface.Effect!=null;if(!Particles.Paused&&GraphicsProfile!=0&&particleIntensity>0)Particles.Wake();}}
+    private void ApplyEffects(){ClickParticles.Intensity=particleIntensity*(isBusy||loadingWave?.4:1);if(ParticleValue!=null)ParticleValue.Text=$"{particleIntensity:0}%";if(GlassValue!=null)GlassValue.Text=$"{glassIntensity:0}%";if(Particles!=null){Particles.Intensity=particleIntensity;Particles.Reduced=isBusy||loadingWave||preparingExport||resizingWindow;Particles.Paused=resizingWindow||SettingsOverlay.Visibility==Visibility.Visible||Surface.Effect!=null;if(!Particles.Paused&&GraphicsProfile!=0&&particleIntensity>0)Particles.Wake();}}
     private static string HistoryPath=>Path.Combine(Path.GetDirectoryName(Preferences)!,"history.json");
     private void SaveHistory(){try{Directory.CreateDirectory(Path.GetDirectoryName(HistoryPath)!);var temp=HistoryPath+".tmp";File.WriteAllText(temp,System.Text.Json.JsonSerializer.Serialize(sessions.TakeLast(100)));File.Move(temp,HistoryPath,true);}catch{}}
     private void LoadHistory(){try{var a=System.Text.Json.JsonSerializer.Deserialize<List<StemSession>>(File.ReadAllText(HistoryPath));if(a==null)return;foreach(var q in a.Where(s=>s.Paths.Any(File.Exists)).TakeLast(100)){sessions.Add(q);History.Items.Add(q);}History.Visibility=sessions.Count>0?Visibility.Visible:Visibility.Collapsed;}catch{}}

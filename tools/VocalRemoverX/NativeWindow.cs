@@ -14,13 +14,13 @@ public partial class MainWindow{
  [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd,uint flags);
  [DllImport("user32.dll",CharSet=CharSet.Auto)] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool GetMonitorInfo(IntPtr monitor,ref MonitorInfo info);
  [DllImport("user32.dll")] [return:MarshalAs(UnmanagedType.Bool)] private static extern bool EnableWindow(IntPtr hwnd,bool enabled);
- private bool resizingWindow;
+ private bool resizingWindow;private string? measuredHistoryLabel;private double measuredHistoryWidth;
  private void ConfigureNativeWindow(){
   SourceInitialized+=(_,_)=>{var source=HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);source?.AddHook(WindowMessage);};
   StateChanged+=(_,_)=>{if(System.Windows.Shell.WindowChrome.GetWindowChrome(this) is { } chrome)chrome.CornerRadius=WindowState==WindowState.Maximized?new CornerRadius(0):new CornerRadius(14);UpdateResponsiveLayout();Particles.Wake();if(MaxButton!=null)MaxButton.ToolTip=WindowState==WindowState.Maximized?T("Restore","Ripristina","Restaurar","Restaurar"):T("Maximize","Massimizza","Maximizar","Maximizar");};
  }
  private IntPtr WindowMessage(IntPtr hwnd,int message,IntPtr wp,IntPtr lp,ref bool handled){
-  if(message==0x231){resizingWindow=true;ApplyEffects();}else if(message==0x232){resizingWindow=false;UpdateResponsiveLayout();ApplyEffects();}
+  if(message==0x231)SetResizeMode(true);else if(message==0x232)SetResizeMode(false);
   if(message==0x24){var monitor=MonitorFromWindow(hwnd,2);var info=new MonitorInfo{Size=Marshal.SizeOf<MonitorInfo>()};
    if(monitor!=IntPtr.Zero&&GetMonitorInfo(monitor,ref info)){var data=Marshal.PtrToStructure<MinMax>(lp);
     data.MaxPosition=new P{X=info.Work.Left-info.Monitor.Left,Y=info.Work.Top-info.Monitor.Top};
@@ -29,9 +29,11 @@ public partial class MainWindow{
     Marshal.StructureToPtr(data,lp,false);handled=true;}
   }return IntPtr.Zero;
  }
+ internal void SetResizeMode(bool active){if(resizingWindow==active)return;resizingWindow=active;HubPerformanceTrace.Mark(active?"resize.begin":"resize.end");Wave.SetInteractiveResize(active);if(active){LiquidHover.ClearAll(this);ClickParticles.ClearTransient();}else UpdateResponsiveLayout();ApplyEffects();}
  private void UpdateResponsiveLayout(){
+  using var trace=HubPerformanceTrace.Measure("resize.layout");
   if(StemRow==null||HeaderLogo==null||Stems==null||ProcessPanel==null||ImportPanel==null)return;
-  double h=ActualHeight,w=ActualWidth;UpdateHistoryWidth();
+  double h=ActualHeight,w=ActualWidth;UpdateHistoryWidth();HubPerformanceTrace.Metric("resize.width",w);HubPerformanceTrace.Metric("resize.height",h);
   HeaderLogo.Height=h>880?88:h>760?76:h>700?58:45;
   ImportPanel.Padding=new Thickness(h<760?8:12);
   ProcessPanel.Margin=new Thickness(0,h<760?4:8,0,h<760?4:8);
@@ -53,10 +55,10 @@ public partial class MainWindow{
  private void UpdateHistoryWidth(){
   if(History==null||HistoryDock==null)return;
   string label=(History.SelectedItem as StemSession)?.Label??"";
-  var text=new FormattedText(label,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface(History.FontFamily,History.FontStyle,History.FontWeight,History.FontStretch),12,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+  if(measuredHistoryLabel!=label){measuredHistoryLabel=label;var text=new FormattedText(label,CultureInfo.CurrentUICulture,FlowDirection.LeftToRight,new Typeface(History.FontFamily,History.FontStyle,History.FontWeight,History.FontStretch),12,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);measuredHistoryWidth=text.WidthIncludingTrailingWhitespace;}
   double available=HistoryHeader.ActualWidth>0?HistoryHeader.ActualWidth:Math.Max(0,ActualWidth-100);
   double maximum=Math.Max(190,Math.Min(450,available-170));
-  double width=Math.Clamp(Math.Ceiling(text.WidthIncludingTrailingWhitespace+48),190,maximum);
+  double width=Math.Clamp(Math.Ceiling(measuredHistoryWidth+48),190,maximum);
   if(Math.Abs(History.Width-width)>.5)History.Width=width;
   History.ToolTip=string.IsNullOrEmpty(label)?T("Previous separations","Separazioni precedenti","Separaciones anteriores","Separações anteriores"):label;
  }
