@@ -1,13 +1,13 @@
 using System.Windows;using System.Windows.Media;using System.Windows.Threading;using System.Windows.Media.Imaging;
 namespace VocalRemoverX;
 public sealed class WaveDisplay:FrameworkElement{
- private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};private float[] peaks=Array.Empty<float>();private bool processing;private double playhead,scan,completeUntil;private int profile=1;private StreamGeometry? cachedWave;private BitmapSource? waveBitmap,playedBitmap,resizePreview,resizePlayedPreview;private double bitmapDpiX,bitmapDpiY;private int rasterGeneration;private bool rasterPending;private CancellationTokenSource? rasterCancel;private Size cachedSize;private bool completionActive;private bool? diagnosticBitmap;private readonly DispatcherTimer rasterDelay=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(180)};private bool interactiveResize,workerRunning,settled,geometryInteractive;private long gestureAt;private const double TimelineHeight=28;private static readonly Typeface UiFace=new("Segoe UI");private static readonly Typeface TimelineFace=new(new FontFamily("Segoe UI"),FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal);private readonly System.Windows.Controls.ToolTip waveTip=new();private long hoverStamp;internal string HoverHint{get;set;}="Mouse wheel: zoom · Double-click: reset";private double zoom=1,offset; private double duration;private readonly DrawingVisual playbackLayer=new();private DrawingGroup? timeline;private double timelineDuration=-1,timelineZoom=-1,timelineOffset=-1,timelineDpi=-1;private Size timelineSize;
+ private readonly DispatcherTimer timer=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(50)};private float[] peaks=Array.Empty<float>();private bool processing;private double playhead,scan,completeUntil;private int profile=1;private StreamGeometry? cachedWave;private BitmapSource? waveBitmap,playedBitmap,resizePreview,resizePlayedPreview;private double bitmapDpiX,bitmapDpiY;private int rasterGeneration;private bool rasterPending;private CancellationTokenSource? rasterCancel;private Size cachedSize;private bool completionActive;private bool? diagnosticBitmap;private readonly DispatcherTimer rasterDelay=new(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(180)};private bool interactiveResize,workerRunning,settled,geometryInteractive,zoomPreviewRequested;private long gestureAt;private const double TimelineHeight=28;private static readonly Typeface UiFace=new("Segoe UI");private static readonly Typeface TimelineFace=new(new FontFamily("Segoe UI"),FontStyles.Normal,FontWeights.SemiBold,FontStretches.Normal);private readonly System.Windows.Controls.ToolTip waveTip=new();private long hoverStamp;internal string HoverHint{get;set;}="Mouse wheel: zoom · Double-click: reset";private double zoom=1,offset; private double duration;private readonly DrawingVisual playbackLayer=new();private DrawingGroup? timeline;private double timelineDuration=-1,timelineZoom=-1,timelineOffset=-1,timelineDpi=-1;private Size timelineSize;
  private string placeholder="WAVEFORM";public string Placeholder{get=>placeholder;set{if(placeholder==value)return;placeholder=value;InvalidateVisual();}}
  public bool HasPeaks=>peaks.Length>0;public double Duration{get=>duration;set{if(Math.Abs(duration-value)<.00001)return;duration=value;timeline=null;InvalidateVisual();}} public double FractionAt(double x)=>Math.Clamp(offset+Math.Clamp(x/Math.Max(1,ActualWidth),0,1)/zoom,0,1); internal (double Zoom,double Offset) Viewport=>(zoom,offset);
  internal bool Interacting=>interactiveResize||Environment.TickCount64-gestureAt<180;
  internal void RestoreViewport(double z,double o){double nz=Math.Clamp(z,1,16),no=Math.Clamp(o,0,1-1/nz);if(nz==zoom&&no==offset)return;zoom=nz;offset=no;ClearResizePreview();cachedWave=null;InvalidateRaster();InvalidateVisual();}
  public void ResetZoom()=>RestoreViewport(1,0);
- internal void ZoomAt(double u,int delta){if(peaks.Length==0)return;using var trace=HubPerformanceTrace.Measure("wave.zoom.input");u=Math.Clamp(u,0,1);double anchor=offset+u/zoom;double next=Math.Clamp(zoom*Math.Pow(1.35,delta/120d),1,16);if(Math.Abs(next-zoom)<.00001)return;zoom=next;offset=Math.Clamp(anchor-u/zoom,0,1-1/zoom);gestureAt=Environment.TickCount64;ClearResizePreview();cachedWave=null;InvalidateRaster();InvalidateVisual();}
+ internal void ZoomAt(double u,int delta){if(peaks.Length==0)return;using var trace=HubPerformanceTrace.Measure("wave.zoom.input");u=Math.Clamp(u,0,1);double anchor=offset+u/zoom;double next=Math.Clamp(zoom*Math.Pow(1.35,delta/120d),1,16);if(Math.Abs(next-zoom)<.00001)return;zoom=next;offset=Math.Clamp(anchor-u/zoom,0,1-1/zoom);gestureAt=Environment.TickCount64;ClearResizePreview();zoomPreviewRequested=true;cachedWave=null;InvalidateRaster();InvalidateVisual();}
  internal void SetInteractiveResize(bool active){
   if(interactiveResize==active)return;interactiveResize=active;HubPerformanceTrace.Mark(active?"resize.wave.begin":"resize.wave.end");
   if(active){
@@ -21,7 +21,7 @@ public sealed class WaveDisplay:FrameworkElement{
   }
   InvalidateVisual();
  }
- private void ClearResizePreview(){resizePreview=null;resizePlayedPreview=null;}
+ private void ClearResizePreview(){resizePreview=null;resizePlayedPreview=null;zoomPreviewRequested=false;}
  private void RetainSizePreview(){if(waveBitmap==null)return;resizePreview=waveBitmap;resizePlayedPreview=playedBitmap;HubPerformanceTrace.Mark("wave.size.snapshot.retained");}
  protected override void OnMouseWheel(System.Windows.Input.MouseWheelEventArgs e){if(peaks.Length==0)return;ZoomAt(e.GetPosition(this).X/Math.Max(1,ActualWidth),e.Delta);e.Handled=true;}public int Profile{get=>profile;set{if(profile==value)return;profile=value;InvalidateVisual();}}
  public bool Processing{get=>processing;set{if(processing==value)return;processing=value;if(value&&IsLoaded)timer.Start();else if(!completionActive)timer.Stop();InvalidateVisual();}}public double ScanProgress{get;set;}
@@ -34,7 +34,12 @@ public sealed class WaveDisplay:FrameworkElement{
  private static readonly Brush cyan=B("#7CEFFF"),violet=B("#AF75FF"),dim=B("#6072A0"),grid=B("#243051"),glow=B("#337CEFFF"),white=B("#EAFBFF"),stampBrush=B("#E022304D"),timelineInk=B("#B7C7E9");
  private static Pen MakePen(Brush b,double width){var p=new Pen(b,width);p.Freeze();return p;}
  private static Brush Gradient(){var b=new LinearGradientBrush(Color.FromRgb(177,111,255),Color.FromRgb(87,224,255),new Point(0,.5),new Point(1,.5));b.Freeze();return b;} private static readonly Pen WavePen=MakePen(Gradient(),1.7),PlayedPen=MakePen(cyan,1.7),GridPen=MakePen(grid,.6),MidPen=MakePen(dim,.7),CursorPen=MakePen(white,1.3);
- protected override void OnRender(DrawingContext dc){using var trace=HubPerformanceTrace.Measure("wave.render");double w=ActualWidth,h=Math.Max(1,ActualHeight-TimelineHeight);double head=(playhead-offset)*zoom;if(w<2||h<2)return;dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,w,h));DrawTimeline(dc,w,h);dc.DrawLine(MidPen,new Point(0,h/2),new Point(w,h/2));if(peaks.Length>0){if(interactiveResize){
+ protected override void OnRender(DrawingContext dc){using var trace=HubPerformanceTrace.Measure("wave.render");double w=ActualWidth,h=Math.Max(1,ActualHeight-TimelineHeight);double head=(playhead-offset)*zoom;if(w<2||h<2)return;dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,w,h));DrawTimeline(dc,w,h);dc.DrawLine(MidPen,new Point(0,h/2),new Point(w,h/2));if(peaks.Length>0){
+  if(zoomPreviewRequested)BuildZoomPreview(w,h);
+  if(!interactiveResize&&Interacting&&cachedWave==null&&resizePreview!=null){
+   // The preview is rasterized for the actual new viewport, not a misleading stretched old viewport.
+   ReportRasterPath(true);dc.DrawImage(resizePreview,new Rect(0,0,w,h));
+  }else if(interactiveResize){
    // No dimension-dependent raster invalidation or geometry regeneration per resize frame.
    if(waveBitmap==null&&resizePreview==null)RequestRaster(w,h);
    var image=waveBitmap??resizePreview;
@@ -50,6 +55,17 @@ public sealed class WaveDisplay:FrameworkElement{
  if(Environment.TickCount64<completeUntil&&profile!=0){double fade=(completeUntil-Environment.TickCount64)/1400d;var b=new SolidColorBrush(Color.FromArgb((byte)(Math.Clamp(fade,0,1)*80),124,239,255));dc.DrawRectangle(b,null,new Rect(0,0,w,h));}
  dc.DrawLine(GridPen,new Point(0,h),new Point(w,h));DrawPlayback();}
 
+ private void BuildZoomPreview(double width,double height){
+  zoomPreviewRequested=false;
+  if(peaks.Length==0||width<2||height<2)return;
+  // Bounded pixel budget: avoid submitting hundreds of vector strokes to WPF's compositor per wheel step.
+  // Preview and played layer use identical current viewport coordinates and colors.
+  int pw=Math.Clamp((int)Math.Ceiling(width),1,1536),ph=Math.Clamp((int)Math.Ceiling(height),1,128);
+  try{
+   var images=Rasterize(peaks,zoom,offset,width,height,pw,ph,CancellationToken.None,true);
+   resizePreview=images.Item1;resizePlayedPreview=images.Item2;HubPerformanceTrace.Mark("wave.zoom.preview.ready");
+  }catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex.GetType().Name);HubPerformanceTrace.Mark("wave.zoom.preview.failed");}
+ }
  private void BuildGeometry(double w,double h){using var geometryTrace=HubPerformanceTrace.Measure("wave.geometry.ui");cachedSize=new Size(w,h);geometryInteractive=Interacting;var g=new StreamGeometry();using(var ctx=g.Open()){int first=Math.Clamp((int)(offset*peaks.Length),0,peaks.Length-1),last=Math.Clamp((int)Math.Ceiling((offset+1/zoom)*peaks.Length),first+1,peaks.Length),count=last-first;int n=Math.Max(1,Math.Min(count,Math.Min(Interacting?320:1600,(int)(w/2.5))));for(int i=0;i<n;i++){int a=first+i*count/n,b=Math.Max(a+1,first+(i+1)*count/n);float peak=0;for(int j=a;j<b;j++)peak=Math.Max(peak,peaks[j]);double xx=(i+.5)*w/n,yy=Math.Max(1,peak*h*.43);ctx.BeginFigure(new Point(xx,h/2-yy),false,false);ctx.LineTo(new Point(xx,h/2+yy),true,false);}}g.Freeze();cachedWave=g;
  }
  private void ReportRasterPath(bool bitmap){if(diagnosticBitmap!=bitmap){diagnosticBitmap=bitmap;HubPerformanceTrace.Mark(bitmap?"wave.path.bitmap":"wave.path.vector");}}
@@ -109,8 +125,8 @@ public sealed class WaveDisplay:FrameworkElement{
   }catch(OperationCanceledException){HubPerformanceTrace.Mark("wave.raster.cancel");}catch(Exception ex){System.Diagnostics.Debug.WriteLine(ex.GetType().Name);}
   finally{workerRunning=false;if(generation==rasterGeneration){rasterPending=false;if(ReferenceEquals(rasterCancel,cts))rasterCancel=null;}else if(IsLoaded&&((settled&&!Interacting)||(interactiveResize&&waveBitmap==null&&resizePreview==null)))InvalidateVisual();cts.Dispose();}
  }
- private static (BitmapSource,BitmapSource) Rasterize(float[] source,double z,double o,double width,double height,int pw,int ph,CancellationToken token){
-  using var trace=HubPerformanceTrace.Measure("wave.rasterize.background");
+ private static (BitmapSource,BitmapSource) Rasterize(float[] source,double z,double o,double width,double height,int pw,int ph,CancellationToken token,bool preview=false){
+  using var trace=HubPerformanceTrace.Measure(preview?"wave.zoom.preview.ui":"wave.rasterize.background");
   int stride=pw*4;var original=new byte[stride*ph];var played=new byte[stride*ph];
   double sx=pw/width,sy=ph/height,halfStroke=.85*sx;
   int first=Math.Clamp((int)(o*source.Length),0,source.Length-1),last=Math.Clamp((int)Math.Ceiling((o+1/z)*source.Length),first+1,source.Length),count=last-first;
