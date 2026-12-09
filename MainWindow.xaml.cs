@@ -920,16 +920,19 @@ public partial class MainWindow : Window
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
    var status=p.name+" "+CatalogVersion(p)+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
-   var detail=status+(string.IsNullOrWhiteSpace(path)?"":"\n"+path);
+   var detail=status;
+   if(!string.IsNullOrWhiteSpace(path))detail+="\n  @path|"+path;
    if(p.detector=="vocal-preview"){
-    foreach(var component in VocalPreview.Components){
-     bool present=false;
-     try{present=!string.IsNullOrWhiteSpace(path)&&VocalPreview.HasComponent(path,component);}catch{}
-     detail+="\n"+component+": "+readable(T(present?"diagMeterFound":"diagMeterMissing"));
-    }
+    bool Present(string file){try{return !string.IsNullOrWhiteSpace(path)&&VocalPreview.HasComponent(path,file);}catch{return false;}}
+    void Check(string icon,string label,params string[] files){detail+="\n  "+icon+"|"+label+": "+readable(T(files.All(Present)?"diagMeterFound":"diagMeterMissing"));}
+    Check("@monitor",T2("Application","Applicazione","Aplicación","Application","Anwendung"),VocalPreview.Executable,"run_demucs.py","midi_ai.py");
+    Check("@cpu",T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine"),"engine/python.exe");
+    Check("@models",T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle"),"model-cache");
+    Check("@midi",T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine"),"midi-engine/READY.txt");
+    Check("@export",T2("Export tools","Strumenti di esportazione","Herramientas de exportación","Outils d’exportation","Exportwerkzeuge"),"export-tools/ffmpeg.exe");
     if(StandaloneDetected(p)){
      bool verified=false;try{VocalPreview.Verify(path);verified=true;}catch{}
-     detail+="\n"+VocalPreview.Executable+" · SHA-256: "+readable(T(verified?"diagPackageValid":"diagPackageInvalid"));
+     detail+="\n  @security|"+T2("Executable SHA-256","SHA-256 eseguibile","SHA-256 ejecutable","SHA-256 exécutable","EXE SHA-256")+": "+readable(T(verified?"diagPackageValid":"diagPackageInvalid"));
     }
    }
    return detail;
