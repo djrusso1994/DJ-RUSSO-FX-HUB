@@ -15,6 +15,9 @@ internal sealed partial class Analyzer:Form
     private readonly Panel viewport=new();
     private readonly NeonViewport scrollHost=new();
     private readonly NeonSummary summary=new();
+    private readonly AnalyzerHero hero=new();
+    private readonly Label recommendation=new(){AutoSize=false};
+    private bool quietMotion;
     private readonly Panel header=new(){Dock=DockStyle.Top};
     private readonly Label titleLabel=new(){AutoSize=false};
     private readonly NeonActionButton minimize=new("minus"),closeWindow=new("close"),restoreGraphics=new("restart");
@@ -45,16 +48,18 @@ internal sealed partial class Analyzer:Form
     public Analyzer(string[] args){
         for(int i=0;i+1<args.Length;i+=2){
             switch(args[i]){case "--hub":path.Text=args[i+1];break;case "--lang":it=args[i+1]=="it";break;case "--wait-pid":int.TryParse(args[i+1],out waitPid);break;case "--run":runOnShown=args[i+1];break;
+                case "--motion":quietMotion=args[i+1]=="off";break;
                 case "--theme":if(args[i+1]=="light"){bg=Color.FromArgb(237,241,248);panel=Color.White;fg=Color.FromArgb(20,36,58);accent=Color.FromArgb(52,118,215);cyan=Color.FromArgb(23,75,128);}else if(args[i+1]=="dark"){bg=Color.FromArgb(17,20,27);panel=Color.FromArgb(34,41,54);fg=Color.FromArgb(242,245,255);accent=Color.FromArgb(115,151,206);cyan=Color.FromArgb(156,230,239);}break;}
         }
         Text="DJ RUSSO HUB • Performance Analyzer";FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;MinimizeBox=true;AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
         StartPosition=FormStartPosition.CenterScreen;ClientSize=new Size(760,620);
-        Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=fg;
+        Font=new Font("Segoe UI",10);BackColor=bg;ForeColor=fg;DoubleBuffered=true;
+        hero.SetPalette(bg,panel,fg,accent,cyan);recommendation.ForeColor=cyan;recommendation.BackColor=panel;recommendation.Padding=new Padding(12);
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);ShowIcon=true;}catch{}
         heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);progress.Font=new Font("Segoe UI",12,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
         intro.AutoSize=false;intro.MaximumSize=Size.Empty;
         language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;
-        foreach(var c in new Control[]{heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log,summary,restoreGraphics,statusStrip})viewport.Controls.Add(c);
+        foreach(var c in new Control[]{hero,heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log,summary,restoreGraphics,statusStrip,recommendation})viewport.Controls.Add(c);
         viewport.BackColor=bg;scrollHost.BackColor=bg;scrollHost.Accent=accent;scrollHost.Attach(viewport);scrollHost.Dock=DockStyle.Fill;Controls.Add(scrollHost);
         header.BackColor=panel;header.Height=46;titleLabel.Text="DJ RUSSO  /  PERFORMANCE ANALYZER";titleLabel.Font=new Font("Segoe UI",10,FontStyle.Bold);titleLabel.ForeColor=cyan;titleLabel.TextAlign=ContentAlignment.MiddleLeft;titleLabel.AutoEllipsis=false;
         header.Controls.AddRange(new Control[]{titleLabel,minimize,closeWindow});Controls.Add(header);header.BringToFront();
@@ -67,7 +72,8 @@ internal sealed partial class Analyzer:Form
         foreach(var c in new Control[]{header,titleLabel}){c.MouseDown+=(_,e)=>{if(e.Button==MouseButtons.Left){drag=new Point(Cursor.Position.X-Left,Cursor.Position.Y-Top);c.Capture=true;}};c.MouseMove+=(_,_)=>{if(drag.HasValue)Location=new Point(Cursor.Position.X-drag.Value.X,Cursor.Position.Y-drag.Value.Y);};c.MouseUp+=(_,_)=>{drag=null;c.Capture=false;};c.MouseCaptureChanged+=(_,_)=>drag=null;}
         scrollHost.Resize+=(_,_)=>LayoutAnalyzer();
         DpiChanged+=(_,_)=>BeginInvoke(new Action(()=>{FitToScreen(false);LayoutAnalyzer();}));
-        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark,saveZip,finish,details,minimize,closeWindow,restoreGraphics}){b.AutoSize=false;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;}
+        foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark,saveZip,finish,details,minimize,closeWindow,restoreGraphics}){b.AutoSize=false;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;b.QuietMotion=quietMotion;}
+        auto.Primary=saveZip.Primary=finish.Primary=true;progress.QuietMotion=quietMotion;summary.QuietMotion=quietMotion;
         minimize.MinimumSize=closeWindow.MinimumSize=Size.Empty;minimize.Padding=closeWindow.Padding=Padding.Empty;minimize.AccessibleName=L("Minimize","Riduci a icona");closeWindow.AccessibleName=L("Close analyzer","Chiudi Analyzer");
         foreach(var c in new Control[]{path,log,language}){c.BackColor=panel;c.ForeColor=fg;}
         path.BorderStyle=BorderStyle.FixedSingle;log.Accent=accent;summary.SetPalette(bg,panel,fg,accent,cyan);
@@ -124,7 +130,7 @@ internal sealed partial class Analyzer:Form
             int pad=S(18),gap=S(8),w=Math.Max(1,scrollHost.ContentWidth-2*pad);
             int x=pad,y=pad;
             bool setup=!running&&!finishedView;
-            heading.Visible=section.Visible=true;language.Visible=setup;intro.Visible=!running;
+            heading.Visible=false;section.Visible=true;hero.Visible=true;language.Visible=setup;intro.Visible=!running;
             path.Visible=browse.Visible=setup;
             auto.Visible=manual.Visible=setup||finishedView&&!reportReady;
             mark.Visible=running&&!automaticRun;stop.Visible=running;
@@ -133,13 +139,15 @@ internal sealed partial class Analyzer:Form
             log.Visible=running||finishedView&&showDetails;
             progress.Visible=running||finishedView&&!completedAll;
             remaining.Visible=running||finishedView&&!completedAll;
-            summary.Visible=finishedView&&completedAll;
+            summary.Visible=finishedView&&reportReady;
+            recommendation.Visible=finishedView&&!string.IsNullOrEmpty(optimizationMessage);
             heading.AutoSize=false;heading.AutoEllipsis=true;
             heading.Text=setup?"PERFORMANCE ANALYZER":running?L("Analysis in progress","Analisi in corso"):completedAll?L("Analysis complete","Analisi completata"):L("Analysis finished","Analisi terminata");
-            heading.Bounds=new Rectangle(x,y,w,S(34));y+=heading.Height+gap;
+            hero.SetCopy(heading.Text,L("DJ RUSSO FX · Local performance diagnostics","DJ RUSSO FX · Diagnostica prestazioni locale"),setup?L("41 automatic phases  /  manual recording","41 fasi automatiche  /  registrazione manuale"):running?L("Live test · measurements in progress","Test live · misurazioni in corso"):L("Report & export","Report ed esportazione"));
+            hero.Bounds=new Rectangle(x,y,w,S(90));y+=hero.Height+gap;
             if(setup){language.Bounds=new Rectangle(x,y,Math.Min(w,S(150)),S(30));y+=language.Height+gap;}
-            if(summary.Visible){summary.Bounds=new Rectangle(x,y,w,S(142));y+=summary.Height+gap;}
-            if(progress.Visible){progress.Bounds=new Rectangle(x,y,w,S(82));y+=progress.Height+gap;}
+            if(summary.Visible){summary.Bounds=new Rectangle(x,y,w,S(218));y+=summary.Height+gap;}
+            if(progress.Visible){progress.Bounds=new Rectangle(x,y,w,S(104));y+=progress.Height+gap;}
             if(remaining.Visible){remaining.Bounds=new Rectangle(x,y,w,S(40));y+=remaining.Height+gap;}
             statusStrip.Visible=running;statusStrip.SetState(it,automaticRun,panel,fg,cyan);
             if(running){statusStrip.Bounds=new Rectangle(x,y,w,S(w<=S(420)?70:36));y+=statusStrip.Height+gap;}
@@ -150,6 +158,7 @@ internal sealed partial class Analyzer:Form
                 int ih=Math.Max(S(36),TextRenderer.MeasureText(intro.Text,intro.Font,new Size(w,S(1000)),TextFormatFlags.WordBreak|TextFormatFlags.TextBoxControl).Height+S(8));
                 intro.Bounds=new Rectangle(x,y,w,ih);y+=ih+gap;
             }
+            if(recommendation.Visible){recommendation.Text=L("Graphics recommendation","Suggerimento grafico")+Environment.NewLine+optimizationMessage;int rh=Math.Max(S(62),TextRenderer.MeasureText(recommendation.Text,recommendation.Font,new Size(Math.Max(1,w-S(24)),S(1000)),TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix).Height+S(24));recommendation.Bounds=new Rectangle(x,y,w,rh);y+=rh+gap;}
             if(setup){int bh=S(40),bw=Math.Min(S(125),w/3);path.Bounds=new Rectangle(x,y+(bh-path.PreferredHeight)/2,Math.Max(1,w-bw-gap),path.PreferredHeight);browse.Bounds=new Rectangle(x+w-bw,y,bw,bh);y+=bh+gap;}
             var actions=setup?new[]{auto,manual}:running?(automaticRun?new[]{stop}:new[]{mark,stop}):reportReady?new[]{saveZip,open,copy,details,finish}:new[]{auto,manual,details,finish};
             if(restoreGraphics.Visible)actions=actions.Concat(new[]{restoreGraphics}).ToArray();
@@ -211,8 +220,16 @@ internal sealed partial class Analyzer:Form
         UpdateProgress(all&&hasZip?100:Math.Min(98,displayedPercent),status,metrics);
         string checkedItems=results.Count==0&&!hasZip?L("No tests were run. Check the log, close HUB completely and retry.","Nessun test eseguito. Controlla il registro, chiudi completamente l’HUB e riprova."):automatic?L("Startup, CPU/GPU, memory, rapid mouse movement, menus, scrolling, effects and simulated installation.","Avvio, CPU/GPU, RAM, mouse rapido, menu, scorrimento, effetti e installazione simulata."):L("Manual recording: UI, CPU/GPU, memory and marked issues.","Registrazione manuale: UI, CPU/GPU, RAM e problemi segnati.");
         summary.SetResult(elapsedText,completedCount,expectedCount,errorCount,it,completedAll);
+        var completeResults=results.Where(r=>r.Complete).ToArray();
+        double Peak(IEnumerable<double> values)=>values.Where(double.IsFinite).DefaultIfEmpty(double.NaN).Max();
+        var ram=Peak(completeResults.SelectMany(r=>r.Rows.Where(x=>x.Name=="memory.private.mb").Select(x=>x.Value)));
+        var frame=Peak(completeResults.Select(r=>r.P95));
+        var cpu=Peak(completeResults.SelectMany(r=>r.Rows.Where(x=>x.Name=="cpu.process.percent").Select(x=>x.Value)));
+        var gpu=Peak(completeResults.SelectMany(r=>Read(Path.Combine(output??"","data",r.Mode+".gpu.tsv")).Where(x=>x.Kind=="metric"&&x.Name=="gpu.process.utilization.percent").Select(x=>x.Value)));
+        string Metric(double v,string unit)=>double.IsFinite(v)?v.ToString("0.0",CultureInfo.CurrentCulture)+unit:"—";
+        summary.SetMetrics(Metric(cpu,"%"),Metric(gpu,"%"),Metric(ram," MB"),Metric(frame," ms"));
         intro.Text=(completedAll?L("Diagnostic ZIP ready. Save it or copy it to share. X closes only the Analyzer.","ZIP diagnostico pronto. Salvalo o copialo per condividerlo. La X chiude solo l’Analyzer."):checkedItems+"\r\n"+(hasZip?L("Save or copy the ZIP and attach it in your support chat. Closing with X does not restart HUB.","Salva o copia lo ZIP e allegalo nella chat di assistenza. La X chiude solo l’Analyzer."):L("Check the log and retry if needed.","Controlla il registro e riprova se necessario.")));
-        if(!string.IsNullOrEmpty(optimizationMessage))intro.Text+="\r\n"+optimizationMessage;
+        // Recommendation is presented in its own card, not repeated in the introduction.
         saveZip.Enabled=hasZip;finish.Enabled=true;
         Say(status+" | "+metrics);
         LayoutAnalyzer();scrollHost.ScrollTop();if(completedAll)summary.AnimateComplete();
