@@ -1,0 +1,45 @@
+name: Vocal Remover X - exact private draft license audit
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['.github/workflows/evolution-audit-vocal-draft.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Fetch exact owner-only draft assets (read-only)
+        shell: pwsh
+        run: |
+          $endpoint = "repos/$env:GITHUB_REPOSITORY/releases/475659564"
+          $release = gh api $endpoint | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$release.draft -or $release.assets.Count -ne 12) { throw 'Expected owner-only draft not available' }
+          $dir = "$env:RUNNER_TEMP/vocal-license-input"
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          foreach ($asset in $release.assets) {
+            if ($asset.name -notmatch '^[a-z0-9.-]+$') { throw 'Unsafe asset filename' }
+            $url = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/assets/$($asset.id)"
+            curl.exe --fail --silent --show-error --location --retry 2 -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/octet-stream" -o "$dir/$($asset.name)" $url
+            if ($LASTEXITCODE -or (Get-Item "$dir/$($asset.name)").Length -ne $asset.size) { throw "Download failed: $($asset.name)" }
+          }
+      - name: Verify hashes and inventory exact native libraries, models and notices
+        shell: pwsh
+        run: |
+          python tools/audit-vocal-draft.py "$env:RUNNER_TEMP/vocal-license-input" "$env:RUNNER_TEMP/vocal-license-report"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: VOCAL-SCNET-0.1.42-EXACT-LICENSE-REVIEW-ONLY
+          path: ${{ runner.temp }}/vocal-license-report
+          if-no-files-found: error
+          retention-days: 30
