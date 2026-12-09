@@ -26,8 +26,7 @@ jobs:
           set -euo pipefail
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/existing.json"
           if ! test -s "$RUNNER_TEMP/existing.json"; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title "Evolution modular product baseline TEST" --notes "Verified existing VST3 and EXE binaries. Test channel only; no stable HUB update. Each package has its own manifest, version, inventory and archive."
-            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/existing.json"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -F draft=true -F prerelease=true -f make_latest=false -f name="Evolution modular product baseline TEST" -f body="Verified existing VST3 and EXE binaries. Test channel only; no stable HUB update. Independent manifests, versions, inventories and archives." > "$RUNNER_TEMP/existing.json"
           fi
           jq -se 'length == 1 and .[0].prerelease == true' "$RUNNER_TEMP/existing.json" >/dev/null
           id=$(jq -r '.id' "$RUNNER_TEMP/existing.json")
@@ -71,13 +70,13 @@ jobs:
           feed=json.loads(p.read_text(encoding="utf-8"))
           assert feed["schemaVersion"]==1 and feed["channel"]=="test"
           descriptors=json.loads(Path(os.environ["RUNNER_TEMP"],"evolution-product-descriptors.json").read_text())
-          old={r["productId"]:r for r in feed.get("releases",[])}
+          old={r["productId"]:r for r in feed.get("productReleases",[])}
           for r in descriptors:
               current=old.get(r["productId"])
               if current is None or tuple(map(int,current["version"].split(".")))<=tuple(map(int,r["version"].split("."))):old[r["productId"]]=r
           new=list(old.values())
-          if new!=feed.get("releases",[]):
-              feed["releases"]=new
+          if new!=feed.get("productReleases",[]):
+              feed["productReleases"]=new
               feed["revision"]+=1
               p.write_text(json.dumps(feed,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           PY
