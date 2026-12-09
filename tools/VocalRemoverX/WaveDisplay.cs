@@ -89,7 +89,7 @@ public sealed class WaveDisplay:FrameworkElement{
    timelineSize=new Size(w,h);timelineDuration=duration;timelineZoom=zoom;timelineOffset=offset;timelineDpi=dpi;
    var layout=WaveTimeline.Build(duration,zoom,offset,w);var labels=new DrawingGroup();
    using(var ctx=labels.Open()){
-    double lastRight=-1;int decimals=layout.Step<.1?2:layout.Step<1?1:0;
+    double lastRight=double.NegativeInfinity;int decimals=layout.Step<.1?2:layout.Step<1?1:0;
     foreach(var tick in layout.Ticks){
      double x=tick.Fraction*w;
      if(x>1&&x<w-1)ctx.DrawLine(GridPen,new Point(x,0),new Point(x,h));

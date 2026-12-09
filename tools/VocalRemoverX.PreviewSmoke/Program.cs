@@ -15,3 +15,7 @@ foreach(var duration in new[]{.7,30d,261d,7200d})foreach(var zoom in new[]{1d,2d
 }
 if(WaveTimeline.Build(261,1,0,1050).Step!=30||WaveTimeline.Format(52.905,3)!="00:52.905"||WaveTimeline.Format(3661)!="01:01:01")throw new Exception("Timeline formatting or interval failed");
 Console.WriteLine("Adaptive waveform timeline bounds, tick ordering and timestamp formatting passed.");
+
+var fullTimeline=WaveTimeline.Build(261,1,0,1050).Ticks;
+if(fullTimeline[0].Seconds!=0||fullTimeline[0].Fraction!=0||fullTimeline[^1].Seconds!=261||fullTimeline[^1].Fraction!=1)throw new Exception("Full timeline endpoint ticks missing");
+Console.WriteLine("Full timeline start/end ticks passed.");

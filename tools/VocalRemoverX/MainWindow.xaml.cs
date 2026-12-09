@@ -196,6 +196,7 @@ public partial class MainWindow : Window
         var v=Wave.Viewport;double span=1/v.Zoom;
         var visibility=Wave.HasPeaks&&v.Zoom>1.00001?Visibility.Visible:Visibility.Collapsed;
         if(WavePanBar.Visibility!=visibility)WavePanBar.Visibility=visibility;
+        if(MainWaveRow!=null){double minimum=visibility==Visibility.Visible?90:76;if(MainWaveRow.MinHeight!=minimum)MainWaveRow.MinHeight=minimum;}
         if(WavePanBar.ViewportSize!=span)WavePanBar.ViewportSize=span;
         double max=Math.Max(0,1-span);
         if(WavePanBar.Maximum!=max)WavePanBar.Maximum=max;
