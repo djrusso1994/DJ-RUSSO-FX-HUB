@@ -911,7 +911,7 @@ public partial class MainWindow : Window
   return "1.2.6";
  }
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
- private string CatalogVersion(PluginInfo p)=>p.status=="Planned"&&string.IsNullOrWhiteSpace(p.version)?"—":string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
+ private string CatalogVersion(PluginInfo p)=>ModularReleaseFor(p.id) is { } release?"v"+release.version:p.status=="Planned"&&string.IsNullOrWhiteSpace(p.version)?"—":string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
  private IEnumerable<PluginInfo> ActiveCatalog()=>plugins.Where(p=>p.status=="Released"||(HubBuildIdentity.IsTest&&p.status=="ReleaseCandidate"));
  private IEnumerable<PluginInfo> StandaloneCatalog()=>ActiveCatalog().Where(p=>p.kind=="standalone"||p.id=="meter-x");
  private IEnumerable<PluginInfo> VstCatalog()=>ActiveCatalog().Where(p=>p.kind!="standalone"&&p.id!="meter-x");
@@ -919,7 +919,7 @@ public partial class MainWindow : Window
  private string StandalonePath(PluginInfo p)=>p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""};
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
-   var status=p.name+" "+CatalogVersion(p)+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
+   var status=p.name+" "+(p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalPreview.InstalledVersion(vocalPreviewFolder):CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
    var detail=status;
    if(!string.IsNullOrWhiteSpace(path))detail+="\n  @path|"+path;
    if(p.detector=="vocal-preview"){
@@ -1312,6 +1312,7 @@ public partial class MainWindow : Window
   if(fx==null)return;
   if(fx.id=="vocal-remover-x"&&HubBuildIdentity.IsTest){UpdateVocalPreviewPanel(fx.name);return;}
   VocalComponents.Visibility=Visibility.Collapsed;
+  MeterPanelInstallButton.ContentTemplate=MeterPanelRemoveButton.ContentTemplate=MeterPanelLaunchButton.ContentTemplate=null;
   MeterPanelInstallButton.Visibility=Visibility.Visible;
   PluginUpdatesButton.Visibility=Visibility.Visible;
   bool meter=fx.id=="meter-x",shell=IsShellProduct(fx.id),reverb=fx.id=="reverb-x",delay=fx.id=="delay-x",compressor=fx.id=="compressor-x",equalizer=fx.id=="eq-x",drive=fx.id=="drive-x",stereo=fx.id=="stereo-x",autoMaster=fx.id=="auto-master-x",transient=fx.id=="transient-x",pitchTool=fx.id=="pitch-x";
@@ -1525,7 +1526,7 @@ public partial class MainWindow : Window
  }
  private void SelectedProductInstall_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
-  if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){LinkVocalPreview();return;}
+  if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){InstallVocalPackages(false);return;}
   if(HubBuildIdentity.IsTest)return;
   ShellInstaller.InvalidateStateCache();ReverbInstaller.InvalidateStateCache();DelayInstaller.InvalidateStateCache();CompressorInstaller.InvalidateStateCache();EqInstaller.InvalidateStateCache();DriveInstaller.InvalidateStateCache();StereoInstaller.InvalidateStateCache();AutoMasterInstaller.InvalidateStateCache();TransientInstaller.InvalidateStateCache();PitchInstaller.InvalidateStateCache();
   if(VstConflict(selectedProductId)){ResolveVstConflict();Refresh();return;}
@@ -1643,7 +1644,7 @@ public partial class MainWindow : Window
  }
  private async void SelectedProductRemove_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
-  if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){UnlinkVocalPreview();return;}
+  if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){RemoveVocalInstallation();return;}
   if(HubBuildIdentity.IsTest)return;
   if(selectedProductId=="meter-x"){MeterRemove_Click(sender,e);return;}
   if(selectedProductId=="reverb-x"){RemoveSelectedReverb();return;}
