@@ -1312,6 +1312,7 @@ public partial class MainWindow : Window
   if(fx==null)return;
   if(fx.id=="vocal-remover-x"&&HubBuildIdentity.IsTest){UpdateVocalPreviewPanel(fx.name);return;}
   VocalComponents.Visibility=Visibility.Collapsed;
+  RefreshProductFolder();
   MeterPanelInstallButton.ContentTemplate=MeterPanelRemoveButton.ContentTemplate=MeterPanelLaunchButton.ContentTemplate=null;
   MeterPanelInstallButton.Visibility=Visibility.Visible;
   PluginUpdatesButton.Visibility=Visibility.Visible;
@@ -1382,20 +1383,58 @@ public partial class MainWindow : Window
  private System.Threading.CancellationTokenSource? pluginDownloadCancellation;
  private bool pluginDownloadUserStopped;
  private bool pluginDownloadCanStop;
+ private ModularPackageService.TransferControl? modularTransfer;
+ private bool modularTransferPhase;
+ private string? lastDownloadedFolder;
  private void UpdatePluginDownloadStop(){
   if(PluginDownloadStopButton==null)return;
+  if(PluginDownloadPauseButton!=null){
+   bool paused=modularTransfer?.IsPaused==true;
+   PluginDownloadPauseButton.Visibility=pluginDownloadInProgress&&modularTransfer!=null&&pluginDownloadCanStop?Visibility.Visible:Visibility.Collapsed;
+   PluginDownloadPauseButton.IsEnabled=!pluginDownloadUserStopped&&(paused||modularTransferPhase);
+   PluginDownloadPauseButton.Content=paused?T2("RESUME","RIPRENDI","REANUDAR","REPRENDRE","FORTSETZEN"):T2("PAUSE","PAUSA","PAUSA","PAUSE","PAUSE");
+   ApplyExtraActionIcon(PluginDownloadPauseButton,paused?"M5,3 L17,10 L5,17 Z":"M6,3 V17 M14,3 V17");
+  }
   PluginDownloadStopButton.Visibility=pluginDownloadInProgress&&pluginDownloadCanStop?Visibility.Visible:Visibility.Collapsed;
   PluginDownloadStopButton.IsEnabled=pluginDownloadCanStop&&!pluginDownloadUserStopped;
-  string label=pluginDownloadUserStopped?T2("STOPPING…","ARRESTO IN CORSO…","DETENIENDO…","ARRÊT EN COURS…","WIRD ABGEBROCHEN…"):T2("STOP DOWNLOAD","FERMA DOWNLOAD","DETENER DESCARGA","ARRÊTER LE TÉLÉCHARGEMENT","DOWNLOAD STOPPEN");
+  string label=pluginDownloadUserStopped?T2("STOPPING…","ARRESTO IN CORSO…","DETENIENDO…","ARRÊT EN COURS…","WIRD ABGEBROCHEN…"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
   PluginDownloadStopButton.Content=label;
+  ApplyExtraActionIcon(PluginDownloadStopButton,"M4,4 L16,16 M16,4 L4,16");
   PluginDownloadStopButton.ToolTip=label;
   System.Windows.Automation.AutomationProperties.SetName(PluginDownloadStopButton,label);
+ }
+ private void PluginDownloadPause_Click(object sender,RoutedEventArgs e){
+  var control=modularTransfer;
+  if(control==null||!pluginDownloadCanStop||pluginDownloadUserStopped)return;
+  if(control.IsPaused){control.Resume();InlineProgressStatus.Text=T2("Resuming…","Ripresa in corso…","Reanudando…","Reprise…","Fortsetzen…");}
+  else if(control.Pause())InlineProgressStatus.Text=T2("Paused · saved progress","In pausa · avanzamento salvato","En pausa · progreso guardado","En pause · progression conservée","Pausiert · Fortschritt gespeichert");
+  UpdatePluginDownloadStop();
+ }
+ private string? SelectedProductFolder(){
+  if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest)return vocalPreviewFolder;
+  if(selectedProductId=="meter-x"&&File.Exists(MeterExePath))return Path.GetDirectoryName(MeterExePath);
+  if(lastDownloadedFolder!=null&&Directory.Exists(lastDownloadedFolder))return lastDownloadedFolder;
+  return null;
+ }
+ private void RefreshProductFolder(){
+  if(ProductFolderButton==null)return;
+  var path=SelectedProductFolder();
+  ProductFolderButton.Visibility=!string.IsNullOrWhiteSpace(path)&&Directory.Exists(path)?Visibility.Visible:Visibility.Collapsed;
+  ProductFolderButton.IsEnabled=!OperationBusy;
+  ProductFolderButton.Content=T2("OPEN FOLDER","APRI CARTELLA","ABRIR CARPETA","OUVRIR LE DOSSIER","ORDNER ÖFFNEN");
+  ProductFolderButton.ToolTip=path;
+  ApplyExtraActionIcon(ProductFolderButton,"M2,5 H8 L10,7 H18 V17 H2 Z");
+ }
+ private void ProductFolder_Click(object sender,RoutedEventArgs e){
+  try{var path=SelectedProductFolder();if(!string.IsNullOrWhiteSpace(path)&&Directory.Exists(path))Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
+  catch(Exception ex){NeonDialog.Show(this,ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private void PluginDownloadStop_Click(object sender,RoutedEventArgs e){
   if(!pluginDownloadCanStop||pluginDownloadCancellation==null||pluginDownloadUserStopped)return;
   pluginDownloadUserStopped=true;UpdatePluginDownloadStop();
   InlineProgressStatus.Text=T2("Stopping download…","Arresto download…","Deteniendo descarga…","Arrêt du téléchargement…","Download wird abgebrochen…");
   pluginDownloadCancellation.Cancel();
+  modularTransfer?.Resume();
  }
  private async void PluginDownload_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
@@ -1426,6 +1465,7 @@ public partial class MainWindow : Window
    PluginDownloadProgress.IsIndeterminate=false;
    var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped&&ReferenceEquals(pluginDownloadCancellation,timeout)){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?"~"+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
+   lastDownloadedFolder=Path.GetDirectoryName(dialog.FileName);
    pluginDownloadCanStop=false;UpdatePluginDownloadStop();
    PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
