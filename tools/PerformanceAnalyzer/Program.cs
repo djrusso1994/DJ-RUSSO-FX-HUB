@@ -17,7 +17,7 @@ internal sealed partial class Analyzer:Form
     private readonly NeonSummary summary=new();
     private readonly AnalyzerHero hero=new();
     private readonly Label recommendation=new(){AutoSize=false};
-    private bool quietMotion;
+    private bool quietMotion,layoutCheck;
     private readonly Panel header=new();
     private readonly Label titleLabel=new(){AutoSize=false};
     private readonly NeonActionButton minimize=new("minus"),closeWindow=new("close"),restoreGraphics=new("restart");
@@ -49,6 +49,7 @@ internal sealed partial class Analyzer:Form
         for(int i=0;i+1<args.Length;i+=2){
             switch(args[i]){case "--hub":path.Text=args[i+1];break;case "--lang":it=args[i+1]=="it";break;case "--wait-pid":int.TryParse(args[i+1],out waitPid);break;case "--run":runOnShown=args[i+1];break;
                 case "--motion":quietMotion=args[i+1]=="off";break;
+                case "--layout-check":layoutCheck=args[i+1]=="on";break;
                 case "--theme":if(args[i+1]=="light"){bg=Color.FromArgb(237,241,248);panel=Color.White;fg=Color.FromArgb(20,36,58);accent=Color.FromArgb(52,118,215);cyan=Color.FromArgb(23,75,128);}else if(args[i+1]=="dark"){bg=Color.FromArgb(17,20,27);panel=Color.FromArgb(34,41,54);fg=Color.FromArgb(242,245,255);accent=Color.FromArgb(115,151,206);cyan=Color.FromArgb(156,230,239);}break;}
         }
         Text="DJ RUSSO HUB • Performance Analyzer";FormBorderStyle=FormBorderStyle.None;MaximizeBox=false;MinimizeBox=true;AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
@@ -105,7 +106,30 @@ internal sealed partial class Analyzer:Form
         };
 
         progress.SetPalette(bg,panel,fg,accent,cyan);
-        Shown+=async (_,_)=>{try{int dark=bg.GetBrightness()<.5?1:0;if(DwmSetWindowAttribute(Handle,20,ref dark,4)!=0)DwmSetWindowAttribute(Handle,19,ref dark,4);}catch{}FitToScreen(true);LayoutChrome();if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
+        Shown+=async (_,_)=>{try{int dark=bg.GetBrightness()<.5?1:0;if(DwmSetWindowAttribute(Handle,20,ref dark,4)!=0)DwmSetWindowAttribute(Handle,19,ref dark,4);}catch{}FitToScreen(true);LayoutChrome();if(layoutCheck){RunLayoutCheck();return;}if(runOnShown is "auto" or "manual"){var mode=runOnShown;runOnShown=null;await Run(mode=="auto");}};
+    }
+    private void RunLayoutCheck(){
+        // CI-only layout validation: never start HUB, collect diagnostics or write a report.
+        try{
+            void Check(){
+                if(header.Bottom!=scrollHost.Top||scrollHost.Bottom!=ClientSize.Height||header.Bounds.IntersectsWith(scrollHost.Bounds))
+                    throw new InvalidOperationException("Analyzer chrome overlaps body.");
+                scrollHost.ScrollTop();
+                if(hero.Top<0||hero.Bottom>scrollHost.ClientSize.Height||hero.Width<=0)
+                    throw new InvalidOperationException("Analyzer hero not visible.");
+                var actual=RectangleToClient(hero.RectangleToScreen(hero.ClientRectangle));
+                if(actual.Top<header.Bottom||actual.Right>ClientSize.Width)
+                    throw new InvalidOperationException("Analyzer hero intersects window chrome.");
+            }
+            Check();
+            finishedView=true;reportReady=true;completedAll=true;summary.SetResult("00:23",1,1,0,it,true);
+            summary.SetMetrics("10%","35%","400 MB","42 ms");
+            FitToScreen(false);LayoutChrome();Check();
+            finishedView=false;reportReady=false;completedAll=false;running=true;
+            LayoutChrome();Check();running=false;
+            Environment.ExitCode=0;
+        }catch{running=false;Environment.ExitCode=1;}
+        Close();
     }
     private void ReopenHubAndClose(){
         if(running)return;
