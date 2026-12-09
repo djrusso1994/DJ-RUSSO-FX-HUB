@@ -177,10 +177,74 @@ public partial class MainWindow{
   foreach(var name in receipt.files?.Keys.AsEnumerable()??Enumerable.Empty<string>())File.Delete(Path.Combine(pack,name));
   File.Delete(dest);File.Delete(ThemeReceiptFile(t,path));
  }
- private Action AppendEvolutionThemes(StackPanel panel,Window dialog,Func<string> currentPath){
+ private string NeonReceiptPath(string path)=>Path.Combine(HubBuildIdentity.SettingsRoot,"theme-receipts","neon-ghost-"+Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetFullPath(path).ToUpperInvariant())))+".json");
+ private string[] NeonManagedFiles(string path){
+  var pack=Path.Combine(path,"DJ RUSSO Themes");
+  return new[]{Path.Combine(pack,NeonThemeFile),Path.Combine(pack,NeonFlWallpaperFile),Path.Combine(pack,NeonFlHtmlFile),Path.Combine(pack,NeonThumbnailFile)};
+ }
+ private void SaveNeonThemeReceipt(string path){
+  var files=NeonManagedFiles(path);
+  if(files.Any(p=>!File.Exists(p)||!NoReparse(p)))return;
+  var receipt=NeonReceiptPath(path);Directory.CreateDirectory(Path.GetDirectoryName(receipt)!);
+  File.WriteAllText(receipt+".tmp",JsonSerializer.Serialize(files.ToDictionary(x=>x,x=>HashThemeFile(x),StringComparer.OrdinalIgnoreCase)));File.Move(receipt+".tmp",receipt,true);
+ }
+ private bool OwnedNeonTheme(string path){
+  try{
+   var hashes=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(NeonReceiptPath(path)));
+   var files=NeonManagedFiles(path);
+   return hashes!=null&&hashes.Count==files.Length&&files.All(p=>NoReparse(p)&&File.Exists(p)&&hashes.TryGetValue(p,out var hash)&&string.Equals(hash,HashThemeFile(p),StringComparison.OrdinalIgnoreCase));
+  }catch{return false;}
+ }
+ private void ArchiveNeonTheme(string path){
+  if(!OwnedNeonTheme(path))throw new IOException("Original theme is external or modified; no files were removed.");
+  var backup=Path.Combine(HubBuildIdentity.SettingsRoot,"ThemeBackups","neon-ghost-removed-"+Guid.NewGuid().ToString("N"));
+  Directory.CreateDirectory(backup);var files=NeonManagedFiles(path);
+  foreach(var file in files)File.Copy(file,Path.Combine(backup,Path.GetFileName(file)),false);
+  if(!OwnedNeonTheme(path))throw new IOException("Theme changed during backup.");
+  foreach(var file in files)File.Delete(file);
+  File.Delete(NeonReceiptPath(path));
+ }
+ private Button MakeWallpaperSave(EvolutionTheme t,Window dialog){
+  return ExtraAction(T2("Save wallpaper 4K","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
+    var picker=new Microsoft.Win32.SaveFileDialog{FileName=ThemeWallpaper(t),Filter="JPEG (*.jpg)|*.jpg",DefaultExt=".jpg",OverwritePrompt=true,AddExtension=true};
+    if(picker.ShowDialog(dialog)!=true)return;
+    try{using var memory=new MemoryStream();WriteEvolutionArtwork(t,memory,3840,2160);File.WriteAllBytes(picker.FileName,memory.ToArray());}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
+   });
+ }
+ private void AppendEvolutionWallpaperGallery(StackPanel panel,Window dialog){
+  var grid=new UniformGrid{Columns=2};panel.Children.Add(grid);
+  var original=new StackPanel();original.Children.Add(ExtraText("Neon Ghost",true));
+  original.Children.Add(new Image{Source=ExtrasWallpaperPreview(),Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,2,0,6)});
+  original.Children.Add(ExtraAction(T2("Save wallpaper 4K","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
+   var picker=new Microsoft.Win32.SaveFileDialog{FileName=NeonWallpaperFile,Filter="JPEG (*.jpg)|*.jpg",DefaultExt=".jpg",OverwritePrompt=true,AddExtension=true};
+   if(picker.ShowDialog(dialog)!=true)return;
+   try{using var source=OpenApprovedWallpaper();using var output=File.Create(picker.FileName);source.CopyTo(output);}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
+  }));grid.Children.Add(ExtraCard(original));
+  foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
+   var card=new StackPanel();card.Children.Add(ExtraText(t.name,true));card.Children.Add(new Image{Source=RenderEvolutionArtwork(t,320,180),Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,2,0,6)});
+   card.Children.Add(MakeWallpaperSave(t,dialog));grid.Children.Add(ExtraCard(card));
+  }
+ }
+ private Action AppendEvolutionThemes(StackPanel panel,Window dialog,Func<string> currentPath,Button neonInstall,Button neonSave,TextBlock neonStatus){
   panel.Children.Add(ExtraText(T2("FL Studio theme collection · test","Collezione temi FL Studio · test","Colección FL Studio · prueba","Collection FL Studio · test","FL Studio Themes · Test"),true));
   panel.Children.Add(ExtraText(T2("4K wallpapers and matching unbranded palettes. Select the theme in FL Studio; compatibility needs testing.","Wallpaper 4K e palette coordinate senza marchio. Seleziona il tema in FL Studio; compatibilità da collaudare.","Fondos 4K y paletas sin marca. Selecciona el tema en FL Studio; compatibilidad por probar.","Fonds 4K et palettes sans marque. Sélectionnez le thème dans FL Studio ; compatibilité à tester.","4K-Hintergründe und Paletten ohne Branding. Theme in FL Studio wählen; Kompatibilität noch zu testen.")));
   var grid=new UniformGrid{Columns=2};panel.Children.Add(grid);var refresh=new List<Action>();
+  var original=new StackPanel();original.Children.Add(ExtraText("Neon Ghost · Original",true));
+  original.Children.Add(new Image{Source=ExtrasWallpaperPreview(),Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,2,0,6)});
+  var originalSwatches=new UniformGrid{Columns=7,Height=12,Margin=new Thickness(0,0,0,5)};
+  foreach(var color in new[]{"#090C12","#191E28","#65548C","#719AB5","#F4F4F4","#9BA6B5","#364A60"})originalSwatches.Children.Add(new Border{Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),CornerRadius=new CornerRadius(3),Margin=new Thickness(1)});
+  original.Children.Add(originalSwatches);original.Children.Add(neonStatus);
+  var neonRemove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{
+   var p=currentPath();if(!OwnedNeonTheme(p)||NeonDialog.Show(dialog,NeonThemeName+"\n"+p,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+   try{ArchiveNeonTheme(p);foreach(var action in refresh)action();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
+  });
+  var originalActions=new UniformGrid{Columns=2};neonInstall.Margin=new Thickness(0,0,3,4);neonRemove.Margin=new Thickness(3,0,0,4);originalActions.Children.Add(neonInstall);originalActions.Children.Add(neonRemove);
+  original.Children.Add(originalActions);original.Children.Add(neonSave);grid.Children.Add(ExtraCard(original));
+  refresh.Add(()=>{
+   var p=currentPath();bool present=File.Exists(Path.Combine(p,"DJ RUSSO Themes",NeonThemeFile));bool owned=OwnedNeonTheme(p);
+   neonStatus.Text=present?T2("Installed","Installato","Instalado","Installé","Installiert"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+   neonInstall.Content=present?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):T2("Install","Installa","Instalar","Installer","Installieren");neonRemove.IsEnabled=owned;
+  });
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
    var card=new StackPanel();card.Children.Add(ExtraText(t.name+" · v"+t.version,true));
    card.Children.Add(new Image{Source=RenderEvolutionArtwork(t,320,180),Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,2,0,6)});
@@ -191,11 +255,7 @@ public partial class MainWindow{
    void Update(){string p=currentPath();bool owned=OwnedTheme(t,p);var receipt=ReadThemeReceipt(t,p);bool present=File.Exists(ThemeFile(t,p));status.Text=owned?T2("Installed","Installato","Instalado","Installé","Installiert")+" · v"+receipt!.version:present?T2("External / modified","Esterno / modificato","Externo / modificado","Externe / modifié","Extern / verändert"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");if(install!=null){install.Content=owned?T2("Update / reinstall","Aggiorna / reinstalla","Actualizar / reinstalar","Mettre à jour / réinstaller","Aktualisieren / neu installieren"):T2("Install","Installa","Instalar","Installer","Installieren");install.IsEnabled=!present||owned;}if(remove!=null)remove.IsEnabled=owned;}
    install=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{if(NeonDialog.Show(dialog,t.name+"\n"+currentPath(),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{InstallEvolutionTheme(t,currentPath());Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
    remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
-   var save=ExtraAction(T2("Save wallpaper 4K","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
-    var picker=new Microsoft.Win32.SaveFileDialog{FileName=ThemeWallpaper(t),Filter="JPEG (*.jpg)|*.jpg",DefaultExt=".jpg",OverwritePrompt=true,AddExtension=true};
-    if(picker.ShowDialog(dialog)!=true)return;
-    try{using var memory=new MemoryStream();WriteEvolutionArtwork(t,memory,3840,2160);File.WriteAllBytes(picker.FileName,memory.ToArray());}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
-   });
+   var save=MakeWallpaperSave(t,dialog);
    var actions=new UniformGrid{Columns=2};install.Margin=new Thickness(0,0,3,4);remove.Margin=new Thickness(3,0,0,4);actions.Children.Add(install);actions.Children.Add(remove);
    card.Children.Add(actions);card.Children.Add(save);grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
   }
