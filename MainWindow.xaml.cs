@@ -927,9 +927,9 @@ public partial class MainWindow : Window
    if(p.detector=="vocal-preview"){
     bool Present(string file){try{return !string.IsNullOrWhiteSpace(path)&&VocalPreview.HasComponent(path,file);}catch{return false;}}
     void Check(string icon,string label,params string[] files){detail+="\n  "+icon+"|"+label+": "+readable(T(files.All(Present)?"diagMeterFound":"diagMeterMissing"));}
-    Check("@monitor",T2("Application","Applicazione","Aplicación","Application","Anwendung"),VocalPreview.Executable,"run_demucs.py","midi_ai.py");
-    Check("@cpu",T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine"),"engine/python.exe");
-    Check("@models",T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle"),"model-cache");
+    Check("@monitor",T2("Application","Applicazione","Aplicación","Application","Anwendung"),VocalPreview.Executable,"run_scnet.py","midi_ai.py","THIRD-PARTY-NOTICES.md");
+    Check("@cpu",T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine"),"engine/python.exe","engine/scnet-source/scnet/SCNet.py");
+    Check("@models",T2("AI models","Modelli AI","Modelos IA","Modèles IA","KI-Modelle"),"model-cache/scnet-large/scnet-large.th","model-cache/scnet-large/config.yaml","model-cache/scnet-large/identity.json");
     Check("@midi",T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine"),"midi-engine/READY.txt");
     Check("@export",T2("Export tools","Strumenti di esportazione","Herramientas de exportación","Outils d’exportation","Exportwerkzeuge"),"export-tools/ffmpeg.exe");
     if(StandaloneDetected(p)){
