@@ -68,5 +68,7 @@ jobs:
           if ($LASTEXITCODE -eq 0) { Write-Host "Nothing to update"; exit 0 }
           git commit -m "Publish independently versioned FL Studio artwork [skip ci]"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git pull --rebase origin develop/v0.8.50-content-manager
+          if ($LASTEXITCODE) { git rebase --abort; throw 'Catalog changed concurrently. No force push. Re-run the artwork workflow to re-index the latest files.' }
           git push origin HEAD:develop/v0.8.50-content-manager
           if ($LASTEXITCODE) { throw 'Catalog changed concurrently. No force push. Re-run the artwork workflow to re-index the latest files.' }
