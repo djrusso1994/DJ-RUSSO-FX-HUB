@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.27 APP UPDATE
+name: VOCAL REMOVER X - TEST 2.28 APP UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -33,7 +33,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.31-TEST2.27-APP-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.32-TEST2.28-APP-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error
