@@ -1,4 +1,4 @@
-name: VOCAL REMOVER X - TEST 2.29 APP UPDATE
+name: VOCAL REMOVER X - TEST 2.30 APP UPDATE
 on:
   push:
     branches: [develop/vocal-remover-x]
@@ -26,14 +26,14 @@ jobs:
           Copy-Item tools/VocalRemoverX/audio_to_midi.py app-update/audio_to_midi.py
           Copy-Item tools/VocalRemoverX/midi_ai.py app-update/midi_ai.py
           Copy-Item tools/VocalRemoverX/run_demucs.py app-update/run_demucs.py
-      - name: Test MIDI preview and graphics preferences
+      - name: Test MIDI preview, timeline and graphics preferences
         shell: pwsh
         run: |
           dotnet run --project tools/VocalRemoverX.PreviewSmoke/VocalRemoverX.PreviewSmoke.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v6
         with:
-          name: VOCAL-REMOVER-X-v0.1.33-TEST2.29-APP-UPDATE
+          name: VOCAL-REMOVER-X-v0.1.34-TEST2.30-APP-UPDATE
           path: app-update/
           compression-level: 6
           if-no-files-found: error
