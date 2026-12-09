@@ -27,21 +27,21 @@ jobs:
           check 16287476515 sha256:7cdfbb6be2d4b98a62f9f48108f7144c957398a116abfc80aed9dbdd16d11237
           df -h "$RUNNER_TEMP"
       - name: Fetch frozen universal AI engine and models
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           name: VOCAL-REMOVER-X-v0.1.3-TEST2.2-UNIVERSAL
           run-id: 47806092291
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/vocal-universal
       - name: Fetch verified MIDI and export tools
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           name: VOCAL-REMOVER-X-v0.1.21-TEST2.17-COMPLETE-UPDATE
           run-id: 47871016671
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/vocal-midi
       - name: Fetch frozen RC application
-        uses: actions/download-artifact@v6
+        uses: actions/download-artifact@v7
         with:
           name: VOCAL-REMOVER-X-v0.1.41-TEST2.37-APP-UPDATE
           run-id: 48308138093
