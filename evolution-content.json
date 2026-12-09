@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 4,
+  "revision": 5,
   "themes": [
     {
       "id": "purple-core",
@@ -118,6 +118,24 @@
   ],
   "news": [
     {
+      "id": "vocal-license-review",
+      "action": "guide",
+      "title": [
+        "Vocal Remover X",
+        "Vocal Remover X",
+        "Vocal Remover X",
+        "Vocal Remover X",
+        "Vocal Remover X"
+      ],
+      "text": [
+        "Online installation temporarily suspended for third-party license review. Existing local files are preserved.",
+        "Installazione online temporaneamente sospesa per verifica delle licenze di terze parti. I file locali esistenti sono conservati.",
+        "Instalación en línea suspendida temporalmente para revisar licencias. Se conservan los archivos locales.",
+        "Installation en ligne suspendue temporairement pour vérifier les licences. Les fichiers locaux sont conservés.",
+        "Online-Installation zur Lizenzprüfung vorübergehend ausgesetzt. Lokale Dateien bleiben erhalten."
+      ]
+    },
+    {
       "id": "evolution-content-1",
       "action": "guide",
       "title": [
@@ -203,17 +221,7 @@
       }
     }
   },
-  "releases": [
-    {
-      "productId": "vocal-remover-x",
-      "version": "0.1.41",
-      "tag": "vocal-remover-x-test-v0.1.41-modular",
-      "manifestFile": "vocal-remover-x-test-manifest.json",
-      "manifestSizeBytes": 4672,
-      "manifestSha256": "eddacf6c311a2da0cb482a90632cb53d2df6d2668e0b8e28720a72469586e1fc",
-      "executable": "DJRussoVocalRemoverX.exe"
-    }
-  ],
+  "releases": [],
   "productReleases": [
     {
       "productId": "fx-shell",
