@@ -20,9 +20,17 @@ public partial class MainWindow{
  private record EvolutionTheme(string id,string name,string version,string[] palette);
  private record EvolutionNews(string id,string action,string[] title,string[] text);
  private record EvolutionManual(string install,string[] body);
- private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals);
+ private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null);
  private record ThemeReceipt(string version,string path,string sha256);
  private EvolutionFeed? evolutionFeed;
+ private List<PluginInfo>? bundledProductCatalog;
+ // Remote additions are metadata only until a compatible verified installer is available.
+ private void ApplyEvolutionProducts(){
+  if(bundledProductCatalog==null)return;
+  var additions=evolutionFeed?.products??new List<PluginInfo>();
+  var reserved=bundledProductCatalog.Select(p=>p.id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+  plugins=bundledProductCatalog.Concat(additions.Where(p=>!reserved.Contains(p.id))).ToList();
+ }
  private readonly HashSet<string> evolutionRead=new(StringComparer.Ordinal);
  private Popup? evolutionHint;
  private DispatcherTimer? evolutionHintTimer;
@@ -39,13 +47,22 @@ public partial class MainWindow{
   foreach(var t in x.themes)if(!SafeId(t.id)||!SafeText(t.name,64)||!Regex.IsMatch(t.name,@"\A[A-Za-z0-9][A-Za-z0-9 _-]{0,63}\z")||!Version.TryParse(t.version,out _)||t.palette==null||t.palette.Length!=7||t.palette.Any(c=>c==null||!Regex.IsMatch(c,@"\A#[0-9a-fA-F]{6}\z")))throw new InvalidDataException("Invalid theme.");
   foreach(var n in x.news)if(!SafeId(n.id)||(n.action!="guide"&&n.action!="themes")||n.title==null||n.title.Length!=5||n.title.Any(s=>!SafeText(s,120))||n.text==null||n.text.Length!=5||n.text.Any(s=>!SafeText(s,1000)))throw new InvalidDataException("Invalid news.");
   foreach(var p in x.manuals){if(!SafeId(p.Key)||p.Value==null||p.Value.Count>5)throw new InvalidDataException("Invalid manual.");foreach(var l in p.Value){if(!new[]{"en","it","es","fr","de"}.Contains(l.Key)||l.Value==null||!SafeText(l.Value.install,2500)||l.Value.body==null||l.Value.body.Length!=4||l.Value.body.Any(s=>!SafeText(s,6000)))throw new InvalidDataException("Invalid manual section.");}}
+  if(x.products!=null){
+   if(x.products.Count>100)throw new InvalidDataException("Too many product entries.");
+   foreach(var p in x.products){
+    if(p==null||!SafeId(p.id)||!SafeText(p.name,80)||!SafeText(p.category,40)||p.status!="Planned"||(p.kind!="vst3"&&p.kind!="standalone")||p.detector!=null||(p.logo!=null&&!SafeId(p.logo))||(p.version!=null&&!Version.TryParse(p.version,out _)))throw new InvalidDataException("Unsupported remote product entry.");
+   }
+   if(x.products.Select(p=>p.id).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=x.products.Count)throw new InvalidDataException("Duplicate remote product ID.");
+  }
   return x;
  }
  private void InitializeEvolutionFeed(){
   if(!HubBuildIdentity.IsTest)return;
+  bundledProductCatalog=plugins.ToList();
   try{evolutionFeed=ParseEvolutionFeed(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"evolution-content.json")));}catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.bundled",ex);}
   try{var cached=ParseEvolutionFeed(File.ReadAllText(EvolutionCache));if(evolutionFeed==null||cached.revision>=evolutionFeed.revision)evolutionFeed=cached;}catch{}
   try{foreach(var id in JsonSerializer.Deserialize<string[]>(File.ReadAllText(EvolutionReadFile))??Array.Empty<string>())if(id.Length<=160)evolutionRead.Add(id);}catch{}
+  ApplyEvolutionProducts();
   if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();ShowEvolutionHint();};
  }
  private async Task RefreshEvolutionFeedAsync(){
@@ -59,11 +76,12 @@ public partial class MainWindow{
    var raw=Encoding.UTF8.GetString(memory.ToArray());var next=ParseEvolutionFeed(raw);
    if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return;
    Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);evolutionFeed=next;
+   ApplyEvolutionProducts();if(ready)Refresh(false);
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);}
   finally{RefreshEvolutionBell();}
  }
  private EvolutionManual? RemoteManual(string id){
-  if(evolutionFeed?.manuals.TryGetValue(id,out var local)!=true)return null;
+  if(evolutionFeed is not { } feed || !feed.manuals.TryGetValue(id,out var local) || local is null)return null;
   var locale=new[]{"en","it","es","fr","de"}[Index];return local.TryGetValue(locale,out var translated)?translated:local.TryGetValue("en",out var english)?english:null;
  }
  private List<EvolutionNews> EvolutionNewsItems(){
