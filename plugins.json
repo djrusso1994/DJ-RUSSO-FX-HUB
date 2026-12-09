@@ -88,5 +88,95 @@
     "name": "SYNTH X",
     "category": "Instrument",
     "status": "Planned"
+  },
+  {
+    "id": "limiter-x",
+    "name": "LIMITER X",
+    "category": "Mastering",
+    "status": "Planned"
+  },
+  {
+    "id": "de-esser-x",
+    "name": "DE-ESSER X",
+    "category": "Vocal",
+    "status": "Planned"
+  },
+  {
+    "id": "clipper-x",
+    "name": "CLIPPER X",
+    "category": "Mastering",
+    "status": "Planned"
+  },
+  {
+    "id": "multiband-x",
+    "name": "MULTIBAND X",
+    "category": "Dynamics",
+    "status": "Planned"
+  },
+  {
+    "id": "modulation-x",
+    "name": "MODULATION X",
+    "category": "Creative FX",
+    "status": "Planned"
+  },
+  {
+    "id": "denoise-x",
+    "name": "DENOISE X",
+    "category": "Restoration",
+    "status": "Planned"
+  },
+  {
+    "id": "gate-x",
+    "name": "GATE X",
+    "category": "Dynamics",
+    "status": "Planned"
+  },
+  {
+    "id": "glitch-x",
+    "name": "GLITCH X",
+    "category": "Creative FX",
+    "status": "Planned"
+  },
+  {
+    "id": "kick-x",
+    "name": "KICK X",
+    "category": "Instrument",
+    "status": "Planned"
+  },
+  {
+    "id": "filter-x",
+    "name": "FILTER X",
+    "category": "Creative FX",
+    "status": "Planned"
+  },
+  {
+    "id": "exciter-x",
+    "name": "EXCITER X",
+    "category": "Saturation",
+    "status": "Planned"
+  },
+  {
+    "id": "sampler-x",
+    "name": "SAMPLER X",
+    "category": "Instrument",
+    "status": "Planned"
+  },
+  {
+    "id": "morph-x",
+    "name": "MORPH X",
+    "category": "Creative FX",
+    "status": "Planned"
+  },
+  {
+    "id": "reference-x",
+    "name": "REFERENCE X",
+    "category": "Analysis",
+    "status": "Planned"
+  },
+  {
+    "id": "vocal-chain-x",
+    "name": "VOCAL CHAIN X",
+    "category": "Vocal",
+    "status": "Planned"
   }
 ]

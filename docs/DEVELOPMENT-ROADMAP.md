@@ -78,7 +78,7 @@ Start with VOCAL REMOVER X, then SYNTH X. Prioritize LIMITER X and CLIPPER X dur
 
 The additional ten tools are approved future projects, not a requirement for v0.8.50. Suggested priorities: KICK X and GLITCH X, followed by VOCAL CHAIN X, DENOISE X and SAMPLER X; reassess scope and overlap as development progresses. See the [operational checklist](IMPLEMENTATION-BACKLOG.md) for individual specifications.
 
-Release the next HUB once its Content Manager and included products pass validation and receive explicit approval. Do not delay the HUB merely to complete the entire suite. Subsequently deliver compatible new products and updates independently through the verified catalog, when client support permits; incompatible functionality still needs a client update. Keep the 15-, 20- and 30-tool milestones separate.
+Release the next HUB once its Content Manager and included products pass validation and receive explicit approval. Do not delay the HUB merely to complete the entire suite. Subsequently deliver compatible new products and updates independently through the verified catalog, when client support permits; incompatible functionality still needs a client update. Keep 15 and 20 as intermediate milestones; use 30 as the main public suite-progress target for the Evolution Update. Display all 30 approved products in its catalog, with unreleased products explicitly marked Coming soon and no installation/download actions. Count only released tools (13/30 = 43.3% at the planning baseline).
 
 ## 4. Release gates
 

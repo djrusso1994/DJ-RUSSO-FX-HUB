@@ -19,7 +19,7 @@
 
 **v0.8.49 · Winter Update · 13 audio tools in 11 packages**
 
-![Suite progress: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
+![Suite progress: 13 of 30 tools — 43.3%](docs/badges/suite-progress.svg)
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
@@ -285,7 +285,7 @@ The project includes voluntary creator support via [Patreon](https://www.patreon
 
 ### Development roadmap
 
-**13 of 15 audio tools available (86.7%).** The original suite milestone is unchanged. The roadmap includes a professional expansion to **20 audio tools** and an approved long-term target of **30**.
+**13 of 30 audio tools available (43.3%).** The original 15-tool and professional 20-tool milestones remain intermediate goals. The next HUB catalog will display all 30 approved products; unreleased tools are marked Coming soon and cannot be downloaded. Only officially released tools count towards completion.
 
 | Stage | Planned additions |
 |---|---|

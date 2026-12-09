@@ -176,7 +176,7 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 
 - Obiettivo della prossima versione HUB: infrastruttura Content Manager verificata, più eventuali nuovi strumenti realmente pronti e approvati. Nessun obbligo di completare 15, 20 o 30 prodotti prima di rilasciarla.
 - Dopo il rilascio del nuovo client, distribuire separatamente strumenti e aggiornamenti compatibili tramite catalogo, solo dopo test e approvazione. Le funzionalità client incompatibili richiederanno comunque un aggiornamento dell'HUB.
-- Mantenere distinti i contatori: 13/15 traguardo originale, 13/20 espansione professionale, 13/30 obiettivo a lungo termine. Non alterare il conteggio della versione stabile.
+- ST-10 — Approvato 9 dicembre 2026: il catalogo della v0.8.50 mostra tutti i 30 prodotti concordati, con schede In arrivo come SYNTH X per quelli non pubblicati, descrizioni localizzate, icone/loghi definitivi dopo approvazione, nessun download/installazione/manuale attivo per i prodotti non pronti. Il README della prossima release usa il traguardo principale 30: 13/30 = 43,3% al momento, aggiornare numeratore e SVG esclusivamente quando nuovi strumenti sono effettivamente pubblicati (14/30 = 46,7% se Vocal Remover X è approvato). Mantenere 15 e 20 come traguardi intermedi. Verificare ricerca, filtri, dettagli, conteggio, cinque lingue e bulk operations; nessuna modifica al ramo stabile prima della release.
 - Nessun prodotto non pronto deve risultare scaricabile; nessuna scadenza fissa per raggiungere 30. La qualità viene prima del numero.
 
 
