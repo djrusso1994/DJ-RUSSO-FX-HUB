@@ -298,3 +298,8 @@ TEST 12 (0.9.0): QA-EVO-11/12 source implementation completed: silent bell icon 
 
 ## Stable VST3 deployment — owner confirmation, 9 December 2026
 - [ ] STABLE-VST-01 — Mandatory release gate: production modular VST3 installations and updates must use the Windows x64 system VST3 directory (CommonProgramFiles\VST3, normally C:\Program Files\Common Files\VST3), not the isolated test root. Standalone tools remain separate. Use explicit elevation only for verified managed VST files, check current binary ownership and DAW processes, stage and back up safely, preserve VST class/parameter IDs, settings, presets and existing projects, prevent duplicate plugin IDs, never overwrite unrelated/modified binaries silently. Verify FL Studio scan, real installation/update/removal, rollback, access denied and stable migration before public release. TEST builds remain isolated. Owner requested this explicitly; implementation and acceptance are pending.
+
+## Evolution TEST 14
+- Fixed TEST 13 CS0136 documentation navigation local-variable name collision.
+- Refreshed Analyzer UI with lightweight Vocal-inspired glass surfaces, vector hero/buttons, actual progress ring, separate graphics recommendation, summary cards using recorded CPU/GPU/private-memory/frame metrics and Eco motion setting. The existing diagnostic measurements and 41-phase workflow are preserved. No new continuous decorative animation during measurements.
+- Added standalone Analyzer startup smoke test. Full Windows visual/diagnostic validation pending. Owner-local SCNet import still requires all missing verified assets; no public distribution activation.
