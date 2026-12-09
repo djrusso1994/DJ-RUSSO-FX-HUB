@@ -19,7 +19,7 @@ namespace DJRussoFXHub;
 // or remote executable commands in the extraction engine.
 internal static class ModularPackageService
 {
-    internal record Release(string productId,string version,string tag,string manifestFile,long manifestSizeBytes,string manifestSha256,string executable);
+    internal record Release(string productId,string version,string tag,string manifestFile,long manifestSizeBytes,string manifestSha256,string executable,string kind="standalone",string[]? effectIds=null);
     internal record Asset(string fileName,long sizeBytes,string sha256);
     internal record Component(string id,string version,string format,long archiveSizeBytes,string archiveSha256,long uncompressedSizeBytes,int fileCount,Asset inventory,Asset[] parts);
     internal record Manifest(int schemaVersion,string channel,string productId,string version,string architecture,string minHubVersion,Component[] components,long totalDownloadBytes,long totalInstalledBytes);
@@ -78,6 +78,7 @@ internal static class ModularPackageService
         string stem=s.Split('.')[0].ToUpperInvariant();
         return stem!="CON"&&stem!="PRN"&&stem!="AUX"&&stem!="NUL"&&!Regex.IsMatch(stem,@"\A(COM|LPT)[1-9]\z");
     }
+    private static bool ValidBinary(string? s)=>s!=null&&s.Length<=150&&ValidSegment(s)&&Regex.IsMatch(s,@"\A[A-Za-z0-9][A-Za-z0-9_. -]*\z")&&(s.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)||s.EndsWith(".vst3",StringComparison.OrdinalIgnoreCase));
     private static bool ValidRelative(string? s)=>s!=null&&s.Length<=480&&s.Split('/').All(ValidSegment)&&!Same(s.Split('/')[0],ReceiptName);
     private static string Inside(string root,string relative)
     {
@@ -101,7 +102,7 @@ internal static class ModularPackageService
     }
     internal static void ValidateRelease(Release r)
     {
-        if(r==null||!ValidId(r.productId)||!Version.TryParse(r.version,out _)||!ValidName(r.tag)||!ValidName(r.executable)||!r.executable.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Invalid standalone release.");
+        if(r==null||!ValidId(r.productId)||!Version.TryParse(r.version,out _)||!ValidName(r.tag)||!ValidBinary(r.executable)||(r.kind!="standalone"&&r.kind!="vst3")||!r.executable.EndsWith(r.kind=="vst3"?".vst3":".exe",StringComparison.OrdinalIgnoreCase)||(r.effectIds!=null&&(r.effectIds.Length>20||r.effectIds.Any(x=>!ValidId(x))||r.effectIds.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=r.effectIds.Length)))throw new InvalidDataException("Invalid standalone release.");
         CheckAsset(new Asset(r.manifestFile,r.manifestSizeBytes,r.manifestSha256),512*1024);
     }
     internal static Manifest ParseManifest(byte[] bytes,string productId,string? version,Version hub)
@@ -241,13 +242,15 @@ internal static class ModularPackageService
         return Path.Combine(settings,"Products",id);
     }
     internal static string CurrentFolder(string settings,string id)=>Path.Combine(ProductRoot(settings,id),"current");
+    internal static string VstTestRoot(string settings)=>Path.Combine(settings,"VST3");
+    internal static string InstalledFolder(string settings,string id,string kind){if(!ValidId(id))throw new InvalidDataException("Invalid product ID.");return kind=="vst3"?Path.Combine(VstTestRoot(settings),id):CurrentFolder(settings,id);}
     internal static Receipt? ReadReceipt(string folder,string id)
     {
         try{
             SafeTree(folder);string path=Path.Combine(folder,ReceiptName);SafeTree(path);
             if(!File.Exists(path)||new FileInfo(path).Length>MaxInventory)return null;
             var r=JsonSerializer.Deserialize<Receipt>(File.ReadAllBytes(path),Json);
-            if(r==null||r.productId!=id||!Version.TryParse(r.version,out _)||!ValidName(r.executable)||!ValidHash(r.executableSha256)||r.components==null||r.files==null||r.files.Count>150000||r.files.Any(p=>!ValidRelative(p.Key)||!ValidHash(p.Value))||!r.files.TryGetValue(r.executable,out var exeHash)||!Same(exeHash,r.executableSha256))return null;
+            if(r==null||r.productId!=id||!Version.TryParse(r.version,out _)||!ValidBinary(r.executable)||!ValidHash(r.executableSha256)||r.components==null||r.files==null||r.files.Count>150000||r.files.Any(p=>!ValidRelative(p.Key)||!ValidHash(p.Value))||!r.files.TryGetValue(r.executable,out var exeHash)||!Same(exeHash,r.executableSha256))return null;
             return r;
         }catch{return null;}
     }
@@ -338,13 +341,13 @@ internal static class ModularPackageService
 
     internal static async Task<string> InstallAsync(byte[] manifestBytes,string productId,string? expectedVersion,string executable,Version hub,string settings,Release? release,string? local,IProgress<ProgressInfo>? progress,CancellationToken ct,TransferControl? control=null)
     {
-        if(!ValidName(executable)||!executable.EndsWith(".exe",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Invalid executable name.");
+        if(!ValidBinary(executable))throw new InvalidDataException("Invalid executable name.");
         if(release!=null){ValidateRelease(release);if(release.productId!=productId||release.executable!=executable||!Same(Convert.ToHexString(SHA256.HashData(manifestBytes)),release.manifestSha256)||manifestBytes.Length!=release.manifestSizeBytes)throw new InvalidDataException("Release identity mismatch.");}
         else if(local==null)throw new InvalidOperationException("No package source.");
         var m=ParseManifest(manifestBytes,productId,expectedVersion,hub);
-        string root=ProductRoot(settings,productId),current=CurrentFolder(settings,productId);
+        string root=ProductRoot(settings,productId),current=InstalledFolder(settings,productId,release?.kind??"standalone");
         string cache=Path.Combine(root,"cache"),stage=Path.Combine(root,"stage-"+Guid.NewGuid().ToString("N")),backups=Path.Combine(root,"backups");
-        SafeTree(root);SafeTree(current);SafeTree(cache);SafeTree(backups);Directory.CreateDirectory(root);
+        SafeTree(root);SafeTree(current);SafeTree(cache);SafeTree(backups);Directory.CreateDirectory(root);Directory.CreateDirectory(Path.GetDirectoryName(current)!);
         var old=ReadReceipt(current,productId);
         if(Directory.Exists(current)&&old==null)throw new IOException("Existing unverified installation will not be overwritten.");
         var drive=new DriveInfo(Path.GetPathRoot(root)!);
@@ -385,9 +388,9 @@ internal static class ModularPackageService
             return current;
         }finally{if(Directory.Exists(stage)){try{SafeTree(stage);Directory.Delete(stage,true);}catch{}}}
     }
-    internal static void ArchiveInstallation(string settings,string productId)
+    internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")
     {
-        var root=ProductRoot(settings,productId);var current=CurrentFolder(settings,productId);
+        var root=ProductRoot(settings,productId);var current=InstalledFolder(settings,productId,kind);
         if(ReadReceipt(current,productId)==null)throw new IOException("No verified managed installation.");
         var backups=Path.Combine(root,"backups");SafeTree(backups);Directory.CreateDirectory(backups);
         Directory.Move(current,Path.Combine(backups,"removed-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N")));
