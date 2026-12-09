@@ -105,7 +105,7 @@ internal sealed class NeonSummary:Control{
             TextRenderer.DrawText(g,vals[i],strong,new Rectangle(rect.X,rect.Y+S(8),rect.Width,S(26)),i==2&&errors==0?green:fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g,names[i],small,new Rectangle(rect.X,rect.Y+S(36),rect.Width,S(24)),cyan,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);
         }
-        var names2=italian?new[]{"CPU max","GPU engine max","RAM privata max","Frame p95 max"}:new[]{"Peak CPU","Peak GPU engine","Peak private RAM","Worst frame p95"};
+        var names2=italian?new[]{"CPU max","Motore GPU max","RAM privata max","Frame p95 max"}:new[]{"Peak CPU","Peak GPU engine","Peak private RAM","Worst frame p95"};
         int cell=Math.Max(1,(Width-gap*3)/4);
         for(int i=0;i<4;i++){
             var rect=new Rectangle(i*(cell+gap),S(132),cell,S(65));
@@ -113,7 +113,7 @@ internal sealed class NeonSummary:Control{
             TextRenderer.DrawText(g,metrics[i],strong,new Rectangle(rect.X,rect.Y+S(5),rect.Width,S(26)),fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
             TextRenderer.DrawText(g,names2[i],small,new Rectangle(rect.X,rect.Y+S(31),rect.Width,S(30)),cyan,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak);
         }
-        TextRenderer.DrawText(g,italian?"— = dato non disponibile":"— = metric unavailable",small,new Rectangle(0,S(199),Width,S(18)),fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
+        if(metrics.Any(m=>m=="—"))TextRenderer.DrawText(g,italian?"— = dato non disponibile":"— = metric unavailable",small,new Rectangle(0,S(199),Width,S(18)),fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis);
     }
 }
 internal sealed class NeonStatusStrip:Control{
