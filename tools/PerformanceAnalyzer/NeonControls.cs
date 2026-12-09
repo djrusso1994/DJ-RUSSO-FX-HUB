@@ -6,6 +6,7 @@ internal sealed class NeonActionButton:Button
 {
     private readonly string glyph;
     private bool over,down;
+    internal bool Primary,QuietMotion;
     internal Color Accent=Color.FromArgb(163,106,255),Highlight=Color.FromArgb(125,239,255);
     public NeonActionButton(string glyph)
     {
@@ -31,12 +32,15 @@ internal sealed class NeonActionButton:Button
         var g=e.Graphics;g.SmoothingMode=SmoothingMode.AntiAlias;g.Clear(Parent?.BackColor??BackColor);
         if(Width<4||Height<4)return;
         var rect=new RectangleF(1,1,Width-3,Height-3);using var shape=Rounded(rect,11);
-        using var fill=new LinearGradientBrush(rect,down?ControlPaint.Dark(BackColor,.12f):ControlPaint.Light(BackColor,.12f),BackColor,90f);g.FillPath(fill,shape);
-        using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Accent,1.4f);
+        var top=Primary&&Enabled?NeonGlass.Mix(BackColor,Accent,.23f):NeonGlass.Mix(BackColor,Highlight,over&&Enabled?.13f:.055f);
+        if(down)top=ControlPaint.Dark(top,.1f);
+        using var fill=new LinearGradientBrush(rect,top,BackColor,90f);g.FillPath(fill,shape);
+        using(var gloss=new Pen(Color.FromArgb(Primary?95:48,Highlight)))g.DrawLine(gloss,12,3,Math.Max(12,Width-13),3);
+        using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Color.FromArgb(Primary?220:120,Accent),1.2f);
         g.DrawPath(border,shape);
         var textColor=Enabled?ForeColor:Color.FromArgb(125,ForeColor);
         using var pen=new Pen(Enabled?Highlight:textColor,1.6f){StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round};
-        float unit=DeviceDpi/96f;var transform=g.Save();g.ScaleTransform(unit,unit);float x=string.IsNullOrEmpty(Text)?Width/(2*unit)-8:12,y=Height/(2*unit)-8;
+        float unit=DeviceDpi/96f;var transform=g.Save();g.ScaleTransform(unit,unit);float x=string.IsNullOrEmpty(Text)?Width/(2*unit)-8:12,y=Height/(2*unit)-8-(over&&Enabled&&!QuietMotion?2:0);
         PointF P(float a,float b)=>new(x+a,y+b);
         switch(glyph){
             case "minus":g.DrawLine(pen,P(2,8),P(14,8));break;
@@ -59,6 +63,7 @@ internal sealed class NeonProgress:Control
 {
     private Color bg=Color.FromArgb(13,16,30),panel=Color.FromArgb(26,31,53),fg=Color.White,accent=Color.MediumPurple,cyan=Color.Cyan;
     private int target;private double shown;private string caption="";
+    internal bool QuietMotion;
     private readonly System.Windows.Forms.Timer timer=new(){Interval=25};
     public NeonProgress()
     {
@@ -66,26 +71,24 @@ internal sealed class NeonProgress:Control
         timer.Tick+=(_,_)=>{shown+=(target-shown)*.35;if(Math.Abs(shown-target)<.2){shown=target;timer.Stop();}Invalidate();};
     }
     public void SetPalette(Color b,Color p,Color f,Color a,Color c){bg=b;panel=p;fg=f;accent=a;cyan=c;Invalidate();}
-    public void SetProgress(int percent,string text){int next=Math.Clamp(percent,0,100);if(next==target&&caption==text)return;target=next;caption=text;if(target==100){shown=100;timer.Stop();}else if(Math.Abs(shown-target)>.2)timer.Start();Invalidate();}
+    public void SetProgress(int percent,string text){int next=Math.Clamp(percent,0,100);if(next==target&&caption==text)return;target=next;caption=text;if(target==100||QuietMotion){shown=target;timer.Stop();}else if(Math.Abs(shown-target)>.2)timer.Start();Invalidate();}
     protected override void Dispose(bool disposing){if(disposing)timer.Dispose();base.Dispose(disposing);}
     protected override void OnPaint(PaintEventArgs e)
     {
         var g=e.Graphics;g.Clear(bg);if(Width<4||Height<4)return;
-        int header=Math.Max(16,Height/2);
-        int numberWidth=TextRenderer.MeasureText("100%",Font).Width+Math.Max(12,DeviceDpi/8);
-        var label=new Rectangle(4,0,Math.Max(0,Width-numberWidth-12),header);
-        var number=new Rectangle(Math.Max(0,Width-numberWidth-4),0,Math.Min(numberWidth,Width),header);
-        TextRenderer.DrawText(g,caption,Font,label,fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak|TextFormatFlags.NoPrefix);
-        TextRenderer.DrawText(g,target+"%",Font,number,cyan,TextFormatFlags.Right|TextFormatFlags.VerticalCenter);
-        var r=new Rectangle(2,header+2,Width-5,Math.Max(3,Height-header-5));
-        if(r.Width<4||r.Height<4)return;
+        int S(int n)=>Math.Max(1,(int)Math.Round(n*DeviceDpi/96d));
         g.SmoothingMode=SmoothingMode.AntiAlias;
-        int radius=Math.Max(2,Math.Min(8,r.Height/2));
-        using var shape=new GraphicsPath();
-        int d=radius*2;shape.AddArc(r.Left,r.Top,d,d,180,90);shape.AddArc(r.Right-d,r.Top,d,d,270,90);shape.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);shape.AddArc(r.Left,r.Bottom-d,d,d,90,90);shape.CloseFigure();
-        using var track=new SolidBrush(panel);g.FillPath(track,shape);
-        int width=(int)(r.Width*shown/100);
-        if(width>0){var state=g.Save();g.SetClip(shape);using var fill=new LinearGradientBrush(r,cyan,accent,0f);g.FillRectangle(fill,new Rectangle(r.X,r.Y,width,r.Height));g.Restore(state);}
-        using var pen=new Pen(accent,1.3f);g.DrawPath(pen,shape);
+        NeonGlass.Card(g,new Rectangle(1,1,Width-3,Height-3),panel,accent,cyan,S(12));
+        int ring=Math.Min(Height-S(22),S(78));
+        if(ring<S(24))return;
+        var dial=new Rectangle(S(12),(Height-ring)/2,ring,ring);
+        using(var track=new Pen(NeonGlass.Mix(panel,accent,.25f),S(5)))g.DrawEllipse(track,dial);
+        using(var pen=new Pen(cyan,S(5)){StartCap=LineCap.Round,EndCap=LineCap.Round})if(shown>0)g.DrawArc(pen,dial,-90,(float)(360*shown/100));
+        using var percentFont=new Font(Font.FontFamily,12,FontStyle.Bold);
+        TextRenderer.DrawText(g,target+"%",percentFont,dial,fg,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter|TextFormatFlags.NoPrefix);
+        int x=dial.Right+S(18),w=Math.Max(1,Width-x-S(16));
+        TextRenderer.DrawText(g,caption,Font,new Rectangle(x,S(9),w,Math.Max(1,Height-S(31))),fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
+        var r=new Rectangle(x,Height-S(18),w,S(6));using var trackBrush=new SolidBrush(NeonGlass.Mix(panel,accent,.24f));g.FillRectangle(trackBrush,r);
+        if(shown>0){using var fill=new LinearGradientBrush(r,cyan,accent,0f);g.FillRectangle(fill,new Rectangle(r.X,r.Y,Math.Max(1,(int)(r.Width*shown/100)),r.Height));}
     }
 }
