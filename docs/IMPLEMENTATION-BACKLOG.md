@@ -268,3 +268,5 @@ Priorità suggerita dopo i primi 20: KICK X e GLITCH X, poi VOCAL CHAIN X, DENOI
 - [ ] QA-EVO-09: dynamic Version Manager, installed vs available versions, per-product backup/rollback and verified historical assets.
 - [ ] QA-EVO-10: anchored notification center, remote feeds, persistent unread IDs, deep links, localized unobtrusive startup notice.
 TEST 2 initial changes: local catalog kinds and standalone views; Vocal Remover HTML manual in five HUB languages; existing banner in card; localized component labels; theme inventory placeholders only; anchored local notification panel; version bump. All ten remain open until validated on Windows, remote catalog/download implementation, real theme assets and remaining acceptance checks. Main unchanged.
+
+TEST 3: independent versioned test content feed with bounded validation/cache, remote plain-text HTML manual content, eight regenerated unbranded theme palette variants with safe ownership receipts and update/remove, persistent notification IDs and anchored hint. The eight original theme files were not recovered; variants need FL Studio validation. No remote binary installation/rollback yet; no release promotion.

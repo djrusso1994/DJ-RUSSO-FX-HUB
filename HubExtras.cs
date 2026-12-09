@@ -153,6 +153,7 @@ public partial class MainWindow
         pathText.Foreground=(Brush)FindResource("SecondaryBrush");
         themeCard.Children.Add(pathText);
         var status=ExtraText("");
+        Action? refreshVariantCards=null;
         void Refresh()
         {
             pathText.Text=path;
@@ -160,6 +161,7 @@ public partial class MainWindow
             status.Foreground=(Brush)FindResource(exists?"NeonGreenBrush":"FgBrush");
             status.Text=exists?T2("Theme file present","File del tema presente","Archivo del tema presente","Fichier du thème présent","Theme-Datei vorhanden"):
                 T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+            refreshVariantCards?.Invoke();
         }
         themeCard.Children.Add(ExtraAction(T2("Choose Themes folder","Scegli cartella Themes","Elegir carpeta Themes","Choisir le dossier Themes","Themes-Ordner wählen"),"M2,5 H8 L10,7 H18 V17 H2 Z",(_,_)=>{
             var picker=new Microsoft.Win32.OpenFolderDialog { Title=T2("Choose FL Studio Settings\\Themes","Seleziona Settings\\Themes di FL Studio","Elegir Settings\\Themes","Choisir Settings\\Themes","Settings\\Themes auswählen"),
@@ -205,7 +207,7 @@ public partial class MainWindow
             catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
         themeCard.Children.Add(status);Refresh();
-        AppendPendingThemeCatalog(themeCard);
+        refreshVariantCards=AppendEvolutionThemes(themeCard,dialog,()=>path);refreshVariantCards();
         var wallpaperCard=new StackPanel();
         wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
         wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));

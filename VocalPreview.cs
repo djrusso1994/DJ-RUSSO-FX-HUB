@@ -87,23 +87,32 @@ public partial class MainWindow{
  private void OpenVocalPreviewGuide(){
   NeonDialog.Show(this,T2("RC TEST 2.37: link the existing complete installation, then Launch. Import WAV/MP3/FLAC, choose 2 or 4 stems and CPU/Auto/CUDA, separate, preview or mix stems. Export WAV/MP3/FLAC/MIDI; MIDI estimates notes, tempo and key, drum extraction is heuristic. The full localized manual and online installer are still pending.","RC TEST 2.37: collega l’installazione completa già presente, poi Avvia. Importa WAV/MP3/FLAC, scegli 2/4 stem e CPU/Auto/CUDA, separa, ascolta o miscela gli stem. Esporta WAV/MP3/FLAC/MIDI; MIDI stima note, BPM e tonalità, batteria euristica. Manuale completo localizzato e installer online ancora da completare.","RC TEST 2.37: vincula la instalación existente e inicia. Importa WAV/MP3/FLAC, separa 2/4 pistas y exporta WAV/MP3/FLAC/MIDI. Manual completo e instalador pendientes.","RC TEST 2.37 : liez l’installation existante et lancez. Importez WAV/MP3/FLAC, séparez 2/4 pistes, exportez WAV/MP3/FLAC/MIDI. Manuel complet et installateur à venir.","RC TEST 2.37: vorhandene Installation verknüpfen und starten. WAV/MP3/FLAC importieren, 2/4 Stems trennen, WAV/MP3/FLAC/MIDI exportieren. Vollständiges Handbuch und Installer folgen."),"VOCAL REMOVER X");
  }
- private string EvolutionNewsRead=>Path.Combine(HubBuildIdentity.SettingsRoot,"news-evolution-test2.read");
  private System.Windows.Controls.Primitives.Popup? evolutionPopup;
  private void RefreshEvolutionBell(){
   if(EvolutionBell==null||EvolutionBadge==null)return;
   EvolutionBell.Visibility=HubBuildIdentity.IsTest?Visibility.Visible:Visibility.Collapsed;
-  EvolutionBadge.Visibility=File.Exists(EvolutionNewsRead)?Visibility.Collapsed:Visibility.Visible;
-  EvolutionBell.ToolTip=File.Exists(EvolutionNewsRead)?T2("Notifications","Notifiche","Notificaciones","Notifications","Benachrichtigungen"):T2("1 new notification — open the bell","1 nuova notifica — apri la campanella","1 nueva notificación — abre la campana","1 nouvelle notification — ouvrez la cloche","1 neue Meldung — Glocke öffnen");
+  var count=EvolutionUnreadCount;
+  EvolutionBadge.Visibility=count==0?Visibility.Collapsed:Visibility.Visible;
+  if(EvolutionBadge.Child is System.Windows.Controls.TextBlock text){text.Text=count>99?"99+":count.ToString();EvolutionBadge.Width=count>9?23:14;}
+  EvolutionBell.ToolTip=count==0?T2("Notifications","Notifiche","Notificaciones","Notifications","Benachrichtigungen"):count+" · "+T2("New notifications — open the bell","Nuove notifiche — apri la campanella","Nuevas notificaciones — abre la campana","Nouvelles notifications — ouvrez la cloche","Neue Meldungen — Glocke öffnen");
  }
  private void EvolutionBell_Click(object sender,RoutedEventArgs e){
+  CloseEvolutionHint();
   if(evolutionPopup?.IsOpen==true){evolutionPopup.IsOpen=false;return;}
   var stack=new System.Windows.Controls.StackPanel{Width=350,Margin=new Thickness(12)};
   stack.Children.Add(ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true));
-  stack.Children.Add(ExtraText("Evolution Update · TEST 2",true));
-  stack.Children.Add(ExtraText(T2("Catalog-based application lists, Vocal Remover X manual and notification preview. Modular online distribution is not yet available.","Elenchi software dal catalogo, manuale Vocal Remover X e anteprima notifiche. Distribuzione modulare online non ancora disponibile.","Listas del catálogo, manual Vocal Remover X y vista de notificaciones. Distribución modular aún no disponible.","Listes du catalogue, manuel Vocal Remover X et aperçu des notifications. Distribution modulaire indisponible.","Kataloglisten, Vocal Remover X Handbuch und Meldungen. Modularer Download noch nicht verfügbar.")));
-  stack.Children.Add(ExtraAction(T2("Open documentation","Apri documentazione","Abrir documentación","Ouvrir la documentation","Dokumentation öffnen"),(_,_)=>{evolutionPopup!.IsOpen=false;ShowDocumentation(null);}));
-  stack.Children.Add(ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),(_,_)=>{try{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionNewsRead,"read");}catch{}RefreshEvolutionBell();evolutionPopup!.IsOpen=false;}));
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-300,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=stack}};
+  var news=EvolutionNewsItems();
+  if(news.Count==0)stack.Children.Add(ExtraText(T2("No notifications","Nessuna notifica","Sin notificaciones","Aucune notification","Keine Meldungen")));
+  foreach(var item in news){
+   var card=new System.Windows.Controls.StackPanel();
+   card.Children.Add(ExtraText((EvolutionIsRead(item.id)?"":"●  ")+item.title[Index],true));
+   card.Children.Add(ExtraText(item.text[Index]));
+   card.Children.Add(ExtraAction(T2("Open","Apri","Abrir","Ouvrir","Öffnen"),(_,_)=>{MarkEvolutionRead(item.id);evolutionPopup!.IsOpen=false;if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else ShowDocumentation(null);}));
+   stack.Children.Add(ExtraCard(card));
+  }
+  stack.Children.Add(ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),(_,_)=>{foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;}));
+  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(160,Math.Min(580,ActualHeight-90)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=stack};
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-320,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=scroll}};
   evolutionPopup.IsOpen=true;
  }
 }

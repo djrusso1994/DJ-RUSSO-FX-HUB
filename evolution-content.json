@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "channel": "test",
+  "revision": 1,
+  "themes": [
+    {
+      "id": "purple-core",
+      "name": "Purple Core",
+      "version": "0.1.0",
+      "palette": [
+        "#100C1D",
+        "#231735",
+        "#AD74FF",
+        "#E2A1FF",
+        "#F2EDFF",
+        "#A293B5",
+        "#1A1429"
+      ]
+    },
+    {
+      "id": "red-reactor",
+      "name": "Red Reactor",
+      "version": "0.1.0",
+      "palette": [
+        "#17090E",
+        "#34141E",
+        "#F64D69",
+        "#FFAA80",
+        "#FFF1F2",
+        "#B4939C",
+        "#251017"
+      ]
+    },
+    {
+      "id": "ice-circuit",
+      "name": "Ice Circuit",
+      "version": "0.1.0",
+      "palette": [
+        "#08151E",
+        "#142D40",
+        "#60D9FF",
+        "#A9E9FF",
+        "#EDF9FF",
+        "#83A7B9",
+        "#102333"
+      ]
+    },
+    {
+      "id": "toxic-pulse",
+      "name": "Toxic Pulse",
+      "version": "0.1.0",
+      "palette": [
+        "#0B170A",
+        "#20341B",
+        "#9CFB55",
+        "#D8FF76",
+        "#F4FFEC",
+        "#91AE81",
+        "#162514"
+      ]
+    },
+    {
+      "id": "sunset-drive",
+      "name": "Sunset Drive",
+      "version": "0.1.0",
+      "palette": [
+        "#1B101A",
+        "#362133",
+        "#FF8C5D",
+        "#FA70BE",
+        "#FFF2F6",
+        "#B89AAE",
+        "#281C29"
+      ]
+    },
+    {
+      "id": "amber-noir",
+      "name": "Amber Noir",
+      "version": "0.1.0",
+      "palette": [
+        "#171209",
+        "#302619",
+        "#FFC45D",
+        "#FFE0A4",
+        "#FFF6E6",
+        "#B6A387",
+        "#251D13"
+      ]
+    },
+    {
+      "id": "sakura-night",
+      "name": "Sakura Night",
+      "version": "0.1.0",
+      "palette": [
+        "#1B101D",
+        "#362238",
+        "#F58EC9",
+        "#B59BFF",
+        "#FFF0FA",
+        "#B69DB8",
+        "#2A1A2C"
+      ]
+    },
+    {
+      "id": "carbon-zero",
+      "name": "Carbon Zero",
+      "version": "0.1.0",
+      "palette": [
+        "#101114",
+        "#24262A",
+        "#AAB3C1",
+        "#F0F3F8",
+        "#F1F3F6",
+        "#9299A4",
+        "#191C20"
+      ]
+    }
+  ],
+  "news": [
+    {
+      "id": "evolution-content-1",
+      "action": "guide",
+      "title": [
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update"
+      ],
+      "text": [
+        "The content catalog can now refresh independently. Eight new theme variants are available for FL Studio testing.",
+        "Il catalogo contenuti ora si aggiorna indipendentemente. Otto nuove varianti dei temi sono disponibili per il collaudo in FL Studio.",
+        "El catálogo de contenidos se actualiza de forma independiente. Ocho variantes están disponibles para probar en FL Studio.",
+        "Le catalogue de contenus se met à jour indépendamment. Huit variantes sont disponibles pour tester dans FL Studio.",
+        "Der Inhaltskatalog kann unabhängig aktualisiert werden. Acht Varianten stehen zum FL-Studio-Test bereit."
+      ]
+    }
+  ],
+  "manuals": {
+    "vocal-remover-x": {
+      "en": {
+        "install": "Windows x64 standalone. Link the complete v0.1.41 installation in HUB and launch. Online download is not enabled. Keep the engine, models, MIDI and export tools beside the application.",
+        "body": [
+          "Offline AI separates recordings into two or four stems and estimates MIDI from audio. CPU, Auto and NVIDIA CUDA are available; CUDA requires a compatible driver. Results are estimates, not original multitracks.",
+          "Import WAV, MP3 or FLAC, choose 2/4 stems and device, then start separation. Follow progress and time. Preview with playback, waveform, zoom and seek; use MIX. MIDI preview, piano roll and quantization help inspect estimated notes, tempo and key; drum extraction is heuristic. Export WAV, MP3, FLAC or MIDI. History and settings support the local workflow; Analyzer measures UI performance. Eco reduces motion; adjust Liquid Glass and Particular as needed.",
+          "Export stems to a new folder. Drag audio into the FL Studio Playlist and import MIDI into a compatible channel/Piano Roll. Align to project tempo and verify notes and levels. Not a VST3.",
+          "If CUDA fails, try Auto or CPU; verify drivers, disk space and all five package components. Preserve original audio and exported files. Separation may contain bleed and MIDI wrong notes. Check Analyzer for UI issues. Unlink does not delete files."
+        ]
+      },
+      "it": {
+        "install": "Standalone Windows x64. Collega l’installazione completa v0.1.41 nell’HUB e avviala. Download online non attivo. Mantieni motore, modelli, MIDI e strumenti di esportazione accanto all’applicazione.",
+        "body": [
+          "L’AI offline separa registrazioni in due o quattro stem e stima il MIDI dall’audio. CPU, Auto e NVIDIA CUDA sono disponibili; CUDA richiede driver compatibili. I risultati sono stime, non multitraccia originali.",
+          "Importa WAV, MP3 o FLAC, scegli 2/4 stem e dispositivo, avvia la separazione. Segui avanzamento e tempi. Ascolta con player, waveform, zoom e seek; usa MIX. Anteprima MIDI, piano roll e quantizzazione aiutano a controllare note, BPM e tonalità stimati; la batteria è estratta in modo euristico. Esporta WAV, MP3, FLAC o MIDI. Cronologia e impostazioni supportano il flusso locale; Analyzer misura le prestazioni grafiche. Eco riduce le animazioni; regola Liquid Glass e Particular.",
+          "Esporta gli stem in una nuova cartella. Trascina l’audio nella Playlist di FL Studio e importa il MIDI in un canale/Piano Roll compatibile. Allinea al BPM del progetto e verifica note e livelli. Non è un VST3.",
+          "Se CUDA fallisce, prova Auto o CPU; verifica driver, spazio e tutti i cinque componenti. Conserva audio originale e file esportati. Gli stem possono contenere residui e il MIDI note errate. Consulta Analyzer per problemi grafici. Scollega non elimina file."
+        ]
+      },
+      "es": {
+        "install": "Aplicación Windows x64. Vincula la instalación completa v0.1.41 y ejecuta. Descarga en línea no activa. Conserva motor, modelos y herramientas MIDI y de exportación.",
+        "body": [
+          "La IA local separa dos o cuatro pistas y estima MIDI. CPU, Auto y NVIDIA CUDA disponibles; CUDA necesita controlador compatible. Los resultados son estimaciones.",
+          "Importa WAV, MP3 o FLAC, elige 2/4 pistas y dispositivo e inicia separación. Sigue progreso y tiempo. Escucha con reproductor, forma de onda, zoom y búsqueda; usa MIX. Revisa notas, tempo y tonalidad con vista MIDI, piano roll y cuantización; batería heurística. Exporta WAV, MP3, FLAC o MIDI. Historial y ajustes locales; Analyzer mide rendimiento gráfico. Eco reduce animaciones; ajusta Liquid Glass y Particular.",
+          "Exporta pistas a una carpeta nueva. Arrastra audio a Playlist de FL Studio e importa MIDI en un canal/Piano Roll compatible. Alinea tempo y comprueba notas y niveles. No es VST3.",
+          "Si falla CUDA, prueba Auto o CPU; comprueba controladores, espacio y cinco componentes. Conserva originales y exportaciones. Puede haber residuos y notas incorrectas. Revisa Analyzer. Desvincular no borra archivos."
+        ]
+      },
+      "fr": {
+        "install": "Application Windows x64. Liez l’installation complète v0.1.41 et lancez-la. Téléchargement non actif. Conservez moteur, modèles et outils MIDI/export.",
+        "body": [
+          "L’IA locale sépare deux ou quatre pistes et estime le MIDI. CPU, Auto et NVIDIA CUDA disponibles ; CUDA exige un pilote compatible. Les résultats sont estimés.",
+          "Importez WAV, MP3 ou FLAC, choisissez 2/4 pistes et périphérique, puis séparez. Suivez progression et temps. Écoutez avec lecteur, forme d’onde, zoom et navigation ; utilisez MIX. Vérifiez notes, tempo et tonalité via MIDI, piano roll et quantification ; batterie heuristique. Exportez WAV, MP3, FLAC ou MIDI. Historique et réglages locaux ; Analyzer mesure les performances graphiques. Eco réduit les animations ; réglez Liquid Glass et Particular.",
+          "Exportez dans un nouveau dossier. Glissez l’audio dans la Playlist FL Studio et importez MIDI dans un canal/Piano Roll compatible. Vérifiez tempo, notes et niveaux. Ce n’est pas un VST3.",
+          "Si CUDA échoue, essayez Auto ou CPU ; vérifiez pilotes, espace et cinq composants. Conservez originaux et exports. Résidus et notes erronées possibles. Consultez Analyzer. Délier ne supprime pas les fichiers."
+        ]
+      },
+      "de": {
+        "install": "Windows-x64-Anwendung. Vollständige Installation v0.1.41 verknüpfen und starten. Online-Download nicht aktiv. Engine, Modelle, MIDI und Exportwerkzeuge behalten.",
+        "body": [
+          "Lokale KI trennt zwei oder vier Stems und schätzt MIDI. CPU, Auto und NVIDIA CUDA verfügbar; CUDA braucht kompatiblen Treiber. Ergebnisse sind Schätzungen.",
+          "WAV, MP3 oder FLAC importieren, 2/4 Stems und Gerät wählen, Trennung starten. Fortschritt und Zeit beobachten. Mit Player, Wellenform, Zoom und Suche vorhören; MIX nutzen. MIDI-Vorschau, Piano Roll und Quantisierung prüfen geschätzte Noten, Tempo und Tonart; Schlagzeug heuristisch. WAV, MP3, FLAC oder MIDI exportieren. Verlauf und Einstellungen lokal; Analyzer misst UI-Leistung. Eco reduziert Animationen; Liquid Glass und Particular anpassen.",
+          "Stems in neuen Ordner exportieren. Audio in FL-Studio-Playlist ziehen und MIDI in kompatiblen Kanal/Piano Roll importieren. Tempo, Noten und Pegel prüfen. Kein VST3.",
+          "Bei CUDA-Fehler Auto oder CPU versuchen; Treiber, Speicherplatz und fünf Komponenten prüfen. Originale und Exporte behalten. Übersprechen und falsche MIDI-Noten möglich. Analyzer bei UI-Problemen nutzen. Verknüpfung lösen löscht keine Dateien."
+        ]
+      }
+    }
+  }
+}
