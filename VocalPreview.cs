@@ -95,7 +95,7 @@ public partial class MainWindow{
   VocalComponents.Header=T2("Components","Componenti","Componentes","Composants","Komponenten")+" · "+components.Count(c=>c.Item1)+"/5";
   VocalComponentsText.Text=string.Join("\n",components.Select(c=>(c.Item1?"✓ ":"— ")+c.Item2));
   VocalLocationText.Text=string.IsNullOrWhiteSpace(folder)?VocalPreview.DefaultFolder:folder;
-  UpdatePluginDownloadStop();
+  RefreshProductFolder();UpdatePluginDownloadStop();
  }
  private void VocalImport_Click(object sender,RoutedEventArgs e)=>InstallVocalPackages(true);
  private void VocalLink_Click(object sender,RoutedEventArgs e)=>LinkVocalPreview();
@@ -120,10 +120,12 @@ public partial class MainWindow{
   }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
   pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
   using var cancellation=new System.Threading.CancellationTokenSource();pluginDownloadCancellation=cancellation;
+  var transfer=new ModularPackageService.TransferControl();modularTransfer=transfer;modularTransferPhase=true;
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
   InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");UpdateSelectedProductPanel();
   var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
-   if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped)return;
+   if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused)return;
+   bool phase=p.phase=="download"||p.phase=="copy";if(phase!=modularTransferPhase){modularTransferPhase=phase;UpdatePluginDownloadStop();}
    if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
    string phase=p.phase switch{
@@ -137,14 +139,14 @@ public partial class MainWindow{
   });
   try{
    var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId),"cache");
-   byte[] manifest=pinned??await Task.Run(()=>ModularPackageService.FetchManifestAsync(release!,cache,progress,cancellation.Token));
+   byte[] manifest=pinned??await Task.Run(()=>ModularPackageService.FetchManifestAsync(release!,cache,progress,cancellation.Token,transfer));
    var hub=typeof(MainWindow).Assembly.GetName().Version??new System.Version(0,8,55);
    string version=release?.version??VocalPreview.Version;
    var parsed=ModularPackageService.ParseManifest(manifest,VocalPreview.ProductId,version,hub);
    var size=parsed.totalDownloadBytes/1073741824d;
    var confirm=T2("Install verified modules in the isolated test folder? Unchanged verified components are reused. Existing external installations are not changed.","Installare i moduli verificati nella cartella di test separata? I componenti invariati e verificati vengono riutilizzati. Le installazioni esterne non vengono modificate.","¿Instalar módulos verificados en la carpeta de prueba? Se reutilizan componentes verificados sin cambios. No se modifican instalaciones externas.","Installer les modules vérifiés dans le dossier test isolé ? Les modules inchangés sont réutilisés ; les installations externes sont préservées.","Geprüfte Module im separaten Testordner installieren? Unveränderte Module werden wiederverwendet; externe Installationen bleiben unverändert.");
    if(NeonDialog.Show(this,confirm+"\n\nv"+parsed.version+" · "+size.ToString("F2")+" GB (max)\n"+VocalPreview.ManagedFolder,"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-   var folder=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,VocalPreview.ProductId,version,VocalPreview.Executable,hub,HubBuildIdentity.SettingsRoot,release,source,progress,cancellation.Token));
+   var folder=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,VocalPreview.ProductId,version,VocalPreview.Executable,hub,HubBuildIdentity.SettingsRoot,release,source,progress,cancellation.Token,transfer));
    await Task.Run(()=>VocalPreview.Verify(folder));
    VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
@@ -152,7 +154,7 @@ public partial class MainWindow{
    NeonToast.Show(this,T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
   }catch(OperationCanceledException){NeonToast.Show(this,T2("Operation canceled; previous installation preserved.","Operazione annullata; installazione precedente conservata.","Operación cancelada; instalación anterior conservada.","Opération annulée ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
   catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
-  finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
+  finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
  }
  private void RemoveVocalInstallation(){
   if(!VocalPreview.IsManagedFolder(vocalPreviewFolder)){UnlinkVocalPreview();return;}
