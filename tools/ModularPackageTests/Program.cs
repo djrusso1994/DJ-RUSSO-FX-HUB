@@ -63,6 +63,13 @@ try
     Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups")).Any(),"previous generation backed up");
 
     File.Delete(Path.Combine(source,"app.zip"));
+    File.Delete(Path.Combine(current,"app.exe"));
+    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","missing file repaired from verified cache without source archive");
+    File.WriteAllText(Path.Combine(current,"app.exe"),"corrupt");
+    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","corrupt file repaired from verified cache");
+    Check(File.ReadAllText(Path.Combine(current,"personal.txt"))=="keep me","personal file preserved during repair");
     var app3=Pack("app","0.1.43","app.exe","third executable");
     var tampered=File.ReadAllBytes(Path.Combine(source,"app.zip"));tampered[0]^=0x40;File.WriteAllBytes(Path.Combine(source,"app.zip"),tampered);
     bool rejected=false;try{await Install(Manifest("0.1.43",app3,engine),"0.1.43");}catch(InvalidDataException){rejected=true;}

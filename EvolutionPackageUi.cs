@@ -137,7 +137,7 @@ public partial class MainWindow
         bool online=false;
         try{online=await RefreshEvolutionFeedAsync();}
         finally{pluginCheckBusy=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdateSelectedProductPanel();}
-        if(!online){
+        if(!online&&!VocalPreview.IsManagedFolder(vocalPreviewFolder)){
             NeonDialog.Show(this,T2("Online check failed. Cached catalog preserved; current availability could not be verified.","Controllo online non riuscito. Catalogo locale conservato; disponibilità attuale non verificata.","No se pudo verificar en línea. Se conserva el catálogo local.","Vérification en ligne impossible. Catalogue local conservé.","Online-Prüfung fehlgeschlagen. Lokaler Katalog bleibt erhalten."),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);return;
         }
         var available=AllModularReleases(evolutionFeed).ToArray();
@@ -145,7 +145,7 @@ public partial class MainWindow
         var installed=available.Count(r=>KnownInstalledVersion(r.productId)!=null);
         var body=new StackPanel();
         var dialog=ExtrasWindow(T2("Plugin updates","Aggiornamenti plugin","Actualizaciones de plugins","Mises à jour des plugins","Plugin-Updates"),body);
-        body.Children.Add(ExtraText(T2("Catalog checked successfully","Catalogo verificato","Catálogo verificado","Catalogue vérifié","Katalog geprüft"),true));
+        body.Children.Add(ExtraText(online?T2("Catalog checked successfully","Catalogo verificato","Catálogo verificado","Catalogue vérifié","Katalog geprüft"):T2("Offline — cached catalog; local repair available","Offline — catalogo in cache; riparazione locale disponibile","Sin conexión — catálogo en caché","Hors ligne — catalogue en cache","Offline — lokaler Katalog"),true));
         body.Children.Add(ExtraText(T2("Installed packages detected: ","Pacchetti installati rilevati: ","Paquetes instalados detectados: ","Paquets installés détectés : ","Installierte Pakete erkannt: ")+installed+" / "+available.Length));
         body.Children.Add(ExtraText(updates.Length==0?(installed==0?T2("No recognized installations in the online catalog.","Nessuna installazione riconosciuta nel catalogo online.","No hay instalaciones reconocidas.","Aucune installation reconnue.","Keine erkannten Installationen."):T2("All recognized installed packages are up to date.","Tutti i pacchetti installati riconosciuti sono aggiornati.","Todos los paquetes reconocidos están actualizados.","Tous les paquets reconnus sont à jour.","Alle erkannten Pakete sind aktuell.")):T2("Updates available: ","Aggiornamenti disponibili: ","Actualizaciones disponibles: ","Mises à jour disponibles : ","Updates verfügbar: ")+updates.Length,true));
         foreach(var release in updates){
@@ -156,7 +156,14 @@ public partial class MainWindow
             card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=product.id;foreach(var item in catalogCards)item.IsSelected=item.Id==product.id;UpdateSelectedProductPanel();}));
             body.Children.Add(ExtraCard(card));
         }
-        body.Children.Add(ExtraText(T2("Test channel: stable VST3 installations remain unchanged. Products without a published package are excluded.","Canale test: le installazioni VST3 stabili restano invariate. I prodotti senza pacchetto pubblicato sono esclusi.","Canal de prueba: los VST3 estables no cambian. Se excluyen productos sin paquete publicado.","Canal test : les VST3 stables restent inchangés. Produits sans paquet publié exclus.","Testkanal: stabile VST3 bleiben unverändert. Produkte ohne veröffentlichtes Paket sind ausgeschlossen.")));
+        if(VocalPreview.IsManagedFolder(vocalPreviewFolder)){
+            var localCard=new StackPanel();
+            localCard.Children.Add(ExtraText("VOCAL REMOVER X · v"+VocalPreview.InstalledVersion(vocalPreviewFolder),true));
+            localCard.Children.Add(ExtraText(VocalPreviewBadgeTip));
+            if(VocalPreview.CanRepairOwner(vocalPreviewFolder))localCard.Children.Add(ExtraAction(T2("Repair local installation","Ripara installazione locale","Reparar instalación local","Réparer l’installation locale","Lokale Installation reparieren"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=VocalPreview.ProductId;foreach(var item in catalogCards)item.IsSelected=item.Id==selectedProductId;UpdateSelectedProductPanel();InstallVocalPackages(false);}));
+            body.Children.Add(ExtraCard(localCard));
+        }
+        body.Children.Add(ExtraText(T2("Test channel: stable VST3 installations remain unchanged. Unpublished packages cannot download online.","Canale test: le installazioni VST3 stabili restano invariate. I pacchetti non pubblicati non sono scaricabili online.","Canal de prueba: los VST3 estables no cambian. Paquetes no publicados sin descarga.","Canal test : les VST3 stables restent inchangés. Paquets non publiés non téléchargeables.","Testkanal: stabile VST3 bleiben unverändert. Unveröffentlichte Pakete nicht herunterladbar.")));
         GlassModal.ShowDialog(dialog);
     }
 }

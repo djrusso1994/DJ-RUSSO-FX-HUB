@@ -126,6 +126,7 @@ public partial class MainWindow{
  }
  private List<EvolutionNews> EvolutionNewsItems(){
   var list=evolutionFeed?.news.ToList()??new List<EvolutionNews>();
+  if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalPreview.InstalledVersion(vocalPreviewFolder),"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>())list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",new[]{t.name,t.name,t.name,t.name,t.name},new[]{"FL Studio theme · test v"+t.version,"Tema FL Studio · test v"+t.version,"Tema FL Studio · prueba v"+t.version,"Thème FL Studio · test v"+t.version,"FL Studio Theme · Test v"+t.version}));
   foreach(var r in AllModularReleases(evolutionFeed)){
    if(!HasEvolutionUpdate(r.productId))continue;
