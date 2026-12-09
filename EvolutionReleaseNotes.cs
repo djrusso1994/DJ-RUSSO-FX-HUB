@@ -29,7 +29,7 @@ public partial class MainWindow
     {
         var all=evolutionFeed?.releaseNotes??new List<EvolutionReleaseNote>();
         string? scope=productId==null?null:ModularReleaseFor(productId)?.productId??productId;
-        return all.Where(n=>scope==null||n.productId==scope||n.productId==productId).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.id,StringComparer.Ordinal);
+        return all.Where(n=>scope==null||n.productId==scope||n.productId==productId).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.build!=null&&int.TryParse(n.build.Replace("TEST ",""),out var build)?build:0).ThenByDescending(n=>n.id,StringComparer.Ordinal);
     }
     private string NoteProductName(string id)=>id=="hub"?"DJ RUSSO FX HUB":id=="themes"?T2("FL Studio themes","Temi FL Studio","Temas FL Studio","Thèmes FL Studio","FL-Studio-Themes"):id=="fx-shell"?"FX SHELL":plugins.FirstOrDefault(p=>p.id==id)?.name??evolutionFeed?.themes.FirstOrDefault(t=>t.id==id)?.name??id;
     private void RefreshProductReleaseNotes(string id)
@@ -74,14 +74,31 @@ public partial class MainWindow
 
     private readonly HashSet<string> bellSeenUnread=new(StringComparer.Ordinal);
     private bool bellInitialScan;
+    private System.Windows.Threading.DispatcherTimer? bellReminder;
+    private bool bellReminderHasUnread;
     private void AnimateNewNotifications(IEnumerable<EvolutionNews> news)
     {
-        if(!HubBuildIdentity.IsTest||!IsLoaded||!IsVisible||EvolutionBellIcon==null)return;
+        if(!HubBuildIdentity.IsTest||!IsLoaded||EvolutionBellIcon==null)return;
         var unread=news.Where(n=>!EvolutionIsRead(n.id)).Select(n=>n.id).ToArray();
         bool hasNew=!bellInitialScan?unread.Length>0:unread.Any(id=>!bellSeenUnread.Contains(id));
         bellInitialScan=true;
         foreach(var id in unread)bellSeenUnread.Add(id);
-        if(!hasNew||GraphicsProfile==0||!GraphicsMotionActive||!SystemParameters.ClientAreaAnimation||WindowState==WindowState.Minimized||GlassModal.IsBlurred(this))return;
+        bellReminderHasUnread=unread.Length>0;
+        if(!bellReminderHasUnread){bellReminder?.Stop();StopBellSwing();return;}
+        if(bellReminder==null){
+            bellReminder=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(25)};
+            bellReminder.Tick+=(_,_)=>{if(bellReminderHasUnread)SwingBell();else bellReminder.Stop();};
+            Closed+=(_,_)=>{bellReminder.Stop();bellReminderHasUnread=false;StopBellSwing();};
+        }
+        if(!bellReminder.IsEnabled)bellReminder.Start();
+        if(hasNew)SwingBell();
+    }
+    private void StopBellSwing(){
+        if(EvolutionBellIcon?.RenderTransform is RotateTransform rotation)rotation.BeginAnimation(RotateTransform.AngleProperty,null);
+    }
+    private void SwingBell()
+    {
+        if(!bellReminderHasUnread||!IsVisible||GraphicsProfile==0||!GraphicsMotionActive||!SystemParameters.ClientAreaAnimation||WindowState==WindowState.Minimized||GlassModal.IsBlurred(this)||evolutionPopup?.IsOpen==true)return;
         if(EvolutionBellIcon.RenderTransform is not RotateTransform rotation){rotation=new RotateTransform();EvolutionBellIcon.RenderTransform=rotation;}
         var swing=new DoubleAnimationUsingKeyFrames{Duration=TimeSpan.FromMilliseconds(850),FillBehavior=FillBehavior.Stop};
         var times=new[]{0,110,220,330,440,550,660,850};
