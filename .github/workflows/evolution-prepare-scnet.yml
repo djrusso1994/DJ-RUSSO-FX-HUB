@@ -1,0 +1,150 @@
+name: Evolution - prepare SCNet modular candidate (draft only)
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['.github/workflows/evolution-prepare-scnet.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: evolution-scnet-draft
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: vocal-remover-x-scnet-v0.1.42-review
+      SCNET_COMMIT: 5d95bf96b19c3eede63248d171efeca8e3abb948
+      APP_COMMIT: fa254bc1a2d11f3d789c80b6f3bfc1e586f9b0cf
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: fa254bc1a2d11f3d789c80b6f3bfc1e586f9b0cf
+          path: vocal-src
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Build isolated SCNet app
+        shell: pwsh
+        run: |
+          dotnet publish vocal-src/tools/VocalRemoverX/VocalRemoverX.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o "$env:RUNNER_TEMP/scnet-app"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $app = "$env:RUNNER_TEMP/scnet-app"
+          Copy-Item vocal-src/tools/VocalRemoverX/midi_ai.py "$app/midi_ai.py" -Force
+          Copy-Item vocal-src/tools/VocalRemoverX/audio_to_midi.py "$app/audio_to_midi.py" -Force
+          Remove-Item "$app/*.pdb" -ErrorAction SilentlyContinue
+          if ((Get-Item "$app/DJRussoVocalRemoverX.exe").VersionInfo.FileVersion -notlike '0.1.42*') { throw 'Incorrect application version' }
+      - name: Build clean embedded Windows CPU and CUDA runtime
+        shell: pwsh
+        run: |
+          $dest = "$env:RUNNER_TEMP/scnet-runtime/engine"
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          Invoke-WebRequest https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip -OutFile "$env:RUNNER_TEMP/scnet-python.zip"
+          Expand-Archive "$env:RUNNER_TEMP/scnet-python.zip" $dest -Force
+          Set-Content "$dest/python311._pth" @('python311.zip','.','Lib/site-packages','import site') -Encoding ascii
+          python -m pip install --target "$dest/Lib/site-packages" --report "$env:RUNNER_TEMP/torch-install.json" "torch==2.8.0+cu128" --extra-index-url "https://download.pytorch.org/whl/cu128"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --target "$dest/Lib/site-packages" --report "$env:RUNNER_TEMP/scnet-install.json" numpy==1.26.4 soundfile==0.12.1 PyYAML==6.0.2 imageio-ffmpeg==0.6.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git clone https://github.com/starrytong/SCNet.git "$env:RUNNER_TEMP/scnet-source"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C "$env:RUNNER_TEMP/scnet-source" checkout --detach $env:SCNET_COMMIT
+          if ($LASTEXITCODE -or (git -C "$env:RUNNER_TEMP/scnet-source" rev-parse HEAD) -ne $env:SCNET_COMMIT) { throw 'Unexpected SCNet commit' }
+          New-Item -ItemType Directory -Force "$dest/scnet-source/scnet" | Out-Null
+          foreach ($file in @('SCNet.py','separation.py','__init__.py')) { Copy-Item "$env:RUNNER_TEMP/scnet-source/scnet/$file" "$dest/scnet-source/scnet/$file" }
+          Copy-Item "$env:RUNNER_TEMP/scnet-source/LICENSE" "$dest/scnet-source/LICENSE"
+          & "$dest/python.exe" -c "import torch,numpy,soundfile,yaml,imageio_ffmpeg; assert torch.version.cuda=='12.8'; print(torch.__version__, torch.version.cuda)"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Download pinned original SCNet-large model for private review
+        shell: pwsh
+        run: |
+          $m = "$env:RUNNER_TEMP/scnet-runtime/model-cache/scnet-large"
+          New-Item -ItemType Directory -Force $m | Out-Null
+          python -m pip install gdown==5.2.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m gdown 1s7QvQwn8ag9oVstGDBQ6KZvacJkvyK7t -O "$m/scnet-large.th"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m gdown 1qxK7SZx6-Gsp1s3wCrj98X7--UcI4O3K -O "$m/config.yaml"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $hashes = @{'scnet-large.th'='719e5abb8ed920305dad546ac3cd6fb0b1e9c3092d14ce21827bfc0423af3070';'config.yaml'='629a4901184bf1d3a75b0b13904f35974785aa042cad3c010fd576248cdce3f0'}
+          foreach ($name in $hashes.Keys) { if ((Get-FileHash "$m/$name" -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hashes[$name]) { throw "Model identity mismatch: $name" } }
+          @{sourceCommit=$env:SCNET_COMMIT;sha256=$hashes} | ConvertTo-Json | Set-Content "$m/identity.json" -Encoding utf8
+          Copy-Item "$env:RUNNER_TEMP/scnet-source/LICENSE" "$m/LICENSE"
+      - name: Fetch frozen MIDI and export components only
+        uses: actions/download-artifact@v7
+        with:
+          name: VOCAL-REMOVER-X-v0.1.21-TEST2.17-COMPLETE-UPDATE
+          run-id: 47871016671
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/scnet-midi
+      - name: Verify unchanged MIDI artifact and validate Windows CPU
+        shell: pwsh
+        run: |
+          $digest = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/16081529230" --jq .digest
+          if ($LASTEXITCODE -or $digest -ne 'sha256:4374e9dfb2d4000ea935c3e0cf43c2641380143bd4fbf49252ffd289ce8fbb81') { throw 'Unexpected MIDI artifact identity' }
+          $root = "$env:RUNNER_TEMP/scnet-runtime"
+          $dest = "$root/engine"
+          $app = "$env:RUNNER_TEMP/scnet-app"
+          $env:OMP_NUM_THREADS = '2'
+          $env:MKL_NUM_THREADS = '2'
+          & "$dest/python.exe" -c "import numpy as np,soundfile as sf,os; t=np.arange(44100*2,dtype=np.float32)/44100; sf.write(os.path.join(os.environ['RUNNER_TEMP'],'scnet-test.wav'),np.column_stack([.15*np.sin(2*np.pi*440*t),.12*np.sin(2*np.pi*660*t)]),44100,subtype='FLOAT')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($mode in @('two','four')) {
+            $params = @('-d','cpu','--model-dir',"$root/model-cache/scnet-large",'--source-dir',"$dest/scnet-source",'-o',"$env:RUNNER_TEMP/scnet-$mode")
+            if ($mode -eq 'two') { $params += @('--two-stems','vocals') }
+            & "$dest/python.exe" "$app/run_scnet.py" @params -- "$env:RUNNER_TEMP/scnet-test.wav"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          & "$dest/python.exe" -c "import numpy as np,soundfile as sf,os,pathlib; p=pathlib.Path(os.environ['RUNNER_TEMP']); assert {f.stem for f in (p/'scnet-four').glob('*.wav')}=={'vocals','drums','bass','other'}; assert {f.stem for f in (p/'scnet-two').glob('*.wav')}=={'vocals','no_vocals'}; assert all(sf.read(f,always_2d=True)[0].shape==(88200,2) and sf.info(f).samplerate==44100 for d in ('scnet-four','scnet-two') for f in (p/d).glob('*.wav')); print('Windows CPU real model separation passed')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Prepare exact dependency inventory and five modular ZIP components
+        shell: pwsh
+        run: |
+          $audit = "$env:RUNNER_TEMP/scnet-audit"
+          New-Item -ItemType Directory -Force $audit | Out-Null
+          Copy-Item "$env:RUNNER_TEMP/torch-install.json","$env:RUNNER_TEMP/scnet-install.json" $audit
+          Copy-Item "$env:RUNNER_TEMP/scnet-app/THIRD-PARTY-NOTICES.md" $audit
+          $dest = "$env:RUNNER_TEMP/scnet-runtime/engine"
+          & "$dest/python.exe" -c "import importlib.metadata as m,json; print(json.dumps(sorted([{'name':d.metadata.get('Name'),'version':d.version,'license':d.metadata.get('License'),'license_expression':d.metadata.get('License-Expression')} for d in m.distributions()],key=lambda x:x['name'] or ''),indent=2))" | Set-Content "$audit/runtime-dependencies.json" -Encoding utf8
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$env:RUNNER_TEMP/scnet-midi/export-tools/ffmpeg.exe" -version | Set-Content "$audit/ffmpeg-version.txt" -Encoding utf8
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/package-vocal-scnet.py --app "$env:RUNNER_TEMP/scnet-app" --runtime "$env:RUNNER_TEMP/scnet-runtime" --midi "$env:RUNNER_TEMP/scnet-midi" --out "$env:RUNNER_TEMP/scnet-package"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$env:RUNNER_TEMP/scnet-package/vocal-remover-x-test-manifest.json" $audit
+          Get-Content "$audit/vocal-remover-x-test-manifest.json" | ConvertFrom-Json | Select-Object totalDownloadBytes,totalInstalledBytes | ConvertTo-Json | Add-Content $env:GITHUB_STEP_SUMMARY
+      - name: Stage assets in owner-only draft (never publish)
+        shell: pwsh
+        run: |
+          $endpoint = "repos/$env:GITHUB_REPOSITORY/releases"
+          $release = gh api --method POST $endpoint -f tag_name="$env:TAG" -f target_commitish="$env:GITHUB_SHA" -F draft=true -F prerelease=true -f name="Vocal Remover X v0.1.42 - SCNet REVIEW ONLY" -f body="Do not publish. Windows CPU validation; CUDA and real music quality pending. Review exact component licensing, MIDI/FFmpeg and dataset terms. No legacy HTDemucs engine or models."
+          if ($LASTEXITCODE) { throw 'Draft creation failed; refusing to overwrite an existing release' }
+          $r = $release | ConvertFrom-Json
+          if (!$r.draft -or $r.tag_name -ne $env:TAG) { throw 'Not the expected private draft' }
+          foreach ($file in Get-ChildItem "$env:RUNNER_TEMP/scnet-package" -File) {
+            $state = gh api "$endpoint/$($r.id)" | ConvertFrom-Json
+            if ($LASTEXITCODE -or !$state.draft) { throw 'Release no longer a draft' }
+            $url = "https://uploads.github.com/repos/$env:GITHUB_REPOSITORY/releases/$($r.id)/assets?name=$([uri]::EscapeDataString($file.Name))"
+            $response = curl.exe --fail-with-body --silent --show-error --retry 2 -X POST -H "Authorization: Bearer $env:GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary "@$($file.FullName)" $url
+            if ($LASTEXITCODE) { throw "Upload failed: $($file.Name)" }
+            $asset = $response | ConvertFrom-Json
+            $sha = 'sha256:'+(Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($asset.size -ne $file.Length -or $asset.digest -ne $sha) { throw "Asset verification failed: $($file.Name)" }
+          }
+          $state = gh api "$endpoint/$($r.id)" | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$state.draft -or $state.assets.Count -ne @(Get-ChildItem "$env:RUNNER_TEMP/scnet-package" -File).Count) { throw 'Draft validation failed' }
+          "Private draft prepared: $($r.html_url). Public feed unchanged." | Add-Content $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SCNET-v0.1.42-REVIEW-INVENTORY-ONLY
+          path: ${{ runner.temp }}/scnet-audit/
+          if-no-files-found: error
