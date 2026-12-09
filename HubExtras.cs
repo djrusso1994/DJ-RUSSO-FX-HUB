@@ -141,7 +141,7 @@ public partial class MainWindow
         dialog.Width=Math.Min(1060,Math.Max(680,ActualWidth-48));
         dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));
         var themeCard=new StackPanel();
-        themeCard.Children.Add(ExtraText("FL STUDIO · NEON GHOST",true));
+        themeCard.Children.Add(ExtraText(HubBuildIdentity.IsTest?"FL STUDIO · "+T2("THEME COLLECTION","COLLEZIONE TEMI","COLECCIÓN DE TEMAS","COLLECTION DE THÈMES","THEME-SAMMLUNG"):"FL STUDIO · NEON GHOST",true));
         themeCard.Children.Add(ExtraText(T2(
             "Install the DJ RUSSO theme and its 4K wallpaper in the FL Studio user Themes folder. Select the theme manually inside FL Studio.",
             "Installa il tema DJ RUSSO e il wallpaper 4K nella cartella utente Themes di FL Studio. Seleziona il tema manualmente dentro FL Studio.",
@@ -177,7 +177,7 @@ public partial class MainWindow
         themeCard.Children.Add(ExtraAction(T2("Restore default folder","Ripristina cartella predefinita","Restaurar carpeta predeterminada","Rétablir le dossier par défaut","Standardordner wiederherstellen"),"M4,7 A7,7 0 1 1 4,14 M4,2 V7 H9",(_,_)=>{
             path=DefaultFlThemes;SaveFlThemesPath(path);Refresh();
         }));
-        themeCard.Children.Add(ExtraAction(T2("Install Neon Ghost theme","Installa tema Neon Ghost","Instalar tema Neon Ghost","Installer le thème Neon Ghost","Neon Ghost installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{
+        var neonInstall=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{
             try{
                 if(!IsFlThemesFolder(path))throw new IOException(T2("Invalid Themes folder.","Cartella Themes non valida.","Carpeta Themes no válida.","Dossier Themes non valide.","Ungültiger Themes-Ordner."));
                 var dataRoot=Directory.GetParent(path)?.Parent?.FullName;
@@ -194,6 +194,7 @@ public partial class MainWindow
                     "Installer ou mettre à jour le thème DJ RUSSO ? Une sauvegarde précède la mise à jour. Les autres thèmes restent inchangés.",
                     "DJ RUSSO Theme installieren oder aktualisieren? Vor dem Update wird eine Sicherung erstellt. Andere Themes bleiben unverändert.")+"\n\n"+path,dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
                 InstallNeonTheme(path);
+                if(HubBuildIdentity.IsTest)SaveNeonThemeReceipt(path);
                 Refresh();
                 NeonDialog.Show(dialog,T2("Theme installed. Select DJ RUSSO Neon Ghost in FL Studio > Options > Theme (F10). If the wallpaper is not loaded, use View > Background > Set dynamic wallpaper / HTML document and select the HTML file below. Save the theme.",
                     "Tema installato. Seleziona DJ RUSSO Neon Ghost in FL Studio > Options > Theme (F10). Se lo sfondo non viene caricato, usa View > Background > Set dynamic wallpaper / HTML document e seleziona il file HTML indicato sotto. Salva il tema.",
@@ -201,17 +202,17 @@ public partial class MainWindow
                     "Thème installé. Choisissez DJ RUSSO Neon Ghost dans Options > Theme (F10). Si le fond ne charge pas, utilisez View > Background > Set dynamic wallpaper / HTML document et sélectionnez le HTML indiqué. Enregistrez le thème.",
                     "Theme installiert. DJ RUSSO Neon Ghost unter Options > Theme (F10) wählen. Falls der Hintergrund fehlt, unter View > Background > Set dynamic wallpaper / HTML document die angegebene HTML-Datei wählen. Theme speichern.")+"\n\n"+Path.Combine(path,"DJ RUSSO Themes",NeonFlHtmlFile),dialog.Title);
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
-        }));
+        });
+        if(!HubBuildIdentity.IsTest)themeCard.Children.Add(neonInstall);
         themeCard.Children.Add(ExtraAction(T2("Open Themes folder","Apri cartella Themes","Abrir Themes","Ouvrir Themes","Themes öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
             try{if(!Directory.Exists(path))throw new DirectoryNotFoundException(path);Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}
             catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }));
-        themeCard.Children.Add(status);Refresh();
-        refreshVariantCards=AppendEvolutionThemes(themeCard,dialog,()=>path);refreshVariantCards();
+        if(!HubBuildIdentity.IsTest)themeCard.Children.Add(status);Refresh();
         var wallpaperCard=new StackPanel();
         wallpaperCard.Children.Add(ExtraText("NEON GHOST · 3840 × 2160",true));
         wallpaperCard.Children.Add(ExtraText(T2("Save the original HUB-inspired 4K wallpaper separately.","Salva separatamente il wallpaper 4K ispirato all'HUB.","Guarda el fondo 4K por separado.","Enregistrez le fond 4K séparément.","4K-Hintergrundbild separat speichern.")));
-        wallpaperCard.Children.Add(ExtraAction(T2("Save 4K wallpaper","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
+        var neonSave=ExtraAction(T2("Save wallpaper 4K","Salva wallpaper 4K","Guardar fondo 4K","Enregistrer le fond 4K","4K-Hintergrund speichern"),"M2,2 H18 V18 H2 Z M3,15 L8,9 L11,12 L14,8 L17,13 M5,6 H7",(_,_)=>{
             try{
                 var picker=new Microsoft.Win32.SaveFileDialog{FileName=NeonWallpaperFile,DefaultExt=".jpg",Filter="JPEG (*.jpg)|*.jpg",OverwritePrompt=true,AddExtension=true};
                 if(picker.ShowDialog(dialog)!=true)return;
@@ -220,7 +221,11 @@ public partial class MainWindow
                 source.CopyTo(output);
                 NeonDialog.Show(dialog,picker.FileName,dialog.Title);
             }catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}
-        }));
+        });
+        if(HubBuildIdentity.IsTest){
+            refreshVariantCards=AppendEvolutionThemes(themeCard,dialog,()=>path,neonInstall,neonSave,status);refreshVariantCards();
+            AppendEvolutionWallpaperGallery(wallpaperCard,dialog);
+        }else wallpaperCard.Children.Add(neonSave);
         PopulateExtrasCatalog(dialog,body,themeCard,wallpaperCard);
         GlassModal.ShowDialog(dialog);
     }
@@ -356,10 +361,12 @@ public partial class MainWindow
     private void InstallNeonTheme(string path)
     {
         var pack=Path.Combine(path,"DJ RUSSO Themes");
+        if(HubBuildIdentity.IsTest&&(!NoReparse(path)||!NoReparse(pack)))throw new IOException("Unsafe theme folder.");
         Directory.CreateDirectory(pack);
         var files=new[]{Path.Combine(pack,NeonThemeFile),Path.Combine(pack,NeonFlWallpaperFile),Path.Combine(pack,NeonThumbnailFile),Path.Combine(path,"DJ RUSSO Themes.ini")};
         var html=Path.Combine(pack,NeonFlHtmlFile);
         var ownedFiles=files.Concat(new[]{html,Path.Combine(pack,NeonWallpaperFile)}).ToArray();
+        if(HubBuildIdentity.IsTest&&ownedFiles.Any(p=>!NoReparse(p)))throw new IOException("Unsafe theme file.");
         // Upgrade only our own known theme. Back up every file before changing it.
         if(File.Exists(files[0])&&File.Exists(files[3]))
         {
