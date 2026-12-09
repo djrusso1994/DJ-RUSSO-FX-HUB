@@ -1,0 +1,146 @@
+name: Evolution - publish Vocal Remover X modular test assets
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['.github/workflows/evolution-publish-vocal-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: evolution-vocal-test-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: vocal-remover-x-test-v0.1.41-modular
+      PACKAGE_DIR: ${{ runner.temp }}/vocal-modular
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: develop/v0.8.50-content-manager
+      - name: Verify frozen artifact identity
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16292680030" --jq .digest | grep -Fx 'sha256:6b5a3fa48de0e31b92dcd2f521e8040016b36f8cdc803f4687bbfa925e682883'
+      - uses: actions/download-artifact@v7
+        with:
+          name: VOCAL-REMOVER-X-RC-v0.1.41-MODULAR-ZIP9-TEST
+          run-id: 48311418756
+          github-token: ${{ github.token }}
+          path: ${{ env.PACKAGE_DIR }}
+      - name: Verify package files and prepare independent catalog descriptor
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          root = Path(os.environ["PACKAGE_DIR"])
+          manifest = root / "vocal-remover-x-test-manifest.json"
+          raw = manifest.read_bytes()
+          m = json.loads(raw)
+          assert m["schemaVersion"] == 1 and m["channel"] == "test"
+          assert m["productId"] == "vocal-remover-x" and m["version"] == "0.1.41"
+          assert m["architecture"] == "win-x64"
+          assert m["sourceCommit"] == "8be17a442982be17253f0f20fd34994af2abe297"
+          assert {c["id"] for c in m["components"]} == {"app", "ai-engine", "ai-models", "midi-engine", "export-tools"}
+          assert len(m["components"]) == 5
+          expected = {manifest.name}
+          def verify(a):
+              name = a["fileName"]
+              assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) and name not in expected
+              p = root / name
+              assert p.is_file() and not p.is_symlink() and p.stat().st_size == a["sizeBytes"]
+              assert p.stat().st_size < 2 * 1024**3
+              with p.open("rb") as stream:
+                  assert hashlib.file_digest(stream, "sha256").hexdigest().lower() == a["sha256"].lower()
+              expected.add(name)
+              return p
+          for c in m["components"]:
+              verify(c["inventory"])
+              archive_hash = hashlib.sha256()
+              size = 0
+              for a in c["parts"]:
+                  p = verify(a)
+                  with p.open("rb") as stream:
+                      for chunk in iter(lambda: stream.read(1024*1024), b""):
+                          archive_hash.update(chunk)
+                          size += len(chunk)
+              assert size == c["archiveSizeBytes"] and archive_hash.hexdigest().lower() == c["archiveSha256"].lower()
+          assert {p.name for p in root.iterdir()} == expected
+          descriptor = {"productId": m["productId"], "version": m["version"], "tag": os.environ["TAG"],
+              "manifestFile": manifest.name, "manifestSizeBytes": len(raw), "manifestSha256": hashlib.sha256(raw).hexdigest(),
+              "executable": "DJRussoVocalRemoverX.exe"}
+          Path(os.environ["RUNNER_TEMP"], "vocal-release-descriptor.json").write_text(json.dumps(descriptor))
+          print(json.dumps(descriptor, indent=2))
+          PY
+      - name: Upload to isolated prerelease, never latest
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json isDraft,isPrerelease > "$RUNNER_TEMP/release-state.json" 2>/dev/null; then
+            jq -e '.isPrerelease == true' "$RUNNER_TEMP/release-state.json" > /dev/null
+            if ! jq -e '.isDraft == true' "$RUNNER_TEMP/release-state.json" > /dev/null; then
+              echo 'Existing published test release; verifying immutable assets, no overwrite.'
+            else
+              gh release upload "$TAG" "$PACKAGE_DIR"/* --clobber
+            fi
+          else
+            gh release create "$TAG" --target "${GITHUB_SHA}" --draft --prerelease --latest=false --title "Vocal Remover X v0.1.41 - Evolution modular TEST" --notes "Test-only modular payloads for the Evolution HUB channel. Not a stable HUB release. Five verified components, SHA-256 inventories, and split archives where necessary."
+            gh release upload "$TAG" "$PACKAGE_DIR"/*
+          fi
+      - name: Verify all release asset names, lengths and SHA-256
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" > "$RUNNER_TEMP/vocal-release.json"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          root=Path(os.environ["PACKAGE_DIR"])
+          r=json.loads(Path(os.environ["RUNNER_TEMP"],"vocal-release.json").read_text())
+          assert r["prerelease"] is True
+          assets={a["name"]:a for a in r["assets"]}
+          assert set(assets)=={p.name for p in root.iterdir()}
+          for p in root.iterdir():
+              a=assets[p.name]
+              assert a["state"]=="uploaded" and a["size"]==p.stat().st_size
+              with p.open("rb") as f:
+                  assert a.get("digest")=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
+          PY
+          if jq -e '.draft == true' "$RUNNER_TEMP/vocal-release.json" > /dev/null; then
+            gh release edit "$TAG" --draft=false --prerelease --latest=false
+          fi
+          gh release view "$TAG" --json isDraft,isPrerelease,url
+          gh release view "$TAG" --json isDraft,isPrerelease | jq -e '.isDraft == false and .isPrerelease == true'
+      - name: Enable the download using only the verified test catalog
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin develop/v0.8.50-content-manager
+          git reset --hard origin/develop/v0.8.50-content-manager
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path("evolution-content.json")
+          data=json.loads(p.read_text(encoding="utf-8"))
+          assert data["channel"]=="test" and data["schemaVersion"]==1
+          descriptor=json.loads(Path(os.environ["RUNNER_TEMP"],"vocal-release-descriptor.json").read_text())
+          releases=data.setdefault("releases",[])
+          old=next((x for x in releases if x["productId"]==descriptor["productId"]),None)
+          if old!=descriptor:
+              if old is not None:
+                  assert tuple(map(int,old["version"].split("."))) <= tuple(map(int,descriptor["version"].split(".")))
+              data["releases"]=[x for x in releases if x["productId"]!=descriptor["productId"]]+[descriptor]
+              data["revision"]+=1
+              p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+          git add evolution-content.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Enable verified Vocal Remover X modular test downloads [skip ci]"
+            git push origin HEAD:develop/v0.8.50-content-manager
+          fi
+          echo "Verified release assets: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
