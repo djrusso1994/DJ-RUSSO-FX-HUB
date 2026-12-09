@@ -2015,7 +2015,8 @@ public partial class MainWindow : Window
              found.Add("pitch-x");
          // METER X is a standalone EXE, not a VST3. Count it separately and
          // report its own installation state without implying a DAW scan.
-         bool meterInstalled=File.Exists(MeterExePath);
+         foreach(var id in released)if(GenericVerified(id))found.Add(id);
+         bool meterInstalled=File.Exists(MeterExePath)||GenericDetected("meter-x");
              return (state,released,found,meterInstalled);
          });
          var (state,released,found,meterInstalled)=detection;
@@ -2034,7 +2035,7 @@ public partial class MainWindow : Window
              : (Index==1?"FX SHELL: non rilevato.":Index==2?"FX SHELL: no detectado.":Index==3?"FX SHELL : non détecté.":Index==4?"FX SHELL: nicht erkannt.":"FX SHELL: not detected.");
          string detail=vstDetail;
          foreach(var product in VstCatalog().Where(p=>!IsShellProduct(p.id))){
-          var status=VstConflict(product.id)?ConflictLabel:VstExternal(product.id)?ExternalLabel:found.Contains(product.id)?T2("Installed (verified VST3)","Installato (VST3 verificato)","Instalado (VST3 verificado)","Installé (VST3 vérifié)","Installiert (VST3 geprüft)"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+          var status=!GenericDetected(product.id)&&VstConflict(product.id)?ConflictLabel:!GenericDetected(product.id)&&VstExternal(product.id)?ExternalLabel:found.Contains(product.id)?T2("Installed (verified VST3)","Installato (VST3 verificato)","Instalado (VST3 verificado)","Installé (VST3 vérifié)","Installiert (VST3 geprüft)"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
           detail+="\n"+product.name+": "+status;
          }
          foreach(var product in StandaloneCatalog())detail+="\n"+product.name+": "+T(StandaloneDetected(product)?"diagMeterFound":"diagMeterMissing");
@@ -2046,7 +2047,7 @@ public partial class MainWindow : Window
          if(missingNames.Length>0)detail+="\n"+T2("Not detected: ","Non rilevati: ","No detectados: ","Non détectés : ","Nicht erkannt: ")+string.Join(", ",missingNames);
          ScanResultsDetails.Text=detail;
          RenderScanResults(count,total,found,meterInstalled,state);
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0));
+         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0)));
          ShellSectionStatus.Text=headline;
          StatusText.Text=headline;
          ScanResultsPanel.BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush");
@@ -2058,7 +2059,7 @@ public partial class MainWindow : Window
          ScanVisualResults.Children.Clear();
          ScanResultsDetails.Visibility=Visibility.Visible;
          ScanResultsDetails.Text=ex.Message;
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0));
+         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0)));
          NeonDialog.Show(this,ex.ToString(),"DJ RUSSO FX HUB — SCAN ERROR",MessageBoxButton.OK,MessageBoxImage.Error);
      }
      finally{scanInProgress=false;ScanRepeatButton.IsEnabled=true;}
@@ -2093,8 +2094,8 @@ public partial class MainWindow : Window
    stack.Children.Add(new TextBlock{Text=label,Foreground=conflict?amber:installed?green:red,FontSize=14,TextWrapping=TextWrapping.Wrap});
    Grid.SetColumn(stack,1);grid.Children.Add(stack);rows.Children.Add(new Border{Child=grid,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(7),Margin=new Thickness(3)});
   }
-  Product("fx-shell","FX SHELL",found.Any(IsShellProduct),shellState is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged,shellState==ShellInstaller.State.ExternalSameBinary," · "+new[]{"3 effects","3 effetti","3 efectos","3 effets","3 Effekte"}[Index]);
-  foreach(var p in VstCatalog().Where(p=>!IsShellProduct(p.id)))Product(p.id,p.name,found.Contains(p.id),VstConflict(p.id),VstExternal(p.id));
+  Product("fx-shell","FX SHELL",found.Any(IsShellProduct),!GenericDetected("fx-shell")&&(shellState is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged),!GenericDetected("fx-shell")&&shellState==ShellInstaller.State.ExternalSameBinary," · "+new[]{"3 effects","3 effetti","3 efectos","3 effets","3 Effekte"}[Index]);
+  foreach(var p in VstCatalog().Where(p=>!IsShellProduct(p.id)))Product(p.id,p.name,found.Contains(p.id),!GenericDetected(p.id)&&VstConflict(p.id),!GenericDetected(p.id)&&VstExternal(p.id));
   FitScanColumns(rows,540);
   ScanVisualResults.Children.Add(rows);
   ScanVisualResults.Children.Add(new TextBlock{Text=new[]{"Standalone application","Applicazione standalone","Aplicación independiente","Application autonome","Eigenständige Anwendung"}[Index],Foreground=cyan,FontWeight=FontWeights.SemiBold,Margin=new Thickness(3,8,3,3)});
