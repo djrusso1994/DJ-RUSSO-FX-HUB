@@ -24,6 +24,8 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 
 - [ ] ST-08 — Branding approvato da Giuseppe il 9 dicembre 2026 per HUB v0.8.50: nome ufficiale **Evolution Update**; slogan esatto **New architecture. New possibilities.** Inserire entrambi nel README GitHub e nell'annuncio di rilascio del Notification Center (campanellina) interno all'HUB, con grafica Neon Ghost coerente e testo delle novità effettivamente collaudate. Mantenere lo slogan originale inglese anche nelle versioni localizzate. Preparare sul ramo di sviluppo, pubblicare solo dopo approvazione della release; non modificare l'attuale Winter Update stabile.
 
+- [ ] ST-09 — Regola permanente di tracciabilità delle approvazioni (9 dicembre 2026): registrare nel backlog GitHub ogni decisione esplicitamente approvata da Giuseppe (funzionalità, grafica, UX, slogan, branding, standard tecnici, manuali, distribuzione e regole di sviluppo), con data, requisito univoco e criteri di verifica. Distinguere proposte, approvazioni, implementazioni, compilazioni riuscite, collaudi e rilasci; non segnare completato senza evidenza. Prima di ogni sessione di sviluppo consultare il backlog; prima di una release verificare tutti i requisiti approvati e riportare quelli ancora aperti. Conservare le decisioni precedenti, documentare esplicitamente eventuali sostituzioni approvate, rispettare la regola dei giorni lavorativi e non alterare il ramo stabile senza autorizzazione.
+
 ## P1 — Content Manager e cataloghi indipendenti
 
 ### Fondazione
