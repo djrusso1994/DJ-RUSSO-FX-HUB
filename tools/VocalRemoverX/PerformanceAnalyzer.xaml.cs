@@ -13,11 +13,20 @@ public partial class MainWindow{
  private bool analyzerRunning;
  private PerformanceAnalyzer? analyzer;
  private void AnalyzerClick(object s,RoutedEventArgs e){
-  if(analyzer!=null){if(!analyzerRunning)SettingsCloseClick(s,e);analyzer.Reopen();return;}
+  if(analyzer!=null){if(!analyzerRunning)SettingsCloseClick(s,e);ManualNotice.Visibility=Visibility.Collapsed;analyzer.Reopen();return;}
   if(isBusy||analyzerRunning||loadingWave||preparingExport){Status.Text=T("Finish current operation first.","Attendi la fine dell'operazione.","Finaliza la operación.","Conclua a operação.");return;}
   SettingsCloseClick(s,e);analyzer=new PerformanceAnalyzer(this,lang){Owner=this};
-  analyzer.Closed+=(_,_)=>{LockAnalyzerOwner(false,false);analyzer=null;Activate();};try{analyzer.Show();}catch{LockAnalyzerOwner(false,false);analyzer=null;throw;}
+  analyzer.Closed+=(_,_)=>{ManualNotice.Visibility=Visibility.Collapsed;LockAnalyzerOwner(false,false);analyzer=null;Activate();};try{analyzer.Show();}catch{LockAnalyzerOwner(false,false);analyzer=null;throw;}
  }
+ internal void ShowManualNotice(bool hasReport,bool partial){
+  ManualNoticeTitle.Text=hasReport?(partial?T("Recording stopped","Registrazione terminata","Grabación detenida","Gravação terminada"):T("Recording complete","Registrazione completata","Grabación completada","Gravação concluída")):T("Recording error","Errore registrazione","Error de grabación","Erro de gravação");
+  ManualNoticeText.Text=hasReport?T("Your performance report is ready. Open it to export the ZIP.","Il report delle prestazioni è pronto. Aprilo per esportare lo ZIP.","El informe está listo. Ábrelo para exportar el ZIP.","O relatório está pronto. Abra-o para exportar o ZIP."):T("Open the analyzer to review the error.","Apri l'Analyzer per verificare l'errore.","Abre el analizador para revisar el error.","Abra o analisador para verificar o erro.");
+  ManualNoticeOpen.Content=hasReport?T("OPEN REPORT","APRI REPORT","ABRIR INFORME","ABRIR RELATÓRIO"):T("OPEN ANALYZER","APRI ANALYZER","ABRIR ANALIZADOR","ABRIR ANALISADOR");
+  ManualNoticeClose.ToolTip=T("Dismiss","Chiudi avviso","Cerrar aviso","Fechar aviso");
+  ManualNotice.Visibility=Visibility.Visible;
+ }
+ private void ManualNoticeOpenClick(object s,RoutedEventArgs e){ManualNotice.Visibility=Visibility.Collapsed;if(SettingsOverlay.Visibility==Visibility.Visible)SettingsCloseClick(s,e);analyzer?.Reopen();}
+ private void ManualNoticeCloseClick(object s,RoutedEventArgs e){ManualNotice.Visibility=Visibility.Collapsed;}
  internal string CaptureState()=>"profile="+GraphicsProfile+";glass="+glassIntensity+";particles="+particleIntensity+";loading="+loadingWave+";stems="+Stems.Items.Count+";wave="+Wave.HasPeaks+";waveSize="+Wave.ActualWidth.ToString("0")+"x"+Wave.ActualHeight.ToString("0")+";panelSize="+WavePanel.ActualWidth.ToString("0")+"x"+WavePanel.ActualHeight.ToString("0")+";window="+WindowState+";resize="+resizingWindow+";zoom="+Wave.Viewport.Zoom.ToString("0.00")+";dpi="+VisualTreeHelper.GetDpi(this).PixelsPerDip.ToString("0.00");
  internal bool AnalysisReady=>Wave.HasPeaks&&!isBusy&&!loadingWave&&!preparingExport;
  internal record GraphicsSnapshot(int Profile,double Glass,double Particle,double Head,Visibility WaveVisibility,WindowState State,Rect Bounds,double Zoom,double Offset);
@@ -131,7 +140,7 @@ public partial class PerformanceAnalyzer:Window{
     ResultsLabel.Text="UI p95: "+N(P95(waits))+" ms · "+L("peak","picco","pico","pico")+": "+N(waits.Length>0?waits.Max():double.NaN)+" ms\n"+L("Mouse samples: ","Campioni mouse: ","Muestras ratón: ","Amostras rato: ")+(timings.TryGetValue("mouse.real.sample",out var moves)?moves.Length:0);
     SaveButton.IsEnabled=true;PhaseLabel.Text=L("Recording finished","Registrazione conclusa","Grabación finalizada","Gravação concluída");SummaryLabel.Text=L("Export ZIP and share the report.","Esporta lo ZIP e inviami il report.","Exporta el ZIP y comparte el informe.","Exporte o ZIP e partilhe o relatório.");
    }catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
-   hub.LockAnalyzerOwner(false,false);ManualRecording=false;active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");Bar.Value=Math.Min(100,watch.Elapsed.TotalSeconds/60*100);PercentLabel.Text=$"{Bar.Value:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 01:00";if(closing)Close();else Reopen();
+   hub.LockAnalyzerOwner(false,false);ManualRecording=false;active=null;cts.Dispose();RunButton.IsEnabled=true;ManualButton.IsEnabled=true;CloseButton.Content=L("CLOSE","CHIUDI","CERRAR","FECHAR");Bar.Value=Math.Min(100,watch.Elapsed.TotalSeconds/60*100);PercentLabel.Text=$"{Bar.Value:0}%";TimeLabel.Text=watch.Elapsed.ToString(@"mm\:ss")+" / 01:00";if(closing)Close();else{Hide();hub.ShowManualNotice(SaveButton.IsEnabled,watch.Elapsed.TotalSeconds<60);}
   }
  }
  private void SaveClick(object s,RoutedEventArgs e){if(reportDir==null)return;var d=new SaveFileDialog{FileName="VocalRemoverX_Performance_"+DateTime.Now.ToString("yyyyMMdd_HHmmss")+".zip",Filter="ZIP|*.zip",AddExtension=true,OverwritePrompt=true};if(d.ShowDialog()!=true)return;try{string temp=d.FileName+"."+Guid.NewGuid().ToString("N")+".tmp";try{ZipFile.CreateFromDirectory(reportDir,temp);File.Move(temp,d.FileName,true);}finally{if(File.Exists(temp))File.Delete(temp);}SummaryLabel.Text=L("ZIP exported.","ZIP esportato.","ZIP exportado.","ZIP exportado.");}catch(Exception ex){SummaryLabel.Text=ex.GetType().Name;}}
