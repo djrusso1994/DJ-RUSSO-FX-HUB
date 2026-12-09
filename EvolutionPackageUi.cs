@@ -1,0 +1,127 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace DJRussoFXHub;
+
+public partial class MainWindow
+{
+    private ModularPackageService.Release? GenericRelease(string id)
+        =>HubBuildIdentity.IsTest&&id!=VocalPreview.ProductId?ModularReleaseFor(id):null;
+
+    private string ManagedPackageFolder(ModularPackageService.Release r)
+        =>ModularPackageService.InstalledFolder(HubBuildIdentity.SettingsRoot,r.productId,r.kind);
+    private ModularPackageService.Receipt? ManagedPackageReceipt(ModularPackageService.Release r)
+    {
+        var folder=ManagedPackageFolder(r);
+        var receipt=ModularPackageService.ReadReceipt(folder,r.productId);
+        return receipt!=null&&receipt.executable==r.executable&&File.Exists(Path.Combine(folder,r.executable))?receipt:null;
+    }
+    private bool GenericDetected(string id)=>GenericRelease(id) is { } r&&ManagedPackageReceipt(r)!=null;
+    private string? GenericInstalledVersion(string id)=>GenericRelease(id) is { } r?ManagedPackageReceipt(r)?.version:null;
+    private string? GenericInstalledPath(string id)=>GenericRelease(id) is { } r&&ManagedPackageReceipt(r)!=null?Path.Combine(ManagedPackageFolder(r),r.executable):null;
+    private bool GenericVerified(string id){
+        try{
+            var r=GenericRelease(id);if(r==null||ManagedPackageReceipt(r)==null)return false;
+            ModularPackageService.VerifyExecutable(ManagedPackageFolder(r),r.productId,r.executable);return true;
+        }catch{return false;}
+    }
+    private void ApplyGenericPanel(ModularPackageService.Release r,bool legacyPresent)
+    {
+        var receipt=ManagedPackageReceipt(r);
+        bool has=receipt!=null;
+        bool newer=has&&Version.TryParse(r.version,out var remote)&&Version.TryParse(receipt!.version,out var local)&&remote>local;
+        bool older=has&&Version.TryParse(r.version,out var available)&&Version.TryParse(receipt!.version,out var installed)&&available<installed;
+        ProductPanelVersion.Text=has?"v"+receipt!.version+(newer?" → v"+r.version:""):"v"+r.version;
+        ProductGuideButton.Visibility=Visibility.Visible;
+        PluginDownloadButton.Visibility=Visibility.Collapsed;
+        PluginUpdatesButton.Visibility=Visibility.Visible;PluginUpdatesButton.IsEnabled=!OperationBusy;
+        MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&!older;
+        MeterPanelInstallButton.Content=newer?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):has?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):T2("DOWNLOAD / INSTALL","SCARICA / INSTALLA","DESCARGAR / INSTALAR","TÉLÉCHARGER / INSTALLER","LADEN / INSTALLIEREN");
+        ApplyExtraActionIcon(MeterPanelInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");
+        MeterPanelRemoveButton.Visibility=Visibility.Visible;MeterPanelRemoveButton.IsEnabled=has&&!OperationBusy;
+        MeterPanelRemoveButton.Content=T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN");
+        ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
+        MeterPanelLaunchButton.Visibility=r.kind=="standalone"?Visibility.Visible:Visibility.Collapsed;
+        MeterPanelLaunchButton.IsEnabled=has&&!OperationBusy;
+        MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
+        MeterPanelState.Text=has?T2("Managed test installation","Installazione di test gestita","Instalación de prueba gestionada","Installation de test gérée","Verwaltete Testinstallation"):
+            legacyPresent?T2("Existing stable installation preserved","Installazione stabile esistente preservata","Instalación estable existente conservada","Installation stable existante préservée","Vorhandene stabile Installation bleibt erhalten"):
+            T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+        if(r.kind=="vst3")MeterPanelState.Text+="\n"+T2("FL Studio scan folder: ","Cartella di scansione FL Studio: ","Carpeta de escaneo FL Studio: ","Dossier de scan FL Studio : ","FL-Studio-Scanordner: ")+ModularPackageService.VstTestRoot(HubBuildIdentity.SettingsRoot);
+        RefreshProductFolder();UpdatePluginDownloadStop();
+    }
+
+    private async void InstallGenericPackage(ModularPackageService.Release release)
+    {
+        if(OperationBusy||!HubBuildIdentity.IsTest)return;
+        var folder=ManagedPackageFolder(release);
+        if(release.kind=="vst3"){
+            var daws=Process.GetProcessesByName("FL64");var daws32=Process.GetProcessesByName("FL");
+            try{if(daws.Length+daws32.Length>0){NeonDialog.Show(this,T2("Close FL Studio before installing or updating a test VST3.","Chiudi FL Studio prima di installare o aggiornare un VST3 di test.","Cierra FL Studio antes de instalar o actualizar un VST3.","Fermez FL Studio avant d’installer ou de mettre à jour un VST3.","FL Studio vor Installation oder Update schließen."),"Evolution");return;}}
+            finally{foreach(var p in daws)p.Dispose();foreach(var p in daws32)p.Dispose();}
+        }else{
+            var running=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(release.executable));
+            try{if(running.Length>0){NeonDialog.Show(this,T2("Close the application first.","Chiudi prima il programma.","Cierra primero el programa.","Fermez d’abord l’application.","Zuerst die Anwendung schließen."),"Evolution");return;}}
+            finally{foreach(var p in running)p.Dispose();}
+        }
+        var previous=ManagedPackageReceipt(release);
+        if(previous!=null&&Version.Parse(previous.version)>Version.Parse(release.version))return;
+        if(NeonDialog.Show(this,T2("Install or update the verified package in the isolated test folder? Stable files are not changed.","Installare o aggiornare il pacchetto verificato nella cartella di test separata? I file stabili non verranno modificati.","¿Instalar o actualizar el paquete verificado en la carpeta de prueba? No se cambian archivos estables.","Installer ou mettre à jour le paquet vérifié dans le dossier test isolé ? Les fichiers stables sont préservés.","Geprüftes Paket im separaten Testordner installieren oder aktualisieren? Stabile Dateien bleiben unverändert.")+"\n\n"+release.productId+" · v"+release.version+"\n"+folder,"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
+        using var cancellation=new CancellationTokenSource();pluginDownloadCancellation=cancellation;
+        var transfer=new ModularPackageService.TransferControl();modularTransfer=transfer;modularTransferPhase=true;
+        PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
+        InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");
+        UpdateSelectedProductPanel();
+        var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
+            if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused)return;
+            bool downloading=p.phase=="download"||p.phase=="copy";
+            if(modularTransferPhase!=downloading){modularTransferPhase=downloading;UpdatePluginDownloadStop();}
+            if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
+            PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
+            string phase=p.phase switch{
+              "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
+              "extract"=>T2("Extract and verify","Estrazione e verifica","Extracción y verificación","Extraction et vérification","Entpacken und prüfen"),
+              "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
+              _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
+            string eta=p.bytesPerSecond>0?" · "+(p.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((p.total-p.bytes)/p.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
+            InlineProgressStatus.Text=phase+" · "+PluginDownloadProgress.Value.ToString("F0")+"%"+eta;
+        });
+        try{
+            var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,release.productId),"cache");
+            byte[] manifest=await Task.Run(()=>ModularPackageService.FetchManifestAsync(release,cache,progress,cancellation.Token,transfer));
+            var hub=typeof(MainWindow).Assembly.GetName().Version??new Version(0,8,56);
+            string installed=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,release.productId,release.version,release.executable,hub,HubBuildIdentity.SettingsRoot,release,null,progress,cancellation.Token,transfer));
+            await Task.Run(()=>ModularPackageService.VerifyExecutable(installed,release.productId,release.executable));
+            lastDownloadedFolder=installed;pluginDownloadCanStop=false;UpdatePluginDownloadStop();PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";
+            NeonToast.Show(this,T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
+        }catch(OperationCanceledException){NeonToast.Show(this,T2("Canceled; previous installation preserved.","Annullato; installazione precedente conservata.","Cancelado; instalación anterior conservada.","Annulé ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
+        catch(Exception ex){HubPerformanceTrace.Error("modular.install",ex);NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        finally{
+            pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;
+            PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();
+        }
+    }
+
+    private void RemoveGenericPackage(ModularPackageService.Release r)
+    {
+        if(OperationBusy||ManagedPackageReceipt(r)==null)return;
+        if(NeonDialog.Show(this,T2("Move this test installation to backup? Stable installations remain unchanged.","Spostare questa installazione di test nel backup? Le installazioni stabili rimangono invariate.","¿Mover esta instalación de prueba a la copia? Las instalaciones estables no cambian.","Déplacer cette installation de test vers une sauvegarde ? Les installations stables restent inchangées.","Testinstallation in die Sicherung verschieben? Stabile Installationen bleiben unverändert.")+"\n"+ManagedPackageFolder(r),"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        try{ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,r.productId,r.kind);Refresh();}
+        catch(Exception ex){NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
+    }
+    private async void LaunchGenericPackage(ModularPackageService.Release r)
+    {
+        if(OperationBusy||r.kind!="standalone"||ManagedPackageReceipt(r)==null)return;
+        pluginCheckBusy=true;UpdateSelectedProductPanel();
+        try{
+            var folder=ManagedPackageFolder(r);await Task.Run(()=>ModularPackageService.VerifyExecutable(folder,r.productId,r.executable));
+            Process.Start(new ProcessStartInfo(Path.Combine(folder,r.executable)){WorkingDirectory=folder,UseShellExecute=true});
+        }catch(Exception ex){NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        finally{pluginCheckBusy=false;Refresh();}
+    }
+}
