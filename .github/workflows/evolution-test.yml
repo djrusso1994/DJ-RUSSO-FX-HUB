@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution TEST 9
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 10
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -19,37 +19,11 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
-      - name: Fetch frozen Vocal Remover X candidate
-        uses: actions/download-artifact@v7
-        with:
-          name: VOCAL-REMOVER-X-v0.1.41-TEST2.37-APP-UPDATE
-          run-id: 48308138093
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/vocal-rc
       - name: Run modular package regression tests
         shell: pwsh
         run: |
           dotnet run --project tools/ModularPackageTests/ModularPackageTests.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Verify frozen modular artifact identity
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $digest = gh api "repos/$env:GITHUB_REPOSITORY/actions/artifacts/16292680030" --jq .digest
-          if ($LASTEXITCODE -or $digest -ne 'sha256:6b5a3fa48de0e31b92dcd2f521e8040016b36f8cdc803f4687bbfa925e682883') { throw 'Frozen modular artifact mismatch' }
-      - name: Get verified RC manifest for optional local import
-        uses: actions/download-artifact@v7
-        with:
-          name: VOCAL-REMOVER-X-RC-v0.1.41-MODULAR-ZIP9-TEST
-          run-id: 48311418756
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/vocal-modular
-      - name: Retain only the modular manifest
-        shell: pwsh
-        run: |
-          Copy-Item "$env:RUNNER_TEMP/vocal-modular/vocal-remover-x-test-manifest.json" "$env:RUNNER_TEMP/vocal-remover-x-test-manifest.json"
-          Remove-Item "$env:RUNNER_TEMP/vocal-modular" -Recurse -Force
       - name: Build test-only portable HUB
         shell: pwsh
         run: |
@@ -62,14 +36,11 @@ jobs:
           dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o analyzer-output
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item analyzer-output/DJRussoHubPerformanceAnalyzer.exe publish/DJRussoHubPerformanceAnalyzer.exe -Force
-          Copy-Item "$env:RUNNER_TEMP/vocal-remover-x-test-manifest.json" publish/vocal-remover-x-test-manifest.json -Force
-          $exe = Get-Item "$env:RUNNER_TEMP/vocal-rc/DJRussoVocalRemoverX.exe"
-          if ($exe.VersionInfo.FileVersion -notlike '0.1.41*') { throw 'Incorrect RC executable version' }
-          @{version='0.1.41';build='TEST 2.37';sourceCommit='8be17a442982be17253f0f20fd34994af2abe297';sizeBytes=$exe.Length;sha256=(Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()} | ConvertTo-Json | Set-Content publish/vocal-preview.json -Encoding utf8
+          if ((Test-Path publish/vocal-preview.json) -or (Test-Path publish/vocal-remover-x-test-manifest.json)) { throw 'Legacy Vocal manifest unexpectedly bundled' }
           $catalog = Get-Content publish/plugins.json -Raw | ConvertFrom-Json
           if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
-          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.8.58*') { throw 'Wrong HUB version' }
-          'Evolution Update TEST 9 — portable preview. Existing stable installation is not replaced. Select VOCAL REMOVER X, link the already installed TEST 2.37 executable, then Launch. Independent test feed, theme variants and notification catalog. Catalog-driven scan/diagnostic rows and standalone component and executable checks. All compatible VST3 and standalone packages use the verified modular engine; pause/resume/cancel and open folder; notifications wrap and all nine themes share the same grid. VST3 test folder is separate from system VST3. Use optional local import in Components with the extracted frozen modular test artifact; online packages not published. Online sources require verified remote catalog descriptors; managed uninstall archives files to local backup. Stable installation remains unchanged. Do not copy this portable package into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
+          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.9.0*') { throw 'Wrong HUB version' }
+          'Evolution v0.9.0 TEST 10 - isolated portable preview. SCNet-large Vocal Remover X v0.1.42 is recognized; online packages remain disabled until a separately reviewed release is published. Legacy HTDemucs manifests and binaries are not included. Other modular products remain available. Do not copy this preview into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
       - name: Smoke-test HUB startup
         shell: pwsh
         run: |
@@ -78,7 +49,7 @@ jobs:
           finally { $p.Refresh(); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.8.58-TEST9-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST10-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error
