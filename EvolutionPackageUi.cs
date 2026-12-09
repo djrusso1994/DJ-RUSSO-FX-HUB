@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Windows.Controls;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -123,5 +125,38 @@ public partial class MainWindow
             Process.Start(new ProcessStartInfo(Path.Combine(folder,r.executable)){WorkingDirectory=folder,UseShellExecute=true});
         }catch(Exception ex){NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
         finally{pluginCheckBusy=false;Refresh();}
+    }
+
+    private async Task CheckEvolutionPluginUpdatesAsync()
+    {
+        if(OperationBusy)return;
+        if(evolutionFeedBusy){NeonToast.Show(this,T2("Catalog check already running.","Controllo catalogo già in corso.","Comprobación en curso.","Vérification en cours.","Katalogprüfung läuft bereits."));return;}
+        pluginCheckBusy=true;PluginUpdatesButton.IsEnabled=false;
+        PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
+        InlineProgressStatus.Text=T2("Checking all products…","Controllo tutti i prodotti…","Comprobando productos…","Vérification des produits…","Alle Produkte prüfen…");
+        bool online=false;
+        try{online=await RefreshEvolutionFeedAsync();}
+        finally{pluginCheckBusy=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdateSelectedProductPanel();}
+        if(!online){
+            NeonDialog.Show(this,T2("Online check failed. Cached catalog preserved; current availability could not be verified.","Controllo online non riuscito. Catalogo locale conservato; disponibilità attuale non verificata.","No se pudo verificar en línea. Se conserva el catálogo local.","Vérification en ligne impossible. Catalogue local conservé.","Online-Prüfung fehlgeschlagen. Lokaler Katalog bleibt erhalten."),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);return;
+        }
+        var available=AllModularReleases(evolutionFeed).ToArray();
+        var updates=available.Where(r=>HasEvolutionUpdate(r.productId)).ToArray();
+        var installed=available.Count(r=>KnownInstalledVersion(r.productId)!=null);
+        var body=new StackPanel();
+        var dialog=ExtrasWindow(T2("Plugin updates","Aggiornamenti plugin","Actualizaciones de plugins","Mises à jour des plugins","Plugin-Updates"),body);
+        body.Children.Add(ExtraText(T2("Catalog checked successfully","Catalogo verificato","Catálogo verificado","Catalogue vérifié","Katalog geprüft"),true));
+        body.Children.Add(ExtraText(T2("Installed packages detected: ","Pacchetti installati rilevati: ","Paquetes instalados detectados: ","Paquets installés détectés : ","Installierte Pakete erkannt: ")+installed+" / "+available.Length));
+        body.Children.Add(ExtraText(updates.Length==0?(installed==0?T2("No recognized installations in the online catalog.","Nessuna installazione riconosciuta nel catalogo online.","No hay instalaciones reconocidas.","Aucune installation reconnue.","Keine erkannten Installationen."):T2("All recognized installed packages are up to date.","Tutti i pacchetti installati riconosciuti sono aggiornati.","Todos los paquetes reconocidos están actualizados.","Tous les paquets reconnus sont à jour.","Alle erkannten Pakete sind aktuell.")):T2("Updates available: ","Aggiornamenti disponibili: ","Actualizaciones disponibles: ","Mises à jour disponibles : ","Updates verfügbar: ")+updates.Length,true));
+        foreach(var release in updates){
+            var product=plugins.FirstOrDefault(p=>p.id==release.productId||release.effectIds?.Contains(p.id)==true);
+            if(product==null)continue;
+            var card=new StackPanel();card.Children.Add(ExtraText(NoteProductName(release.productId)+" · v"+KnownInstalledVersion(release.productId)+" → v"+release.version,true));
+            if(ReleaseNotesFor(release.productId).Any())card.Children.Add(MakeReleaseNotesButton(release.productId,dialog));
+            card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=product.id;foreach(var item in catalogCards)item.IsSelected=item.Id==product.id;UpdateSelectedProductPanel();}));
+            body.Children.Add(ExtraCard(card));
+        }
+        body.Children.Add(ExtraText(T2("Test channel: stable VST3 installations remain unchanged. Products without a published package are excluded.","Canale test: le installazioni VST3 stabili restano invariate. I prodotti senza pacchetto pubblicato sono esclusi.","Canal de prueba: los VST3 estables no cambian. Se excluyen productos sin paquete publicado.","Canal test : les VST3 stables restent inchangés. Produits sans paquet publié exclus.","Testkanal: stabile VST3 bleiben unverändert. Produkte ohne veröffentlichtes Paket sind ausgeschlossen.")));
+        GlassModal.ShowDialog(dialog);
     }
 }
