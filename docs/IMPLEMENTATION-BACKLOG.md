@@ -22,6 +22,8 @@ Questo documento è la checklist di riferimento per le prossime sessioni. La [ro
 
 - [ ] ST-07 — Regola Single Instance concordata: una sola istanza HUB per sessione Windows, mutex e segnalazione all'istanza esistente per ripristino/attivazione; evitare download/installazioni duplicati. Estendere ai programmi standalone (Meter X, Vocal Remover X e successivi) ma non ai VST3. Verificare doppio avvio, finestra minimizzata, dialoghi modali, crash, rilascio del blocco e compatibilità con avvio da HUB. Vocal Remover X TEST 2.22 include una prima implementazione; verifica su Windows ancora richiesta.
 
+- [ ] ST-08 — Branding approvato da Giuseppe il 9 dicembre 2026 per HUB v0.8.50: nome ufficiale **Evolution Update**; slogan esatto **New architecture. New possibilities.** Inserire entrambi nel README GitHub e nell'annuncio di rilascio del Notification Center (campanellina) interno all'HUB, con grafica Neon Ghost coerente e testo delle novità effettivamente collaudate. Mantenere lo slogan originale inglese anche nelle versioni localizzate. Preparare sul ramo di sviluppo, pubblicare solo dopo approvazione della release; non modificare l'attuale Winter Update stabile.
+
 ## P1 — Content Manager e cataloghi indipendenti
 
 ### Fondazione
