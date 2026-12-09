@@ -109,6 +109,28 @@ def main():
         raise ValueError("Too many themes or duplicate name")
     if themes != feed["themes"]:
         feed["themes"]=themes
+        notes = feed.setdefault("releaseNotes", [])
+        existing_ids = {n["id"] for n in notes}
+        from datetime import date
+        for t in themes:
+            if old.get(t["id"]) == t:
+                continue
+            note_id = "art-" + t["id"][:40] + "-" + t["version"].replace(".", "-")
+            if note_id in existing_ids:
+                continue
+            lines = [
+                "Updated the independently downloadable 4K artwork and preview.",
+                "Aggiornati il wallpaper 4K e l'anteprima scaricabili indipendentemente.",
+                "Actualizados el fondo 4K y la vista previa descargables de forma independiente.",
+                "Fond 4K et aperçu téléchargeables séparément mis à jour.",
+                "Unabhängig herunterladbarer 4K-Hintergrund und Vorschau aktualisiert."
+            ]
+            if t["id"] not in old:
+                lines = ["New theme and 4K wallpaper in the remote catalog.","Nuovo tema e wallpaper 4K nel catalogo remoto.","Nuevo tema y fondo 4K en el catálogo remoto.","Nouveau thème et fond 4K dans le catalogue distant.","Neues Theme und 4K-Hintergrund im Online-Katalog."]
+            notes.append({"id":note_id,"productId":t["id"],"version":t["version"],"date":date.today().isoformat(),"title":[t["name"]]*5,"sections":[{"kind":"new" if t["id"] not in old else "improved","lines":[lines]}],"status":"preview"})
+            existing_ids.add(note_id)
+        if len(notes)>150:
+            raise ValueError("Release notes limit reached; archive historical entries explicitly.")
         feed["revision"]+=1
         data=json.dumps(feed,ensure_ascii=False,indent=2)+"\n"
         if len(data.encode("utf-8"))>262144:
