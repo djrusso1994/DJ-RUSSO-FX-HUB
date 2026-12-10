@@ -7,6 +7,8 @@ public partial class MainWindow{
         GlassModal.StyleClose(CloseWindowButton,this);
         GlassModal.StyleClose(CloseScanButton,this);
         GlassModal.StyleClose(CloseSettingsButton,this);
+        CloseScanButton.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
+        CloseSettingsButton.ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen");
         RefreshMaximizeGlyph();
     }
     private void RefreshMaximizeGlyph(){

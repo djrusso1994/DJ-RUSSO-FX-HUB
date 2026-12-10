@@ -2642,7 +2642,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
   });
   var frame=new Border {
    BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),
-   Background=(Brush)FindResource("BgBrush"),CornerRadius=new CornerRadius(10),
+   Background=GlassModal.ReadableSurface(this),CornerRadius=new CornerRadius(10),
    Margin=new Thickness(2),SnapsToDevicePixels=true
   };
   var root=new DockPanel();
@@ -2652,7 +2652,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    if(root.ActualWidth>0 && root.ActualHeight>0)
     root.Clip=new RectangleGeometry(new Rect(0,0,root.ActualWidth,root.ActualHeight),8.5,8.5);
   };
-  var titleBar=new Grid {Height=48,Background=(Brush)FindResource("SidebarBrush")};
+  var titleBar=new Grid {Height=48,Background=GlassModal.ReadableSurface(this,true)};
   titleBar.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
   titleBar.ColumnDefinitions.Add(new ColumnDefinition{Width=GridLength.Auto});
   var title=new TextBlock {Text="DJ RUSSO FX HUB  •  "+T("guide"),FontSize=14,
@@ -2741,7 +2741,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     string iconName=line switch {"ABOUT"=>"@info","INFORMAZIONI"=>"@info","INFORMACIÓN"=>"@info","INFORMATIONS"=>"@info","INFORMATIONEN"=>"@info","INSTALLATION AND REMOVAL"=>"@package","INSTALLAZIONE E RIMOZIONE"=>"@package","INSTALACIÓN Y ELIMINACIÓN"=>"@package","INSTALLATION ET SUPPRESSION"=>"@package","INSTALLATION UND ENTFERNUNG"=>"@package","FX HUB UPDATES"=>"@update","AGGIORNAMENTI FX HUB"=>"@update","ACTUALIZACIONES FX HUB"=>"@update","MISES À JOUR FX HUB"=>"@update","PLUGIN UPDATES"=>"@download","AGGIORNAMENTI PLUGIN"=>"@download","ACTUALIZACIONES PLUGIN"=>"@download","MISES À JOUR PLUGINS"=>"@download","PLUGIN-UPDATES"=>"@download","SECURITY AND SHA-256"=>"@security","SICUREZZA E SHA-256"=>"@security","SEGURIDAD Y SHA-256"=>"@security","SÉCURITÉ ET SHA-256"=>"@security","SICHERHEIT UND SHA-256"=>"@security","COMPATIBILITY AND REQUIREMENTS"=>"@monitor","COMPATIBILITÀ E REQUISITI"=>"@monitor","COMPATIBILIDAD Y REQUISITOS"=>"@monitor","COMPATIBILITÉ ET CONFIGURATION"=>"@monitor","KOMPATIBILITÄT UND ANFORDERUNGEN"=>"@monitor","DETECTION AND DIAGNOSTICS"=>"@diagnostic","RILEVAMENTO E DIAGNOSTICA"=>"@diagnostic","DETECCIÓN Y DIAGNÓSTICO"=>"@diagnostic","DÉTECTION ET DIAGNOSTIC"=>"@diagnostic","ERKENNUNG UND DIAGNOSE"=>"@diagnostic","UPDATES AND SETTINGS"=>"@settings","AGGIORNAMENTI E IMPOSTAZIONI"=>"@settings","ACTUALIZACIONES Y AJUSTES"=>"@settings","MISES À JOUR ET PARAMÈTRES"=>"@settings","UPDATES UND EINSTELLUNGEN"=>"@settings","TROUBLESHOOTING"=>"@tools","RISOLUZIONE DEI PROBLEMI"=>"@tools","SOLUCIÓN DE PROBLEMAS"=>"@tools","DÉPANNAGE"=>"@tools","FEHLERBEHEBUNG"=>"@tools","SUPPORT"=>"@support","SUPPORTO"=>"@support","SOPORTE"=>"@support","ASSISTANCE"=>"@support","CREDITS"=>"@credits","CREDITI"=>"@credits","CRÉDITOS"=>"@credits","CRÉDITS"=>"@credits","MITWIRKENDE"=>"@credits",_=>line};
     group.Children.Add(SectionIcon(iconName));
     paragraph.Margin=new Thickness(0,0,0,0);paragraph.VerticalAlignment=VerticalAlignment.Center;group.Children.Add(paragraph);
-    var card=new Border{Child=group,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
+    var card=new Border{Child=group,Background=GlassModal.ReadableSurface(this,true),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
     guideBody.Children.Add(card);
     if(!sectionLinks.ContainsKey(line)){
      sectionLinks.Add(line,card);
@@ -2760,7 +2760,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     var product=p;
     if(!sectionLinks.TryGetValue(product.name.ToUpperInvariant(),out var productSection)){
      var heading=new StackPanel{Orientation=Orientation.Horizontal};heading.Children.Add(SectionIcon(product.name));var label=ExtraText(product.name,true);label.Margin=new Thickness(0);heading.Children.Add(label);
-     productSection=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
+     productSection=new Border{Child=heading,Background=GlassModal.ReadableSurface(this,true),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
      guideBody.Children.Insert(productInsert++,productSection);sectionLinks[product.name.ToUpperInvariant()]=productSection;
      var remote=RemoteManual(product.id);
      var shortGuide=(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest?new[]{VocalInstallHelp()}.Concat(VocalManualBody()).ToArray():remote?.body)??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());

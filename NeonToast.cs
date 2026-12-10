@@ -15,10 +15,15 @@ namespace DJRussoFXHub;
 internal static class NeonToast
 {
     private static readonly System.Collections.Generic.Dictionary<Window,Window> active=new();
+    private static readonly System.Collections.Generic.Dictionary<Window,System.Collections.Generic.Queue<(string message,bool warning,string? product,string? operation)>> pending=new();
     public static void Show(Window owner, string message, bool warning = false,string? product=null,string? operation=null)
     {
         if (!owner.IsLoaded || !owner.IsVisible || owner.WindowState==WindowState.Minimized) return;
-        if(active.TryGetValue(owner,out var previous))previous.Close();
+        if(active.ContainsKey(owner)){
+            if(!pending.TryGetValue(owner,out var queue))pending[owner]=queue=new();
+            if(queue.Count<24)queue.Enqueue((message,warning,product,operation));
+            return;
+        }
         Brush From(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
         var surface = GlassModal.ReadableSurface(owner);
         var foreground = From("FgBrush", Brushes.White);
@@ -116,8 +121,8 @@ internal static class NeonToast
         owner.Closed += OwnerClosed;
         void OwnerMoved(object? sender, EventArgs args) { if (window.IsVisible) Position(); }
         void OwnerResized(object? sender, SizeChangedEventArgs args) { if (window.IsVisible) Position(); }
-        void OwnerStateChanged(object? sender, EventArgs args) { if(owner.WindowState==WindowState.Minimized)window.Close();else if(window.IsVisible)Position(); }
-        void OwnerClosed(object? sender, EventArgs args) { if (window.IsVisible) window.Close(); }
+        void OwnerStateChanged(object? sender, EventArgs args) { if(owner.WindowState==WindowState.Minimized){pending.Remove(owner);window.Close();}else if(window.IsVisible)Position(); }
+        void OwnerClosed(object? sender, EventArgs args) { pending.Remove(owner);if (window.IsVisible) window.Close(); }
         bool dismissed=false,closing=false;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(warning?8:5) };
         HwndSource? ownerSource=PresentationSource.FromVisual(owner) as HwndSource,toastSource=null;
@@ -163,6 +168,10 @@ internal static class NeonToast
             owner.SizeChanged -= OwnerResized;
             owner.StateChanged -= OwnerStateChanged;
             owner.Closed -= OwnerClosed;
+            if(pending.TryGetValue(owner,out var queue)&&queue.Count>0){
+                var next=queue.Dequeue();if(queue.Count==0)pending.Remove(owner);
+                owner.Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>Show(owner,next.message,next.warning,next.product,next.operation)));
+            }else pending.Remove(owner);
         };
         bool animate=(owner as MainWindow)?.GraphicsProfile!=0;
         if(animate)border.Opacity=0;else slide.Y=0;

@@ -66,9 +66,11 @@ jobs:
       - name: Build test-only portable HUB
         shell: pwsh
         run: |
-          dotnet publish DJRussoFXHub.csproj -warnaserror:CS8602 -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o publish
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/PerformanceAnalyzer/fit-hub-icon.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet publish DJRussoFXHub.csproj -warnaserror:CS8602 -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o publish
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/PerformanceAnalyzer/build-icon.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

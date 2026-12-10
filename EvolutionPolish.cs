@@ -24,9 +24,27 @@ public partial class MainWindow{
             image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
             image.EndInit();image.Freeze();
         }catch{return;}
-        OfficialHeaderBanner.Source=image;
+        // Keep the approved artwork; remove the dark peripheral plate through alpha,
+        // never recolor or crop the actual lettering and emblem.
+        try{OfficialHeaderBanner.Source=FeatherHeaderPlate(image);}catch{OfficialHeaderBanner.Source=image;}
         OfficialHeaderBanner.Visibility=Visibility.Visible;
         LegacyHeaderTitle.Visibility=Visibility.Collapsed;
+    }
+    private static System.Windows.Media.Imaging.BitmapSource FeatherHeaderPlate(System.Windows.Media.Imaging.BitmapSource source){
+        var input=new System.Windows.Media.Imaging.FormatConvertedBitmap(source,PixelFormats.Bgra32,null,0);
+        int width=input.PixelWidth,height=input.PixelHeight,stride=checked(width*4);
+        var pixels=new byte[checked(stride*height)];input.CopyPixels(pixels,stride,0);
+        static double Smooth(double a,double b,double v){double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+            int i=y*stride+x*4;if(pixels[i+3]==0)continue;
+            double nx=Math.Abs((x+.5)/width-.5)*2,ny=Math.Abs((y+.5)/height-.5)*2;
+            double peripheral=Math.Max(Smooth(.65,.97,nx),Smooth(.53,.98,ny));
+            double light=Math.Max(pixels[i],Math.Max(pixels[i+1],pixels[i+2]))/255d;
+            double keep=1-peripheral*(1-Smooth(.12,.48,light));
+            pixels[i+3]=(byte)Math.Round(pixels[i+3]*keep);
+        }
+        var result=System.Windows.Media.Imaging.BitmapSource.Create(width,height,source.DpiX,source.DpiY,PixelFormats.Bgra32,null,pixels,stride);
+        result.Freeze();return result;
     }
     private void InitializeEvolutionPolish(){
         if(!HubBuildIdentity.IsTest)return;

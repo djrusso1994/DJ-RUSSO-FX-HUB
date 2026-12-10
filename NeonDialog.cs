@@ -29,6 +29,7 @@ internal static class NeonDialog
         var surface = Resource("PanelBrush", new SolidColorBrush(Color.FromRgb(21, 26, 48)));
         if(surface is SolidColorBrush sb){var c=sb.Color;c.A=255;surface=new SolidColorBrush(c);}
         var panel = Resource("SidebarBrush", new SolidColorBrush(Color.FromRgb(16, 17, 39)));
+        if(owner!=null){surface=GlassModal.ReadableSurface(owner,true);panel=GlassModal.ReadableSurface(owner,true);}
         var fg = Resource("FgBrush", Brushes.White);
         var accent = Resource("AccentBrush", new SolidColorBrush(Color.FromRgb(163, 106, 255)));
         var cyan = Resource("SecondaryBrush", new SolidColorBrush(Color.FromRgb(125, 239, 255)));
@@ -79,7 +80,7 @@ internal static class NeonDialog
         {
             BorderBrush = accent,
             BorderThickness = new Thickness(1.6),
-            Background = bg,
+            Background = owner!=null?GlassModal.ReadableSurface(owner):bg,
             CornerRadius = new CornerRadius(12),
             SnapsToDevicePixels = true
         };
@@ -389,6 +390,7 @@ internal static class NeonDialog
             byte Blend(byte x,byte y)=>(byte)(x*0.82+y*0.18);
             cardSurface=new SolidColorBrush(Color.FromRgb(Blend(p.Color.R,baseBrush.Color.R),Blend(p.Color.G,baseBrush.Color.G),Blend(p.Color.B,baseBrush.Color.B)));
         }
+        cardSurface=GlassModal.ReadableSurface(owner,true);
         var dialog=new Window {
             Owner=owner, Title=caption, Width=780, MinWidth=520, MinHeight=350, MaxWidth=Math.Max(520,owner.ActualWidth-24),
             MaxHeight=Math.Max(300,Math.Min(880,SystemParameters.WorkArea.Height-48)),
@@ -540,7 +542,7 @@ internal static class NeonDialog
         stack.Children.Add(loading);
         root.Children.Add(scroll);
         dialog.Resources.MergedDictionaries.Add(owner.Resources);
-        dialog.Content=new Border{Child=new System.Windows.Documents.AdornerDecorator{Child=root},Background=bg,BorderBrush=accent,
+        dialog.Content=new Border{Child=new System.Windows.Documents.AdornerDecorator{Child=root},Background=GlassModal.ReadableSurface(owner),BorderBrush=accent,
             BorderThickness=new Thickness(1.6),CornerRadius=new CornerRadius(12),Margin=new Thickness(2)};
         bool loadingReport=true;
         close.IsEnabled=false;x.IsEnabled=false;
