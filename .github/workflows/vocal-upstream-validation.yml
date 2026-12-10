@@ -1,0 +1,106 @@
+name: Vocal upstream runtime - Windows validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths:
+      - 'tools/VocalUpstream/**'
+      - '.github/workflows/vocal-upstream-validation.yml'
+permissions: {}
+jobs:
+  model-identity:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Read pinned model inventory only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir identity
+          gh api --method GET repos/djrusso1994/DJ-RUSSO-FX-HUB/releases/assets/856745489 -H 'Accept: application/octet-stream' > identity/ai-models.files.json
+          echo '62f522b391db7572409c9c9ec907d7bfecc0778cb7cd7122cf95157f9a75b19e  identity/ai-models.files.json' | sha256sum --check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: vocal-pinned-model-inventory
+          path: identity/
+          retention-days: 7
+  windows:
+    needs: model-identity
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PIP_NO_CACHE_DIR: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v5
+        with:
+          name: vocal-pinned-model-inventory
+          path: identity/
+      - name: Install build-host model downloader
+        run: python -m pip --isolated install --index-url https://pypi.org/simple gdown==5.2.0
+      - name: Assemble local runtime from original providers
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force upstream-report | Out-Null
+          Set-Content upstream-report/STATUS.txt 'Validation started; no distribution approval.'
+          python -u tools/VocalUpstream/prepare_upstream_runtime.py --stage "$env:RUNNER_TEMP/vocal-upstream" --model-inventory identity/ai-models.files.json --report upstream-report
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Exercise actual SCNet separation, MIDI and FFmpeg exports
+        shell: pwsh
+        run: |
+          $root="$env:RUNNER_TEMP/vocal-upstream"
+          $env:ROOT=$root
+          @'
+          import os,numpy as np,soundfile as sf
+          from pathlib import Path
+          p=Path(os.environ["ROOT"])
+          t=np.arange(44100*2,dtype=np.float32)/44100
+          sf.write(p/"source.wav",np.column_stack([.15*np.sin(2*np.pi*440*t),.12*np.sin(2*np.pi*660*t)]),44100)
+          '@ | Set-Content "$root/smoke.py"
+          & "$root/engine/python.exe" "$root/smoke.py"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$root/engine/python.exe" tools/VocalRemoverX/run_scnet.py -d cpu --model-dir "$root/model-cache/scnet-large" --source-dir "$root/engine/scnet-source" -o "$root/two" --two-stems vocals -- "$root/source.wav"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$root/engine/python.exe" tools/VocalRemoverX/run_scnet.py -d cpu --model-dir "$root/model-cache/scnet-large" --source-dir "$root/engine/scnet-source" -o "$root/four" -- "$root/source.wav"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$root/midi-engine/python.exe" tools/VocalRemoverX/midi_ai.py "$root/source.wav" "$root/result.mid" 0
+          if ($LASTEXITCODE -or !(Test-Path "$root/result.mid")) { throw 'MIDI smoke failed' }
+          & "$root/export-tools/ffmpeg.exe" -v error -y -i "$root/two/vocals.wav" "$root/vocals.mp3"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "$root/export-tools/ffmpeg.exe" -v error -y -i "$root/two/vocals.wav" "$root/vocals.flac"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          @'
+          import os,numpy as np,soundfile as sf
+          from pathlib import Path
+          p=Path(os.environ["ROOT"])
+          for mode,names in {"two":{"vocals","no_vocals"},"four":{"vocals","bass","drums","other"}}.items():
+              files=list((p/mode).glob("*.wav"))
+              assert {f.stem for f in files}==names
+              for f in files:
+                  x,sr=sf.read(f,always_2d=True)
+                  assert x.shape==(88200,2) and sr==44100 and np.isfinite(x).all()
+          mix,_=sf.read(p/"source.wav")
+          v,_=sf.read(p/"two/vocals.wav")
+          inst,_=sf.read(p/"two/no_vocals.wav")
+          assert np.max(np.abs(mix-v-inst))<1e-5
+          '@ | Set-Content "$root/check.py"
+          & "$root/engine/python.exe" "$root/check.py"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Content upstream-report/STATUS.txt 'Windows CPU inference, MIDI and MP3/FLAC passed. CUDA runtime imported; real GPU test and HUB integration still required.'
+      - name: Upload reports only
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vocal-upstream-validation-report
+          path: upstream-report/
+          if-no-files-found: warn
+          retention-days: 7
