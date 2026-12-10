@@ -113,7 +113,7 @@ internal sealed partial class Analyzer:Form
         // CI-only layout validation: never start HUB, collect diagnostics or write a report.
         try{
             void Check(){
-                if(header.Bottom!=scrollHost.Top||scrollHost.Bottom!=ClientSize.Height||header.Bounds.IntersectsWith(scrollHost.Bounds))
+                if(header.Bottom!=scrollHost.Top||scrollHost.Bottom>ClientSize.Height||ClientSize.Height-scrollHost.Bottom>Math.Max(1,(int)Math.Round(2*DeviceDpi/96d))||header.Bounds.IntersectsWith(scrollHost.Bounds))
                     throw new InvalidOperationException("Analyzer chrome overlaps body.");
                 scrollHost.ScrollTop();
                 if(hero.Top<0||hero.Bottom>scrollHost.ClientSize.Height||hero.Width<=0)

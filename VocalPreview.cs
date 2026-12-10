@@ -211,7 +211,7 @@ public partial class MainWindow{
     catch(Exception ex){HubPerformanceTrace.Error("vocal.manifest.cache",ex);}
    }
    VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;await RefreshVocalUiStateAsync();
-   if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalUiVersion);SaveEvolutionRead();}
+   if(VocalPreviewDetected){var repairId="vocal-repair@"+VocalUiVersion;evolutionRead.Remove(repairId);evolutionReadDates.Remove(repairId);evolutionDismissed.Remove(repairId);SaveEvolutionRead();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
    InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();
    NeonToast.Show(this,repair&&repairedFiles==0?T2("No repair needed — all files verified","Nessuna riparazione necessaria — tutti i file verificati","No se necesita reparar — archivos verificados","Aucune réparation nécessaire — fichiers vérifiés","Keine Reparatur nötig — Dateien geprüft"):repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft")+(repairedFiles>0?" · "+repairedFiles+" "+T2("files restored","file ripristinati","archivos restaurados","fichiers restaurés","Dateien wiederhergestellt"):""):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));

@@ -20,11 +20,12 @@ public partial class MainWindow{
         catalogFollowTimer?.Stop();
         if(Environment.TickCount64<catalogManualUntil)return;
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>{
-            if(!bulkBusy||Environment.TickCount64<catalogManualUntil||!CatalogScroll.IsVisible)return;
+            if(!bulkBusy||selectedProductId!=id||Environment.TickCount64<catalogManualUntil||!CatalogScroll.IsVisible)return;
             var item=PluginList.Items.Cast<PluginCard>().FirstOrDefault(c=>c.Id==id);
             if(item==null)return;
             PluginList.UpdateLayout();
             if(PluginList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement container)return;
+            if(!CatalogScroll.IsAncestorOf(container))return;
             double y=container.TransformToAncestor(CatalogScroll).Transform(new Point(0,0)).Y;
             if(y>=0&&y+container.ActualHeight<=CatalogScroll.ViewportHeight)return;
             double start=CatalogScroll.VerticalOffset,target=Math.Clamp(start+y-(CatalogScroll.ViewportHeight-container.ActualHeight)/2,0,CatalogScroll.ScrollableHeight);
@@ -32,7 +33,7 @@ public partial class MainWindow{
             var clock=Stopwatch.StartNew();
             var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(GraphicsProfile==2?16:33)};
             catalogFollowTimer=timer;
-            timer.Tick+=(_,_)=>{if(!bulkBusy||Environment.TickCount64<catalogManualUntil){timer.Stop();return;}double t=Math.Min(1,clock.Elapsed.TotalMilliseconds/280);CatalogScroll.ScrollToVerticalOffset(start+(target-start)*(1-Math.Pow(1-t,3)));if(t>=1)timer.Stop();};
+            timer.Tick+=(_,_)=>{if(!bulkBusy||selectedProductId!=id||Environment.TickCount64<catalogManualUntil){timer.Stop();return;}double t=Math.Min(1,clock.Elapsed.TotalMilliseconds/280);CatalogScroll.ScrollToVerticalOffset(start+(target-start)*(1-Math.Pow(1-t,3)));if(t>=1)timer.Stop();};
             timer.Start();
         }));
     }
@@ -43,7 +44,7 @@ public partial class MainWindow{
     private void PopulateScanPaths(string paths){
         ScanResultsPath.Text=paths;
         ScanPathRows.Children.Clear();
-        foreach(var path in paths.Split('\n',StringSplitOptions.RemoveEmptyEntries).Append(VocalScanPath()).Distinct(StringComparer.OrdinalIgnoreCase)){
+        foreach(var path in paths.Split('\n',StringSplitOptions.RemoveEmptyEntries).Append(VocalScanPath()).Select(p=>p.Trim()).Where(p=>!string.IsNullOrWhiteSpace(p)).Distinct(StringComparer.OrdinalIgnoreCase)){
             var line=new DockPanel{Margin=new Thickness(0,0,0,5)};
             var copy=ExtraAction(T2("Copy","Copia","Copiar","Copier","Kopieren"),"M6,6 H18 V18 H6 Z M3,14 H2 V2 H14 V3",(_,_)=>{try{Clipboard.SetText(path);}catch{}});
             copy.MinHeight=28;copy.Height=32;copy.FontSize=11;copy.Padding=new Thickness(5,2,5,2);copy.Margin=new Thickness(4,0,0,0);DockPanel.SetDock(copy,Dock.Right);line.Children.Add(copy);

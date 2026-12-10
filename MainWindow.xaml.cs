@@ -936,7 +936,7 @@ public partial class MainWindow : Window
  private IEnumerable<PluginInfo> StandaloneCatalog()=>ActiveCatalog().Where(p=>p.kind=="standalone"||p.id=="meter-x");
  private IEnumerable<PluginInfo> VstCatalog()=>ActiveCatalog().Where(p=>p.kind!="standalone"&&p.id!="meter-x");
  private bool StandaloneDetected(PluginInfo p)=>GenericDetected(p.id)|| (p.detector switch{"vocal-preview"=>VocalPreviewDetected,"meter-exe"=>File.Exists(MeterExePath),_=>p.id=="meter-x"&&File.Exists(MeterExePath)});
- private string StandalonePath(PluginInfo p)=>GenericInstalledPath(p.id)??(p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""});
+ private string StandalonePath(PluginInfo p)=>p.id==VocalPreview.ProductId?(vocalPreviewFolder??(HubBuildIdentity.IsTest?ModularPackageService.InstalledFolder(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId,"standalone"):VocalPreview.DefaultFolder)):GenericInstalledPath(p.id)??(p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""});
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
    var status=p.name+" "+(GenericInstalledVersion(p.id) is { } installedVersion?"v"+installedVersion:p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalUiVersion:CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));

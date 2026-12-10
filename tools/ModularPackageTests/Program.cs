@@ -116,7 +116,18 @@ try
     File.WriteAllText(Path.Combine(current,"personal2.txt"),"keep this too");
     var external=Path.Combine(root,"external.txt");File.WriteAllText(external,"external file");
     var unknown=Path.Combine(M.ProductRoot(settings,id),"cache","personal.txt");File.WriteAllText(unknown,"personal cache file");
-    var bytesRemoved=M.RemoveManagedPayload(settings,id);
+    using(var removeCancellation=new System.Threading.CancellationTokenSource()){
+        removeCancellation.Cancel();
+        bool removeCanceled=false;
+        try{M.RemoveManagedPayload(settings,id,ct:removeCancellation.Token);}catch(OperationCanceledException){removeCanceled=true;}
+        Check(removeCanceled&&File.Exists(Path.Combine(current,"app.exe"))&&File.Exists(Path.Combine(current,"personal2.txt")),"canceled uninstall leaves current files intact");
+    }
+    File.WriteAllText(Path.Combine(current,"engine","data.bin"),"user modified runtime");
+    var removalReports=new List<M.RemovalProgress>();
+    var bytesRemoved=M.RemoveManagedPayload(settings,id,progress:new CaptureProgress<M.RemovalProgress>(p=>removalReports.Add(p)));
+    Check(removalReports.Any(p=>p.phase=="inventory")&&removalReports.Any(p=>p.phase=="remove")&&removalReports.Last().phase=="complete","uninstall emits inventory, actual removal and completion");
+    Check(removalReports.Last().done==removalReports.Last().total&&removalReports.Last().freed==bytesRemoved,"uninstall progress reconciles bytes and processed files");
+    Check(Directory.EnumerateFiles(M.ProductRoot(settings,id),"data.bin",SearchOption.AllDirectories).Any(p=>File.ReadAllText(p)=="user modified runtime"),"uninstall preserves modified managed files");
     Check(File.Exists(external)&&File.Exists(unknown),"complete uninstall protects unrelated and unknown cache files");
     Check(bytesRemoved>0&&!Directory.Exists(current),"complete uninstall releases managed payload");
     Check(Directory.EnumerateFiles(M.ProductRoot(settings,id),"personal2.txt",SearchOption.AllDirectories).Any(),"complete uninstall preserves unknown personal file");
