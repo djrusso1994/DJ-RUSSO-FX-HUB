@@ -1,5 +1,5 @@
 """Local installation of pinned Vocal runtime; no Git, external Python or login."""
-import argparse, hashlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, importlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, zipfile
 
 def emit(phase, component, done=0, total=0, speed=0):
     print("VXPROGRESS "+json.dumps({"phase":phase,"component":component,"bytes":done,"total":total,"bytesPerSecond":speed}),flush=True)
@@ -72,9 +72,62 @@ def run(*cmd):
     p=subprocess.run([str(x) for x in cmd],check=False,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
     if p.returncode:raise RuntimeError("Installer subprocess failed: "+p.stdout[-5000:])
 
+def unpack_wheel(path, site_dir):
+    """Install verified wheel payloads into explicit embedded-Python paths.
+    Do not rely on pip --target's staging scheme under the embeddable runtime.
+    CLI entry-point wrappers are unnecessary for our embedded imports.
+    """
+    prefix=site_dir.parent.parent
+    seen=set()
+    with zipfile.ZipFile(path) as z:
+        for entry in z.infolist():
+            name=entry.filename.replace("\\","/")
+            if name.startswith("/") or ":" in name or ".." in name.split("/") or ((entry.external_attr>>16)&0o170000)==0o120000:
+                raise ValueError("Unsafe wheel entry: "+name)
+            parts=name.split("/")
+            dest=site_dir
+            if len(parts)>=2 and parts[0].endswith(".data"):
+                scheme=parts[1]
+                if scheme in ("purelib","platlib"):dest=site_dir
+                elif scheme=="data":dest=prefix
+                elif scheme=="scripts":dest=prefix/"Scripts"
+                elif scheme=="headers":dest=prefix/"Include"/parts[0][:-5]
+                elif entry.is_dir() and len(parts)<=2:continue
+                else:raise ValueError("Unsupported wheel data scheme: "+name)
+                parts=parts[2:]
+            elif len(parts)==1 and parts[0].endswith(".data") and entry.is_dir():continue
+            if not parts or not any(parts):continue
+            target=dest.joinpath(*parts)
+            if not target.resolve().is_relative_to(prefix.resolve()):raise ValueError("Wheel escapes runtime")
+            if entry.is_dir():target.mkdir(parents=True,exist_ok=True);continue
+            key=str(target).casefold()
+            if key in seen:raise ValueError("Duplicate wheel entry: "+name)
+            seen.add(key)
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if target.exists():
+                # Namespace packages can share an identical file, never silently replace it.
+                with z.open(entry) as src,target.open("rb") as old:
+                    while True:
+                        block=src.read(1024*1024);existing=old.read(1024*1024)
+                        if block!=existing:raise ValueError("Conflicting wheel file: "+str(target))
+                        if not block:break
+            else:
+                with z.open(entry) as src,target.open("xb") as out:shutil.copyfileobj(src,out,1024*1024)
+
 def pip_install(target, files):
-    if not files:return
-    run(sys.executable,"-m","pip","--isolated","install","--disable-pip-version-check","--no-input","--no-deps","--no-index","--no-build-isolation","--no-compile","--ignore-installed","--target",target,*files)
+    for file in files:
+        if file.suffix.lower()==".whl":
+            unpack_wheel(file,target)
+        else:
+            # The pinned MIDI inputs include two sdists; build locally, offline,
+            # with the already verified setuptools and wheel bootstrap.
+            if not file.name.endswith(".tar.gz"):raise ValueError("Unexpected dependency archive: "+file.name)
+            with tempfile.TemporaryDirectory(prefix="vocal-wheel-",dir=str(pathlib.Path(sys.executable).parent)) as tmp:
+                run(sys.executable,"-m","pip","--isolated","wheel","--disable-pip-version-check","--no-input","--no-deps","--no-index","--no-build-isolation","--wheel-dir",tmp,file)
+                wheels=list(pathlib.Path(tmp).glob("*.whl"))
+                if len(wheels)!=1:raise RuntimeError("Expected one locally built wheel for "+file.name)
+                unpack_wheel(wheels[0],target)
+    importlib.invalidate_caches()
 
 def main():
     a=argparse.ArgumentParser()
@@ -89,19 +142,29 @@ def main():
     bootstrap=lock["bootstrap"]
     pip_asset=next(x for x in bootstrap if x["name"].lower()=="pip")
     pip_file=cached(pip_asset,cache,"Installer")
-    with zipfile.ZipFile(pip_file) as z:safe_extract(z,boot)
     extras=[cached(x,cache,"Installer / "+x["name"]) for x in bootstrap if x is not pip_asset]
     emit("extract","Installer")
-    pip_install(boot,extras)
+    if any(p.suffix.lower()!=".whl" for p in [pip_file,*extras]):raise ValueError("Installer requires wheels")
+    for p in [pip_file,*extras]:unpack_wheel(p,boot)
     import site
     site.addsitedir(str(boot))
-    sys.path.insert(0,str(boot))
+    if str(boot) not in sys.path:sys.path.insert(0,str(boot))
+    importlib.invalidate_caches()
+    # Fail before downloading the large runtime if the bootstrap is not importable.
+    import gdown, pip, setuptools, wheel
+    run(sys.executable,"-c","import gdown,pip,setuptools,wheel; assert gdown.__version__=='5.2.0'")
+    emit("verify","Installer",1,1)
     ai=runtime(stage/"engine",o.python_zip)
     midi=runtime(stage/"midi-engine",o.python_zip)
     for name,target,items in (("AI engine",ai,lock["ai"]),("MIDI engine",midi,lock["midi"])):
         files=[cached(x,cache,name+" / "+x["name"]) for x in items]
         emit("extract",name)
         pip_install(target,files)
+        if name=="AI engine":
+            run(stage/"engine"/"python.exe","-c","import torch,numpy,soundfile,yaml,imageio_ffmpeg; assert torch.__version__=='2.8.0+cu128'; assert torch.version.cuda=='12.8'")
+        else:
+            run(stage/"midi-engine"/"python.exe","-c","import numpy,onnxruntime,librosa,pretty_midi; from basic_pitch import FilenameSuffix,build_icassp_2022_model_path; assert build_icassp_2022_model_path(FilenameSuffix.onnx).is_file(); from basic_pitch.inference import predict")
+        emit("verify",name,1,1)
     scnet=lock["scnet"]
     source=stage/"engine"/"scnet-source";source.mkdir()
     code=cached(scnet["source"],cache,"SCNet")
