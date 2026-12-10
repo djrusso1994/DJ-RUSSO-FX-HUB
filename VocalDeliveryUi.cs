@@ -58,7 +58,7 @@ public partial class MainWindow{
             PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();
             NeonToast.Show(this,T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
         }catch(OperationCanceledException){NeonToast.Show(this,T2("Canceled; existing installation preserved.","Annullato; installazione esistente conservata.","Cancelado; instalación conservada.","Annulé ; installation conservée.","Abgebrochen; Installation erhalten."));}
-        catch(Exception ex){HubPerformanceTrace.Error("vocal.delivery",ex);NeonDialog.Show(this,T2("Installation could not be completed.","Installazione non completata.","Instalación no completada.","Installation non terminée.","Installation nicht abgeschlossen.")+"\n"+ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        catch(Exception ex){HubPerformanceTrace.Error("vocal.delivery",ex);SharedOperationError();NeonDialog.Show(this,T2("Installation could not be completed.","Installazione non completata.","Instalación no completada.","Installation non terminée.","Installation nicht abgeschlossen.")+"\n"+ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
         finally{
             pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;
             PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;UpdatePluginDownloadStop();Refresh();

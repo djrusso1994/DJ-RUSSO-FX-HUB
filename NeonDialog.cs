@@ -19,7 +19,7 @@ internal static class NeonDialog
         => Show(Application.Current?.MainWindow, message, caption, buttons, image);
 
     public static MessageBoxResult Show(Window? owner, string message, string caption = "",
-        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null, string[]? productNames = null, string[]? neutralStatuses = null, string[]? warningStatuses = null)
+        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null, string[]? productNames = null, string[]? neutralStatuses = null, string[]? warningStatuses = null, string? productVersion = null)
     {
         owner=GlassModal.CurrentOwner(owner);
         Brush Resource(string name, Brush fallback)
@@ -208,7 +208,7 @@ internal static class NeonDialog
             foreach(var name in productNames??new[]{"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","PITCH X","METER X"}){
                 var productRow=new StackPanel{Orientation=Orientation.Horizontal};
                 productRow.Children.Add(CreateProductIcon(name,bg,cyan));
-                productRow.Children.Add(new TextBlock{Text=name,Foreground=fg,FontSize=14,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
+                productRow.Children.Add(new TextBlock{Text=name,Foreground=fg,FontSize=14,TextWrapping=TextWrapping.Wrap,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
                 products.Children.Add(new Border{Child=productRow,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6)});
             }
             content.Children.Add(products);
@@ -219,7 +219,7 @@ internal static class NeonDialog
         }
         else if(confirmation && product.Length>0){
             var content=new StackPanel{Margin=new Thickness(0,0,16,0)};
-            string version=product switch {"FX SHELL"=>"3.0.3","REVERB X"=>"1.3","DELAY X"=>"1.3","COMPRESSOR X"=>"2.2","EQ X"=>"1.1.1","DRIVE X"=>"1.3.3","STEREO X"=>"1.2.0","AUTO MASTER X"=>"1.4.0","TRANSIENT X"=>"1.2.2","PITCH X"=>"1.4.7","METER X"=>"1.2.6",_=>""};
+            string version=productVersion??(product switch {"FX SHELL"=>"3.0.3","REVERB X"=>"1.3","DELAY X"=>"1.3","COMPRESSOR X"=>"2.2","EQ X"=>"1.1.1","DRIVE X"=>"1.3.3","STEREO X"=>"1.2.0","AUTO MASTER X"=>"1.4.0","TRANSIENT X"=>"1.2.2","PITCH X"=>"1.4.7","METER X"=>"1.2.6",_=>""});
             content.Children.Add(new TextBlock{Text=product+(version.Length>0?"  •  v"+version:""),FontSize=18,FontWeight=FontWeights.SemiBold,Foreground=cyan,Margin=new Thickness(0,0,0,10)});
             content.Children.Add(new Border{Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(12),Child=new TextBlock{Text=message,Foreground=fg,FontSize=14,TextWrapping=TextWrapping.Wrap,LineHeight=22}});
             messageScroll.Content=content;

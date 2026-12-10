@@ -12,7 +12,7 @@ namespace DJRussoFXHub;
 public partial class MainWindow{
     private Popup? vocalGearPopup;
     private bool polishReady,progressPanelActive;
-    private string? lastGlobalCancelLabel,lastGlobalSkipLabel;
+    private string? lastGlobalCancelLabel,lastGlobalSkipLabel,lastGlobalProduct;
     private void LoadApprovedHeader(){
         // Full image, no transparent-pixel cropping and no change to application .ico.
         System.Windows.Media.Imaging.BitmapImage image;
@@ -48,7 +48,9 @@ public partial class MainWindow{
         if(active&&!progressPanelActive)GlobalOperationProgress.ResetAppearance();
         progressPanelActive=active;
         GlobalOperationPanel.Visibility=active?Visibility.Visible:Visibility.Collapsed;
-        InlineProgressProduct.Text=OfficialProductName(selectedProductId);
+        var product=OfficialProductName(selectedProductId);InlineProgressProduct.Text=product;
+        if(active&&lastGlobalProduct!=product){lastGlobalProduct=product;GlobalOperationIcon.Content=NeonDialog.CreateProductIcon(product,(Brush)FindResource("PanelBrush"),(Brush)FindResource("SecondaryBrush"));}
+        GlobalQueueLabel.Text=T2("Queue progress","Avanzamento complessivo","Progreso total","Progression globale","Gesamtfortschritt")+" · "+EvolutionBulkProgress.Value.ToString("F0")+"%";
         GlobalOperationStatus.Text=active?(bulkBusy?ShellSectionStatus.Text+"\n"+InlineProgressStatus.Text.Replace("\n"," "):OfficialProductName(selectedProductId)+" · "+InlineProgressStatus.Text.Replace("\n"," ")):"";
         GlobalOperationProgress.IsIndeterminate=PluginDownloadProgress.IsIndeterminate;
         GlobalOperationProgress.Value=PluginDownloadProgress.Value;
@@ -60,13 +62,14 @@ public partial class MainWindow{
         string skipLabel=T2("SKIP PRODUCT","SALTA PRODOTTO","OMITIR PRODUCTO","IGNORER PRODUIT","PRODUKT ÜBERSPRINGEN");
         if(lastGlobalCancelLabel!=cancelLabel){lastGlobalCancelLabel=cancelLabel;GlobalCancelButton.Content=cancelLabel;ApplyExtraActionIcon(GlobalCancelButton,"M4,4 L16,16 M16,4 L4,16");}
         if(lastGlobalSkipLabel!=skipLabel){lastGlobalSkipLabel=skipLabel;GlobalSkipButton.Content=skipLabel;ApplyExtraActionIcon(GlobalSkipButton,"M4,3 L14,10 L4,17 Z M16,3 V17");}
-        ShellInstallButton.Visibility=GlobalSkipButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+        ShellInstallButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         ShellRemoveButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         if(TaskbarItemInfo==null)return;
         var source=bulkBusy?EvolutionBulkProgress:PluginDownloadProgress;
         TaskbarItemInfo.ProgressValue=Math.Clamp(source.Value/Math.Max(1,source.Maximum),0,1);
         TaskbarItemInfo.ProgressState=!active?TaskbarItemProgressState.None:modularTransfer?.IsPaused==true?TaskbarItemProgressState.Paused:source.IsIndeterminate?TaskbarItemProgressState.Indeterminate:TaskbarItemProgressState.Normal;
     }
+    private void SharedOperationError(){if(TaskbarItemInfo!=null&&progressPanelActive)TaskbarItemInfo.ProgressState=TaskbarItemProgressState.Error;}
     private async Task CompleteSharedOperationAsync(){
         PluginDownloadProgress.IsIndeterminate=false;
         PluginDownloadProgress.Value=100;

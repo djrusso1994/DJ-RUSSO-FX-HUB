@@ -512,7 +512,9 @@ internal static partial class ModularPackageService
         if(Directory.Exists(cache)){
             foreach(var file in Directory.EnumerateFiles(cache).ToArray()){
                 if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
-                if(Regex.IsMatch(Path.GetFileName(file),@"\A[0-9a-fA-F]{64}-[A-Za-z0-9_.+\-]+\z"))DeleteKnown(file);
+                var name=Path.GetFileName(file);
+                if(Regex.IsMatch(name,@"\A[0-9a-fA-F]{64}-[A-Za-z0-9_.+\-]+\z")&&
+                   (name.EndsWith(".partial",StringComparison.OrdinalIgnoreCase)||Same(HashFile(file,CancellationToken.None),name[..64])))DeleteKnown(file);
             }
             string upstream=Path.Combine(cache,"upstream");SafeTree(upstream);
             if(Directory.Exists(upstream)){
@@ -521,13 +523,14 @@ internal static partial class ModularPackageService
                     foreach(var file in Directory.EnumerateFiles(dir).ToArray()){
                         if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
                         // Verified hash-addressed payloads only; partial/unknown files are retained.
-                        if(Same(HashFile(file,CancellationToken.None),Path.GetFileName(dir)))DeleteKnown(file);
+                        if((Regex.IsMatch(Path.GetFileName(file),@"\A[A-Za-z0-9_.+\-]+\.partial\z"))||Same(HashFile(file,CancellationToken.None),Path.GetFileName(dir)))DeleteKnown(file);
                     }
                 }
             }
             RemoveEmpty(cache);
         }
         RemoveEmpty(backups);
+        if(!Directory.EnumerateFileSystemEntries(root).Any())Directory.Delete(root,false);
         return removed;
     }
     internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")

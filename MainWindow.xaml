@@ -670,7 +670,7 @@
   </Grid>
   <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="14"/>
   <Border Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Background="{DynamicResource PanelBrush}" Padding="9,9,9,7" Margin="0,4,0,7"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="64"/></Grid.RowDefinitions><StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Path Data="M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" Margin="0,0,7,0"/><TextBlock x:Name="InlineProgressProduct" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis" MaxWidth="220"/></StackPanel>
-  <TextBlock x:Name="InlineProgressStatus" Grid.Row="1" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Left" TextTrimming="CharacterEllipsis" LineHeight="17" VerticalAlignment="Top" HorizontalAlignment="Stretch" Margin="0" /> 
+  <TextBlock x:Name="InlineProgressStatus" Grid.Row="1" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Left" TextTrimming="CharacterEllipsis" LineHeight="17" VerticalAlignment="Top" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" HorizontalAlignment="Stretch" Margin="0" /> 
   </Grid></Border>
   <local:NeonProgressBar x:Name="PluginDownloadProgress" Height="12" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
   <UniformGrid Columns="2" Margin="0,0,0,3">
@@ -706,9 +706,9 @@
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
      <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
     <StackPanel x:Name="GlobalOperationPanel" Visibility="Collapsed" Margin="0,8,8,0">
-      <TextBlock x:Name="GlobalOperationStatus" Height="35" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" Height="40" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
       <local:NeonProgressBar x:Name="GlobalOperationProgress" Height="12" Minimum="0" Maximum="100" Margin="0,4,0,0"/>
-      <local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="8" Minimum="0" Maximum="100" Margin="0,6,0,0" Visibility="Collapsed"/>
+      <TextBlock x:Name="GlobalQueueLabel" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}" Foreground="{DynamicResource InfoBrush}" FontSize="11" Margin="0,5,0,0"/><local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="8" Minimum="0" Maximum="100" Margin="0,3,0,0" Visibility="Collapsed"/>
      </StackPanel>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
