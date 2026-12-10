@@ -486,7 +486,7 @@ public partial class MainWindow
         var hub=new StackPanel();
         hub.Children.Add(ExtraText("DJ RUSSO FX HUB",true));
         hub.Children.Add(ExtraText(T2("Installed HUB version: ","Versione HUB installata: ","Versión instalada: ","Version installée : ","Installierte Version: ")+
-            (typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix));
+            (typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")));
         hub.Children.Add(ExtraAction(T2("Open official release archive","Apri archivio release ufficiali","Abrir versiones oficiales","Ouvrir les versions officielles","Offizielle Releases öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
             Process.Start(new ProcessStartInfo("https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases"){UseShellExecute=true});
         }));
@@ -510,17 +510,27 @@ public partial class MainWindow
             var label=new StackPanel();label.Children.Add(ExtraText(name+"  •  "+version,true));if(status.Length>0)label.Children.Add(ExtraText(status));row.Children.Add(label);var wrapper=new StackPanel();wrapper.Children.Add(row);packages.Children.Add(ExtraCard(wrapper));
         }
         if(HubBuildIdentity.IsTest){
+            var listed=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var r in AllModularReleases(evolutionFeed)){
                 var p=plugins.FirstOrDefault(x=>x.id==r.productId||r.effectIds?.Contains(x.id)==true);
                 if(p==null)continue;
+                listed.Add(r.productId);foreach(var effect in r.effectIds??Array.Empty<string>())listed.Add(effect);
                 var installed=KnownInstalledVersion(r.productId);
                 var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(installed==null?"—":"v"+installed)+"  •  "+T2("Available: ","Disponibile: ","Disponible: ","Disponible : ","Verfügbar: ")+"v"+r.version;
                 VersionRow(r.productId=="fx-shell"?"FX SHELL":p.name,"v"+r.version,state+(HasEvolutionUpdate(r.productId)?"\n"+EvolutionUpdateLabel:""));
                 if(ReleaseNotesFor(r.productId).Any())packages.Children.Add(MakeReleaseNotesButton(r.productId,dialog));
-                if(HasEvolutionUpdate(r.productId)){
+                {
                     var id=p.id;
                     packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}));
                 }
+            }
+            foreach(var p in ActiveCatalog().Where(p=>!listed.Contains(p.id))){
+                var local=KnownInstalledVersion(p.id);
+                var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(local==null?"—":"v"+local)+" · "+(p.id==VocalPreview.ProductId?VocalPreviewBadgeTip:T2("Check product availability","Verifica disponibilità del prodotto","Consultar disponibilidad","Vérifier disponibilité","Verfügbarkeit prüfen"));
+                VersionRow(p.name,CatalogVersion(p),state);
+                if(ReleaseNotesFor(p.id).Any())packages.Children.Add(MakeReleaseNotesButton(p.id,dialog));
+                var id=p.id;
+                packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();SetAuxiliaryPanel(AuxiliaryPanel.None);selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}));
             }
         }else{
             VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");

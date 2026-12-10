@@ -93,7 +93,7 @@ public partial class MainWindow : Window
   ["language"]=["Language","Lingua","Idioma","Langue","Sprache"],
   ["ready"]=["Ready • Local FX SHELL install available; GitHub release check enabled.","Pronto • Installazione locale FX SHELL disponibile; controllo aggiornamenti GitHub attivo.","Listo • Instalación local de FX SHELL disponible; comprobación de versiones de GitHub activa.","Prêt • Installation locale de FX SHELL disponible ; vérification des versions GitHub active.","Bereit • Lokale FX SHELL-Installation verfügbar; GitHub-Versionsprüfung aktiv."],
   ["planned"]=["COMING SOON","IN ARRIVO","PRÓXIMAMENTE","PROCHAINEMENT","DEMNÄCHST"],
-  ["available"]=["READY FOR TESTING","PRONTO PER I TEST","LISTO PARA PRUEBAS","PRÊT POUR LES TESTS","TESTBEREIT"],
+  ["available"]=["AVAILABLE","DISPONIBILE","DISPONIBLE","DISPONIBLE","VERFÜGBAR"],
   ["installed"]=["INSTALLED (FILE FOUND)","INSTALLATO (FILE TROVATO)","INSTALADO (ARCHIVO ENCONTRADO)","INSTALLÉ (FICHIER TROUVÉ)","INSTALLIERT (DATEI GEFUNDEN)"],
   ["notfound"]=["NOT DETECTED","NON RILEVATO","NO DETECTADO","NON DÉTECTÉ","NICHT GEFUNDEN"],
   ["unavailable"]=["Automatic updates are not configured. Verified release packages and a signed manifest are required.","Aggiornamenti automatici non configurati. Servono pacchetti verificati e un manifesto firmato.","Actualizaciones automáticas no configuradas. Se requieren paquetes verificados y un manifiesto firmado.","Mises à jour automatiques non configurées. Des paquets vérifiés et un manifeste signé sont requis.","Automatische Updates nicht eingerichtet. Verifizierte Pakete und ein signiertes Manifest sind erforderlich."],
@@ -432,7 +432,7 @@ public partial class MainWindow : Window
              Id=fx.id,IsSelected=fx.id==selectedProductId,IsReady=false,
              BadgeSymbol=conflict?"!":installed?"✓":planned?"…":"✕",
              BadgeBrush=conflict||updateAvailable?System.Windows.Media.Brushes.Orange:installed?System.Windows.Media.Brushes.LimeGreen:planned?System.Windows.Media.Brushes.MediumPurple:System.Windows.Media.Brushes.IndianRed,
-             BadgeTip=updateAvailable?EvolutionUpdateLabel+" · "+EvolutionVersionLabel(fx):fx.id=="vocal-remover-x"?VocalPreviewBadgeTip:managed?T2("Managed test installation","Installazione di test gestita","Instalación de prueba gestionada","Installation de test gérée","Verwaltete Testinstallation"):conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
+             BadgeTip=updateAvailable?EvolutionUpdateLabel+" · "+EvolutionVersionLabel(fx):fx.id=="vocal-remover-x"?VocalPreviewBadgeTip:managed?T2("Managed installation","Installazione gestita","Instalación gestionada","Installation gérée","Verwaltete Installation"):conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
                  (planned?(new[]{"Not released yet","Non ancora rilasciato","Aún no publicado","Pas encore publié","Noch nicht veröffentlicht"}[Index]):(new[]{"Not installed","Non installato","No instalado","Non installé","Nicht installiert"}[Index])),
              FallbackName=logo==null?fx.name:"",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=!HubBuildIdentity.IsTest && fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,planned||fx.logo!=null),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=fx.category=="Instrument"?T2("Instrument","Strumento","Instrumento","Instrument","Instrument"):fx.category=="Restoration"?T2("Restoration","Restauro audio","Restauración","Restauration","Audiorestaurierung"):T(category),
              Footer=updateAvailable?EvolutionUpdateLabel+"\n"+EvolutionVersionLabel(fx):fx.id=="meter-x"? (CatalogVersion(fx)+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+CatalogVersion(fx)
@@ -1094,6 +1094,19 @@ public partial class MainWindow : Window
    var independentVsts=VstCatalog().Where(p=>!IsShellProduct(p.id)).ToArray();
    var installedReport=string.Join("\n",independentVsts.Select(p=>p.name+" "+(GenericInstalledVersion(p.id) is { } v?"v"+v:CatalogVersion(p))+": "+Readable(GenericDetected(p.id)?T("diagMeterFound"):knownChecks.TryGetValue(p.id,out var check)?check.state:T("diagShellUnknown"))));
    var integrityReport=string.Join("\n",independentVsts.Select(p=>p.name+": "+Readable(GenericDetected(p.id)?T(GenericVerified(p.id)?"diagPackageValid":"diagPackageInvalid"):knownChecks.TryGetValue(p.id,out var check)?check.package:T("diagShellUnknown"))));
+  if(HubBuildIdentity.IsTest){
+    var standaloneIntegrity=StandaloneCatalog().Select(p=>{
+      string path=StandalonePath(p);
+      if(p.id==VocalPreview.ProductId){
+        var receipt=ModularPackageService.ReadReceipt(path,p.id);
+        if(receipt==null)return p.name+": "+Readable(T(StandaloneDetected(p)?"diagShellUnknown":"diagMeterMissing"));
+        var result=ModularPackageService.CheckInstalledIntegrity(path,p.id,System.Threading.CancellationToken.None);
+        return p.name+": "+Readable(T(result.invalid==0?"diagPackageValid":"diagPackageInvalid"))+" · "+result.valid+"/"+result.total+" "+T2("files","file","archivos","fichiers","Dateien");
+      }
+      return p.name+": "+Readable(T(GenericDetected(p.id)?(GenericVerified(p.id)?"diagPackageValid":"diagPackageInvalid"):"diagMeterMissing"));
+    });
+    integrityReport+="\n"+string.Join("\n",standaloneIntegrity);
+   }
   var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\n{installedReport}\n{CatalogStandaloneReport(Readable)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{integrityReport}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
   return (report,caption:"DJ RUSSO • "+T("diagTitle"),
    good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
@@ -2576,7 +2589,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     string install=(requestedId==VocalPreview.ProductId&&HubBuildIdentity.IsTest?VocalInstallHelp():RemoteManual(requestedId)?.install)??(requestedId=="vocal-remover-x"?VocalInstallHelp():requestedId=="meter-x"?(L("Install METER X through the HUB and launch it as a standalone application.","Installa METER X tramite HUB e avvialo come applicazione standalone.","Instala METER X desde HUB e inícialo como aplicación independiente.","Installez METER X via le HUB et lancez-le en tant qu’application autonome.","METER X über den HUB installieren und als eigenständige Anwendung starten.")):(L("Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.","Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.","Cierra la DAW, instala desde HUB y en FL Studio abre Options > Manage plugins y ejecuta Find installed plugins. Abre el efecto desde Mixer. Sidechain X, Reverse FX y Stutter FX comparten FX SHELL.","Fermez la STAN, installez via le HUB, puis dans FL Studio ouvrez Options > Manage plugins et lancez Find installed plugins. Ouvrez l’effet depuis le Mixer. Sidechain X, Reverse FX et Stutter FX partagent FX SHELL.","DAW schließen, über den HUB installieren, dann in FL Studio Options > Manage plugins öffnen und Find installed plugins ausführen. Effekt im Mixer öffnen. Sidechain X, Reverse FX und Stutter FX teilen sich FX SHELL.")));
     html.Append("<section id='install'><h2>"+installTitle+"</h2><p>"+Esc(install)+"</p><p>"+(L("Windows x64. Suggested settings are starting points, not required values; controls can vary between builds.","Windows x64. Le impostazioni suggerite sono esempi, non valori obbligatori; i controlli possono variare tra build.","Windows x64. Los ajustes sugeridos son ejemplos, no valores obligatorios; los controles pueden variar entre versiones.","Windows x64. Les réglages conseillés sont des exemples, pas des valeurs obligatoires ; les commandes peuvent varier selon la version.","Windows x64. Empfohlene Einstellungen sind Beispiele, keine Pflichtwerte; Bedienelemente können je nach Build variieren."))+"</p></section>");
    }
-   html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix)+" · "+(L("Offline documentation","Documentazione offline","Documentación sin conexión","Documentation hors ligne","Offline-Dokumentation"))+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
+   html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49"))+" · "+(L("Offline documentation","Documentazione offline","Documentación sin conexión","Documentation hors ligne","Offline-Dokumentation"))+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
    string folder=Path.Combine(HubBuildIdentity.SettingsRoot,"Manuals",locale);
    Directory.CreateDirectory(folder);
    string file=Path.Combine(folder,(shell?"fx-shell":requestedId)+".html");
@@ -2656,7 +2669,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
   var guideBody=new StackPanel {Margin=new Thickness(20,18,18,20)};
   var lines=ExpandedGuideLines(GuideTexts[Index],Index);
   var version=typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49";
-  header.Text=T2("Documentation Center","Centro documentazione","Centro de documentación","Centre de documentation","Dokumentationszentrum")+" · v"+version+Test2BuildSuffix;
+  header.Text=T2("Documentation Center","Centro documentazione","Centro de documentación","Centre de documentation","Dokumentationszentrum")+" · v"+version;
   guideBody.Children.Add(new TextBlock{Text=T2("General HUB guide · product HTML manuals via the book button","Guida generale HUB · manuali HTML dei plugin tramite il pulsante libro","Guía general · manuales HTML mediante el botón del libro","Guide général · manuels HTML via le bouton livre","HUB-Anleitung · HTML-Handbücher über die Buchschaltfläche"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)});
   var indexPanel=new StackPanel{Margin=new Thickness(0,0,0,12)};
   var guideGroups=new System.Windows.Controls.Primitives.UniformGrid[4];
@@ -2721,22 +2734,24 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
     }
    }else guideBody.Children.Add(paragraph);
   }
+  var firstManagement=new[]{"FX HUB UPDATES","AGGIORNAMENTI FX HUB","ACTUALIZACIONES FX HUB","MISES À JOUR FX HUB","FX HUB UPDATES"}[Index];
+  int productInsert=sectionLinks.TryGetValue(firstManagement,out var managementSection)?guideBody.Children.IndexOf(managementSection):guideBody.Children.Count;
   foreach(var p in ActiveCatalog()){
     var product=p;
     if(!sectionLinks.TryGetValue(product.name.ToUpperInvariant(),out var productSection)){
      var heading=new StackPanel{Orientation=Orientation.Horizontal};heading.Children.Add(SectionIcon(product.name));var label=ExtraText(product.name,true);label.Margin=new Thickness(0);heading.Children.Add(label);
      productSection=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
-     guideBody.Children.Add(productSection);sectionLinks[product.name.ToUpperInvariant()]=productSection;
+     guideBody.Children.Insert(productInsert++,productSection);sectionLinks[product.name.ToUpperInvariant()]=productSection;
      var remote=RemoteManual(product.id);
      var shortGuide=(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest?new[]{VocalInstallHelp()}.Concat(VocalManualBody()).ToArray():remote?.body)??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());
-     foreach(var line in shortGuide.Take(2))guideBody.Children.Add(ExtraText(line));
+     foreach(var line in shortGuide.Take(2))guideBody.Children.Insert(productInsert++,ExtraText(line));
      var jump=SectionNavigationButton(product.name,product.name,out _);var captured=productSection;jump.Click+=(_,_)=>navigation.Navigate(captured);guideGroups[1].Children.Add(jump);
-     guideBody.Children.Add(ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
+     guideBody.Children.Insert(productInsert++,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
     }else{
      int next=guideBody.Children.IndexOf(productSection)+1;
      while(next<guideBody.Children.Count&&guideBody.Children[next] is not Border)next++;
-     if(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest){guideBody.Children.Insert(next,ExtraText(VocalInstallHelp()));next++;}
-     guideBody.Children.Insert(next,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
+     if(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest){guideBody.Children.Insert(next,ExtraText(VocalInstallHelp()));if(next<=productInsert)productInsert++;next++;}
+     guideBody.Children.Insert(next,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));if(next<=productInsert)productInsert++;
     }
    }
   var bottomSpace=new Border{Height=0,IsHitTestVisible=false};

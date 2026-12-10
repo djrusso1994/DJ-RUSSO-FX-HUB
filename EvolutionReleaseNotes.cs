@@ -55,9 +55,9 @@ public partial class MainWindow
         foreach(var note in notes){
             var card=new StackPanel();
             if(!string.Equals(note.title[Index],NoteProductName(note.productId),StringComparison.OrdinalIgnoreCase))card.Children.Add(ExtraText(note.title[Index],true));
-            var version=NoteProductName(note.productId)+" · v"+note.version+(note.build==null?"":" · "+note.build)+" · "+DateTime.ParseExact(note.date,"yyyy-MM-dd",CultureInfo.InvariantCulture).ToString("dd/MM/yyyy",CultureInfo.InvariantCulture);
+            var version=NoteProductName(note.productId)+" · v"+note.version+" · "+DateTime.ParseExact(note.date,"yyyy-MM-dd",CultureInfo.InvariantCulture).ToString("dd/MM/yyyy",CultureInfo.InvariantCulture);
             var versionLabel=ExtraText(version,true);versionLabel.FontSize=14;card.Children.Add(versionLabel);
-            if(note.status=="preview"){var previewLabel=ExtraText(T2("Test channel","Canale di test","Canal de prueba","Canal de test","Testkanal"));previewLabel.FontSize=11;previewLabel.Margin=new Thickness(0,0,0,4);card.Children.Add(previewLabel);}
+
             foreach(var section in note.sections){
                 var label=section.kind switch{
                     "new"=>T2("New features","Novità","Novedades","Nouveautés","Neuerungen"),

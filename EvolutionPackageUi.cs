@@ -50,7 +50,7 @@ public partial class MainWindow
         MeterPanelLaunchButton.Visibility=r.kind=="standalone"?Visibility.Visible:Visibility.Collapsed;
         MeterPanelLaunchButton.IsEnabled=has&&!OperationBusy;
         MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
-        MeterPanelState.Text=has?T2("Managed test installation","Installazione di test gestita","Instalación de prueba gestionada","Installation de test gérée","Verwaltete Testinstallation"):
+        MeterPanelState.Text=has?T2("Managed installation","Installazione gestita","Instalación gestionada","Installation gérée","Verwaltete Installation"):
             legacyPresent?T2("Existing stable installation preserved","Installazione stabile esistente preservata","Instalación estable existente conservada","Installation stable existante préservée","Vorhandene stabile Installation bleibt erhalten"):
             T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
         if(r.kind=="vst3")MeterPanelState.Text+="\n"+T2("FL Studio scan folder: ","Cartella di scansione FL Studio: ","Carpeta de escaneo FL Studio: ","Dossier de scan FL Studio : ","FL-Studio-Scanordner: ")+ModularPackageService.VstTestRoot(HubBuildIdentity.SettingsRoot);
@@ -63,7 +63,7 @@ public partial class MainWindow
         var folder=ManagedPackageFolder(release);
         if(release.kind=="vst3"){
             var daws=Process.GetProcessesByName("FL64");var daws32=Process.GetProcessesByName("FL");
-            try{if(daws.Length+daws32.Length>0){NeonDialog.Show(this,T2("Close FL Studio before installing or updating a test VST3.","Chiudi FL Studio prima di installare o aggiornare un VST3 di test.","Cierra FL Studio antes de instalar o actualizar un VST3.","Fermez FL Studio avant d’installer ou de mettre à jour un VST3.","FL Studio vor Installation oder Update schließen."),"Evolution");return;}}
+            try{if(daws.Length+daws32.Length>0){NeonDialog.Show(this,T2("Close FL Studio before installing or updating a VST3.","Chiudi FL Studio prima di installare o aggiornare un VST3.","Cierra FL Studio antes de instalar o actualizar un VST3.","Fermez FL Studio avant d’installer ou de mettre à jour un VST3.","FL Studio vor Installation oder Update schließen."),"Evolution");return;}}
             finally{foreach(var p in daws)p.Dispose();foreach(var p in daws32)p.Dispose();}
         }else{
             var running=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(release.executable));
@@ -72,7 +72,7 @@ public partial class MainWindow
         }
         var previous=ManagedPackageReceipt(release);
         if(previous!=null&&Version.Parse(previous.version)>Version.Parse(release.version))return;
-        if(NeonDialog.Show(this,T2("Install or update the verified package in the isolated test folder? Stable files are not changed.","Installare o aggiornare il pacchetto verificato nella cartella di test separata? I file stabili non verranno modificati.","¿Instalar o actualizar el paquete verificado en la carpeta de prueba? No se cambian archivos estables.","Installer ou mettre à jour le paquet vérifié dans le dossier test isolé ? Les fichiers stables sont préservés.","Geprüftes Paket im separaten Testordner installieren oder aktualisieren? Stabile Dateien bleiben unverändert.")+"\n\n"+release.productId+" · v"+release.version+"\n"+folder,"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        if(NeonDialog.Show(this,T2("Install or update the verified package in the managed folder? Stable files are not changed.","Installare o aggiornare il pacchetto verificato nella cartella gestita? I file stabili non verranno modificati.","¿Instalar o actualizar el paquete verificado en la carpeta gestionada? No se cambian archivos estables.","Installer ou mettre à jour le paquet vérifié dans le dossier géré ? Les fichiers stables sont préservés.","Geprüftes Paket im verwalteten Ordner installieren oder aktualisieren? Stabile Dateien bleiben unverändert.")+"\n\n"+release.productId+" · v"+release.version+"\n"+folder,"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
         pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
         using var cancellation=new CancellationTokenSource();pluginDownloadCancellation=cancellation;
         var transfer=new ModularPackageService.TransferControl();modularTransfer=transfer;modularTransferPhase=true;
@@ -114,7 +114,7 @@ public partial class MainWindow
     private void RemoveGenericPackage(ModularPackageService.Release r)
     {
         if(OperationBusy||ManagedPackageReceipt(r)==null)return;
-        if(NeonDialog.Show(this,T2("Move this test installation to backup? Stable installations remain unchanged.","Spostare questa installazione di test nel backup? Le installazioni stabili rimangono invariate.","¿Mover esta instalación de prueba a la copia? Las instalaciones estables no cambian.","Déplacer cette installation de test vers une sauvegarde ? Les installations stables restent inchangées.","Testinstallation in die Sicherung verschieben? Stabile Installationen bleiben unverändert.")+"\n"+ManagedPackageFolder(r),"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        if(NeonDialog.Show(this,T2("Move this managed installation to backup? Stable installations remain unchanged.","Spostare questa installazione gestita nel backup? Le installazioni stabili rimangono invariate.","¿Mover esta instalación gestionada a la copia? Las instalaciones estables no cambian.","Déplacer cette installation gérée vers une sauvegarde ? Les installations stables restent inchangées.","Installation in die Sicherung verschieben? Stabile Installationen bleiben unverändert.")+"\n"+ManagedPackageFolder(r),"Evolution",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
         try{ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,r.productId,r.kind);Refresh();}
         catch(Exception ex){NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
     }

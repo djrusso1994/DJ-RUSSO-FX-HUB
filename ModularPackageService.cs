@@ -254,6 +254,17 @@ internal static class ModularPackageService
             return r;
         }catch{return null;}
     }
+    internal static (int valid,int invalid,int total) CheckInstalledIntegrity(string folder,string id,CancellationToken ct)
+    {
+        var receipt=ReadReceipt(folder,id)??throw new InvalidDataException("Managed package receipt missing.");
+        int valid=0,invalid=0;
+        foreach(var item in receipt.files){
+            ct.ThrowIfCancellationRequested();
+            try{if(Same(HashFile(Inside(folder,item.Key),ct),item.Value))valid++;else invalid++;}
+            catch(OperationCanceledException){throw;}catch{invalid++;}
+        }
+        return (valid,invalid,receipt.files.Count);
+    }
     internal static void VerifyExecutable(string folder,string id,string executable)
     {
         var r=ReadReceipt(folder,id)??throw new InvalidDataException("Managed package receipt missing.");

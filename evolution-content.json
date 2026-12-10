@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 9,
+  "revision": 10,
   "themes": [
     {
       "id": "neon-ghost",
@@ -222,24 +222,6 @@
   ],
   "news": [
     {
-      "id": "vocal-license-review",
-      "action": "guide",
-      "title": [
-        "Vocal Remover X",
-        "Vocal Remover X",
-        "Vocal Remover X",
-        "Vocal Remover X",
-        "Vocal Remover X"
-      ],
-      "text": [
-        "Owner test: use DOWNLOAD TEST in TEST 19 with an authorized GitHub CLI account, or import the original manifest. Public upstream delivery is still being validated.",
-        "Test riservato: nel TEST 19 usa SCARICA TEST con un account GitHub CLI autorizzato, oppure importa il manifest originale. Distribuzione pubblica in validazione.",
-        "Prueba privada: DESCARGAR TEST en TEST 19 con GitHub CLI autorizado o importa el manifiesto. Distribución pública en validación.",
-        "Test privé : TÉLÉCHARGER TEST dans TEST 19 avec GitHub CLI autorisé ou importez le manifeste. Distribution publique en validation.",
-        "Privater Test: TEST LADEN in TEST 19 mit autorisiertem GitHub CLI oder Originalmanifest importieren. Öffentliche Verteilung in Validierung."
-      ]
-    },
-    {
       "id": "evolution-content-1",
       "action": "guide",
       "title": [
@@ -250,11 +232,11 @@
         "Evolution Update"
       ],
       "text": [
-        "The content catalog can now refresh independently. Eight new theme variants are available for FL Studio testing.",
-        "Il catalogo contenuti ora si aggiorna indipendentemente. Otto nuove varianti dei temi sono disponibili per il collaudo in FL Studio.",
-        "El catálogo de contenidos se actualiza de forma independiente. Ocho variantes están disponibles para probar en FL Studio.",
-        "Le catalogue de contenus se met à jour indépendamment. Huit variantes sont disponibles pour tester dans FL Studio.",
-        "Der Inhaltskatalog kann unabhängig aktualisiert werden. Acht Varianten stehen zum FL-Studio-Test bereit."
+        "The catalog updates independently. Eight new theme variants for FL Studio.",
+        "Il catalogo si aggiorna indipendentemente. Otto nuove varianti per FL Studio.",
+        "El catálogo se actualiza de forma independiente. Ocho nuevos temas.",
+        "Le catalogue se met à jour indépendamment. Huit nouveaux thèmes.",
+        "Der Katalog aktualisiert sich unabhängig. Acht neue Themes."
       ]
     },
     {
@@ -268,47 +250,11 @@
         "4K-Theme-Hintergründe"
       ],
       "text": [
-        "Eight matching wallpaper designs and theme previews for testing.",
-        "Otto sfondi coordinati e anteprime dei temi da collaudare.",
-        "Ocho fondos y vistas previas a juego para probar.",
-        "Huit fonds assortis et aperçus à tester.",
-        "Acht passende Hintergründe und Vorschauen zum Testen."
-      ]
-    },
-    {
-      "id": "evolution-test12",
-      "action": "guide",
-      "title": [
-        "Evolution · TEST 12",
-        "Evolution · TEST 12",
-        "Evolution · TEST 12",
-        "Evolution · TEST 12",
-        "Evolution · TEST 12"
-      ],
-      "text": [
-        "Silent bell animation and release notes are included in the TEST 12 candidate.",
-        "Animazione silenziosa della campanella e changelog inclusi nel candidato TEST 12.",
-        "Animación silenciosa de la campana y notas en el candidato TEST 12.",
-        "Animation silencieuse de la cloche et notes dans le candidat TEST 12.",
-        "Lautlose Glockenanimation und Versionshinweise im TEST-12-Kandidaten."
-      ]
-    },
-    {
-      "id": "evolution-test13",
-      "action": "guide",
-      "title": [
-        "Evolution · TEST 13",
-        "Evolution · TEST 13",
-        "Evolution · TEST 13",
-        "Evolution · TEST 13",
-        "Evolution · TEST 13"
-      ],
-      "text": [
-        "Compact notifications, guides and galleries; visible plugin update check.",
-        "Notifiche, guide e griglie più ordinate; esito del controllo aggiornamenti.",
-        "Notificaciones, guías y galerías compactas; resultado de actualizaciones.",
-        "Notifications, guides et galeries compacts ; résultat des mises à jour.",
-        "Kompakte Meldungen, Anleitungen und Galerien; sichtbares Update-Ergebnis."
+        "Eight coordinated wallpapers and theme previews.",
+        "Otto sfondi coordinati e anteprime dei temi.",
+        "Ocho fondos y vistas previas a juego.",
+        "Huit fonds assortis et aperçus.",
+        "Acht passende Hintergründe und Vorschauen."
       ]
     }
   ],
@@ -642,18 +588,6 @@
               "Geprüfte Installation, Wiederverwendung von Komponenten und Pause/Fortsetzen/Abbrechen."
             ]
           ]
-        },
-        {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Withdrawn HTDemucs package descriptors are rejected by the new Vocal Remover integration.",
-              "I descrittori dei pacchetti HTDemucs ritirati vengono rifiutati dalla nuova integrazione Vocal Remover.",
-              "La nueva integración rechaza los descriptores de paquetes HTDemucs retirados.",
-              "La nouvelle intégration rejette les descripteurs des paquets HTDemucs retirés.",
-              "Die neue Integration lehnt zurückgezogene HTDemucs-Paketbeschreibungen ab."
-            ]
-          ]
         }
       ],
       "build": "TEST 10",
@@ -665,29 +599,22 @@
       "version": "0.1.42",
       "date": "2026-12-09",
       "title": [
-        "SCNet-large · candidate",
-        "SCNet-large · candidato",
-        "SCNet-large · candidato",
-        "SCNet-large · candidat",
-        "SCNet-large · Kandidat"
+        "SCNet-large · local separation",
+        "SCNet-large · separazione locale",
+        "SCNet-large · separación local",
+        "SCNet-large · séparation locale",
+        "SCNet-large · lokale Trennung"
       ],
       "sections": [
         {
-          "kind": "improved",
+          "kind": "new",
           "lines": [
             [
-              "Replaced HTDemucs with SCNet-large; two- and four-stem inference passed Windows CPU validation.",
-              "HTDemucs sostituito con SCNet-large; separazione a due e quattro stem verificata su CPU Windows.",
-              "HTDemucs sustituido por SCNet-large; separación de dos y cuatro pistas verificada en CPU Windows.",
-              "HTDemucs remplacé par SCNet-large ; séparation à deux et quatre pistes validée sur CPU Windows.",
-              "HTDemucs durch SCNet-large ersetzt; Trennung in zwei und vier Stems auf Windows-CPU geprüft."
-            ],
-            [
-              "The modular candidate is prepared, but online distribution remains disabled pending licensing review. CUDA and musical quality require real testing.",
-              "Pacchetto modulare preparato, ma distribuzione online sospesa per verifica licenze. CUDA e qualità musicale richiedono test reali.",
-              "Paquete modular preparado; distribución en línea suspendida por revisión de licencias. CUDA y calidad musical pendientes de pruebas reales.",
-              "Paquet modulaire préparé ; distribution en ligne suspendue pour vérification des licences. CUDA et qualité musicale restent à tester.",
-              "Modulares Paket vorbereitet; Online-Verteilung bis zur Lizenzprüfung gesperrt. CUDA und Musikqualität müssen noch getestet werden."
+              "Two or four stems with SCNet-large; local MIDI and WAV, MP3 and FLAC export.",
+              "Separazione a due o quattro stem con SCNet-large; MIDI locale ed esportazione WAV, MP3 e FLAC.",
+              "Dos o cuatro pistas con SCNet-large; MIDI local y exportación WAV, MP3 y FLAC.",
+              "Deux ou quatre pistes SCNet-large ; MIDI local et export WAV, MP3 et FLAC.",
+              "Zwei oder vier Stems mit SCNet-large; lokales MIDI und WAV-, MP3- und FLAC-Export."
             ]
           ]
         }
@@ -1055,11 +982,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1083,11 +1010,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1111,11 +1038,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1139,11 +1066,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1167,11 +1094,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1195,11 +1122,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1223,11 +1150,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1251,11 +1178,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1279,11 +1206,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1307,11 +1234,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1335,11 +1262,11 @@
           "kind": "improved",
           "lines": [
             [
-              "The existing binary is available through the modular test catalog; the DSP has not been changed.",
-              "Il binario esistente è disponibile tramite il catalogo test modulare; il DSP non è stato modificato.",
-              "El binario existente está disponible en el catálogo modular de prueba; no se ha cambiado el DSP.",
-              "Le binaire existant est disponible via le catalogue test modulaire ; le DSP reste inchangé.",
-              "Die vorhandene Binärdatei ist über den modularen Testkatalog verfügbar; der DSP bleibt unverändert."
+              "Independent package installation and updates; audio processing unchanged.",
+              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
+              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
+              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
+              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
             ]
           ]
         }
@@ -1372,11 +1299,11 @@
               "Kompakte Meldungen mit einer Aktion ohne doppelte Versionshinweise."
             ],
             [
-              "Silent bell reminder repeats every 25 seconds while notifications remain unread; pauses when open, minimized or in Eco mode.",
-              "Campanella silenziosa ogni 25 secondi con notifiche non lette; in pausa con il centro aperto, HUB minimizzato o modalità Eco.",
-              "Campana silenciosa cada 25 segundos con avisos sin leer; pausa con centro abierto, minimizado o Eco.",
-              "Rappel silencieux toutes les 25 secondes tant que des notifications restent non lues ; pause si ouvert, réduit ou en Eco.",
-              "Lautlose Glocke alle 25 Sekunden bei ungelesenen Meldungen; Pause bei geöffnetem Zentrum, minimiertem HUB oder Eco."
+              "Silent reminders while unread notifications remain.",
+              "Promemoria silenzioso finché ci sono notifiche non lette.",
+              "Recordatorio silencioso de avisos sin leer.",
+              "Rappel silencieux des notifications non lues.",
+              "Lautlose Erinnerung bei ungelesenen Meldungen."
             ],
             [
               "Removed duplicate artwork above the galleries and wallpaper save actions from the theme cards; two folder controls remain.",
@@ -1412,16 +1339,38 @@
               "Erkannte alte Neon-Ghost-Dateien mit Sicherung aktualisierbar oder entfernbar; ungeprüfte Dateien bleiben geschützt."
             ]
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "hub-090-catalog",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-10",
+      "title": [
+        "Evolution · unified products",
+        "Evolution · prodotti integrati",
+        "Evolution · productos integrados",
+        "Evolution · produits intégrés",
+        "Evolution · integrierte Produkte"
+      ],
+      "sections": [
         {
-          "kind": "new",
+          "kind": "improved",
           "lines": [
             [
-              "Owner-only SCNet local test import checks the pinned manifest and package inventory; public distribution remains disabled.",
-              "Importazione privata SCNet con verifica del manifest e dell’inventario; distribuzione pubblica ancora disabilitata.",
-              "Importación privada SCNet verifica manifiesto e inventario; distribución pública desactivada.",
-              "Import privé SCNet avec contrôle du manifeste et de l’inventaire ; distribution publique désactivée.",
-              "Privater SCNet-Import prüft Manifest und Inventar; öffentliche Verteilung bleibt deaktiviert."
+              "Version management, package integrity and documentation include standalone products.",
+              "Gestione versioni, integrità pacchetti e documentazione includono i programmi standalone.",
+              "Versiones, integridad y documentación incluyen aplicaciones independientes.",
+              "Versions, intégrité et documentation incluent les applications autonomes.",
+              "Versionsverwaltung, Integrität und Dokumentation enthalten eigenständige Programme."
+            ],
+            [
+              "Product release notes generate notification entries.",
+              "Le novità dei prodotti generano notifiche nella campanellina.",
+              "Las novedades de productos generan notificaciones.",
+              "Les nouveautés des produits génèrent des notifications.",
+              "Produktneuigkeiten erzeugen Benachrichtigungen."
             ]
           ]
         }
