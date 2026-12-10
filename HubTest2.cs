@@ -207,7 +207,7 @@ public partial class MainWindow
                 exit.Text=T2("Exit","Esci","Salir","Quitter","Beenden");
             };
             restore.Click+=(_,_)=>Dispatcher.BeginInvoke(new Action(RestoreFromTray));
-            exit.Click+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>{allowExit=true;Close();}));
+            exit.Click+=(_,_)=>Dispatcher.BeginInvoke(new Action(()=>{if(OperationBusy){RestoreFromTray();NotifyBusyIfNeeded();return;}allowExit=true;Close();}));
             trayIcon.ContextMenuStrip=menu;
         }catch{trayIcon?.Dispose();trayIcon=null;trayArtwork?.Dispose();trayArtwork=null;}
         Closing+=Test2Closing;
@@ -244,7 +244,7 @@ public partial class MainWindow
     private void RestoreFromTray(){Show();if(WindowState==WindowState.Minimized)WindowState=WindowState.Normal;Activate();if(trayIcon!=null)trayIcon.Visible=false;}
     private void Test2Closing(object? sender,CancelEventArgs e){
         if(HubPerformanceTrace.Auto&&!allowExit){e.Cancel=true;return;}
-        if(OperationBusy&&!allowExit){e.Cancel=true;return;}
+        if(OperationBusy){e.Cancel=true;NotifyBusyIfNeeded();return;}
         if(allowExit || trayIcon==null || closePreference==2)return;
         int choice=closePreference;
         if(choice==0){

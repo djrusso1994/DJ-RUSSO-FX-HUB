@@ -100,7 +100,7 @@ public partial class MainWindow{
   bool update=managed&&release!=null&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
   bool older=managed&&System.Version.TryParse(available,out var previous)&&System.Version.TryParse(installed,out var current)&&previous<current;
   ProductPanelTitle.Text=name;ProductPanelVersion.Text=(found||managed)?"v"+installed+(update?" → v"+available:""):"v"+available;
-  ProductPanelLogo.Source=CardLogo("vocal-detail",Asset("vocal-remover-x")??Asset("vocal-remover-x-banner"),true);
+  ProductPanelLogo.Source=catalogCards.FirstOrDefault(c=>c.Id==VocalPreview.ProductId)?.Logo??CardLogo(VocalPreview.ProductId,Asset("vocal-remover-x-banner"),true);
   ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Stretch=System.Windows.Media.Stretch.Uniform;ProductPanelLogo.Visibility=ProductPanelLogo.Source==null?Visibility.Collapsed:Visibility.Visible;
   ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local · SCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale · SCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local · SCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal · SCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
@@ -145,7 +145,7 @@ public partial class MainWindow{
  {
   if(OperationBusy||!HubBuildIdentity.IsTest)return;
   if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X before installing or updating.","Chiudi Vocal Remover X prima di installare o aggiornare.","Cierra Vocal Remover X antes de instalar o actualizar.","Fermez Vocal Remover X avant l’installation.","Vocal Remover X vor der Installation schließen."),"VOCAL REMOVER X");return;}
-  var release=local?null:VocalOnlineRelease();bool repair=!local&&release==null&&VocalPreview.CanRepairOwner(vocalPreviewFolder);
+  var release=local?null:VocalOnlineRelease();bool repair=!local&&release==null&&VocalUiOwnerRepair;
   if(repair)local=true;
   string? source=null;byte[]? pinned=null;
   try{
@@ -161,7 +161,7 @@ public partial class MainWindow{
     pinned=File.ReadAllBytes(manifestPath);
     if(pinned.Length!=VocalPreview.OwnerReviewManifestSize||!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pinned)),VocalPreview.OwnerReviewManifestSha256,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Manifest changed while reading.");
     source=Path.GetDirectoryName(manifestPath)!;
-    if(!repair&&VocalPreview.IsManagedFolder(vocalPreviewFolder)&&System.Version.Parse(VocalPreview.InstalledVersion(vocalPreviewFolder))>System.Version.Parse(VocalPreview.Version))throw new InvalidDataException("Local test package is older than the installed version.");
+    if(!repair&&VocalUiManaged&&System.Version.Parse(VocalUiVersion)>System.Version.Parse(VocalPreview.Version))throw new InvalidDataException("Local test package is older than the installed version.");
    }else if(release==null)return;
   }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
   pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
@@ -169,19 +169,23 @@ public partial class MainWindow{
   var transfer=new ModularPackageService.TransferControl();modularTransfer=transfer;modularTransferPhase=true;
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
   InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");UpdateSelectedProductPanel();
+  int repairedFiles=-1;
   var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
+   if(p.phase=="repair-result"){repairedFiles=p.filesDone;return;}
    if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused)return;
    bool downloading=p.phase=="download"||p.phase=="copy";if(downloading!=modularTransferPhase){modularTransferPhase=downloading;UpdatePluginDownloadStop();}
    if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
-   PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
+   PluginDownloadProgress.IsIndeterminate=p.total<=0;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
    string phase=p.phase switch{
+    "verify"=>T2("Verifying files","Verifica file","Verificando archivos","Vérification des fichiers","Dateien prüfen"),
+    "inventory"=>T2("Reading inventory","Lettura inventario","Leyendo inventario","Lecture de l’inventaire","Inventar lesen"),
     "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
     "copy"=>T2("Import","Importazione","Importación","Importation","Import"),
     "extract"=>T2("Extract and verify","Estrazione e verifica","Extracción y verificación","Extraction et vérification","Entpacken und prüfen"),
     "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
     _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
    var detail=p.bytesPerSecond>0?" · "+(p.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((p.total-p.bytes)/p.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
-   InlineProgressStatus.Text=phase+" · "+p.component+" · "+PluginDownloadProgress.Value.ToString("F0")+"%"+detail;
+   InlineProgressStatus.Text=phase+" · "+p.component+(p.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+detail+VerificationDetails(p);
   });
   try{
    var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId),"cache");
@@ -193,6 +197,7 @@ public partial class MainWindow{
    var confirm=T2("Install verified modules in the isolated test folder? Unchanged verified components are reused. Existing external installations are not changed.","Installare i moduli verificati nella cartella di test separata? I componenti invariati e verificati vengono riutilizzati. Le installazioni esterne non vengono modificate.","¿Instalar módulos verificados en la carpeta de prueba? Se reutilizan componentes verificados sin cambios. No se modifican instalaciones externas.","Installer les modules vérifiés dans le dossier test isolé ? Les modules inchangés sont réutilisés ; les installations externes sont préservées.","Geprüfte Module im separaten Testordner installieren? Unveränderte Module werden wiederverwendet; externe Installationen bleiben unverändert.");
    if(local)confirm=T2("Verify local components and restore damaged modules from the existing cache or original packages? No internet download. A local staging copy and backup require disk space.","Verificare i componenti locali e ripristinare quelli danneggiati dalla cache o dai pacchetti originali? Nessun download Internet. Servono spazio per la copia temporanea e il backup.","¿Verificar los componentes y reparar desde la caché o paquetes originales? Sin descarga de Internet. Se requiere espacio local.","Vérifier et réparer depuis le cache ou les paquets originaux ? Aucun téléchargement. Espace disque requis.","Komponenten prüfen und aus Cache oder Originalpaketen reparieren? Kein Internet-Download. Lokaler Speicherplatz erforderlich.");
    if(NeonDialog.Show(this,confirm+"\n\nv"+parsed.version+" · "+(local?"0 MB Internet":size.ToString("F2")+" GB (max)")+"\n"+VocalPreview.ManagedFolder,"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+   modularTransferPhase=false;UpdatePluginDownloadStop();
    var folder=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,VocalPreview.ProductId,version,VocalPreview.Executable,hub,HubBuildIdentity.SettingsRoot,release,source,progress,cancellation.Token,transfer));
    await Task.Run(()=>VocalPreview.Verify(folder));
    if(local&&pinned!=null){
@@ -203,7 +208,7 @@ public partial class MainWindow{
    if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalUiVersion);SaveEvolutionRead();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
    InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();
-   NeonToast.Show(this,repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft"):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
+   NeonToast.Show(this,repair&&repairedFiles==0?T2("No repair needed — all files verified","Nessuna riparazione necessaria — tutti i file verificati","No se necesita reparar — archivos verificados","Aucune réparation nécessaire — fichiers vérifiés","Keine Reparatur nötig — Dateien geprüft"):repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft")+(repairedFiles>0?" · "+repairedFiles+" "+T2("files restored","file ripristinati","archivos restaurados","fichiers restaurés","Dateien wiederhergestellt"):""):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
   }catch(OperationCanceledException){NeonToast.Show(this,T2("Operation canceled; previous installation preserved.","Operazione annullata; installazione precedente conservata.","Operación cancelada; instalación anterior conservada.","Opération annulée ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
   catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
@@ -254,7 +259,7 @@ public partial class MainWindow{
   var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
   System.Windows.Controls.DockPanel.SetDock(heading,System.Windows.Controls.Dock.Top);root.Children.Add(heading);
   var news=EvolutionNewsItems();
-  var mark=ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),"M2,10 L6,14 L13,5 M10,13 L12,15 L19,6",(_,_)=>{foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;});
+  var mark=ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),"M2,10 L6,14 L13,5 M10,13 L12,15 L19,6",(_,_)=>{if(NotifyBusyIfNeeded())return;foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;});
   mark.MinHeight=28;mark.Height=32;mark.FontSize=12;mark.Margin=new Thickness(0,6,0,0);mark.IsEnabled=EvolutionUnreadCount>0;
   System.Windows.Controls.DockPanel.SetDock(mark,System.Windows.Controls.Dock.Bottom);root.Children.Add(mark);
   var rows=new System.Windows.Controls.StackPanel();
@@ -278,6 +283,7 @@ public partial class MainWindow{
    System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{
+    if(NotifyBusyIfNeeded())return;
     foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;
     if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal)){ShowReleaseNotes(notesScope);return;}
     if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){SetAuxiliaryPanel(AuxiliaryPanel.None);selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}}}else ShowDocumentation(null);

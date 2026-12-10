@@ -76,7 +76,7 @@ public partial class MainWindow
         singleBusy=true;
         var root=Content as UIElement;
         bool previous=root?.IsEnabled??true;
-        using var glass=GlassModal.Blur(this);
+        using var glass=HubBuildIdentity.IsTest?null:GlassModal.Blur(this);
         Window? progressDialog=null;
         bool finished=false;
         try{
@@ -90,7 +90,7 @@ public partial class MainWindow
             progressDialog.Loaded+=(_,_)=>GlassModal.FadeIn(progressDialog);
             // Operation remains asynchronous while the owner renders behind the popup.
             progressDialog.Show();
-            if(root!=null)root.IsEnabled=false;
+            if(root!=null&&!HubBuildIdentity.IsTest)root.IsEnabled=false;
             await System.Windows.Threading.Dispatcher.Yield(DispatcherPriority.Render);
             int code=await Task.Run(work);HubPerformanceTrace.Metric("operation.exit.code",code);
             try{if(code==0){status.Text="100%";await CompleteNeonProgress(bar);}}

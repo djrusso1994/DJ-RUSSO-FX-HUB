@@ -25,7 +25,7 @@ internal static class ModularPackageService
     internal record Manifest(int schemaVersion,string channel,string productId,string version,string architecture,string minHubVersion,Component[] components,long totalDownloadBytes,long totalInstalledBytes);
     internal record Entry(string path,long sizeBytes,string sha256);
     internal record Receipt(string productId,string version,string executable,string executableSha256,Dictionary<string,string> components,Dictionary<string,string> files);
-    internal record ProgressInfo(string phase,string component,long bytes,long total,double bytesPerSecond);
+    internal record ProgressInfo(string phase,string component,long bytes,long total,double bytesPerSecond,int filesDone=0,int filesTotal=0,double elapsedSeconds=0);
     // Pausing closes the active HTTP stream rather than holding a connection idle.
     // The verified cache and .partial file survive; resume requests the next byte.
     internal sealed class TransferControl
@@ -127,18 +127,18 @@ internal static class ModularPackageService
         return m;
     }
 
-    private static string HashFile(string path,CancellationToken ct)
+    private static string HashFile(string path,CancellationToken ct,Action<int>? report=null)
     {
         SafeTree(path);
         using var input=File.OpenRead(path);
         using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        byte[] buffer=new byte[1024*1024];
-        int n;while((n=input.Read(buffer,0,buffer.Length))>0){ct.ThrowIfCancellationRequested();hash.AppendData(buffer,0,n);}
-        return Convert.ToHexString(hash.GetHashAndReset());
+        byte[] buffer=System.Buffers.ArrayPool<byte>.Shared.Rent(1024*1024);
+        try{int n;while((n=input.Read(buffer,0,1024*1024))>0){ct.ThrowIfCancellationRequested();hash.AppendData(buffer,0,n);report?.Invoke(n);}
+        return Convert.ToHexString(hash.GetHashAndReset());}finally{System.Buffers.ArrayPool<byte>.Shared.Return(buffer);}
     }
-    private static bool Verified(string path,long bytes,string sha,CancellationToken ct)
+    private static bool Verified(string path,long bytes,string sha,CancellationToken ct,Action<int>? report=null)
     {
-        try{return File.Exists(path)&&new FileInfo(path).Length==bytes&&Same(HashFile(path,ct),sha);}
+        try{return File.Exists(path)&&new FileInfo(path).Length==bytes&&Same(HashFile(path,ct,report),sha);}
         catch(OperationCanceledException){throw;}catch{return false;}
     }
     internal static bool MatchManifest(string path,byte[] expected)
@@ -349,6 +349,7 @@ internal static class ModularPackageService
         var inventories=new List<(Component component,Entry[] entries)>();
         var all=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         foreach(var c in m.components){
+            progress?.Report(new ProgressInfo("inventory",c.id,0,0,0));
             var ip=await GetAssetAsync(c.inventory,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false);
             var es=ReadInventory(ip,c);
             foreach(var e in es)if(!all.TryAdd(e.path,e.sha256))throw new InvalidDataException("Overlapping component file.");
@@ -356,10 +357,27 @@ internal static class ModularPackageService
         }
         if(all.Count!=old.files.Count||all.Any(e=>!old.files.TryGetValue(e.Key,out var hash)||!Same(hash,e.Value)))return false;
         var damaged=new List<Entry>();
+        var repairs=new List<(Component component,Entry[] entries,HashSet<string> bad)>();
+        long checkedBytes=0,readBytes=0;int checkedFiles=0,totalFiles=inventories.Sum(x=>x.entries.Length);long totalBytes=m.totalInstalledBytes;
+        var clock=Stopwatch.StartNew();long last=-1000;
+        void Report(string component,long currentBytes,bool force=false){
+            if(!force&&clock.ElapsedMilliseconds-last<180)return;
+            last=clock.ElapsedMilliseconds;double elapsed=clock.Elapsed.TotalSeconds;
+            // Rate measures completed verification work, not physical disk throughput.
+            progress?.Report(new ProgressInfo("verify",component,Math.Min(totalBytes,currentBytes),totalBytes,elapsed>=1?currentBytes/elapsed:0,checkedFiles,totalFiles,elapsed));
+        }
         foreach(var (c,es) in inventories){
             var bad=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach(var e in es){ct.ThrowIfCancellationRequested();if(!Verified(Inside(current,e.path),e.sizeBytes,e.sha256,ct)){bad.Add(e.path);damaged.Add(e);}}
-            if(bad.Count==0)continue;
+            Report(c.id,checkedBytes,true);
+            foreach(var e in es){
+                ct.ThrowIfCancellationRequested();readBytes=0;
+                if(!Verified(Inside(current,e.path),e.sizeBytes,e.sha256,ct,n=>{readBytes+=n;Report(c.id,checkedBytes+Math.Min(readBytes,e.sizeBytes));})){bad.Add(e.path);damaged.Add(e);}
+                checkedBytes+=e.sizeBytes;checkedFiles++;Report(c.id,checkedBytes);
+            }
+            Report(c.id,checkedBytes,true);
+            if(bad.Count>0)repairs.Add((c,es,bad));
+        }
+        foreach(var (c,es,bad) in repairs){
             var parts=new List<string>();
             foreach(var part in c.parts)parts.Add(await GetAssetAsync(part,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false));
             var zip=await JoinPartsAsync(c,parts.ToArray(),cache,ct).ConfigureAwait(false);
@@ -367,7 +385,7 @@ internal static class ModularPackageService
         }
         if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        if(damaged.Count==0)return true;
+        if(damaged.Count==0){progress?.Report(new ProgressInfo("repair-result","",1,1,0,0,totalFiles,clock.Elapsed.TotalSeconds));return true;}
         string backup=Path.Combine(backups,"repair-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
         SafeTree(backup);Directory.CreateDirectory(backup);
         var moved=new List<(string target,string saved,bool hadOriginal,bool installed)>();
@@ -383,7 +401,7 @@ internal static class ModularPackageService
                 else File.Move(replacement,target);
                 moved.Add((target,saved,had,true));
             }
-            return true;
+            progress?.Report(new ProgressInfo("repair-result","",1,1,0,damaged.Count,totalFiles,clock.Elapsed.TotalSeconds));return true;
         }catch{
             foreach(var x in moved.AsEnumerable().Reverse()){
                 if(x.installed)File.Delete(x.target);

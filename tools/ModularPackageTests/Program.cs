@@ -28,7 +28,7 @@ try
         return new M.Component(name,version,"zip",new FileInfo(zip).Length,Hash(zip),bytes.Length,1,Asset(inventory),new[]{Asset(zip)});
     }
     byte[] Manifest(string version,params M.Component[] parts)=>JsonSerializer.SerializeToUtf8Bytes(new M.Manifest(1,"test",id,version,"win-x64","0.8.50",parts,parts.Sum(c=>c.archiveSizeBytes),parts.Sum(c=>c.uncompressedSizeBytes)));
-    Task<string> Install(byte[] manifest,string version)=>M.InstallAsync(manifest,id,version,"app.exe",new Version(0,8,55),settings,null,source,null,CancellationToken.None);
+    Task<string> Install(byte[] manifest,string version,IProgress<M.ProgressInfo>? progress=null)=>M.InstallAsync(manifest,id,version,"app.exe",new Version(0,8,55),settings,null,source,progress,CancellationToken.None);
 
     var transfer=new M.TransferControl();
     using(var cancel=new CancellationTokenSource()){
@@ -63,11 +63,17 @@ try
     Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups")).Any(),"previous generation backed up");
 
     File.Delete(Path.Combine(source,"app.zip"));
+    var reports=new System.Collections.Concurrent.ConcurrentQueue<M.ProgressInfo>();
+    var reporter=new CaptureProgress<M.ProgressInfo>(reports.Enqueue);
+    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42",reporter);
+    Check(reports.Any(x=>x.phase=="verify"&&x.filesDone==x.filesTotal&&x.bytes==x.total),"verification reports complete byte and file counts");
+    Check(reports.Any(x=>x.phase=="repair-result"&&x.filesDone==0),"healthy repair reports no work");
     var enginePath=Path.Combine(current,"engine","data.bin");
     var preservedStamp=new DateTime(2020,2,1,0,0,0,DateTimeKind.Utc);File.SetLastWriteTimeUtc(enginePath,preservedStamp);
     var preservedHandle=File.Open(enginePath,FileMode.Open,FileAccess.Read,FileShare.Read);
     File.Delete(Path.Combine(current,"app.exe"));
-    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    reports.Clear();current=await Install(Manifest("0.1.42",app2,engine),"0.1.42",reporter);
+    Check(reports.Any(x=>x.phase=="repair-result"&&x.filesDone==1),"one damaged file reported as restored");
     preservedHandle.Dispose();
     Check(File.GetLastWriteTimeUtc(enginePath)==preservedStamp,"selective repair leaves healthy runtime untouched");
     Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","missing file repaired from verified cache without source archive");
@@ -90,3 +96,5 @@ try
     Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups"),"removed-*").Any(),"uninstall backup preserved");
 }
 finally{try{Directory.Delete(root,true);}catch{}}
+
+sealed class CaptureProgress<T>(Action<T> report):IProgress<T>{public void Report(T value)=>report(value);}

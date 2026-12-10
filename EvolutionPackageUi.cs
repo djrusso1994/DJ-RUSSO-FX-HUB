@@ -80,18 +80,20 @@ public partial class MainWindow
         InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");
         UpdateSelectedProductPanel();
         var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
-            if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused)return;
+            if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused||p.phase=="repair-result")return;
             bool downloading=p.phase=="download"||p.phase=="copy";
             if(modularTransferPhase!=downloading){modularTransferPhase=downloading;UpdatePluginDownloadStop();}
             if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
-            PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
+            PluginDownloadProgress.IsIndeterminate=p.total<=0;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
             string phase=p.phase switch{
+              "verify"=>T2("Verifying files","Verifica file","Verificando archivos","Vérification des fichiers","Dateien prüfen"),
+              "inventory"=>T2("Reading inventory","Lettura inventario","Leyendo inventario","Lecture de l’inventaire","Inventar lesen"),
               "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
               "extract"=>T2("Extract and verify","Estrazione e verifica","Extracción y verificación","Extraction et vérification","Entpacken und prüfen"),
               "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
               _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
             string eta=p.bytesPerSecond>0?" · "+(p.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((p.total-p.bytes)/p.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
-            InlineProgressStatus.Text=phase+" · "+PluginDownloadProgress.Value.ToString("F0")+"%"+eta;
+            InlineProgressStatus.Text=phase+" · "+p.component+(p.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+eta+VerificationDetails(p);
         });
         try{
             var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,release.productId),"cache");

@@ -79,6 +79,9 @@ public partial class MainWindow{
  private async void StartEvolutionCheckOnce(object? sender,EventArgs e){
   ContentRendered-=StartEvolutionCheckOnce;
   if(evolutionStartupChecked)return;evolutionStartupChecked=true;
+  // Refresh() replaces ItemsSource and destroys the visual cards used by the welcome wave.
+  await startupWaveFinished.Task;
+  if(!IsLoaded)return;
   await RefreshVocalUiStateAsync();
   if(!IsLoaded)return;
   if(ready)Refresh(false);
@@ -100,6 +103,7 @@ public partial class MainWindow{
    while(true){int read=await stream.ReadAsync(buffer.AsMemory(),timeout.Token);if(read==0)break;if(memory.Length+read>262144)throw new InvalidDataException("Content catalog too large.");memory.Write(buffer,0,read);}
    var raw=Encoding.UTF8.GetString(memory.ToArray());var next=await Task.Run(()=>ParseEvolutionFeed(raw));
    if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return false;
+   if(evolutionFeed!=null&&next.revision==evolutionFeed.revision)return true;
    await Task.Run(()=>{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);});evolutionFeed=next;
    ApplyEvolutionProducts();if(ready)Refresh(false);return true;
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);return false;}
