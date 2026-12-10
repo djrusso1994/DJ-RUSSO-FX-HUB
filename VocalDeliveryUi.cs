@@ -48,6 +48,7 @@ public partial class MainWindow{
     private async void RunVocalDelivery(){
         if(OperationBusy||!HasVocalDelivery)return;
         if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X first.","Chiudi Vocal Remover X prima di continuare.","Cierra Vocal Remover X primero.","Fermez Vocal Remover X.","Vocal Remover X zuerst schließen."),"VOCAL REMOVER X");return;}
+        StartOperationFocus(VocalUiManaged?(HasEvolutionUpdate(VocalPreview.ProductId)?"update":"repair"):"install",VocalPreview.ProductId);
         pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
         using var cts=new CancellationTokenSource();pluginDownloadCancellation=cts;modularTransfer=null;modularTransferPhase=false;
         PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;

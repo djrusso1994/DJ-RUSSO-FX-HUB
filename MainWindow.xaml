@@ -134,6 +134,12 @@
     
    </Trigger>
 
+   <DataTrigger Binding="{Binding OperationState}" Value="quiet"><Setter Property="Opacity" Value=".48"/><Setter Property="local:LiquidHover.Enabled" Value="False"/></DataTrigger>
+   <DataTrigger Binding="{Binding OperationState}" Value="queued"><Setter Property="Opacity" Value=".76"/><Setter Property="BorderBrush" Value="#C5A763"/><Setter Property="local:LiquidHover.Enabled" Value="False"/></DataTrigger>
+   <DataTrigger Binding="{Binding OperationState}" Value="active"><Setter Property="BorderBrush" Value="#56E8D3"/><Setter Property="BorderThickness" Value="2.4"/></DataTrigger>
+   <DataTrigger Binding="{Binding OperationState}" Value="remove"><Setter Property="Background" Value="#393747"/><Setter Property="BorderBrush" Value="#F67DB7"/><Setter Property="BorderThickness" Value="2.4"/></DataTrigger>
+   <DataTrigger Binding="{Binding OperationState}" Value="done"><Setter Property="BorderBrush" Value="#58DDA3"/></DataTrigger>
+   <DataTrigger Binding="{Binding OperationState}" Value="warning"><Setter Property="BorderBrush" Value="#D5AC70"/></DataTrigger>
   </Style.Triggers>
  </Style>
  <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource HubUiFont}"/><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{DynamicResource FgBrush}"/><Setter Property="TextOptions.TextFormattingMode" Value="Display"/><Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/></Style>
@@ -470,7 +476,7 @@
   </local:NeonGlowBorder>
   <Grid Margin="26,0,16,0" Background="Transparent"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Grid VerticalAlignment="Stretch" Margin="0,5,12,5">
-    <Image x:Name="OfficialHeaderBanner" Visibility="Collapsed" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" MaxHeight="106" RenderOptions.BitmapScalingMode="Fant" UseLayoutRounding="True" SnapsToDevicePixels="True"/>
+    <Image x:Name="OfficialHeaderBanner" Visibility="Collapsed" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center" MaxHeight="106" RenderOptions.BitmapScalingMode="Fant" UseLayoutRounding="True" SnapsToDevicePixels="True"><Image.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#FF000000" Offset=".10"/><GradientStop Color="#FF000000" Offset=".90"/><GradientStop Color="#00000000" Offset="1"/></LinearGradientBrush></Image.OpacityMask></Image>
     <StackPanel x:Name="LegacyHeaderTitle" Orientation="Horizontal" VerticalAlignment="Center">
     <Border Width="142" Height="76" CornerRadius="0" BorderThickness="0" Margin="0,0,13,0" SnapsToDevicePixels="True" ClipToBounds="True">
      <Image x:Name="HeaderLogo" Source="Assets/hub.png" Stretch="Uniform"
@@ -637,9 +643,11 @@
    </Border>
   </Grid>
   <TextBlock Grid.Row="1" Text="{Binding Category}" Foreground="{DynamicResource SecondaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,7,0,0" TextWrapping="Wrap"/>
-  <TextBlock Grid.Row="2" Text="{Binding Footer}" Foreground="{DynamicResource FgBrush}" FontSize="14" FontWeight="SemiBold" LineHeight="17" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,2" TextWrapping="Wrap" TextTrimming="None"/>
-
-
+  <TextBlock Grid.Row="2" Visibility="{Binding NormalFooterVisibility}" Text="{Binding Footer}" Foreground="{DynamicResource FgBrush}" FontSize="14" FontWeight="SemiBold" LineHeight="17" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,2" TextWrapping="Wrap" TextTrimming="None"/>
+  <StackPanel Grid.Row="2" Visibility="{Binding OperationVisibility}" Margin="0,8,0,0" IsHitTestVisible="False">
+   <TextBlock Text="{Binding OperationLabel}" Foreground="{Binding OperationBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
+   <local:NeonProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding OperationValue, Mode=OneWay}" IsIndeterminate="{Binding OperationIndeterminate}" Visibility="{Binding OperationBarVisibility}" Margin="0,7,0,0"/>
+  </StackPanel>
  </Grid></local:RoundedProductBorder></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
 
     </DockPanel>
@@ -706,15 +714,15 @@
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
      <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
     <StackPanel x:Name="GlobalOperationPanel" Visibility="Collapsed" Margin="0,8,8,0">
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" Height="40" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" MinHeight="40" MaxHeight="64" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
       <local:NeonProgressBar x:Name="GlobalOperationProgress" Height="12" Minimum="0" Maximum="100" Margin="0,4,0,0"/>
       <TextBlock x:Name="GlobalQueueLabel" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}" Foreground="{DynamicResource InfoBrush}" FontSize="11" Margin="0,5,0,0"/><local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="8" Minimum="0" Maximum="100" Margin="0,3,0,0" Visibility="Collapsed"/>
      </StackPanel>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
     <Button Grid.Column="2" x:Name="ShellRemoveButton" Click="RemoveShell_Click" Style="{StaticResource NeonActionButton}" Background="#392044" BorderBrush="#E13AF5" MinWidth="145" Margin="0"/>
-    <Button Grid.Column="1" x:Name="GlobalSkipButton" Click="GlobalSkipButton_Click" Style="{StaticResource NeonActionButton}" Visibility="Collapsed" MinWidth="145" Margin="8,0,12,0"/>
-    <Button Grid.Column="2" x:Name="GlobalCancelButton" Click="PluginDownloadStop_Click" Style="{StaticResource NeonActionButton}" Visibility="Collapsed" Background="#392044" BorderBrush="#E13AF5" MinWidth="145"/>
+    <Button Grid.Column="1" x:Name="GlobalSkipButton" Click="GlobalSkipButton_Click" Style="{StaticResource NeonStableActionButton}" Visibility="Collapsed" Height="44" VerticalAlignment="Center" MinWidth="145" Padding="12,7" FontSize="12" Background="#26394F" BorderBrush="#64B6D7" Foreground="#C5F4FF" Margin="8,0,8,0"/>
+    <Button Grid.Column="2" x:Name="GlobalCancelButton" Click="PluginDownloadStop_Click" Style="{StaticResource NeonStableActionButton}" Visibility="Collapsed" Height="44" VerticalAlignment="Center" Padding="12,7" FontSize="12" Background="#3A2942" BorderBrush="#C977A6" Foreground="#FFD2E7" MinWidth="145"/>
    </Grid>
   </Border>
  </Grid>

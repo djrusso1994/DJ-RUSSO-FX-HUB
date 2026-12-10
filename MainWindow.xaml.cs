@@ -30,7 +30,21 @@ public partial class MainWindow : Window
 
 
  private record PluginInfo(string id,string name,string category,string status,string? kind=null,string? version=null,string? logo=null,string? detector=null);
- private sealed class PluginCard : System.ComponentModel.INotifyPropertyChanged { public string Id {get;set;}=""; private bool isSelected; public bool IsSelected {get=>isSelected;set{if(isSelected==value)return;isSelected=value;PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(IsSelected)));}} public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged; public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; public string SelectTip {get;set;}=""; }
+ private sealed class PluginCard : System.ComponentModel.INotifyPropertyChanged { public string Id {get;set;}=""; private bool isSelected; public bool IsSelected {get=>isSelected;set{if(isSelected==value)return;isSelected=value;PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(IsSelected)));}} public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+ public string OperationState {get;private set;}="";
+ public string OperationLabel {get;private set;}="";
+ public double OperationValue {get;private set;}
+ public bool OperationIndeterminate {get;private set;}
+ public Visibility OperationVisibility=>OperationState is "active" or "remove" or "queued" or "done" or "warning"?Visibility.Visible:Visibility.Collapsed;
+ public Visibility NormalFooterVisibility=>OperationVisibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+ public Visibility OperationBarVisibility=>OperationState is "active" or "remove"?Visibility.Visible:Visibility.Collapsed;
+ public System.Windows.Media.Brush OperationBrush=>OperationState switch{"remove"=>System.Windows.Media.Brushes.LightPink,"queued" or "warning"=>System.Windows.Media.Brushes.Khaki,"done"=>System.Windows.Media.Brushes.LightGreen,_=>System.Windows.Media.Brushes.PaleTurquoise};
+ public void SetOperation(string state,string label,double value,bool indeterminate){
+  if(OperationState==state&&OperationLabel==label&&OperationValue==value&&OperationIndeterminate==indeterminate)return;
+  OperationState=state;OperationLabel=label;OperationValue=value;OperationIndeterminate=indeterminate;
+  foreach(var name in new[]{nameof(OperationState),nameof(OperationLabel),nameof(OperationValue),nameof(OperationIndeterminate),nameof(OperationVisibility),nameof(NormalFooterVisibility),nameof(OperationBarVisibility),nameof(OperationBrush)})PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(name));
+ }
+ public bool IsReady {get;set;} public string ActionLabel {get;set;}=""; public string RemoveLabel {get;set;}=""; public Visibility ActionVisibility => IsReady ? Visibility.Visible : Visibility.Collapsed; public string FallbackName {get;set;}=""; public int LogoHeight {get;set;}=78; public int LogoMaxWidth {get;set;}=150; public BitmapSource? Logo {get;set;} public string Category {get;set;}=""; public string Footer {get;set;}=""; public Visibility MeterVisibility {get;set;}=Visibility.Collapsed; public bool MeterReady {get;set;} public bool MeterInstallReady {get;set;} public string MeterImportLabel {get;set;}=""; public string MeterLaunchLabel {get;set;}=""; public string MeterRemoveLabel {get;set;}=""; public string BadgeSymbol {get;set;}="✕"; public System.Windows.Media.Brush BadgeBrush {get;set;}=System.Windows.Media.Brushes.IndianRed; public string BadgeTip {get;set;}=""; public string SelectTip {get;set;}=""; }
  private record EffectPackage(string id,string detector,List<string> effectIds);
  private record EffectManifest(int schemaVersion,List<EffectPackage> packages);
  private EffectManifest manifest=new(1,new());
@@ -441,6 +455,7 @@ public partial class MainWindow : Window
      }
      catalogCards=cards;
      ApplyCatalogFilter();
+     SyncOperationFocus();
      if(DashboardText!=null)DashboardText.Text=$"{T("products")}: {cards.Count}    •    {T("installedShort")}: {cards.Count(q=>q.BadgeSymbol=="✓")}    •    {T("comingSoonShort")}: {cards.Count(q=>q.BadgeSymbol=="…")}";
      UpdateSelectedProductPanel();
      UpdateMeterUi();
@@ -1453,10 +1468,11 @@ public partial class MainWindow : Window
   catch(Exception ex){NeonDialog.Show(this,ex.Message,"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private void PluginDownloadStop_Click(object sender,RoutedEventArgs e){
+  if(bulkBusy&&removalCommitActive&&bulkQueueCancellation!=null){bulkQueueCancellation.Cancel();InlineProgressStatus.Text=T2("Finishing current removal; remaining queue canceled.","Completamento rimozione corrente; coda restante annullata.","Finalizando eliminación; cola restante cancelada.","Fin de la suppression; file restante annulée.","Laufende Entfernung abschließen; Warteschlange abgebrochen.");UpdatePluginDownloadStop();return;}
   if(!pluginDownloadCanStop||pluginDownloadCancellation==null||pluginDownloadUserStopped)return;
   if(bulkBusy&&bulkQueueCancellation!=null){bulkQueueCancellation.Cancel();}
   pluginDownloadUserStopped=true;UpdatePluginDownloadStop();
-  InlineProgressStatus.Text=T2("Stopping download…","Arresto download…","Deteniendo descarga…","Arrêt du téléchargement…","Download wird abgebrochen…");
+  InlineProgressStatus.Text=T2("Cancel requested…","Annullamento richiesto…","Cancelación solicitada…","Annulation demandée…","Abbruch angefordert…");
   pluginDownloadCancellation.Cancel();
   modularTransfer?.Resume();
  }

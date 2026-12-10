@@ -51,14 +51,16 @@ public partial class MainWindow{
         var product=OfficialProductName(selectedProductId);InlineProgressProduct.Text=product;
         if(active&&lastGlobalProduct!=product){lastGlobalProduct=product;GlobalOperationIcon.Content=NeonDialog.CreateProductIcon(product,(Brush)FindResource("PanelBrush"),(Brush)FindResource("SecondaryBrush"));}
         GlobalQueueLabel.Text=T2("Queue progress","Avanzamento complessivo","Progreso total","Progression globale","Gesamtfortschritt")+" · "+EvolutionBulkProgress.Value.ToString("F0")+"%";
-        GlobalOperationStatus.Text=active?(bulkBusy?ShellSectionStatus.Text+"\n"+InlineProgressStatus.Text.Replace("\n"," "):OfficialProductName(selectedProductId)+" · "+InlineProgressStatus.Text.Replace("\n"," ")):"";
+        var detail=InlineProgressStatus.Text;
+        GlobalOperationStatus.Text=active?(bulkBusy?(detail.StartsWith(ShellSectionStatus.Text,StringComparison.Ordinal)?detail:ShellSectionStatus.Text+"\n"+detail):OfficialProductName(selectedProductId)+" · "+detail):"";
+        SyncOperationFocus();
         GlobalOperationProgress.IsIndeterminate=PluginDownloadProgress.IsIndeterminate;
         GlobalOperationProgress.Value=PluginDownloadProgress.Value;
         GlobalCancelButton.Visibility=active&&pluginDownloadInProgress?Visibility.Visible:Visibility.Collapsed;
-        GlobalCancelButton.IsEnabled=cancel;
+        GlobalCancelButton.IsEnabled=cancel||(bulkBusy&&removalCommitActive&&bulkQueueCancellation?.IsCancellationRequested==false);
         GlobalSkipButton.Visibility=active&&bulkBusy?Visibility.Visible:Visibility.Collapsed;
         GlobalSkipButton.IsEnabled=cancel&&!bulkSkipRequested;
-        string cancelLabel=bulkBusy?T2("CANCEL ALL","ANNULLA TUTTO","CANCELAR TODO","TOUT ANNULER","ALLES ABBRECHEN"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
+        string cancelLabel=bulkBusy&&bulkQueueCancellation?.IsCancellationRequested==true?T2("STOPPING…","ARRESTO IN CORSO…","DETENIENDO…","ARRÊT…","ABBRUCH…"):bulkBusy?T2("CANCEL ALL","ANNULLA TUTTO","CANCELAR TODO","TOUT ANNULER","ALLES ABBRECHEN"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
         string skipLabel=T2("SKIP PRODUCT","SALTA PRODOTTO","OMITIR PRODUCTO","IGNORER PRODUIT","PRODUKT ÜBERSPRINGEN");
         if(lastGlobalCancelLabel!=cancelLabel){lastGlobalCancelLabel=cancelLabel;GlobalCancelButton.Content=cancelLabel;ApplyExtraActionIcon(GlobalCancelButton,"M4,4 L16,16 M16,4 L4,16");}
         if(lastGlobalSkipLabel!=skipLabel){lastGlobalSkipLabel=skipLabel;GlobalSkipButton.Content=skipLabel;ApplyExtraActionIcon(GlobalSkipButton,"M4,3 L14,10 L4,17 Z M16,3 V17");}
@@ -66,7 +68,9 @@ public partial class MainWindow{
         ShellRemoveButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         if(TaskbarItemInfo==null)return;
         var source=bulkBusy?EvolutionBulkProgress:PluginDownloadProgress;
-        TaskbarItemInfo.ProgressValue=Math.Clamp(source.Value/Math.Max(1,source.Maximum),0,1);
+        double queueValue=source.Value;
+        if(bulkBusy&&focusQueue.Count>0&&focusBulkTotal>0&&!PluginDownloadProgress.IsIndeterminate)queueValue=Math.Clamp(EvolutionBulkProgress.Value+PluginDownloadProgress.Value/focusBulkTotal,0,100);
+        TaskbarItemInfo.ProgressValue=Math.Clamp(queueValue/Math.Max(1,source.Maximum),0,1);
         TaskbarItemInfo.ProgressState=!active?TaskbarItemProgressState.None:modularTransfer?.IsPaused==true?TaskbarItemProgressState.Paused:source.IsIndeterminate?TaskbarItemProgressState.Indeterminate:TaskbarItemProgressState.Normal;
     }
     private void SharedOperationError(){if(TaskbarItemInfo!=null&&progressPanelActive)TaskbarItemInfo.ProgressState=TaskbarItemProgressState.Error;}

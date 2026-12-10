@@ -130,7 +130,7 @@ internal static partial class ModularPackageService
     private static string HashFile(string path,CancellationToken ct,Action<int>? report=null)
     {
         SafeTree(path);
-        using var input=File.OpenRead(path);
+        using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read,1024*1024,FileOptions.SequentialScan);
         using var hash=IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] buffer=System.Buffers.ArrayPool<byte>.Shared.Rent(1024*1024);
         try{int n;while((n=input.Read(buffer,0,1024*1024))>0){ct.ThrowIfCancellationRequested();hash.AppendData(buffer,0,n);report?.Invoke(n);}
@@ -474,18 +474,69 @@ internal static partial class ModularPackageService
         }finally{if(Directory.Exists(stage)){try{SafeTree(stage);Directory.Delete(stage,true);}catch{}}}
     }
 
-    internal static long RemoveManagedPayload(string settings,string productId,string kind="standalone")
+    internal record RemovalProgress(string phase,int done,int total,long read,long freed,double elapsed);
+    internal static long RemoveManagedPayload(string settings,string productId,string kind="standalone",IProgress<RemovalProgress>? progress=null,CancellationToken ct=default,Action? beginCommit=null)
     {
         string root=ProductRoot(settings,productId),current=InstalledFolder(settings,productId,kind);
-        if(ReadReceipt(current,productId)==null)throw new IOException("No verified managed installation.");
-        ArchiveInstallation(settings,productId,kind);
-        long removed=0;
+        var currentReceipt=ReadReceipt(current,productId)??throw new IOException("No verified managed installation.");
         var backups=Path.Combine(root,"backups");SafeTree(backups);
+        var cache=Path.Combine(root,"cache");SafeTree(cache);
+        var generations=new List<(string folder,Receipt receipt)>{(current,currentReceipt)};
+        var watch=Stopwatch.StartNew();
+        progress?.Report(new("inventory",0,0,0,0,0));
+        if(Directory.Exists(backups))foreach(var generation in Directory.EnumerateDirectories(backups)){
+            ct.ThrowIfCancellationRequested();
+            if((File.GetAttributes(generation)&FileAttributes.ReparsePoint)!=0)continue;
+            var receipt=ReadReceipt(generation,productId);
+            if(receipt!=null)generations.Add((generation,receipt));
+        }
+        var cached=new List<(string path,string? hash)>();
+        if(Directory.Exists(cache)){
+            foreach(var file in Directory.EnumerateFiles(cache)){
+                ct.ThrowIfCancellationRequested();
+                if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
+                var name=Path.GetFileName(file);
+                if(Regex.IsMatch(name,@"\A[0-9a-fA-F]{64}-[A-Za-z0-9_.+\-]+\z"))cached.Add((file,name.EndsWith(".partial",StringComparison.OrdinalIgnoreCase)?null:name[..64]));
+            }
+            string upstream=Path.Combine(cache,"upstream");SafeTree(upstream);
+            if(Directory.Exists(upstream))foreach(var dir in Directory.EnumerateDirectories(upstream)){
+                ct.ThrowIfCancellationRequested();
+                if(!ValidHash(Path.GetFileName(dir))||(File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)continue;
+                foreach(var file in Directory.EnumerateFiles(dir)){
+                    ct.ThrowIfCancellationRequested();
+                    if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
+                    cached.Add((file,Regex.IsMatch(Path.GetFileName(file),@"\A[A-Za-z0-9_.+\-]+\.partial\z")?null:Path.GetFileName(dir)));
+                }
+            }
+        }
+        // No changes before this checkpoint. Once the installation is archived, complete this product
+        // atomically from the UI's perspective; a queued cancellation stops before the next product.
+        ct.ThrowIfCancellationRequested();beginCommit?.Invoke();ct.ThrowIfCancellationRequested();
+        Directory.CreateDirectory(backups);
+        string archived=Path.Combine(backups,"removed-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
+        SafeTree(current);SafeTree(archived);Directory.Move(current,archived);
+        generations[0]=(archived,currentReceipt);
+        int total=generations.Sum(g=>g.receipt.files.Count)+cached.Count,done=0;
+        long removed=0,read=0,lastReport=-1000;
+        var gate=new object();
+        void Report(string phase,bool force=false){
+            if(progress==null)return;
+            lock(gate){
+                long now=watch.ElapsedMilliseconds;
+                if(!force&&now-lastReport<150)return;
+                lastReport=now;progress.Report(new(phase,Volatile.Read(ref done),total,Interlocked.Read(ref read),Interlocked.Read(ref removed),watch.Elapsed.TotalSeconds));
+            }
+        }
         void DeleteKnown(string path){
             SafeTree(path);
             if(!File.Exists(path))return;
             long bytes=new FileInfo(path).Length;
-            File.Delete(path);removed=checked(removed+bytes);
+            File.Delete(path);Interlocked.Add(ref removed,bytes);
+        }
+        void VerifyRemove(string file,string? expected){
+            SafeTree(file);
+            if(File.Exists(file)&&(expected==null||Same(HashFile(file,CancellationToken.None,n=>{Interlocked.Add(ref read,n);Report("remove");}),expected)))DeleteKnown(file);
+            Interlocked.Increment(ref done);Report("remove");
         }
         void RemoveEmpty(string folder){
             SafeTree(folder);
@@ -495,42 +546,25 @@ internal static partial class ModularPackageService
             }
             if(!Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder,false);
         }
-        foreach(var generation in Directory.EnumerateDirectories(backups).ToArray()){
-            if((File.GetAttributes(generation)&FileAttributes.ReparsePoint)!=0)continue;
-            var receipt=ReadReceipt(generation,productId);
-            if(receipt==null)continue; // Unknown / repair-only backups remain protected.
-            foreach(var item in receipt.files){
-                string file=Inside(generation,item.Key);
-                SafeTree(file);
-                // Modified files may be personal data: keep them, even if they have a managed filename.
-                if(File.Exists(file)&&Same(HashFile(file,CancellationToken.None),item.Value))DeleteKnown(file);
-            }
-            DeleteKnown(Path.Combine(generation,ReceiptName));
-            RemoveEmpty(generation);
+        Report("remove",true);
+        // Bounded workers avoid excessive random I/O while overlapping hashing and filesystem latency.
+        var options=new ParallelOptions{MaxDegreeOfParallelism=Math.Clamp(Environment.ProcessorCount/4,1,3)};
+        foreach(var generation in generations){
+            var files=generation.receipt.files.GroupBy(p=>Inside(generation.folder,p.Key),StringComparer.OrdinalIgnoreCase).ToArray();
+            Parallel.ForEach(files,options,group=>{
+                var first=group.First();
+                if(group.All(x=>Same(x.Value,first.Value)))VerifyRemove(group.Key,first.Value);
+                else {Interlocked.Increment(ref done);Report("remove");}
+                if(group.Count()>1)Interlocked.Add(ref done,group.Count()-1);
+            });
+            DeleteKnown(Path.Combine(generation.folder,ReceiptName));RemoveEmpty(generation.folder);
         }
-        string cache=Path.Combine(root,"cache");SafeTree(cache);
-        if(Directory.Exists(cache)){
-            foreach(var file in Directory.EnumerateFiles(cache).ToArray()){
-                if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
-                var name=Path.GetFileName(file);
-                if(Regex.IsMatch(name,@"\A[0-9a-fA-F]{64}-[A-Za-z0-9_.+\-]+\z")&&
-                   (name.EndsWith(".partial",StringComparison.OrdinalIgnoreCase)||Same(HashFile(file,CancellationToken.None),name[..64])))DeleteKnown(file);
-            }
-            string upstream=Path.Combine(cache,"upstream");SafeTree(upstream);
-            if(Directory.Exists(upstream)){
-                foreach(var dir in Directory.EnumerateDirectories(upstream).ToArray()){
-                    if(!ValidHash(Path.GetFileName(dir))||(File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)continue;
-                    foreach(var file in Directory.EnumerateFiles(dir).ToArray()){
-                        if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
-                        // Verified hash-addressed payloads only; partial/unknown files are retained.
-                        if((Regex.IsMatch(Path.GetFileName(file),@"\A[A-Za-z0-9_.+\-]+\.partial\z"))||Same(HashFile(file,CancellationToken.None),Path.GetFileName(dir)))DeleteKnown(file);
-                    }
-                }
-            }
-            RemoveEmpty(cache);
-        }
-        RemoveEmpty(backups);
+        Parallel.ForEach(cached,options,item=>VerifyRemove(item.path,item.hash));
+        Report("cleanup",true);
+        if(Directory.Exists(cache))RemoveEmpty(cache);
+        if(Directory.Exists(backups))RemoveEmpty(backups);
         if(!Directory.EnumerateFileSystemEntries(root).Any())Directory.Delete(root,false);
+        Report("cleanup",true);
         return removed;
     }
     internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")

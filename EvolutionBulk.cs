@@ -51,6 +51,7 @@ public partial class MainWindow{
         var outcomes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);long removedBytes=0;int completed=0;string previous=selectedProductId;
         string success=remove?T2("Removed","Rimosso","Eliminado","Supprimé","Entfernt"):T2("Installed","Installato","Instalado","Installé","Installiert");
         string skipped=T2("Skipped","Saltato","Omitido","Ignoré","Übersprungen"),cancelled=T2("Canceled","Annullato","Cancelado","Annulé","Abgebrochen"),pending=T2("Not processed","Non eseguito","No procesado","Non traité","Nicht ausgeführt");
+        BeginBulkFocus(remove,queue,localVocal);
         bulkBusy=true;pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
         using var queueCts=new CancellationTokenSource();bulkQueueCancellation=queueCts;pluginDownloadCancellation=queueCts;
         var control=new ModularPackageService.TransferControl();modularTransfer=remove?null:control;modularTransferPhase=false;
@@ -59,9 +60,9 @@ public partial class MainWindow{
         UpdateEvolutionBulkAvailability();UpdatePluginDownloadStop();
         try{
             foreach(var r in queue){
-                queueCts.Token.ThrowIfCancellationRequested();using var cts=CancellationTokenSource.CreateLinkedTokenSource(queueCts.Token);pluginDownloadCancellation=cts;bulkSkipRequested=false;pluginDownloadUserStopped=false;SelectBulkProduct(r.productId,r.effectIds);
+                queueCts.Token.ThrowIfCancellationRequested();using var cts=CancellationTokenSource.CreateLinkedTokenSource(queueCts.Token);pluginDownloadCancellation=cts;bulkSkipRequested=false;pluginDownloadUserStopped=false;SelectBulkProduct(r.productId,r.effectIds);SetBulkFocus(remove?"remove":ManagedPackageReceipt(r)!=null?"update":"install",FocusIds(r));
                 string heading=(completed+1)+"/"+total+" · "+OfficialProductName(r.productId);
-                ShellSectionStatus.Text=heading;InlineProgressStatus.Text=heading;
+                ShellSectionStatus.Text=heading+" · "+FocusVerb(focusMode);InlineProgressStatus.Text=T2("Preparing…","Preparazione…","Preparando…","Préparation…","Vorbereitung…");
                 GlobalOperationProgress.ResetAppearance();PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;pluginDownloadCanStop=true;UpdatePluginDownloadStop();
                 var progress=new Progress<ModularPackageService.ProgressInfo>(q=>{
                     if(!ReferenceEquals(pluginDownloadCancellation,cts)||pluginDownloadUserStopped||control.IsPaused||q.phase=="repair-result")return;
@@ -76,15 +77,13 @@ public partial class MainWindow{
                         "extract"=>T2("Extract","Estrazione","Extracción","Extraction","Entpacken"),
                         "reuse"=>T2("Reuse","Riutilizzo","Reutilizar","Réutiliser","Wiederverwenden"),
                         _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
-                    InlineProgressStatus.Text=heading+"\n"+phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+VerificationDetails(q);
+                    InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+(q.bytesPerSecond>0?" · "+(q.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((q.total-q.bytes)/q.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"")+VerificationDetails(q);
                 });
                 try{
                     if(r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))throw new IOException("FL Studio is running.");
                     if(r.kind=="standalone"&&ProcessRunning(Path.GetFileNameWithoutExtension(r.executable)))throw new IOException("Application is running.");
                     if(remove){
-                        // Do not cancel during managed removal; protected files are retained.
-                        pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
-                        var bytesRemoved=await Task.Run(()=>ModularPackageService.RemoveManagedPayload(HubBuildIdentity.SettingsRoot,r.productId,r.kind));
+                        var bytesRemoved=await RemoveManagedWithProgressAsync(r.productId,r.kind,cts);
                         removedBytes=checked(removedBytes+bytesRemoved);
                         if(r.productId==VocalPreview.ProductId){VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();}
                     }else{
@@ -97,22 +96,24 @@ public partial class MainWindow{
                     }
                     pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();outcomes[r.productId]=success;
                 }catch(OperationCanceledException){outcomes[r.productId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.modular",ex);SharedOperationError();outcomes[r.productId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+ex.Message;}
+                FinishBulkFocus(outcomes.TryGetValue(r.productId,out var outcome)&&outcome==success?"ok":outcome==skipped?"skip":"error");
                 completed++;EvolutionBulkProgress.Value=100d*completed/total;
             }
             if(localVocal){
-                queueCts.Token.ThrowIfCancellationRequested();using var cts=CancellationTokenSource.CreateLinkedTokenSource(queueCts.Token);pluginDownloadCancellation=cts;bulkSkipRequested=false;pluginDownloadUserStopped=false;SelectBulkProduct(VocalPreview.ProductId,null);
-                ShellSectionStatus.Text=(completed+1)+"/"+total+" · VOCAL REMOVER X";InlineProgressStatus.Text=ShellSectionStatus.Text;
+                queueCts.Token.ThrowIfCancellationRequested();using var cts=CancellationTokenSource.CreateLinkedTokenSource(queueCts.Token);pluginDownloadCancellation=cts;bulkSkipRequested=false;pluginDownloadUserStopped=false;SelectBulkProduct(VocalPreview.ProductId,null);SetBulkFocus(remove?"remove":VocalUiManaged?"update":"install",new[]{VocalPreview.ProductId});
+                ShellSectionStatus.Text=(completed+1)+"/"+total+" · VOCAL REMOVER X · "+FocusVerb(focusMode);InlineProgressStatus.Text=T2("Preparing…","Preparazione…","Preparando…","Préparation…","Vorbereitung…");
                 GlobalOperationProgress.ResetAppearance();PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;pluginDownloadCanStop=true;modularTransfer=null;modularTransferPhase=false;UpdatePluginDownloadStop();
                 try{
                     if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");
-                    if(remove){pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
-                        var bytesRemoved=await Task.Run(()=>ModularPackageService.RemoveManagedPayload(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));removedBytes=checked(removedBytes+bytesRemoved);
+                    if(remove){
+                        var bytesRemoved=await RemoveManagedWithProgressAsync(VocalPreview.ProductId,"standalone",cts);removedBytes=checked(removedBytes+bytesRemoved);
                         VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();
                     }else{
                         await InstallCurrentVocalDeliveryAsync(CreateVocalDeliveryProgress(cts),cts.Token);
                     }
                     pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();outcomes[VocalPreview.ProductId]=success;
                 }catch(OperationCanceledException){outcomes[VocalPreview.ProductId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.vocal",ex);SharedOperationError();outcomes[VocalPreview.ProductId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+ex.Message;}
+                FinishBulkFocus(outcomes.TryGetValue(VocalPreview.ProductId,out var vocalOutcome)&&vocalOutcome==success?"ok":vocalOutcome==skipped?"skip":"error");
                 completed++;EvolutionBulkProgress.Value=100d*completed/total;
             }
         }catch(OperationCanceledException){}
