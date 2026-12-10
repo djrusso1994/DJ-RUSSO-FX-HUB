@@ -2017,7 +2017,7 @@ public partial class MainWindow : Window
       ScanPathsExpander.IsExpanded=false;
      ScanPathsExpander.Header=new[]{"Installation paths","Percorsi di installazione","Rutas de instalación","Chemins d’installation","Installationspfade"}[Index];
      ScanRepeatButton.Content=new[]{"Scan again","Ripeti rilevamento","Repetir detección","Relancer la détection","Erneut erkennen"}[Index];
-     ScanResultsPath.Text="";
+     ScanResultsPath.Text="";ScanPathRows.Children.Clear();
      try
      {
          if(opening)await System.Threading.Tasks.Task.Delay(320);
@@ -2084,7 +2084,7 @@ public partial class MainWindow : Window
          if(missingNames.Length>0)detail+="\n"+T2("Not detected: ","Non rilevati: ","No detectados: ","Non détectés : ","Nicht erkannt: ")+string.Join(", ",missingNames);
          ScanResultsDetails.Text=detail;
          RenderScanResults(count,total,found,meterInstalled,state);
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0)));
+         PopulateScanPaths(ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0))));
          ShellSectionStatus.Text=headline;
          StatusText.Text=headline;
          ScanResultsPanel.BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush");
@@ -2096,7 +2096,7 @@ public partial class MainWindow : Window
          ScanVisualResults.Children.Clear();
          ScanResultsDetails.Visibility=Visibility.Visible;
          ScanResultsDetails.Text=ex.Message;
-         ScanResultsPath.Text=ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0)));
+         PopulateScanPaths(ShellInstaller.InstalledPath+"\n"+ReverbInstaller.InstalledPath+"\n"+DelayInstaller.InstalledPath+"\n"+CompressorInstaller.InstalledPath+"\n"+EqInstaller.InstalledPath+"\n"+DriveInstaller.InstalledPath+"\n"+StereoInstaller.InstalledPath+"\n"+AutoMasterInstaller.InstalledPath+"\n"+TransientInstaller.InstalledPath+"\n"+PitchInstaller.InstalledPath+"\n"+string.Join("\n",VstCatalog().Select(p=>GenericInstalledPath(p.id)).Where(p=>p!=null).Distinct().Concat(StandaloneCatalog().Select(StandalonePath).Where(p=>p.Length>0))));
          NeonDialog.Show(this,ex.ToString(),"DJ RUSSO FX HUB — SCAN ERROR",MessageBoxButton.OK,MessageBoxImage.Error);
      }
      finally{scanInProgress=false;ScanRepeatButton.IsEnabled=true;}

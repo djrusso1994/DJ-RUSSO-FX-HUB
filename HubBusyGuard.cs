@@ -19,7 +19,7 @@ public partial class MainWindow
         if(node is Visual||node is Visual3D)return VisualTreeHelper.GetParent(node);
         return node is FrameworkContentElement content?content.Parent:LogicalTreeHelper.GetParent(node);
     }
-    private bool BusyAllowed(DependencyObject node)=>ReferenceEquals(node,ChipPlayButton)||ReferenceEquals(node,ChipNextButton)||ReferenceEquals(node,ChipMuteButton)||ReferenceEquals(node,ChipVolumeSlider)||ReferenceEquals(node,EvolutionBell)||ReferenceEquals(node,MinimizeWindowButton)||ReferenceEquals(node,MaximizeWindowButton)||ReferenceEquals(node,PluginDownloadPauseButton)||ReferenceEquals(node,PluginDownloadStopButton)||ReferenceEquals(node,GlobalCancelButton)||ReferenceEquals(node,GlobalSkipButton);
+    private bool BusyAllowed(DependencyObject node)=>ReferenceEquals(node,ChipPlayButton)||ReferenceEquals(node,ChipNextButton)||ReferenceEquals(node,ChipMuteButton)||ReferenceEquals(node,ChipVolumeSlider)||ReferenceEquals(node,EvolutionBell)||ReferenceEquals(node,GuideButton)||ReferenceEquals(node,ProductGuideButton)||ReferenceEquals(node,MinimizeWindowButton)||ReferenceEquals(node,MaximizeWindowButton)||ReferenceEquals(node,PluginDownloadPauseButton)||ReferenceEquals(node,PluginDownloadStopButton)||ReferenceEquals(node,GlobalCancelButton)||ReferenceEquals(node,GlobalSkipButton);
     private bool BusyTargetBlocked(DependencyObject? node){
         bool actionable=false;
         for(var current=node;current!=null;current=BusyParent(current)){

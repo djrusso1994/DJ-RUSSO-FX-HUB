@@ -252,6 +252,10 @@ public partial class MainWindow{
         Resources["LogoPlateBrush"]=new SolidColorBrush(Color.FromArgb(Alpha(72),13,20,44));
         Resources["CardFillBrush"]=Glass(Color.FromArgb(Alpha(97),(byte)(20+12*level),(byte)(23+14*level),(byte)(45+16*level)),Color.FromArgb(Alpha(112),17,20,41),Color.FromArgb(Alpha(92),(byte)(24+11*level),15,43),18);
         Resources["HeaderFillBrush"]=Glass(Color.FromArgb(Alpha(76),11,15,34),Color.FromArgb(Alpha(87),25,22,49),Color.FromArgb(Alpha(75),12,13,34),14);
+        Resources["SocialSurfaceBrush"]=Glass(Color.FromArgb(Alpha(110),23,32,55),Color.FromArgb(Alpha(130),12,19,39),Color.FromArgb(Alpha(104),35,20,52),29);
+        Resources["SocialButtonBrush"]=Glass(Color.FromArgb(Alpha(95),31,42,66),Color.FromArgb(Alpha(134),16,23,45),Color.FromArgb(Alpha(104),41,26,61),37);
+        Resources["WaveSurfaceBrush"]=Glass(Color.FromArgb(Alpha(125),16,28,47),Color.FromArgb(Alpha(160),12,18,35),Color.FromArgb(Alpha(110),29,23,50),15);
+        Resources["ChipSurfaceBrush"]=Resources["SocialSurfaceBrush"];
         Resources["ComboSurfaceBrush"]=new SolidColorBrush(Color.FromRgb((byte)(23+6*level),(byte)(27+7*level),(byte)(49+9*level)));
         Resources["CardStrokeBrush"]=new SolidColorBrush(Color.FromRgb((byte)(99+15*level),(byte)(104+16*level),(byte)(159+18*level)));
         if(level<=0){GlassRoot.Background=null;ambientCache=null;ambientCacheLevel=-1;return;}

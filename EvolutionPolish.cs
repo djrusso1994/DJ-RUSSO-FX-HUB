@@ -50,7 +50,10 @@ public partial class MainWindow{
         GlobalOperationPanel.Visibility=active?Visibility.Visible:Visibility.Collapsed;
         var product=OfficialProductName(selectedProductId);InlineProgressProduct.Text=product;
         if(active&&lastGlobalProduct!=product){lastGlobalProduct=product;GlobalOperationIcon.Content=NeonDialog.CreateProductIcon(product,(Brush)FindResource("PanelBrush"),(Brush)FindResource("SecondaryBrush"));}
-        GlobalQueueLabel.Text=T2("Queue progress","Avanzamento complessivo","Progreso total","Progression globale","Gesamtfortschritt")+" · "+EvolutionBulkProgress.Value.ToString("F0")+"%";
+        double queueValue=EvolutionBulkProgress.Value;
+        if(bulkBusy&&focusActive.Count>0&&focusBulkTotal>0&&!PluginDownloadProgress.IsIndeterminate)queueValue=Math.Clamp(queueValue+PluginDownloadProgress.Value/focusBulkTotal,0,100);
+        GlobalQueueVisualProgress.Value=queueValue;
+        GlobalQueueLabel.Text=T2("Queue progress","Avanzamento complessivo","Progreso total","Progression globale","Gesamtfortschritt")+" · "+queueValue.ToString("F0")+"%";
         var detail=InlineProgressStatus.Text;
         GlobalOperationStatus.Text=active?(bulkBusy?(detail.StartsWith(ShellSectionStatus.Text,StringComparison.Ordinal)?detail:ShellSectionStatus.Text+"\n"+detail):OfficialProductName(selectedProductId)+" · "+detail):"";
         SyncOperationFocus();
@@ -68,9 +71,7 @@ public partial class MainWindow{
         ShellRemoveButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         if(TaskbarItemInfo==null)return;
         var source=bulkBusy?EvolutionBulkProgress:PluginDownloadProgress;
-        double queueValue=source.Value;
-        if(bulkBusy&&focusQueue.Count>0&&focusBulkTotal>0&&!PluginDownloadProgress.IsIndeterminate)queueValue=Math.Clamp(EvolutionBulkProgress.Value+PluginDownloadProgress.Value/focusBulkTotal,0,100);
-        TaskbarItemInfo.ProgressValue=Math.Clamp(queueValue/Math.Max(1,source.Maximum),0,1);
+        TaskbarItemInfo.ProgressValue=Math.Clamp((bulkBusy?queueValue:source.Value)/Math.Max(1,source.Maximum),0,1);
         TaskbarItemInfo.ProgressState=!active?TaskbarItemProgressState.None:modularTransfer?.IsPaused==true?TaskbarItemProgressState.Paused:source.IsIndeterminate?TaskbarItemProgressState.Indeterminate:TaskbarItemProgressState.Normal;
     }
     private void SharedOperationError(){if(TaskbarItemInfo!=null&&progressPanelActive)TaskbarItemInfo.ProgressState=TaskbarItemProgressState.Error;}

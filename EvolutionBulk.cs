@@ -36,11 +36,12 @@ public partial class MainWindow{
         var product=plugins.FirstOrDefault(x=>x.id==id||(effects?.Contains(x.id)==true));
         if(product==null)return;
         selectedProductId=product.id;foreach(var card in catalogCards)card.IsSelected=card.Id==selectedProductId;
-        ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();
+        ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();FollowActiveCatalogCard(product.id);
     }
     private async void RunEvolutionBulk(bool remove){
         if(!HubBuildIdentity.IsTest||NotifyBusyIfNeeded())return;
-        var queue=BulkTargets(remove);
+        var order=plugins.Select((p,i)=>(p.id,i)).ToDictionary(p=>p.id,p=>p.i,StringComparer.OrdinalIgnoreCase);
+        var queue=BulkTargets(remove).OrderBy(r=>FocusIds(r).Where(order.ContainsKey).Select(id=>order[id]).DefaultIfEmpty(int.MaxValue).Min()).ToArray();
         bool localVocal=!queue.Any(r=>r.productId==VocalPreview.ProductId)&&(remove?VocalUiManaged:HasVocalDelivery&&(!VocalUiManaged||HasEvolutionUpdate(VocalPreview.ProductId)||VocalPreviewIncomplete));
         int total=queue.Length+(localVocal?1:0);if(total==0)return;
         if(queue.Any(r=>r.kind=="vst3")&&(ProcessRunning("FL64")||ProcessRunning("FL"))){

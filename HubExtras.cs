@@ -57,12 +57,12 @@ public partial class MainWindow
         };
         var outer = new Border
         {
-            Margin = new Thickness(2), Background = (Brush)FindResource("BgBrush"),
+            Margin = new Thickness(2), Background = (Brush)FindResource("CardFillBrush"),
             BorderBrush = (Brush)FindResource("AccentBrush"), BorderThickness = new Thickness(1.6), CornerRadius = new CornerRadius(12)
         };
         var root = new DockPanel();
         root.SizeChanged += (_,_) => root.Clip = new RectangleGeometry(new Rect(0,0,Math.Max(0,root.ActualWidth),Math.Max(0,root.ActualHeight)),10,10);
-        var header = new DockPanel { Background = (Brush)FindResource("SidebarBrush"), Margin = new Thickness(0), Height = 56 };
+        var header = new DockPanel { Background = (Brush)FindResource("HeaderFillBrush"), Margin = new Thickness(0), Height = 56 };
         var close = new Button { Content = "✕", Width = 39, Height = 34, Margin = new Thickness(8,0,12,0), Style = (Style)FindResource("WindowControlButton") };
         close.Click += (_,_) => dialog.Close();
         GlassModal.StyleClose(close, this);
@@ -93,7 +93,7 @@ public partial class MainWindow
     private Button ExtraAction(string text,string glyph,RoutedEventHandler action)
     {
         var b = new Button { Content=text, Style=(Style)FindResource("NeonStableActionButton"), Margin=new Thickness(0,0,0,8),
-            BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("PanelBrush"), Foreground=(Brush)FindResource("FgBrush") };
+            BorderBrush=(Brush)FindResource("AccentBrush"), Background=(Brush)FindResource("CardFillBrush"), Foreground=(Brush)FindResource("FgBrush") };
         ApplyExtraActionIcon(b,glyph);
         b.Click+=action;LiquidHover.SetEnabled(b,true);EnableExtrasMotion(b,b);
         return b;

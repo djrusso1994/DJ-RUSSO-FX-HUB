@@ -115,7 +115,7 @@ public partial class MainWindow{
   ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
   MeterPanelState.Text=(!vocalUiReady?T2("Checking local installation…","Verifica installazione locale…","Verificando instalación local…","Vérification locale…","Lokale Installation prüfen…"):VocalPreviewBadgeTip)+(VocalDownloadAvailable?"\n"+T2("Automatic installation · official dependency sources","Installazione automatica · fonti originali dei componenti","Instalación automática · fuentes oficiales","Installation automatique · sources officielles","Automatische Installation · offizielle Quellen"):"\n"+T2("Online package unavailable","Pacchetto online non disponibile","Paquete en línea no disponible","Paquet en ligne indisponible","Online-Paket nicht verfügbar"));
   VocalComponents.Visibility=Visibility.Visible;
-  VocalImportButton.Visibility=release==null?Visibility.Visible:Visibility.Collapsed;
+  VocalImportButton.Visibility=Visibility.Collapsed;
   VocalLinkButton.Visibility=File.Exists(VocalPreview.ManifestFile)&&!managed?Visibility.Visible:Visibility.Collapsed;
   VocalImportButton.Content=T2("IMPORT LOCAL PACKAGES","IMPORTA PACCHETTI LOCALI","IMPORTAR PAQUETES LOCALES","IMPORTER PAQUETS LOCAUX","LOKALE PAKETE IMPORTIEREN");VocalImportButton.IsEnabled=!OperationBusy;
   ApplyExtraActionIcon(VocalImportButton,"M3,5 H8 L10,7 H17 V17 H3 Z");
