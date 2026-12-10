@@ -17,7 +17,7 @@ namespace DJRussoFXHub;
 
 // Shared, data-driven standalone package format. No product-specific file names
 // or remote executable commands in the extraction engine.
-internal static class ModularPackageService
+internal static partial class ModularPackageService
 {
     internal record Release(string productId,string version,string tag,string manifestFile,long manifestSizeBytes,string manifestSha256,string executable,string kind="standalone",string[]? effectIds=null);
     internal record Asset(string fileName,long sizeBytes,string sha256);
