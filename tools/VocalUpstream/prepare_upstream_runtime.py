@@ -102,12 +102,22 @@ def main():
             pip_install(midi,report/"midi-pypi.json","-r",HERE/"midi-requirements.txt")
             # The official code and model are fetched directly, never mirrored by us.
             source=stage/"engine"/"scnet-source"
-            run("git","init",source)
-            run("git","-C",source,"fetch","--depth=1","https://github.com/starrytong/SCNet.git",SCNET)
-            run("git","-C",source,"checkout","--detach","FETCH_HEAD")
-            if subprocess.check_output(["git","-C",str(source),"rev-parse","HEAD"],text=True).strip()!=SCNET:
+            checkout=tmp/"scnet-checkout"
+            run("git","init",checkout)
+            run("git","-C",checkout,"fetch","--depth=1","https://github.com/starrytong/SCNet.git",SCNET)
+            if subprocess.check_output(["git","-C",str(checkout),"rev-parse","FETCH_HEAD"],text=True).strip()!=SCNET:
                 raise ValueError("SCNet source commit mismatch")
-            shutil.rmtree(source/".git",ignore_errors=False)
+            archive=tmp/"scnet-source.zip"
+            run("git","-C",checkout,"archive","--format=zip","--output="+str(archive),SCNET)
+            source.mkdir()
+            with zipfile.ZipFile(archive) as z:
+                safe_extract(z,source)
+            # Windows Git objects may be read-only. Clean only our temporary checkout.
+            def remove_readonly(func,path,exc):
+                import stat
+                os.chmod(path,stat.S_IWRITE|stat.S_IREAD)
+                func(path)
+            shutil.rmtree(checkout,onerror=remove_readonly)
             model=stage/"model-cache"/"scnet-large"
             model.mkdir(parents=True)
             import gdown
