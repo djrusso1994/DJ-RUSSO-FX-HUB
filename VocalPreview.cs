@@ -277,7 +277,16 @@ public partial class MainWindow{
     if(NeonDialog.Show(this,T2("Clear all notifications? Release history is preserved.","Cancellare tutte le notifiche? La cronologia resta invariata.","¿Borrar todas las notificaciones? Se conserva el historial.","Effacer toutes les notifications ? Historique conservé.","Alle Meldungen löschen? Verlauf bleibt erhalten."),"DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     DismissNews(EvolutionNewsItems());RefreshEvolutionBell();BuildEvolutionPopup();
   });
-  trash.Width=40;trash.Height=32;trash.MinHeight=32;trash.Padding=new Thickness(3);trash.Margin=new Thickness(4,0,0,4);trash.IsEnabled=news.Count>0;
+  // Icon-only control: no invisible label or horizontal text/icon gap.
+  trash.Style=(Style)FindResource("WindowControlButton");
+  trash.ContentTemplate=null;
+  var trashInk=(System.Windows.Media.Brush)FindResource("SecondaryBrush");
+  trash.Content=GlassModal.VectorGlyph("M3,5 H15 M6,5 V3 H12 V5 M5,5 L6,15 H12 L13,5 M8,8 V12 M10,8 V12",trashInk,17);
+  trash.Width=34;trash.MinWidth=34;trash.Height=34;trash.MinHeight=34;trash.Padding=new Thickness(0);trash.Margin=new Thickness(8,0,2,6);
+  trash.HorizontalContentAlignment=HorizontalAlignment.Center;trash.VerticalContentAlignment=VerticalAlignment.Center;trash.VerticalAlignment=VerticalAlignment.Center;
+  trash.Background=GlassModal.ReadableSurface(this,true);trash.BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush");trash.BorderThickness=new Thickness(1);
+  trash.IsEnabled=news.Count>0;trash.Opacity=trash.IsEnabled?1:.45;
+  heading.VerticalAlignment=VerticalAlignment.Center;
   trash.ToolTip=T2("Clear all","Cancella tutte","Borrar todas","Tout effacer","Alle löschen");
   System.Windows.Controls.DockPanel.SetDock(trash,System.Windows.Controls.Dock.Right);header.Children.Add(trash);header.Children.Add(heading);
   System.Windows.Controls.DockPanel.SetDock(header,System.Windows.Controls.Dock.Top);root.Children.Add(header);
