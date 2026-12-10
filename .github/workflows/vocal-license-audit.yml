@@ -6,26 +6,31 @@ on:
     paths:
       - '.github/workflows/vocal-license-audit.yml'
       - 'tools/VocalRemoverX/audit_review_draft.py'
-permissions:
-  contents: read
+permissions: {}
 jobs:
   inventory:
+    # GitHub requires push-level repository access to see draft releases.
+    # All API calls in the audit are explicitly GET; this job never publishes.
+    permissions:
+      contents: write
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Inspect exact pinned draft packages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/VocalRemoverX/audit_review_draft.py
+        run: python -u tools/VocalRemoverX/audit_review_draft.py
       - name: Upload license inventory only (no model or binaries)
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: vocal-v0.1.42-license-audit
           path: vocal-license-audit/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7

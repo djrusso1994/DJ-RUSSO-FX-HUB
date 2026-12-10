@@ -1,5 +1,5 @@
 """Read-only inventory of the exact SCNet review draft. Never publishes a release."""
-import hashlib, json, os, pathlib, re, shutil, subprocess, tempfile, zipfile
+import hashlib, json, os, pathlib, re, shutil, subprocess, sys, traceback, zipfile
 from email.parser import BytesParser
 from email.policy import default
 
@@ -83,13 +83,30 @@ ROOT = pathlib.Path(os.environ["RUNNER_TEMP"]) / "vocal-license-review"
 REPORT = pathlib.Path("vocal-license-audit")
 REPORT.mkdir(exist_ok=True)
 ROOT.mkdir(exist_ok=True)
+(REPORT / "STATUS.txt").write_text("Audit started; no redistribution approval.\n", encoding="utf-8")
+
+def on_failure(kind, value, tb):
+    details = "".join(traceback.format_exception(kind, value, tb))
+    (REPORT / "STATUS.txt").write_text("Audit failed; no redistribution approval.\n" + details, encoding="utf-8")
+    sys.__excepthook__(kind, value, tb)
+
+sys.excepthook = on_failure
 
 def sha(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 def gh(*args, **kwargs):
-    return subprocess.run(["gh", "api", *args], check=True, **kwargs)
+    try:
+        return subprocess.run(["gh", "api", "--method", "GET", *args], check=True, **kwargs)
+    except subprocess.CalledProcessError as exc:
+        # Metadata calls capture stderr; preserve the actual HTTP error.
+        if exc.stderr:
+            detail = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else str(exc.stderr)
+            # Do not expose credentials or signed asset redirects.
+            detail = re.sub(r"https?://\S+", "[URL redacted]", detail)
+            raise RuntimeError(f"GitHub API GET failed: {detail.strip()[:1200]}") from None
+        raise RuntimeError(f"GitHub API GET failed (exit {exc.returncode}); see step log") from None
 
 def save_json(name, data):
     (REPORT / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -103,6 +120,7 @@ for a in ASSETS:
     assert remote["id"] == a["id"] and remote["size"] == a["size"] and remote["digest"] == "sha256:" + a["sha256"]
     dest = ROOT / a["name"]
     print("Inspecting pinned asset:", a["name"], flush=True)
+    (REPORT / "STATUS.txt").write_text("Inspecting " + a["name"] + "; audit incomplete.\n", encoding="utf-8")
     with dest.open("wb") as stream:
         gh(f"repos/{REPO}/releases/assets/{a['id']}", "-H", "Accept: application/octet-stream", stdout=stream)
     assert dest.stat().st_size == a["size"] and sha(dest) == a["sha256"], f"Asset digest mismatch: {a['name']}"
@@ -159,5 +177,6 @@ missing = [f"{x['component']}: {x['name']} {x['version']}" for x in all_metadata
 cuda = [x["path"] for f in findings for x in f["native_binaries"] if re.search(r"cuda|cudnn|cublas|cufft|curand|cusolver|cusparse|nvrtc|nvjit|npp|nvtx|nvtool", pathlib.PurePosixPath(x["path"]).name, re.I)]
 summary = ["# Vocal Remover X exact-artifact review", "", "All 12 draft assets downloaded and SHA-256 verified.", "", f"Python distributions: {len(all_metadata)}", f"Distributions without a notice in their own dist-info: {len(missing)}", f"Possible CUDA/NVIDIA native files: {len(cuda)}", "", "This report is evidence for manual compliance review, NOT a redistribution approval.", "", "## Distributions needing notice-path review", *["- " + x for x in missing], "", "## CUDA file names", *["- " + x for x in cuda], "", "Review FFmpeg build flags, corresponding source and notices, CUDA version-specific redistribution terms, model provenance and bundled app notices before publishing."]
 (REPORT / "SUMMARY.md").write_text("\n".join(summary) + "\n", encoding="utf-8")
+(REPORT / "STATUS.txt").write_text("Inventory complete; manual license review required.\n", encoding="utf-8")
 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
     out.write("\n".join(summary) + "\n")
