@@ -143,12 +143,14 @@ public partial class MainWindow
         }
         var available=AllModularReleases(evolutionFeed).ToArray();
         var updates=available.Where(r=>HasEvolutionUpdate(r.productId)).ToArray();
-        var installed=available.Count(r=>KnownInstalledVersion(r.productId)!=null);
+        bool extraVocal=HasVocalDelivery&&!available.Any(r=>r.productId==VocalPreview.ProductId);
+        int updateCount=updates.Length+(extraVocal&&HasEvolutionUpdate(VocalPreview.ProductId)?1:0);
+        var installed=available.Count(r=>KnownInstalledVersion(r.productId)!=null)+(extraVocal&&VocalUiManaged?1:0);
         var body=new StackPanel();
         var dialog=ExtrasWindow(T2("Plugin updates","Aggiornamenti plugin","Actualizaciones de plugins","Mises à jour des plugins","Plugin-Updates"),body);
         body.Children.Add(ExtraText(online?T2("Catalog checked successfully","Catalogo verificato","Catálogo verificado","Catalogue vérifié","Katalog geprüft"):T2("Offline — cached catalog; local repair available","Offline — catalogo in cache; riparazione locale disponibile","Sin conexión — catálogo en caché","Hors ligne — catalogue en cache","Offline — lokaler Katalog"),true));
-        body.Children.Add(ExtraText(T2("Installed packages detected: ","Pacchetti installati rilevati: ","Paquetes instalados detectados: ","Paquets installés détectés : ","Installierte Pakete erkannt: ")+installed+" / "+available.Length));
-        body.Children.Add(ExtraText(updates.Length==0?(installed==0?T2("No recognized installations in the online catalog.","Nessuna installazione riconosciuta nel catalogo online.","No hay instalaciones reconocidas.","Aucune installation reconnue.","Keine erkannten Installationen."):T2("All recognized installed packages are up to date.","Tutti i pacchetti installati riconosciuti sono aggiornati.","Todos los paquetes reconocidos están actualizados.","Tous les paquets reconnus sont à jour.","Alle erkannten Pakete sind aktuell.")):T2("Updates available: ","Aggiornamenti disponibili: ","Actualizaciones disponibles: ","Mises à jour disponibles : ","Updates verfügbar: ")+updates.Length,true));
+        body.Children.Add(ExtraText(T2("Installed packages detected: ","Pacchetti installati rilevati: ","Paquetes instalados detectados: ","Paquets installés détectés : ","Installierte Pakete erkannt: ")+installed+" / "+(available.Length+(extraVocal?1:0))));
+        body.Children.Add(ExtraText(updateCount==0?(installed==0?T2("No recognized installations in the online catalog.","Nessuna installazione riconosciuta nel catalogo online.","No hay instalaciones reconocidas.","Aucune installation reconnue.","Keine erkannten Installationen."):T2("All recognized installed packages are up to date.","Tutti i pacchetti installati riconosciuti sono aggiornati.","Todos los paquetes reconocidos están actualizados.","Tous les paquets reconnus sont à jour.","Alle erkannten Pakete sind aktuell.")):T2("Updates available: ","Aggiornamenti disponibili: ","Actualizaciones disponibles: ","Mises à jour disponibles : ","Updates verfügbar: ")+updateCount,true));
         foreach(var release in updates){
             var product=plugins.FirstOrDefault(p=>p.id==release.productId||release.effectIds?.Contains(p.id)==true);
             if(product==null)continue;
@@ -157,14 +159,14 @@ public partial class MainWindow
             card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=product.id;foreach(var item in catalogCards)item.IsSelected=item.Id==product.id;UpdateSelectedProductPanel();}));
             body.Children.Add(ExtraCard(card));
         }
-        if(VocalUiManaged){
+        if(VocalUiManaged||extraVocal){
             var localCard=new StackPanel();
-            localCard.Children.Add(ExtraText("VOCAL REMOVER X · v"+VocalUiVersion,true));
+            localCard.Children.Add(ExtraText("VOCAL REMOVER X · v"+(VocalUiManaged?VocalUiVersion:AvailableVocalVersion)+(HasEvolutionUpdate(VocalPreview.ProductId)?" → v"+AvailableVocalVersion:""),true));
             localCard.Children.Add(ExtraText(VocalPreviewBadgeTip));
-            if(VocalUiOwnerRepair)localCard.Children.Add(ExtraAction(T2("Repair local installation","Ripara installazione locale","Reparar instalación local","Réparer l’installation locale","Lokale Installation reparieren"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=VocalPreview.ProductId;foreach(var item in catalogCards)item.IsSelected=item.Id==selectedProductId;UpdateSelectedProductPanel();InstallVocalPackages(false);}));
+            if(VocalDownloadAvailable||VocalUiOwnerRepair)localCard.Children.Add(ExtraAction(HasEvolutionUpdate(VocalPreview.ProductId)?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):VocalUiManaged?T2("Repair","Ripara","Reparar","Réparer","Reparieren"):T2("Download","Scarica","Descargar","Télécharger","Herunterladen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=VocalPreview.ProductId;foreach(var item in catalogCards)item.IsSelected=item.Id==selectedProductId;UpdateSelectedProductPanel();InstallVocalPackages(false);}));
             body.Children.Add(ExtraCard(localCard));
         }
-        body.Children.Add(ExtraText(T2("Test channel: stable VST3 installations remain unchanged. Unpublished packages cannot download online.","Canale test: le installazioni VST3 stabili restano invariate. I pacchetti non pubblicati non sono scaricabili online.","Canal de prueba: los VST3 estables no cambian. Paquetes no publicados sin descarga.","Canal test : les VST3 stables restent inchangés. Paquets non publiés non téléchargeables.","Testkanal: stabile VST3 bleiben unverändert. Unveröffentlichte Pakete nicht herunterladbar.")));
+        body.Children.Add(ExtraText(T2("Managed installations are separate; existing installations remain unchanged.","Le installazioni gestite sono separate; le installazioni esistenti restano invariate.","Las instalaciones gestionadas están separadas.","Les installations gérées sont séparées.","Verwaltete Installationen sind getrennt.")));
         GlassModal.ShowDialog(dialog);
     }
 }

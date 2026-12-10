@@ -915,7 +915,7 @@ public partial class MainWindow : Window
   return "1.2.6";
  }
  private static string VersionDisplay(string id)=>"v"+BundledVersion(id).TrimStart('v','V');
- private string CatalogVersion(PluginInfo p)=>ModularReleaseFor(p.id) is { } release?"v"+release.version:p.status=="Planned"&&string.IsNullOrWhiteSpace(p.version)?"—":string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
+ private string CatalogVersion(PluginInfo p)=>p.id==VocalPreview.ProductId?"v"+AvailableVocalVersion:ModularReleaseFor(p.id) is { } release?"v"+release.version:p.status=="Planned"&&string.IsNullOrWhiteSpace(p.version)?"—":string.IsNullOrWhiteSpace(p.version)?VersionDisplay(p.id):"v"+p.version.TrimStart('v','V');
  private IEnumerable<PluginInfo> ActiveCatalog()=>plugins.Where(p=>p.status=="Released"||(HubBuildIdentity.IsTest&&p.status=="ReleaseCandidate"));
  private IEnumerable<PluginInfo> StandaloneCatalog()=>ActiveCatalog().Where(p=>p.kind=="standalone"||p.id=="meter-x");
  private IEnumerable<PluginInfo> VstCatalog()=>ActiveCatalog().Where(p=>p.kind!="standalone"&&p.id!="meter-x");
@@ -1127,7 +1127,7 @@ public partial class MainWindow : Window
  private bool hubUpdateInProgress;
  private async void CheckUpdates_Click(object sender,RoutedEventArgs e){await CheckHubReleaseAsync(true);}
  private async System.Threading.Tasks.Task CheckHubReleaseAsync(bool interactive){
-   if(HubBuildIdentity.IsTest){if(interactive)NeonDialog.Show(this,T2("Test channel — no stable update will be installed.","Canale test — nessun aggiornamento stabile verrà installato.","Canal de prueba — sin actualización estable.","Canal de test — aucune mise à jour stable.","Testkanal — keine stabile Aktualisierung."),"Evolution Update");return;}
+   if(HubBuildIdentity.IsTest){if(interactive)NeonDialog.Show(this,T2("HUB updates are managed separately from product updates.","Gli aggiornamenti HUB sono gestiti separatamente dagli aggiornamenti dei prodotti.","Las actualizaciones del HUB son independientes de los productos.","Les mises à jour du HUB sont indépendantes des produits.","HUB-Updates sind von Produktupdates getrennt."),"Evolution Update");return;}
    const string releasesUrl="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases";
    if(OperationBusy)return;
    try{

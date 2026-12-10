@@ -20,7 +20,7 @@ public partial class MainWindow{
  private record EvolutionTheme(string id,string name,string version,string[] palette,ThemeArtwork? artwork=null);
  private record EvolutionNews(string id,string action,string[] title,string[] text);
  private record EvolutionManual(string install,string[] body);
- private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null,List<EvolutionReleaseNote>? releaseNotes=null);
+ private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null,List<EvolutionReleaseNote>? releaseNotes=null,ModularPackageService.Release? vocalDelivery=null);
  private record ThemeReceipt(string version,string path,string sha256,Dictionary<string,string>? files=null);
  private EvolutionFeed? evolutionFeed;
  private static IEnumerable<ModularPackageService.Release> AllModularReleases(EvolutionFeed? feed)=>(feed?.releases??new List<ModularPackageService.Release>()).Concat(feed?.productReleases??new List<ModularPackageService.Release>());
@@ -61,6 +61,7 @@ public partial class MainWindow{
   var allReleases=AllModularReleases(x).ToArray();
   if(allReleases.Length>50)throw new InvalidDataException("Too many modular releases.");
   foreach(var release in allReleases)ModularPackageService.ValidateRelease(release);
+  if(x.vocalDelivery is { } delivery){ModularPackageService.ValidateRelease(delivery);if(delivery.productId!=VocalPreview.ProductId||delivery.executable!=VocalPreview.Executable||delivery.kind!="standalone"||allReleases.Any(r=>r.productId==delivery.productId))throw new InvalidDataException("Invalid Vocal application delivery.");}
   if(allReleases.Select(r=>r.productId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=allReleases.Length)throw new InvalidDataException("Duplicate modular release.");
   var claimed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);foreach(var r in allReleases)foreach(var id in new[]{r.productId}.Concat(r.effectIds??Array.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase))if(!claimed.Add(id))throw new InvalidDataException("Overlapping modular effect IDs.");
   ValidateReleaseNotes(x.releaseNotes);
@@ -147,17 +148,20 @@ public partial class MainWindow{
    _=>false};
   return known?BundledVersion(id):null;
  }
- private bool HasEvolutionUpdate(string id)=>ModularReleaseFor(id) is { } r&&Version.TryParse(r.version,out var remote)&&Version.TryParse(KnownInstalledVersion(id),out var local)&&remote>local;
+ private bool HasEvolutionUpdate(string id)=>id==VocalPreview.ProductId?VocalDownloadAvailable&&VocalUiManaged&&Version.Parse(AvailableVocalVersion)>Version.Parse(VocalUiVersion):ModularReleaseFor(id) is { } r&&Version.TryParse(r.version,out var remote)&&Version.TryParse(KnownInstalledVersion(id),out var local)&&remote>local;
  private string EvolutionUpdateLabel=>T2("Update available","Aggiornamento disponibile","Actualización disponible","Mise à jour disponible","Update verfügbar");
  private string EvolutionVersionLabel(PluginInfo p){
   var installed=KnownInstalledVersion(p.id);
+  if(p.id==VocalPreview.ProductId&&VocalUiManaged)return "v"+VocalUiVersion+(HasEvolutionUpdate(p.id)?" → v"+AvailableVocalVersion:"");
   return installed!=null&&ModularReleaseFor(p.id) is { } r?"v"+installed+(HasEvolutionUpdate(p.id)?" → v"+r.version:""):CatalogVersion(p);
  }
  private List<EvolutionNews> EvolutionNewsItems(){
   var list=(evolutionFeed?.news??new List<EvolutionNews>()).Where(n=>!n.id.StartsWith("evolution-test",StringComparison.Ordinal)&&n.id!="vocal-license-review").ToList();
   foreach(var note in ReleaseNotesFor(null).GroupBy(n=>n.productId,StringComparer.OrdinalIgnoreCase).Select(g=>g.First())){
    if(note.productId=="themes"||evolutionFeed?.themes.Any(t=>t.id==note.productId)==true)continue;
-   string action=note.productId=="hub"?"guide":"product:"+note.productId;
+   var product=plugins.FirstOrDefault(p=>p.id==note.productId||ModularReleaseFor(note.productId)?.effectIds?.Contains(p.id)==true);
+   if(note.productId!="hub"&&product==null)continue;
+   string action=note.productId=="hub"?"guide":"product:"+product!.id;
    var summary=note.sections.SelectMany(s=>s.lines).FirstOrDefault();if(summary==null)continue;
    list.Add(new EvolutionNews("notes-"+note.id,action,note.title,summary));
   }
@@ -172,6 +176,7 @@ public partial class MainWindow{
    list.Add(new EvolutionNews("update-"+r.productId+"@"+r.version,"product:"+product.id,new[]{name,name,name,name,name},
     new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));
   }
+  if(HasEvolutionUpdate(VocalPreview.ProductId)&&!AllModularReleases(evolutionFeed).Any(r=>r.productId==VocalPreview.ProductId)){var change="v"+VocalUiVersion+" → v"+AvailableVocalVersion;list.Add(new EvolutionNews("update-vocal-remover-x@"+AvailableVocalVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));}
   return list;
  }
  private int EvolutionUnreadCount=>EvolutionNewsItems().Count(n=>!EvolutionIsRead(n.id));

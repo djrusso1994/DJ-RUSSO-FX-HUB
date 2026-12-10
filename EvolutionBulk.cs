@@ -22,10 +22,11 @@ public partial class MainWindow{
         var available=BulkTargets(false);
         var installed=BulkTargets(true);
         bool localVocal=VocalUiManaged&&!installed.Any(x=>x.productId==VocalPreview.ProductId);
-        ShellInstallButton.IsEnabled=!OperationBusy&&available.Length>0;
+        bool installVocal=HasVocalDelivery&&!available.Any(x=>x.productId==VocalPreview.ProductId)&&(!VocalUiManaged||HasEvolutionUpdate(VocalPreview.ProductId)||VocalPreviewIncomplete);
+        ShellInstallButton.IsEnabled=!OperationBusy&&(available.Length>0||installVocal);
         ShellRemoveButton.IsEnabled=!OperationBusy&&(installed.Length>0||localVocal);
-        ShellSectionHint.Text=T2("Install available modular products; Vocal is installed separately. Remove moves only managed managed files to backup.","Installa i prodotti modulari disponibili; Vocal si installa separatamente. Rimuovi sposta in backup solo le installazioni gestite.","Instala productos modulares disponibles; Vocal privado por separado. Elimina solo instalaciones gestionadas a la copia.","Installez les produits modulaires disponibles ; Vocal séparément. Seules les installations gérées sont sauvegardées.","Verfügbare modulare Produkte installieren; Vocal separat. Nur verwaltete Installationen werden gesichert.");
-        if(!bulkBusy)ShellSectionStatus.Text=T2("Available","Disponibili","Disponibles","Disponibles","Verfügbar")+": "+available.Length+" · "+T2("Managed","Gestiti","Gestionados","Gérés","Verwaltet")+": "+(installed.Length+(localVocal?1:0));
+        ShellSectionHint.Text=T2("Install available products. Removal moves managed installations to local backup.","Installa i prodotti disponibili. La rimozione sposta le installazioni gestite nel backup locale.","Instala productos disponibles. Elimina las instalaciones gestionadas a la copia local.","Installez les produits disponibles. Les installations gérées sont sauvegardées localement.","Verfügbare Produkte installieren. Verwaltete Installationen werden lokal gesichert.");
+        if(!bulkBusy)ShellSectionStatus.Text=T2("Available","Disponibili","Disponibles","Disponibles","Verfügbar")+": "+(available.Length+(installVocal?1:0))+" · "+T2("Managed","Gestiti","Gestionados","Gérés","Verwaltet")+": "+(installed.Length+(localVocal?1:0));
         ShellInstallButton.ToolTip=ShellRemoveButton.ToolTip=ShellSectionHint.Text;
     }
     private static bool ProcessRunning(string name){var all=Process.GetProcessesByName(name);try{return all.Length>0;}finally{foreach(var p in all)p.Dispose();}}
@@ -38,7 +39,7 @@ public partial class MainWindow{
     private async void RunEvolutionBulk(bool remove){
         if(!HubBuildIdentity.IsTest||NotifyBusyIfNeeded())return;
         var queue=BulkTargets(remove);
-        bool localVocal=remove&&VocalUiManaged&&!queue.Any(r=>r.productId==VocalPreview.ProductId);
+        bool localVocal=!queue.Any(r=>r.productId==VocalPreview.ProductId)&&(remove?VocalUiManaged:HasVocalDelivery&&(!VocalUiManaged||HasEvolutionUpdate(VocalPreview.ProductId)||VocalPreviewIncomplete));
         int total=queue.Length+(localVocal?1:0);if(total==0)return;
         if(queue.Any(r=>r.kind=="vst3")&&(ProcessRunning("FL64")||ProcessRunning("FL"))){
             NeonDialog.Show(this,T2("Close FL Studio before modifying VST3s.","Chiudi FL Studio prima di modificare i VST3.","Cierra FL Studio antes de modificar VST3.","Fermez FL Studio avant de modifier les VST3.","FL Studio vor VST3-Änderungen schließen."),"Evolution");return;
@@ -94,11 +95,18 @@ public partial class MainWindow{
             }
             if(localVocal){
                 cts.Token.ThrowIfCancellationRequested();SelectBulkProduct(VocalPreview.ProductId,null);
-                try{if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");pluginDownloadCanStop=false;UpdatePluginDownloadStop();
-                    await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));
-                    VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();
+                ShellSectionStatus.Text=(completed+1)+"/"+total+" · VOCAL REMOVER X";InlineProgressStatus.Text=ShellSectionStatus.Text;
+                pluginDownloadCanStop=true;modularTransfer=null;modularTransferPhase=false;UpdatePluginDownloadStop();
+                try{
+                    if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");
+                    if(remove){pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
+                        await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));
+                        VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();
+                    }else{
+                        await InstallCurrentVocalDeliveryAsync(CreateVocalDeliveryProgress(cts),cts.Token);
+                    }
                     outcomes.Add(VocalPreview.ProductId+" · OK");
-                }catch(Exception ex){outcomes.Add(VocalPreview.ProductId+" · "+ex.Message);}
+                }catch(OperationCanceledException){throw;}catch(Exception ex){outcomes.Add(VocalPreview.ProductId+" · "+ex.Message);}
                 completed++;EvolutionBulkProgress.Value=100d*completed/total;
             }
         }catch(OperationCanceledException){outcomes.Add(T2("Canceled; completed products kept.","Annullato; prodotti completati conservati.","Cancelado; productos completados conservados.","Annulé ; produits terminés conservés.","Abgebrochen; fertige Produkte behalten."));}

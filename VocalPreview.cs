@@ -95,9 +95,9 @@ public partial class MainWindow{
   bool found=VocalPreviewDetected,managed=VocalUiManaged;
   var release=VocalOnlineRelease();
   var installed=VocalUiVersion;
-  var available=release?.version??VocalPreview.Version;
+  var available=AvailableVocalVersion;
   bool ownerRepair=VocalUiOwnerRepair;
-  bool update=managed&&release!=null&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
+  bool update=managed&&VocalDownloadAvailable&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
   bool older=managed&&System.Version.TryParse(available,out var previous)&&System.Version.TryParse(installed,out var current)&&previous<current;
   ProductPanelTitle.Text=name;ProductPanelVersion.Text=(found||managed)?"v"+installed+(update?" → v"+available:""):"v"+available;
   ProductPanelLogo.Source=catalogCards.FirstOrDefault(c=>c.Id==VocalPreview.ProductId)?.Logo??CardLogo(VocalPreview.ProductId,Asset("vocal-remover-x-banner"),true);
@@ -105,15 +105,15 @@ public partial class MainWindow{
   ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local · SCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale · SCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local · SCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal · SCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
   PluginDownloadButton.Visibility=Visibility.Collapsed;PluginUpdatesButton.Visibility=Visibility.Visible;PluginUpdatesButton.IsEnabled=!OperationBusy;
-  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=vocalUiReady&&!OperationBusy&&!older;
-  MeterPanelInstallButton.Content=update?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):managed&&(release!=null&&!older||ownerRepair)?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):release==null?T2("DOWNLOAD TEST","SCARICA TEST","DESCARGAR TEST","TÉLÉCHARGER TEST","TEST LADEN"):T2("DOWNLOAD","DOWNLOAD","DESCARGAR","TÉLÉCHARGER","HERUNTERLADEN");
+  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=vocalUiReady&&!OperationBusy&&!older&&(VocalDownloadAvailable||ownerRepair);
+  MeterPanelInstallButton.Content=update?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):managed?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):T2("DOWNLOAD","SCARICA","DESCARGAR","TÉLÉCHARGER","HERUNTERLADEN");
   ApplyExtraActionIcon(MeterPanelInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");
   MeterPanelLaunchButton.Visibility=Visibility.Visible;MeterPanelLaunchButton.IsEnabled=found&&!OperationBusy;
   MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
   MeterPanelRemoveButton.Visibility=(found||managed)?Visibility.Visible:Visibility.Collapsed;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
   MeterPanelRemoveButton.Content=managed?T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN"):T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
   ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
-  MeterPanelState.Text=(!vocalUiReady?T2("Checking local installation…","Verifica installazione locale…","Verificando instalación local…","Vérification locale…","Lokale Installation prüfen…"):VocalPreviewBadgeTip)+(release==null&&ownerRepair?"\n"+T2("Local repair available — no online download.","Riparazione locale disponibile — nessun download online.","Reparación local disponible — sin descarga en línea.","Réparation locale disponible — sans téléchargement.","Lokale Reparatur verfügbar — kein Download."):"")+(release==null?"\n"+T2("Owner test download requires an authorized GitHub CLI account. Public download is not enabled.","Download test riservato: serve un account GitHub CLI autorizzato. Download pubblico non attivo.","Descarga de prueba: requiere GitHub CLI autorizado. Descarga pública no activa.","Téléchargement test : compte GitHub CLI autorisé requis. Téléchargement public non actif.","Testdownload erfordert autorisiertes GitHub CLI. Öffentlicher Download nicht aktiv."):"");
+  MeterPanelState.Text=(!vocalUiReady?T2("Checking local installation…","Verifica installazione locale…","Verificando instalación local…","Vérification locale…","Lokale Installation prüfen…"):VocalPreviewBadgeTip)+(VocalDownloadAvailable?"\n"+T2("Automatic installation · official dependency sources","Installazione automatica · fonti originali dei componenti","Instalación automática · fuentes oficiales","Installation automatique · sources officielles","Automatische Installation · offizielle Quellen"):"\n"+T2("Online package unavailable","Pacchetto online non disponibile","Paquete en línea no disponible","Paquet en ligne indisponible","Online-Paket nicht verfügbar"));
   VocalComponents.Visibility=Visibility.Visible;
   VocalImportButton.Visibility=release==null?Visibility.Visible:Visibility.Collapsed;
   VocalLinkButton.Visibility=File.Exists(VocalPreview.ManifestFile)&&!managed?Visibility.Visible:Visibility.Collapsed;
@@ -144,18 +144,15 @@ public partial class MainWindow{
  private async void InstallVocalPackages(bool local)
  {
   if(OperationBusy||!HubBuildIdentity.IsTest)return;
+  if(!local&&HasVocalDelivery){RunVocalDelivery();return;}
   if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X before installing or updating.","Chiudi Vocal Remover X prima di installare o aggiornare.","Cierra Vocal Remover X antes de instalar o actualizar.","Fermez Vocal Remover X avant l’installation.","Vocal Remover X vor der Installation schließen."),"VOCAL REMOVER X");return;}
   var release=local?null:VocalOnlineRelease();bool repair=!local&&release==null&&VocalUiOwnerRepair;
-  bool ownerDownload=!local&&release==null&&!repair;
   if(repair)local=true;
-  if(ownerDownload){
-   if(VocalUiManaged&&System.Version.Parse(VocalUiVersion)>System.Version.Parse(VocalPreview.Version))return;
-   if(NeonDialog.Show(this,T2("Download the owner-only SCNet test from the private GitHub draft? Requires GitHub CLI and an authorized account. Approximately 4 GB. Public distribution is not enabled.","Scaricare il test SCNet riservato dalla bozza GitHub? Serve GitHub CLI con account autorizzato. Circa 4 GB. Distribuzione pubblica non attiva.","¿Descargar la prueba privada SCNet? Requiere GitHub CLI y cuenta autorizada. Aproximadamente 4 GB.","Télécharger le test privé SCNet ? GitHub CLI et compte autorisé requis. Environ 4 Go.","Privaten SCNet-Test laden? GitHub CLI und autorisiertes Konto nötig. Rund 4 GB."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-  }
+  if(!local&&release==null)return;
   string? source=null;byte[]? pinned=null;
   try{
    if(local){
-    if(!repair&&NeonDialog.Show(this,T2("Import the owner-only SCNet review candidate already downloaded from the private draft? This is a local test, not a public release.","Importare il candidato SCNet di revisione già scaricato dalla bozza privata del proprietario? È un test locale, non una release pubblica.","¿Importar el candidato SCNet de revisión descargado del borrador privado? Es una prueba local.","Importer le candidat SCNet téléchargé depuis le brouillon privé ? Il s’agit d’un test local.","SCNet-Prüfkandidat aus dem privaten Entwurf importieren? Dies ist ein lokaler Test."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+    if(!repair&&NeonDialog.Show(this,T2("Import the verified original local packages? The files must already be on this computer.","Importare i pacchetti locali originali verificati? I file devono essere già presenti su questo computer.","¿Importar los paquetes locales originales verificados?","Importer les paquets locaux originaux vérifiés ?","Geprüfte lokale Originalpakete importieren?"),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     string manifestPath=VocalPreview.OwnerManifestCache;
     if(!repair||!VocalPreview.MatchOwnerReviewManifest(manifestPath)){
      var picker=new OpenFileDialog{FileName="vocal-remover-x-test-manifest.json",Filter="Package manifest (*.json)|*.json",CheckFileExists=true,Multiselect=false,Title=T2("Choose the original package manifest — no download","Seleziona il manifest originale dei pacchetti — nessun download","Elige el manifiesto original — sin descarga","Choisissez le manifeste original — sans téléchargement","Original-Paketmanifest wählen — kein Download")};
@@ -167,11 +164,11 @@ public partial class MainWindow{
     if(pinned.Length!=VocalPreview.OwnerReviewManifestSize||!string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pinned)),VocalPreview.OwnerReviewManifestSha256,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("Manifest changed while reading.");
     source=Path.GetDirectoryName(manifestPath)!;
     if(!repair&&VocalUiManaged&&System.Version.Parse(VocalUiVersion)>System.Version.Parse(VocalPreview.Version))throw new InvalidDataException("Local package is older than the installed version.");
-   }else if(release==null&&!ownerDownload)return;
+   }else if(release==null)return;
   }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
   pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
   using var cancellation=new System.Threading.CancellationTokenSource();pluginDownloadCancellation=cancellation;
-  var transfer=new ModularPackageService.TransferControl();modularTransfer=ownerDownload?null:transfer;modularTransferPhase=!ownerDownload;
+  var transfer=new ModularPackageService.TransferControl();modularTransfer=transfer;modularTransferPhase=true;
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
   InlineProgressStatus.Text=T2("Preparing packages…","Preparazione pacchetti…","Preparando paquetes…","Préparation des paquets…","Pakete vorbereiten…");UpdateSelectedProductPanel();
   int repairedFiles=-1;
@@ -182,7 +179,6 @@ public partial class MainWindow{
    if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
    PluginDownloadProgress.IsIndeterminate=p.total<=0;PluginDownloadProgress.Value=Math.Clamp(p.bytes*100d/Math.Max(1,p.total),0,100);
    string phase=p.phase switch{
-    "owner-download"=>T2("Private GitHub download","Download GitHub riservato","Descarga privada GitHub","Téléchargement GitHub privé","Privater GitHub-Download"),
     "verify"=>T2("Verifying files","Verifica file","Verificando archivos","Vérification des fichiers","Dateien prüfen"),
     "inventory"=>T2("Reading inventory","Lettura inventario","Leyendo inventario","Lecture de l’inventaire","Inventar lesen"),
     "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
@@ -195,12 +191,6 @@ public partial class MainWindow{
   });
   try{
    var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId),"cache");
-   if(ownerDownload){
-    source=cache;
-    pinned=await Task.Run(()=>VocalOwnerDownload.FetchAsync(cache,progress,cancellation.Token));
-    cancellation.Token.ThrowIfCancellationRequested();
-    local=true;modularTransfer=transfer;modularTransferPhase=false;UpdatePluginDownloadStop();
-   }
    byte[] manifest=pinned??await Task.Run(()=>ModularPackageService.FetchManifestAsync(release!,cache,progress,cancellation.Token,transfer));
    var hub=typeof(MainWindow).Assembly.GetName().Version??new System.Version(0,9,0);
    string version=release?.version??VocalPreview.Version;
@@ -208,7 +198,7 @@ public partial class MainWindow{
    var size=parsed.totalDownloadBytes/1073741824d;
    var confirm=T2("Install verified modules in the managed folder? Unchanged verified components are reused. Existing external installations are not changed.","Installare i moduli verificati nella cartella gestita? I componenti invariati e verificati vengono riutilizzati. Le installazioni esterne non vengono modificate.","¿Instalar módulos verificados en la carpeta gestionada? Se reutilizan componentes verificados sin cambios. No se modifican instalaciones externas.","Installer les modules vérifiés dans le dossier géré ? Les modules inchangés sont réutilisés ; les installations externes sont préservées.","Geprüfte Module im verwalteten Ordner installieren? Unveränderte Module werden wiederverwendet; externe Installationen bleiben unverändert.");
    if(local)confirm=T2("Verify local components and restore damaged modules from the existing cache or original packages? No internet download. A local staging copy and backup require disk space.","Verificare i componenti locali e ripristinare quelli danneggiati dalla cache o dai pacchetti originali? Nessun download Internet. Servono spazio per la copia temporanea e il backup.","¿Verificar los componentes y reparar desde la caché o paquetes originales? Sin descarga de Internet. Se requiere espacio local.","Vérifier et réparer depuis le cache ou les paquets originaux ? Aucun téléchargement. Espace disque requis.","Komponenten prüfen und aus Cache oder Originalpaketen reparieren? Kein Internet-Download. Lokaler Speicherplatz erforderlich.");
-   if(!ownerDownload&&NeonDialog.Show(this,confirm+"\n\nv"+parsed.version+" · "+(local?"0 MB Internet":size.ToString("F2")+" GB (max)")+"\n"+VocalPreview.ManagedFolder,"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+   if(NeonDialog.Show(this,confirm+"\n\nv"+parsed.version+" · "+(local?"0 MB Internet":size.ToString("F2")+" GB (max)")+"\n"+VocalPreview.ManagedFolder,"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
    modularTransferPhase=false;UpdatePluginDownloadStop();
    var folder=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,VocalPreview.ProductId,version,VocalPreview.Executable,hub,HubBuildIdentity.SettingsRoot,release,source,progress,cancellation.Token,transfer));
    await Task.Run(()=>VocalPreview.Verify(folder));

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 10,
+  "revision": 11,
   "themes": [
     {
       "id": "neon-ghost",
@@ -261,7 +261,7 @@
   "manuals": {
     "vocal-remover-x": {
       "en": {
-        "install": "Windows x64 standalone. For the owner-only SCNet v0.1.42 test, import the verified local package manifest and keep all 12 draft assets in the same folder. Public download remains unavailable pending licensing review. Launch from HUB after installation. Keep the old installation separate.",
+        "install": "Choose DOWNLOAD in the HUB to install the application and runtime from original providers. Repair checks installed files; local import is optional.",
         "body": [
           "SCNet-large separates audio locally into two or four stems. MIDI estimation is a separate function. Windows CPU separation has passed validation; NVIDIA CUDA performance and musical quality still require real testing.",
           "Import WAV, MP3 or FLAC, choose 2/4 stems and device, then start separation. Follow progress and time. Preview with playback, waveform, zoom and seek; use MIX. MIDI preview, piano roll and quantization help inspect estimated notes, tempo and key; drum extraction is heuristic. Export WAV, MP3, FLAC or MIDI. History and settings support the local workflow; Analyzer measures UI performance. Eco reduces motion; adjust Liquid Glass and Particular as needed.",
@@ -270,7 +270,7 @@
         ]
       },
       "it": {
-        "install": "Standalone Windows x64. Per il test privato SCNet v0.1.42 del proprietario, importa il manifest verificato e conserva i 12 file della bozza nella stessa cartella. Download pubblico sospeso per verifica licenze. Avvia da HUB dopo l’installazione. Mantieni separata la vecchia installazione.",
+        "install": "Premi SCARICA nell’HUB per installare l’applicazione e i componenti dalle fonti originali. Ripara verifica i file installati; l’importazione locale è facoltativa.",
         "body": [
           "SCNet-large separa l’audio localmente in due o quattro stem. La stima MIDI è una funzione separata. Il test di separazione su CPU Windows è riuscito; prestazioni CUDA e qualità musicale restano da verificare su brani reali.",
           "Importa WAV, MP3 o FLAC, scegli 2/4 stem e dispositivo, avvia la separazione. Segui avanzamento e tempi. Ascolta con player, waveform, zoom e seek; usa MIX. Anteprima MIDI, piano roll e quantizzazione aiutano a controllare note, BPM e tonalità stimati; la batteria è estratta in modo euristico. Esporta WAV, MP3, FLAC o MIDI. Cronologia e impostazioni supportano il flusso locale; Analyzer misura le prestazioni grafiche. Eco riduce le animazioni; regola Liquid Glass e Particular.",
@@ -279,7 +279,7 @@
         ]
       },
       "es": {
-        "install": "Aplicación Windows x64. Para la prueba privada SCNet v0.1.42 del propietario, importa el manifiesto verificado y conserva los 12 archivos del borrador en la misma carpeta. Descarga pública suspendida por revisión de licencias. Inicia desde HUB.",
+        "install": "Pulsa DESCARGAR en el HUB para instalar la aplicación y sus componentes desde las fuentes originales.",
         "body": [
           "SCNet-large separa audio localmente en dos o cuatro pistas. La estimación MIDI es independiente. Separación validada en CPU Windows; CUDA y calidad musical pendientes de pruebas reales.",
           "Importa WAV, MP3 o FLAC, elige 2/4 pistas y dispositivo e inicia separación. Sigue progreso y tiempo. Escucha con reproductor, forma de onda, zoom y búsqueda; usa MIX. Revisa notas, tempo y tonalidad con vista MIDI, piano roll y cuantización; batería heurística. Exporta WAV, MP3, FLAC o MIDI. Historial y ajustes locales; Analyzer mide rendimiento gráfico. Eco reduce animaciones; ajusta Liquid Glass y Particular.",
@@ -288,7 +288,7 @@
         ]
       },
       "fr": {
-        "install": "Application Windows x64. Pour le test privé SCNet v0.1.42 du propriétaire, importez le manifeste vérifié et conservez les 12 fichiers du brouillon dans un même dossier. Téléchargement public suspendu pour vérification des licences. Lancez depuis le HUB.",
+        "install": "Cliquez TÉLÉCHARGER dans le HUB pour installer l’application et ses composants depuis les sources originales.",
         "body": [
           "SCNet-large sépare localement deux ou quatre pistes. L’estimation MIDI est indépendante. Séparation validée sur CPU Windows ; CUDA et qualité musicale restent à tester.",
           "Importez WAV, MP3 ou FLAC, choisissez 2/4 pistes et périphérique, puis séparez. Suivez progression et temps. Écoutez avec lecteur, forme d’onde, zoom et navigation ; utilisez MIX. Vérifiez notes, tempo et tonalité via MIDI, piano roll et quantification ; batterie heuristique. Exportez WAV, MP3, FLAC ou MIDI. Historique et réglages locaux ; Analyzer mesure les performances graphiques. Eco réduit les animations ; réglez Liquid Glass et Particular.",
@@ -297,7 +297,7 @@
         ]
       },
       "de": {
-        "install": "Windows-x64-Anwendung. Für den privaten SCNet-v0.1.42-Test des Eigentümers das geprüfte Manifest importieren und alle 12 Entwurfsdateien im selben Ordner behalten. Öffentlicher Download wegen Lizenzprüfung gesperrt. Über HUB starten.",
+        "install": "HERUNTERLADEN im HUB installiert die Anwendung und Komponenten aus Originalquellen.",
         "body": [
           "SCNet-large trennt Audio lokal in zwei oder vier Stems. MIDI-Schätzung ist separat. Windows-CPU-Trennung geprüft; CUDA und musikalische Qualität müssen noch getestet werden.",
           "WAV, MP3 oder FLAC importieren, 2/4 Stems und Gerät wählen, Trennung starten. Fortschritt und Zeit beobachten. Mit Player, Wellenform, Zoom und Suche vorhören; MIX nutzen. MIDI-Vorschau, Piano Roll und Quantisierung prüfen geschätzte Noten, Tempo und Tonart; Schlagzeug heuristisch. WAV, MP3, FLAC oder MIDI exportieren. Verlauf und Einstellungen lokal; Analyzer misst UI-Leistung. Eco reduziert Animationen; Liquid Glass und Particular anpassen.",
@@ -1371,6 +1371,33 @@
               "Las novedades de productos generan notificaciones.",
               "Les nouveautés des produits génèrent des notifications.",
               "Produktneuigkeiten erzeugen Benachrichtigungen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocal-0142-delivery",
+      "productId": "vocal-remover-x",
+      "version": "0.1.42",
+      "date": "2026-12-10",
+      "title": [
+        "VOCAL REMOVER X · installation",
+        "VOCAL REMOVER X · installazione",
+        "VOCAL REMOVER X · instalación",
+        "VOCAL REMOVER X · installation",
+        "VOCAL REMOVER X · Installation"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Automatic dependency installation from original sources with file verification and cancellation.",
+              "Installazione automatica dei componenti dalle fonti originali con verifica dei file e annullamento.",
+              "Instalación automática de componentes desde fuentes originales con verificación y cancelación.",
+              "Installation automatique des composants depuis les sources originales, avec vérification et annulation.",
+              "Automatische Komponenteninstallation aus Originalquellen mit Prüfung und Abbruch."
             ]
           ]
         }

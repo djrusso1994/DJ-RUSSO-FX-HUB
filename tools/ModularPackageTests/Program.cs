@@ -5,6 +5,22 @@ using System.Text.Json;
 using DJRussoFXHub;
 using M=DJRussoFXHub.ModularPackageService;
 
+if(args.Length==4&&args[0]=="--vocal-delivery"){
+    string bundle=Path.GetFullPath(args[1]),script=File.ReadAllText(args[2]),settings=Path.GetFullPath(args[3]);
+    var descriptor=File.ReadAllBytes(Path.Combine(bundle,"vocal-delivery.json"));
+    var progress=new Progress<M.ProgressInfo>(q=>{if(q.phase=="commit"||q.phase=="repair-result"||q.bytes==q.total)Console.WriteLine(q.phase+" "+q.component+" "+q.bytes+"/"+q.total);});
+    string folder=await M.InstallVocalDeliveryAsync(descriptor,null,bundle,settings,script,progress,CancellationToken.None);
+    M.VerifyExecutable(folder,"vocal-remover-x","DJRussoVocalRemoverX.exe");
+    var check=M.CheckInstalledIntegrity(folder,"vocal-remover-x",CancellationToken.None);
+    if(check.invalid!=0||check.total<1000)throw new Exception("Vocal integrity check failed");
+    Console.WriteLine("Installed Vocal runtime: "+check.valid+"/"+check.total);
+    var timestamp=File.GetLastWriteTimeUtc(Path.Combine(folder,"DJRussoVocalRemoverX.exe"));
+    await M.InstallVocalDeliveryAsync(descriptor,null,bundle,settings,script,progress,CancellationToken.None);
+    if(timestamp!=File.GetLastWriteTimeUtc(Path.Combine(folder,"DJRussoVocalRemoverX.exe")))throw new Exception("Healthy repair overwrote the application");
+    Console.WriteLine("Vocal installation and healthy repair passed.");
+    return;
+}
+
 var root=Path.Combine(Path.GetTempPath(),"hub-modular-test-"+Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(root);
 try
