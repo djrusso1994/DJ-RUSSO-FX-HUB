@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 11,
+  "revision": 12,
   "themes": [
     {
       "id": "neon-ghost",
@@ -1398,6 +1398,40 @@
               "Instalación automática de componentes desde fuentes originales con verificación y cancelación.",
               "Installation automatique des composants depuis les sources originales, avec vérification et annulation.",
               "Automatische Komponenteninstallation aus Originalquellen mit Prüfung und Abbruch."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub-090-polish",
+      "productId": "hub",
+      "version": "0.9.0",
+      "date": "2026-12-10",
+      "title": [
+        "Evolution · interface and installation",
+        "Evolution · interfaccia e installazione",
+        "Evolution · interfaz e instalación",
+        "Evolution · interface et installation",
+        "Evolution · Oberfläche und Installation"
+      ],
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Vector installation summaries, progress feedback in the HUB and Windows taskbar, and safe queue cancellation.",
+              "Riepiloghi vettoriali, avanzamento nell’HUB e nella barra di Windows, annullamento sicuro della coda.",
+              "Resúmenes vectoriales, progreso en el HUB y Windows, cancelación segura.",
+              "Résumés vectoriels, progression dans le HUB et Windows, annulation sûre.",
+              "Vektorübersichten, Fortschritt im HUB und Windows, sicheres Abbrechen."
+            ],
+            [
+              "Theme recovery with backup and shared navigation in Bonus & Extras.",
+              "Ripristino dei temi con backup e navigazione condivisa in Bonus & Extra.",
+              "Recuperación de temas con copia y navegación compartida.",
+              "Restauration des thèmes avec sauvegarde et navigation partagée.",
+              "Theme-Wiederherstellung mit Sicherung und gemeinsamer Navigation."
             ]
           ]
         }

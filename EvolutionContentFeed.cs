@@ -251,14 +251,14 @@ public partial class MainWindow{
   for(int i=0;i<16;i++)Set("NoteColor"+i,new[]{p[2],p[3],p[5],p[4],"#87B9DC","#8ED7B4","#D4A8EC","#DAB18E"}[i%8]);
   return "\uFEFF"+string.Join("\r\n",values.Select(kv=>kv.Key+"="+kv.Value))+"\r\n";
  }
- private void InstallEvolutionTheme(EvolutionTheme t,string path,string? remoteWallpaper,string? remotePreview){
+ private void InstallEvolutionTheme(EvolutionTheme t,string path,string? remoteWallpaper,string? remotePreview,bool recover=false){
   if(!IsFlThemesFolder(path)||Directory.GetParent(path)?.Parent?.Exists!=true||!NoReparse(path))throw new IOException("Invalid FL Studio Themes folder.");
   var dest=ThemeFile(t,path);var pack=Path.GetDirectoryName(dest)!;
   var files=new[]{Path.GetFileName(dest)}.Concat(ThemeArtworkFiles(t)).ToArray();
   if(!NoReparse(pack)||files.Any(x=>!NoReparse(Path.Combine(pack,x))||Directory.Exists(Path.Combine(pack,x))))throw new IOException("Unsafe theme path.");
   var exists=File.Exists(dest);var old=ReadThemeReceipt(t,path);
-  if(exists&&!OwnedTheme(t,path))throw new IOException("Existing unverified theme will not be overwritten.");
-  foreach(var name in ThemeArtworkFiles(t))if(File.Exists(Path.Combine(pack,name))&&(!exists||old?.files?.ContainsKey(name)!=true))throw new IOException("Existing unverified artwork will not be overwritten: "+name);
+  if(exists&&!OwnedTheme(t,path)&&!recover)throw new IOException("Existing unverified theme will not be overwritten.");
+  foreach(var name in ThemeArtworkFiles(t))if(!recover&&File.Exists(Path.Combine(pack,name))&&(!exists||old?.files?.ContainsKey(name)!=true))throw new IOException("Existing unverified artwork will not be overwritten: "+name);
   Directory.CreateDirectory(pack);var indexFile=Path.Combine(path,IsOriginalTheme(t)?"DJ RUSSO Themes.ini":"Evolution Themes.ini");if(!NoReparse(indexFile))throw new IOException("Unsafe theme index.");
   if(!File.Exists(indexFile)){using var stream=new FileStream(indexFile,FileMode.CreateNew);var bytes=Encoding.UTF8.GetBytes("[Ini]\r\nVersion=1\r\n");stream.Write(bytes);}
   var receiptPath=ThemeReceiptFile(t,path);Directory.CreateDirectory(Path.GetDirectoryName(receiptPath)!);
@@ -271,11 +271,11 @@ public partial class MainWindow{
    using(var output=File.Create(Path.Combine(staging,ThemeThumbnail(t))))WriteThemeArtwork(t,output,352,198,remotePreview);
    File.WriteAllText(Path.Combine(staging,ThemeHtml(t)),"<!doctype html><html><head><meta http-equiv='X-UA-Compatible' content='IE=edge'><style>html,body{height:100%;margin:0;background:#090c12}body{background:url('"+ThemeWallpaper(t)+"') center center / contain no-repeat}</style></head><body></body></html>",Encoding.UTF8);
    var hashes=files.ToDictionary(x=>x,x=>HashThemeFile(Path.Combine(staging,x)),StringComparer.Ordinal);
-   if(exists&&!OwnedTheme(t,path))throw new IOException("Theme changed during update.");
+   if(exists&&!OwnedTheme(t,path)&&!recover)throw new IOException("Theme changed during update.");
    if(!exists&&File.Exists(dest))throw new IOException("Theme appeared during installation.");
    Directory.CreateDirectory(backup);
    foreach(var name in files){var final=Path.Combine(pack,name);if(File.Exists(final)){
-     if(name!=files[0]&&old?.files?.ContainsKey(name)!=true)throw new IOException("Unverified artwork appeared.");
+     if(!recover&&name!=files[0]&&old?.files?.ContainsKey(name)!=true)throw new IOException("Unverified artwork appeared.");
      if(!NoReparse(final))throw new IOException("Unsafe theme path.");
      File.Copy(final,Path.Combine(backup,name),false);
    }}
@@ -286,16 +286,17 @@ public partial class MainWindow{
   }catch{foreach(var name in changed.AsEnumerable().Reverse()){try{var final=Path.Combine(pack,name);var prev=Path.Combine(backup,name);if(File.Exists(prev))File.Copy(prev,final,true);else File.Delete(final);}catch{}}throw;}
   finally{try{Directory.Delete(staging,true);}catch{}}
  }
- private void RemoveEvolutionTheme(EvolutionTheme t,string path){
-  if(!OwnedTheme(t,path))throw new IOException("Theme or artwork changed.");
-  var receipt=ReadThemeReceipt(t,path)??throw new IOException("Receipt missing.");
+ private void RemoveEvolutionTheme(EvolutionTheme t,string path,bool recover=false){
+  if(!IsFlThemesFolder(path)||!NoReparse(path)||(!recover&&!OwnedTheme(t,path)))throw new IOException("Theme or artwork changed.");
   var dest=ThemeFile(t,path);var pack=Path.GetDirectoryName(dest)!;
   var files=new[]{Path.GetFileName(dest)}.Concat(ThemeArtworkFiles(t)).ToArray();
   var backup=Path.Combine(HubBuildIdentity.SettingsRoot,"ThemeBackups",t.id+"-removed-"+Guid.NewGuid().ToString("N"));
   if(!NoReparse(backup))throw new IOException("Unsafe backup folder.");
   Directory.CreateDirectory(backup);
+  if(files.Any(n=>!NoReparse(Path.Combine(pack,n))||Directory.Exists(Path.Combine(pack,n))))throw new IOException("Unsafe theme file.");
+  files=files.Where(n=>File.Exists(Path.Combine(pack,n))).ToArray();
   foreach(var name in files)File.Copy(Path.Combine(pack,name),Path.Combine(backup,name),false);
-  if(!OwnedTheme(t,path))throw new IOException("Theme changed during backup.");
+  if((!recover&&!OwnedTheme(t,path))||files.Any(n=>!NoReparse(Path.Combine(pack,n))||!File.Exists(Path.Combine(pack,n))||HashThemeFile(Path.Combine(pack,n))!=HashThemeFile(Path.Combine(backup,n))))throw new IOException("Theme changed during backup.");
   var removed=new List<string>();
   try{
    foreach(var name in files){File.Delete(Path.Combine(pack,name));removed.Add(name);}
@@ -382,22 +383,24 @@ public partial class MainWindow{
    card.Children.Add(swatches);var status=ExtraText("");card.Children.Add(status);
    Button? remove=null;Button? install=null;bool busy=false;
    void Update(){
-    string p=currentPath();var receipt=ReadThemeReceipt(t,p);bool owned=OwnedTheme(t,p);bool present=File.Exists(ThemeFile(t,p));
+    string p=currentPath();var receipt=ReadThemeReceipt(t,p);bool owned=OwnedTheme(t,p);bool present=File.Exists(ThemeFile(t,p))||ThemeArtworkFiles(t).Any(n=>File.Exists(Path.Combine(Path.GetDirectoryName(ThemeFile(t,p))!,n)));
     bool legacy=owned&&receipt?.version=="0.0.0";
     bool newer=owned&&Version.TryParse(receipt?.version,out var local)&&Version.TryParse(t.version,out var remote)&&remote>local;
     status.Text=legacy?T2("Previous HUB theme · update available","Tema HUB precedente · aggiornamento disponibile","Tema HUB anterior · actualización disponible","Ancien thème HUB · mise à jour disponible","Älteres HUB-Theme · Update verfügbar"):
      owned?(newer?EvolutionUpdateLabel+" · v"+receipt!.version+" → v"+t.version:T2("Installed","Installato","Instalado","Installé","Installiert")+" · v"+receipt!.version):
-     present?T2("Existing theme · ownership not verified","Tema presente · da verificare","Tema existente · sin verificar","Thème présent · à vérifier","Theme vorhanden · ungeprüft"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
+     present?T2("Theme needs recovery","Tema da ripristinare","Tema por recuperar","Thème à restaurer","Theme wiederherstellen"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
     status.Foreground=owned&&!newer?(Brush)FindResource("NeonGreenBrush"):(Brush)FindResource("FgBrush");
-    if(install!=null){install.Content=newer?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):owned?T2("Reinstall","Reinstalla","Reinstalar","Réinstaller","Neu installieren"):T2("Install","Installa","Instalar","Installer","Installieren");install.IsEnabled=!busy&&(!present||owned);}
-    if(remove!=null)remove.IsEnabled=!busy&&owned;
+    if(install!=null){install.Content=newer?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):owned?T2("Reinstall","Reinstalla","Reinstalar","Réinstaller","Neu installieren"):present?T2("Repair","Ripara","Reparar","Réparer","Reparieren"):T2("Install","Installa","Instalar","Installer","Installieren");install.IsEnabled=!busy;}
+    if(remove!=null)remove.IsEnabled=!busy&&present;
    }
    install=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",async (_,_)=>{
-    if(busy)return;string p=currentPath();if(NeonDialog.Show(dialog,t.name+"\n"+p+"\n\n"+T2("Existing verified theme files will be backed up before replacement.","I file del tema precedente verificati verranno salvati in un backup prima della sostituzione.","Se guardará una copia de los archivos verificados antes de sustituirlos.","Les fichiers vérifiés seront sauvegardés avant remplacement.","Geprüfte Dateien werden vor dem Ersetzen gesichert."),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+    if(busy)return;string p=currentPath();bool recover=!OwnedTheme(t,p)&&(File.Exists(ThemeFile(t,p))||ThemeArtworkFiles(t).Any(n=>File.Exists(Path.Combine(Path.GetDirectoryName(ThemeFile(t,p))!,n))));
+    string files=string.Join("\n",new[]{ThemeFile(t,p)}.Concat(ThemeArtworkFiles(t).Select(n=>Path.Combine(Path.GetDirectoryName(ThemeFile(t,p))!,n))));
+    if(NeonDialog.Show(dialog,t.name+"\n"+(recover?files:p)+"\n\n"+T2("Only these theme files will be backed up before replacement. Other themes are unchanged.","Solo questi file del tema saranno salvati prima della sostituzione. Gli altri temi restano invariati.","Solo se guardarán estos archivos antes de sustituirlos.","Seuls ces fichiers seront sauvegardés avant remplacement.","Nur diese Theme-Dateien werden vor dem Ersetzen gesichert."),t.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
     busy=true;Update();status.Text=T2("Preparing artwork…","Preparazione immagini…","Preparando imágenes…","Préparation des images…","Bilder werden vorbereitet…");
-    try{var assets=await PrepareThemeArtworkAsync(t);if(!dialog.IsLoaded)return;InstallEvolutionTheme(t,p,assets.wallpaper,assets.preview);}catch(Exception ex){if(dialog.IsLoaded)NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}finally{busy=false;Update();}
+    try{var assets=await PrepareThemeArtworkAsync(t);if(!dialog.IsLoaded)return;InstallEvolutionTheme(t,p,assets.wallpaper,assets.preview,recover);}catch(Exception ex){if(dialog.IsLoaded)NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}finally{busy=false;Update();}
    });
-   remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{string p=currentPath();if(!OwnedTheme(t,p)||NeonDialog.Show(dialog,t.name+"\n"+ThemeFile(t,p)+"\n\n"+T2("Move the verified theme files to a backup before removal?","Salvare i file verificati del tema in un backup prima di rimuoverli?","¿Guardar los archivos verificados antes de eliminarlos?","Sauvegarder les fichiers vérifiés avant suppression ?","Geprüfte Theme-Dateien vor Entfernung sichern?"),dialog.Title,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,dialog.Title,MessageBoxButton.OK,MessageBoxImage.Warning);}});
+   remove=ExtraAction(T2("Remove","Rimuovi","Eliminar","Supprimer","Entfernen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{if(busy)return;string p=currentPath();string files=string.Join("\n",new[]{ThemeFile(t,p)}.Concat(ThemeArtworkFiles(t).Select(n=>Path.Combine(Path.GetDirectoryName(ThemeFile(t,p))!,n))));if(NeonDialog.Show(dialog,t.name+"\n"+files+"\n\n"+T2("Back up and remove only these theme files?","Salvare e rimuovere soltanto questi file del tema?","¿Guardar y eliminar solo estos archivos?","Sauvegarder et supprimer uniquement ces fichiers ?","Nur diese Theme-Dateien sichern und entfernen?"),t.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{RemoveEvolutionTheme(t,p,true);Update();}catch(Exception ex){NeonDialog.Show(dialog,ex.Message,t.name,MessageBoxButton.OK,MessageBoxImage.Warning);}});
    var actions=new UniformGrid{Columns=2};install.Margin=new Thickness(0,0,3,4);remove.Margin=new Thickness(3,0,0,4);actions.Children.Add(install);actions.Children.Add(remove);
    card.Children.Add(actions);if(ReleaseNotesFor(t.id).Any())card.Children.Add(MakeReleaseNotesButton(t.id,dialog));grid.Children.Add(ExtraCard(card));refresh.Add(Update);Update();
   }

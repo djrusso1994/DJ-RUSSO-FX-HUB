@@ -27,7 +27,7 @@ public partial class MainWindow{
         bool installVocal=HasVocalDelivery&&!available.Any(x=>x.productId==VocalPreview.ProductId)&&(!VocalUiManaged||HasEvolutionUpdate(VocalPreview.ProductId)||VocalPreviewIncomplete);
         ShellInstallButton.IsEnabled=!OperationBusy&&(available.Length>0||installVocal);
         ShellRemoveButton.IsEnabled=!OperationBusy&&(installed.Length>0||localVocal);
-        ShellSectionHint.Text=T2("Install available products. Removal moves managed installations to local backup.","Installa i prodotti disponibili. La rimozione sposta le installazioni gestite nel backup locale.","Instala productos disponibles. Elimina las instalaciones gestionadas a la copia local.","Installez les produits disponibles. Les installations gérées sont sauvegardées localement.","Verfügbare Produkte installieren. Verwaltete Installationen werden lokal gesichert.");
+        ShellSectionHint.Text=T2("Install available products. Removal deletes verified program files and downloads.","Installa i prodotti disponibili. La rimozione elimina file verificati e download.","Instala productos disponibles. Elimina archivos verificados.","Installez les produits disponibles. Suppression des fichiers vérifiés.","Verfügbare Produkte installieren. Geprüfte Dateien werden entfernt.");
         if(!bulkBusy)ShellSectionStatus.Text=T2("Available","Disponibili","Disponibles","Disponibles","Verfügbar")+": "+(available.Length+(installVocal?1:0))+" · "+T2("Managed","Gestiti","Gestionados","Gérés","Verwaltet")+": "+(installed.Length+(localVocal?1:0));
         ShellInstallButton.ToolTip=ShellRemoveButton.ToolTip=ShellSectionHint.Text;
     }
@@ -47,7 +47,7 @@ public partial class MainWindow{
             NeonDialog.Show(this,T2("Close FL Studio before modifying VST3s.","Chiudi FL Studio prima di modificare i VST3.","Cierra FL Studio antes de modificar VST3.","Fermez FL Studio avant de modifier les VST3.","FL Studio vor VST3-Änderungen schließen."),"Evolution");return;
         }
         var displayNames=queue.Select(r=>OfficialProductName(r.productId)+" · v"+(remove?ManagedPackageReceipt(r)?.version??r.version:r.version)).Concat(localVocal?new[]{"VOCAL REMOVER X · v"+(remove?VocalUiVersion:AvailableVocalVersion)}:Array.Empty<string>()).ToArray();
-        if(NeonDialog.Show(this,(remove?T2("Move managed products to local backups? Stable products and personal files are preserved.","Spostare i prodotti gestiti nei backup locali? Prodotti stabili e file personali conservati.","¿Mover productos gestionados a copias locales?","Déplacer les produits gérés vers les sauvegardes ?","Verwaltete Produkte lokal sichern?"):T2("Download and install available modular products? Existing stable files are preserved.","Scaricare e installare i prodotti modulari disponibili? I file stabili restano invariati.","¿Descargar e instalar productos modulares?","Télécharger et installer les produits modulaires ?","Verfügbare modulare Produkte herunterladen und installieren?"))+"\n\n"+T2("Packages: ","Pacchetti: ","Paquetes: ","Paquets : ","Pakete: ")+total,"DJ RUSSO FX HUB",MessageBoxButton.YesNo,remove?MessageBoxImage.Warning:MessageBoxImage.Question,operation:remove?"remove":"install",productNames:displayNames)!=MessageBoxResult.Yes)return;
+        if(NeonDialog.Show(this,(remove?T2("Remove verified managed files and downloads? Stable products and personal files are preserved.","Eliminare i file verificati e i download dei prodotti gestiti? Prodotti stabili e file personali conservati.","¿Eliminar archivos verificados y descargas?","Supprimer les fichiers vérifiés et téléchargements ?","Geprüfte Dateien und Downloads entfernen?"):T2("Download and install available modular products? Existing stable files are preserved.","Scaricare e installare i prodotti modulari disponibili? I file stabili restano invariati.","¿Descargar e instalar productos modulares?","Télécharger et installer les produits modulaires ?","Verfügbare modulare Produkte herunterladen und installieren?"))+"\n\n"+T2("Packages: ","Pacchetti: ","Paquetes: ","Paquets : ","Pakete: ")+total,"DJ RUSSO FX HUB",MessageBoxButton.YesNo,remove?MessageBoxImage.Warning:MessageBoxImage.Question,operation:remove?"remove":"install",productNames:displayNames)!=MessageBoxResult.Yes)return;
         var outcomes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);int completed=0;string previous=selectedProductId;
         string success=remove?T2("Removed","Rimosso","Eliminado","Supprimé","Entfernt"):T2("Installed","Installato","Instalado","Installé","Installiert");
         string skipped=T2("Skipped","Saltato","Omitido","Ignoré","Übersprungen"),cancelled=T2("Canceled","Annullato","Cancelado","Annulé","Abgebrochen"),pending=T2("Not processed","Non eseguito","No procesado","Non traité","Nicht ausgeführt");
@@ -84,7 +84,7 @@ public partial class MainWindow{
                     if(remove){
                         // Directory rename is the critical section; no destructive deletion.
                         pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
-                        await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,r.productId,r.kind));
+                        await Task.Run(()=>ModularPackageService.RemoveManagedPayload(HubBuildIdentity.SettingsRoot,r.productId,r.kind));
                         if(r.productId==VocalPreview.ProductId){VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();}
                     }else{
                         string cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,r.productId),"cache");
@@ -105,7 +105,7 @@ public partial class MainWindow{
                 try{
                     if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");
                     if(remove){pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
-                        await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));
+                        await Task.Run(()=>ModularPackageService.RemoveManagedPayload(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));
                         VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();
                     }else{
                         await InstallCurrentVocalDeliveryAsync(CreateVocalDeliveryProgress(cts),cts.Token);

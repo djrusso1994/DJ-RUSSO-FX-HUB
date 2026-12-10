@@ -12,10 +12,18 @@ namespace DJRussoFXHub;
 public partial class MainWindow{
     private Popup? vocalGearPopup;
     private bool polishReady,progressPanelActive;
+    private string? lastGlobalCancelLabel,lastGlobalSkipLabel;
     private void LoadApprovedHeader(){
         // Full image, no transparent-pixel cropping and no change to application .ico.
-        var image=Asset("hub-header-official");
-        if(image==null)return;
+        System.Windows.Media.Imaging.BitmapImage image;
+        try{
+            image=new System.Windows.Media.Imaging.BitmapImage();
+            image.BeginInit();
+            string external=System.IO.Path.Combine(AppContext.BaseDirectory,"Assets","hub-header-official.png");
+            image.UriSource=System.IO.File.Exists(external)?new Uri(external):new Uri("pack://application:,,,/Assets/hub-header-official.png");
+            image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            image.EndInit();image.Freeze();
+        }catch{return;}
         OfficialHeaderBanner.Source=image;
         OfficialHeaderBanner.Visibility=Visibility.Visible;
         LegacyHeaderTitle.Visibility=Visibility.Collapsed;
@@ -48,10 +56,10 @@ public partial class MainWindow{
         GlobalCancelButton.IsEnabled=cancel;
         GlobalSkipButton.Visibility=active&&bulkBusy?Visibility.Visible:Visibility.Collapsed;
         GlobalSkipButton.IsEnabled=cancel&&!bulkSkipRequested;
-        GlobalCancelButton.Content=bulkBusy?T2("CANCEL ALL","ANNULLA TUTTO","CANCELAR TODO","TOUT ANNULER","ALLES ABBRECHEN"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
-        GlobalSkipButton.Content=T2("SKIP PRODUCT","SALTA PRODOTTO","OMITIR PRODUCTO","IGNORER PRODUIT","PRODUKT ÜBERSPRINGEN");
-        ApplyExtraActionIcon(GlobalCancelButton,"M4,4 L16,16 M16,4 L4,16");
-        ApplyExtraActionIcon(GlobalSkipButton,"M4,3 L14,10 L4,17 Z M16,3 V17");
+        string cancelLabel=bulkBusy?T2("CANCEL ALL","ANNULLA TUTTO","CANCELAR TODO","TOUT ANNULER","ALLES ABBRECHEN"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
+        string skipLabel=T2("SKIP PRODUCT","SALTA PRODOTTO","OMITIR PRODUCTO","IGNORER PRODUIT","PRODUKT ÜBERSPRINGEN");
+        if(lastGlobalCancelLabel!=cancelLabel){lastGlobalCancelLabel=cancelLabel;GlobalCancelButton.Content=cancelLabel;ApplyExtraActionIcon(GlobalCancelButton,"M4,4 L16,16 M16,4 L4,16");}
+        if(lastGlobalSkipLabel!=skipLabel){lastGlobalSkipLabel=skipLabel;GlobalSkipButton.Content=skipLabel;ApplyExtraActionIcon(GlobalSkipButton,"M4,3 L14,10 L4,17 Z M16,3 V17");}
         ShellInstallButton.Visibility=GlobalSkipButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         ShellRemoveButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
         if(TaskbarItemInfo==null)return;

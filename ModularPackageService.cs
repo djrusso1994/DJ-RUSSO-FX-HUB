@@ -473,6 +473,63 @@ internal static partial class ModularPackageService
             return current;
         }finally{if(Directory.Exists(stage)){try{SafeTree(stage);Directory.Delete(stage,true);}catch{}}}
     }
+
+    internal static long RemoveManagedPayload(string settings,string productId,string kind="standalone")
+    {
+        string root=ProductRoot(settings,productId),current=InstalledFolder(settings,productId,kind);
+        if(ReadReceipt(current,productId)==null)throw new IOException("No verified managed installation.");
+        ArchiveInstallation(settings,productId,kind);
+        long removed=0;
+        var backups=Path.Combine(root,"backups");SafeTree(backups);
+        void DeleteKnown(string path){
+            SafeTree(path);
+            if(!File.Exists(path))return;
+            long bytes=new FileInfo(path).Length;
+            File.Delete(path);removed=checked(removed+bytes);
+        }
+        void RemoveEmpty(string folder){
+            SafeTree(folder);
+            foreach(var sub in Directory.EnumerateDirectories(folder).ToArray()){
+                if((File.GetAttributes(sub)&FileAttributes.ReparsePoint)!=0)continue;
+                RemoveEmpty(sub);
+            }
+            if(!Directory.EnumerateFileSystemEntries(folder).Any())Directory.Delete(folder,false);
+        }
+        foreach(var generation in Directory.EnumerateDirectories(backups).ToArray()){
+            if((File.GetAttributes(generation)&FileAttributes.ReparsePoint)!=0)continue;
+            var receipt=ReadReceipt(generation,productId);
+            if(receipt==null)continue; // Unknown / repair-only backups remain protected.
+            foreach(var item in receipt.files){
+                string file=Inside(generation,item.Key);
+                SafeTree(file);
+                // Modified files may be personal data: keep them, even if they have a managed filename.
+                if(File.Exists(file)&&Same(HashFile(file,CancellationToken.None),item.Value))DeleteKnown(file);
+            }
+            DeleteKnown(Path.Combine(generation,ReceiptName));
+            RemoveEmpty(generation);
+        }
+        string cache=Path.Combine(root,"cache");SafeTree(cache);
+        if(Directory.Exists(cache)){
+            foreach(var file in Directory.EnumerateFiles(cache).ToArray()){
+                if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
+                if(Regex.IsMatch(Path.GetFileName(file),@"\A[0-9a-fA-F]{64}-[A-Za-z0-9_.+\-]+\z"))DeleteKnown(file);
+            }
+            string upstream=Path.Combine(cache,"upstream");SafeTree(upstream);
+            if(Directory.Exists(upstream)){
+                foreach(var dir in Directory.EnumerateDirectories(upstream).ToArray()){
+                    if(!ValidHash(Path.GetFileName(dir))||(File.GetAttributes(dir)&FileAttributes.ReparsePoint)!=0)continue;
+                    foreach(var file in Directory.EnumerateFiles(dir).ToArray()){
+                        if((File.GetAttributes(file)&FileAttributes.ReparsePoint)!=0)continue;
+                        // Verified hash-addressed payloads only; partial/unknown files are retained.
+                        if(Same(HashFile(file,CancellationToken.None),Path.GetFileName(dir)))DeleteKnown(file);
+                    }
+                }
+            }
+            RemoveEmpty(cache);
+        }
+        RemoveEmpty(backups);
+        return removed;
+    }
     internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")
     {
         var root=ProductRoot(settings,productId);var current=InstalledFolder(settings,productId,kind);

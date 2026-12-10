@@ -110,6 +110,11 @@ try
     M.ArchiveInstallation(settings,id);
     Check(!Directory.Exists(current),"managed installation archived without destructive deletion");
     Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups"),"removed-*").Any(),"uninstall backup preserved");
+    current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    File.WriteAllText(Path.Combine(current,"personal2.txt"),"keep this too");
+    var bytesRemoved=M.RemoveManagedPayload(settings,id);
+    Check(bytesRemoved>0&&!Directory.Exists(current),"complete uninstall releases managed payload");
+    Check(Directory.EnumerateFiles(M.ProductRoot(settings,id),"personal2.txt",SearchOption.AllDirectories).Any(),"complete uninstall preserves unknown personal file");
 }
 finally{try{Directory.Delete(root,true);}catch{}}
 
