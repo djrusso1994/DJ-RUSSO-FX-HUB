@@ -279,6 +279,7 @@ internal static class ModularPackageService
     {
         var expected=inventory.ToDictionary(x=>x.path,StringComparer.OrdinalIgnoreCase);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long done=0;var timer=Stopwatch.StartNew();long last=-1000;
+        long extractTotal=only==null?component.uncompressedSizeBytes:inventory.Where(e=>only.Contains(e.path)).Sum(e=>e.sizeBytes);
         using var zip=ZipFile.OpenRead(archive);
         if(zip.Entries.Count!=inventory.Length)throw new InvalidDataException("ZIP entry count mismatch.");
         var buffer=new byte[1024*1024];
@@ -301,9 +302,9 @@ internal static class ModularPackageService
                 }
                 if(count!=spec.sizeBytes||!Same(Convert.ToHexString(sha.GetHashAndReset()),spec.sha256))throw new InvalidDataException("Extracted file SHA-256 mismatch: "+spec.path);
             }
-            if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,component.uncompressedSizeBytes,0));}
+            if(timer.ElapsedMilliseconds-last>=150||done==extractTotal){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,extractTotal,0));}
         }
-        if(seen.Count!=inventory.Length||done!=(only==null?component.uncompressedSizeBytes:inventory.Where(e=>only.Contains(e.path)).Sum(e=>e.sizeBytes)))throw new InvalidDataException("Incomplete extraction.");
+        if(seen.Count!=inventory.Length||done!=extractTotal)throw new InvalidDataException("Incomplete extraction.");
     }
 
     private static bool CanReuse(string current,Component component,Entry[] entries,Receipt? old,CancellationToken ct)
@@ -378,10 +379,9 @@ internal static class ModularPackageService
                 if(!Verified(replacement,e.sizeBytes,e.sha256,CancellationToken.None))throw new InvalidDataException("Repair replacement changed.");
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 bool had=File.Exists(target);
-                if(had){Directory.CreateDirectory(Path.GetDirectoryName(saved)!);File.Move(target,saved);}
-                moved.Add((target,saved,had,false));
-                File.Move(replacement,target);
-                moved[moved.Count-1]=(target,saved,had,true);
+                if(had){Directory.CreateDirectory(Path.GetDirectoryName(saved)!);File.Replace(replacement,target,saved);}
+                else File.Move(replacement,target);
+                moved.Add((target,saved,had,true));
             }
             return true;
         }catch{
@@ -411,7 +411,7 @@ internal static class ModularPackageService
         var components=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         string? backup=null;
         try{
-            if(old!=null&&await TryRepairAsync(m,old,current,cache,stage,backups,release,local,progress,ct,control).ConfigureAwait(false))return current;
+            if(old!=null&&Same(old.executable,executable)&&await TryRepairAsync(m,old,current,cache,stage,backups,release,local,progress,ct,control).ConfigureAwait(false))return current;
             if(drive.AvailableFreeSpace<checked(m.totalInstalledBytes+m.totalDownloadBytes+512L*1024*1024))throw new IOException("Insufficient disk space for verified staging and backup.");
             foreach(var c in m.components)
             {

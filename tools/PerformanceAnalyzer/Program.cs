@@ -60,7 +60,7 @@ internal sealed partial class Analyzer:Form
         heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);progress.Font=new Font("Segoe UI",12,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
         intro.AutoSize=false;intro.MaximumSize=Size.Empty;
         language.Text=it?"Italiano  ▾":"English  ▾";
-        language.Accent=accent;language.Highlight=cyan;language.QuietMotion=quietMotion;
+        language.Accent=accent;language.Highlight=cyan;language.QuietMotion=quietMotion;language.MinimumSize=Size.Empty;
         var languages=new ContextMenuStrip{BackColor=panel,ForeColor=fg,ShowImageMargin=false,RenderMode=ToolStripRenderMode.Professional};
         foreach(var locale in new[]{"English","Italiano"}){
             var item=new ToolStripMenuItem(locale){BackColor=panel,ForeColor=fg};

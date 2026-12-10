@@ -85,8 +85,12 @@ public partial class MainWindow{
   RefreshEvolutionBell();
   if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();}
  }
- private async Task<bool> RefreshEvolutionFeedAsync(){
-  if(evolutionFeedBusy)return false;evolutionFeedBusy=true;
+ private Task<bool>? evolutionRefreshTask;
+ private Task<bool> RefreshEvolutionFeedAsync(){
+  if(evolutionRefreshTask is { IsCompleted:false })return evolutionRefreshTask;
+  return evolutionRefreshTask=RefreshEvolutionFeedCoreAsync();
+ }
+ private async Task<bool> RefreshEvolutionFeedCoreAsync(){
   try{
    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
    using var http=new HttpClient();http.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/Evolution");
@@ -99,13 +103,12 @@ public partial class MainWindow{
    await Task.Run(()=>{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);});evolutionFeed=next;
    ApplyEvolutionProducts();if(ready)Refresh(false);return true;
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);return false;}
-  finally{evolutionFeedBusy=false;RefreshEvolutionBell();}
+  finally{RefreshEvolutionBell();}
  }
  private EvolutionManual? RemoteManual(string id){
   if(evolutionFeed is not { } feed || !feed.manuals.TryGetValue(id,out var local) || local is null)return null;
   var locale=new[]{"en","it","es","fr","de"}[Index];return local.TryGetValue(locale,out var translated)?translated:local.TryGetValue("en",out var english)?english:null;
  }
- private bool evolutionFeedBusy;
  private string? KnownInstalledVersion(string id){
   if(id==VocalPreview.ProductId)return VocalPreviewDetected?VocalUiVersion:null;
   var managed=GenericInstalledVersion(id);if(managed!=null)return managed;
