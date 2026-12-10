@@ -272,6 +272,26 @@ internal static class GlassModal
         dialog.Closed+=(_,_)=>lease.Dispose();
         if(animate)dialog.Loaded+=(_,_)=>FadeIn(dialog);
     }
+    // Shared readable glass: retain theme hue and highlights, never expose underlying text.
+    internal static Brush ReadableSurface(Window owner,bool card=false)
+    {
+        var bg=owner.TryFindResource("BgBrush") as SolidColorBrush;
+        var source=owner.TryFindResource(card?"CardFillBrush":"HeaderFillBrush") as Brush;
+        byte alpha=(byte)(Hub?.GraphicsProfile==0?255:card?255:248);
+        Color Solid(Color c){c.A=alpha;return c;}
+        if(source is LinearGradientBrush linear){
+            var brush=linear.CloneCurrentValue();brush.Opacity=1;
+            foreach(var stop in brush.GradientStops)stop.Color=Solid(stop.Color);
+            brush.Freeze();return brush;
+        }
+        var color=(source as SolidColorBrush)?.Color??bg?.Color??Color.FromRgb(21,26,48);
+        var solid=new SolidColorBrush(Solid(color));solid.Freeze();return solid;
+    }
+    internal static System.Windows.Shapes.Path VectorGlyph(string data,Brush ink,double size=18)
+    {
+        return new System.Windows.Shapes.Path{Data=Geometry.Parse(data),Width=size,Height=size,Stretch=Stretch.Uniform,Stroke=ink,StrokeThickness=2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round,IsHitTestVisible=false};
+    }
+    internal const string CloseGlyph="M3,3 L15,15 M15,3 L3,15";
     public static void StyleClose(Button button,Window owner)
     {
         bool light=owner.TryFindResource("BgBrush") is SolidColorBrush bg&&bg.Color.R>150;
@@ -279,7 +299,7 @@ internal static class GlassModal
         var ink=new SolidColorBrush(color);
         var surface=new SolidColorBrush(Color.FromArgb(30,color.R,color.G,color.B));
         var stroke=new SolidColorBrush(Color.FromArgb(155,color.R,color.G,color.B));
-        var glyph=new System.Windows.Shapes.Path{Data=Geometry.Parse("M3,3 L15,15 M15,3 L3,15"),Width=16,Height=16,Stretch=Stretch.Uniform,Stroke=ink,StrokeThickness=2.2,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,IsHitTestVisible=false};
+        var glyph=VectorGlyph(CloseGlyph,ink,18);
         button.Content=glyph;button.Width=42;button.Height=34;button.Foreground=ink;button.Background=surface;button.BorderBrush=stroke;button.BorderThickness=new Thickness(1);
         var frame=new FrameworkElementFactory(typeof(Border));frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(10));
         foreach(var pair in new[]{(Border.BackgroundProperty,Control.BackgroundProperty),(Border.BorderBrushProperty,Control.BorderBrushProperty),(Border.BorderThicknessProperty,Control.BorderThicknessProperty)})

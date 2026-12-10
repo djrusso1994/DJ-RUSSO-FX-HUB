@@ -63,11 +63,11 @@ internal sealed partial class Analyzer:Form
         language.Accent=accent;language.Highlight=cyan;language.QuietMotion=quietMotion;language.MinimumSize=Size.Empty;
         var languages=new ContextMenuStrip{BackColor=panel,ForeColor=fg,ShowImageMargin=false,RenderMode=ToolStripRenderMode.Professional};
         foreach(var locale in new[]{"English","Italiano"}){
-            var item=new ToolStripMenuItem(locale){BackColor=panel,ForeColor=fg};
+            var item=new ToolStripMenuItem(locale){BackColor=panel,ForeColor=fg,AutoSize=false,Height=Math.Max(34,(int)Math.Round(34*DeviceDpi/96d))};
             item.Click+=(_,_)=>{it=locale=="Italiano";language.Text=locale+"  ▾";Labels();LayoutAnalyzer();};
             languages.Items.Add(item);
         }
-        language.Click+=(_,_)=>languages.Show(language,new Point(0,language.Height));
+        language.Click+=(_,_)=>{languages.MinimumSize=new Size(language.Width,0);foreach(ToolStripItem item in languages.Items){item.Width=language.Width-4;if(item is ToolStripMenuItem m)m.Checked=m.Text==(it?"Italiano":"English");}languages.Show(language,new Point(0,language.Height));};
         Disposed+=(_,_)=>languages.Dispose();
         foreach(var c in new Control[]{hero,heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log,summary,restoreGraphics,statusStrip,recommendation})viewport.Controls.Add(c);
         viewport.BackColor=bg;scrollHost.BackColor=bg;scrollHost.Accent=accent;scrollHost.Attach(viewport);scrollHost.Dock=DockStyle.None;scrollHost.Anchor=AnchorStyles.Top|AnchorStyles.Left;Controls.Add(scrollHost);
@@ -77,7 +77,7 @@ internal sealed partial class Analyzer:Form
         LayoutChrome();
         minimize.Click+=(_,_)=>WindowState=FormWindowState.Minimized;closeWindow.Click+=(_,_)=>Close();
         restoreGraphics.Click+=(_,_)=>RestoreOptimizerPreferences();
-        header.Paint+=(_,e)=>{var g=e.Graphics;using var edge=new Pen(Color.FromArgb(175,accent),Math.Max(1,DeviceDpi/96f));g.DrawLine(edge,0,header.Height-1,header.Width,header.Height-1);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;float z=DeviceDpi/96f;using var pen=new Pen(cyan,1.8f*z){StartCap=System.Drawing.Drawing2D.LineCap.Round,EndCap=System.Drawing.Drawing2D.LineCap.Round};g.DrawLines(pen,new[]{new PointF(10*z,23*z),new PointF(16*z,23*z),new PointF(20*z,15*z),new PointF(25*z,31*z),new PointF(30*z,23*z),new PointF(35*z,23*z)});};
+        header.Paint+=(_,e)=>{var g=e.Graphics;/* Outer chrome owns the border. */g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;float z=DeviceDpi/96f;using var pen=new Pen(cyan,1.8f*z){StartCap=System.Drawing.Drawing2D.LineCap.Round,EndCap=System.Drawing.Drawing2D.LineCap.Round};g.DrawLines(pen,new[]{new PointF(10*z,23*z),new PointF(16*z,23*z),new PointF(20*z,15*z),new PointF(25*z,31*z),new PointF(30*z,23*z),new PointF(35*z,23*z)});};
         Point? drag=null;
         foreach(var c in new Control[]{header,titleLabel}){c.MouseDown+=(_,e)=>{if(e.Button==MouseButtons.Left){drag=new Point(Cursor.Position.X-Left,Cursor.Position.Y-Top);c.Capture=true;}};c.MouseMove+=(_,_)=>{if(drag.HasValue)Location=new Point(Cursor.Position.X-drag.Value.X,Cursor.Position.Y-drag.Value.Y);};c.MouseUp+=(_,_)=>{drag=null;c.Capture=false;};c.MouseCaptureChanged+=(_,_)=>drag=null;}
         scrollHost.Resize+=(_,_)=>LayoutAnalyzer();
@@ -225,12 +225,12 @@ internal sealed partial class Analyzer:Form
             scrollHost.SetExtent(y+pad);
         }finally{viewport.ResumeLayout(false);layoutBusy=false;}
     }
-    private System.Drawing.Drawing2D.GraphicsPath RoundedWindow(int radius){
-        var path=new System.Drawing.Drawing2D.GraphicsPath();int w=ClientSize.Width-1,h=ClientSize.Height-1,d=Math.Max(2,Math.Min(radius*2,Math.Min(w,h)));
+    private System.Drawing.Drawing2D.GraphicsPath RoundedWindow(int radius,int inset=0){
+        var path=new System.Drawing.Drawing2D.GraphicsPath();int w=ClientSize.Width-1-2*inset,h=ClientSize.Height-1-2*inset,d=Math.Max(2,Math.Min(radius*2,Math.Min(w,h)));
         if(w<=2||h<=2){path.AddRectangle(new Rectangle(0,0,Math.Max(1,w),Math.Max(1,h)));return path;}
-        path.AddArc(0,0,d,d,180,90);path.AddArc(w-d,0,d,d,270,90);path.AddArc(w-d,h-d,d,d,0,90);path.AddArc(0,h-d,d,d,90,90);path.CloseFigure();return path;
+        path.AddArc(inset,inset,d,d,180,90);path.AddArc(inset+w-d,inset,d,d,270,90);path.AddArc(inset+w-d,inset+h-d,d,d,0,90);path.AddArc(inset,inset+h-d,d,d,90,90);path.CloseFigure();return path;
     }
-    protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);using var pen=new Pen(accent);using var shape=RoundedWindow(Math.Max(8,(int)Math.Round(16*DeviceDpi/96d)));e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.DrawPath(pen,shape);}
+    protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);int inset=Math.Max(1,(int)Math.Round(DeviceDpi/96d));using var pen=new Pen(accent,inset);using var shape=RoundedWindow(Math.Max(8,(int)Math.Round(16*DeviceDpi/96d))-inset,inset);e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.DrawPath(pen,shape);}
     private string PhaseName(string mode)=>mode.StartsWith("ui-mouse-opt-",StringComparison.Ordinal)?OptimizerPhaseName(mode):mode switch{
         "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),"ui-mouse-ultra"=>L("Mouse stress · Ultra","Stress mouse · Ultra"),"ui-mouse-eco"=>L("Mouse stress · Eco","Stress mouse · Eco"),"ui-mouse-no-reflection"=>L("Mouse stress · no reflections","Stress mouse · senza riflessi"),"ui-mouse-no-particles"=>L("Mouse stress · no particles","Stress mouse · senza particelle"),"ui-mouse-no-seasonal"=>L("Mouse stress · no seasonal effects","Stress mouse · senza effetti stagionali"),"ui-mouse-ultra-repeat"=>L("Mouse stress · repeat Ultra","Stress mouse · ripetizione Ultra"),"ui-mouse-snow-legacy"=>L("Mouse stress · previous snow renderer","Stress mouse · motore neve precedente"),"ui-mouse-snow-batch"=>L("Mouse stress · previous batched snow","Stress mouse · neve raggruppata precedente"),"ui-mouse-no-glow"=>L("Mouse stress · without glow","Stress mouse · senza glow"),"ui-mouse-glow-legacy"=>L("Mouse stress · original shader glow","Stress mouse · glow shader originale"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
     private void UpdateProgress(int percent,string stage,string time){

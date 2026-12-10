@@ -15,17 +15,16 @@ namespace DJRussoFXHub;
 internal static class NeonToast
 {
     private static readonly System.Collections.Generic.Dictionary<Window,Window> active=new();
-    public static void Show(Window owner, string message, bool warning = false)
+    public static void Show(Window owner, string message, bool warning = false,string? product=null,string? operation=null)
     {
         if (!owner.IsLoaded || !owner.IsVisible || owner.WindowState==WindowState.Minimized) return;
         if(active.TryGetValue(owner,out var previous))previous.Close();
         Brush From(string key, Brush fallback) => owner.TryFindResource(key) as Brush ?? fallback;
-        var surface = From("PanelBrush", new SolidColorBrush(Color.FromRgb(21, 26, 48)));
-        if(surface is SolidColorBrush solid){var c=solid.Color;c.A=242;surface=new SolidColorBrush(c);}
+        var surface = GlassModal.ReadableSurface(owner);
         var foreground = From("FgBrush", Brushes.White);
         var stroke = warning
             ? (Brush)new SolidColorBrush(Color.FromRgb(255, 183, 95))
-            : From("SecondaryBrush", new SolidColorBrush(Color.FromRgb(86, 232, 255)));
+            : new SolidColorBrush(operation=="remove"?Color.FromRgb(197,153,246):operation=="update"?Color.FromRgb(103,221,245):Color.FromRgb(88,224,164));
         var window = new Window
         {
             Owner = owner,
@@ -55,15 +54,18 @@ internal static class NeonToast
                 ShadowDepth = 0, Opacity = 0.30
             }
         };
-        border.Child = new TextBlock
-        {
-            Text = (warning ? "⚠  " : "✓  ") + message,
-            Foreground = foreground,
-            TextWrapping = TextWrapping.Wrap,
-            FontSize = 14,
-            FontWeight = FontWeights.SemiBold,
-            MaxWidth = 340
-        };
+        var body=new StackPanel();
+        var row=new DockPanel{LastChildFill=true};
+        var close=new Button{Width=28,Height=28,Padding=new Thickness(0),Margin=new Thickness(8,0,0,0),VerticalAlignment=VerticalAlignment.Top,Background=Brushes.Transparent,BorderBrush=Brushes.Transparent,Content=GlassModal.VectorGlyph(GlassModal.CloseGlyph,foreground,12),Cursor=Cursors.Hand};
+        DockPanel.SetDock(close,Dock.Right);row.Children.Add(close);
+        var icon=new Border{Width=34,Height=34,CornerRadius=new CornerRadius(10),BorderBrush=stroke,BorderThickness=new Thickness(1),Margin=new Thickness(0,0,12,0),VerticalAlignment=VerticalAlignment.Top,Child=GlassModal.VectorGlyph(warning?"M9,2 L16,15 H2 Z M9,6 V10 M9,12 V13":operation=="remove"?"M3,5 H15 M6,5 V2 H12 V5 M5,5 L6,16 H12 L13,5 M8,8 V13 M10,8 V13":operation=="update"?"M14,4 A6,6 0 1 0 15,12 M14,1 V6 H9":"M2,8 L6,12 L15,3",stroke,19)};
+        DockPanel.SetDock(icon,Dock.Left);row.Children.Add(icon);
+        var labels=new StackPanel();
+        if(!string.IsNullOrWhiteSpace(product))labels.Children.Add(new TextBlock{Text=product,Foreground=stroke,FontWeight=FontWeights.SemiBold,FontSize=12,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,3)});
+        labels.Children.Add(new TextBlock{Text=message,Foreground=foreground,TextWrapping=TextWrapping.Wrap,FontSize=14,FontWeight=FontWeights.SemiBold});
+        row.Children.Add(labels);body.Children.Add(row);
+        var lifetime=new ProgressBar{Minimum=0,Maximum=100,Value=100,Height=3,Margin=new Thickness(0,10,0,0),Foreground=stroke,Background=Brushes.Transparent,IsHitTestVisible=false};
+        body.Children.Add(lifetime);border.Child=body;
         var slide=new TranslateTransform(0,8);border.RenderTransform=slide;
         window.Content = border;
         active[owner]=window;
@@ -117,11 +119,11 @@ internal static class NeonToast
         void OwnerStateChanged(object? sender, EventArgs args) { if(owner.WindowState==WindowState.Minimized)window.Close();else if(window.IsVisible)Position(); }
         void OwnerClosed(object? sender, EventArgs args) { if (window.IsVisible) window.Close(); }
         bool dismissed=false,closing=false;
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(warning?8:5) };
         HwndSource? ownerSource=PresentationSource.FromVisual(owner) as HwndSource,toastSource=null;
         HwndSourceHook ownerHook=(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{
             // Caption/title-bar mouse presses do not always reach routed WPF input.
-            if(msg is 0x00A1 or 0x00A4 or 0x00A7 or 0x00AB)Dismiss(true);
+            // Owner interaction does not discard a notification.
             return IntPtr.Zero;
         };
         HwndSourceHook toastHook=(IntPtr hwnd,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{
@@ -138,8 +140,9 @@ internal static class NeonToast
             border.BeginAnimation(UIElement.OpacityProperty,fade,HandoffBehavior.SnapshotAndReplace);
             slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(userClick?3:8,TimeSpan.FromMilliseconds(duration)),HandoffBehavior.SnapshotAndReplace);
         }
-        MouseButtonEventHandler ownerClick=(_,_)=>Dismiss(true);
-        MouseButtonEventHandler toastClick=(_,_)=>Dismiss(true);
+        close.Click+=(_,_)=>Dismiss(true);
+        MouseButtonEventHandler ownerClick=(_,_)=>{};
+        MouseButtonEventHandler toastClick=(_,_)=>{};
         owner.AddHandler(Mouse.PreviewMouseDownEvent,ownerClick,true);
         window.AddHandler(Mouse.PreviewMouseDownEvent,toastClick,true);
         ownerSource?.AddHook(ownerHook);
@@ -165,6 +168,7 @@ internal static class NeonToast
         if(animate)border.Opacity=0;else slide.Y=0;
         GlassModal.Attach(window,false);window.Show();
         if(animate){border.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(320)));slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,TimeSpan.FromMilliseconds(320)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});}
+        if(animate){var elapsed=new DoubleAnimation(100,0,timer.Interval);Timeline.SetDesiredFrameRate(elapsed,15);lifetime.BeginAnimation(ProgressBar.ValueProperty,elapsed);}
         timer.Start();
     }
 }

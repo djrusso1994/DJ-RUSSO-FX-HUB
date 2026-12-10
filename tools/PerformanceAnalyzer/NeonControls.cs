@@ -35,7 +35,7 @@ internal sealed class NeonActionButton:Button
         var top=Primary&&Enabled?NeonGlass.Mix(BackColor,Accent,.23f):NeonGlass.Mix(BackColor,Highlight,over&&Enabled ? .13f : .055f);
         if(down)top=ControlPaint.Dark(top,.1f);
         using var fill=new LinearGradientBrush(rect,top,BackColor,90f);g.FillPath(fill,shape);
-        using(var gloss=new Pen(Color.FromArgb(Primary?95:48,Highlight)))g.DrawLine(gloss,12,3,Math.Max(12,Width-13),3);
+        // The gradient supplies the highlight; avoid isolated bright lines.
         using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Color.FromArgb(Primary?220:120,Accent),1.2f);
         g.DrawPath(border,shape);
         var textColor=Enabled?ForeColor:Color.FromArgb(125,ForeColor);

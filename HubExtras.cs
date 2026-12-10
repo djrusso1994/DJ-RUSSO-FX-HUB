@@ -57,12 +57,12 @@ public partial class MainWindow
         };
         var outer = new Border
         {
-            Margin = new Thickness(2), Background = (Brush)FindResource("CardFillBrush"),
+            Margin = new Thickness(2), Background = GlassModal.ReadableSurface(this),
             BorderBrush = (Brush)FindResource("AccentBrush"), BorderThickness = new Thickness(1.6), CornerRadius = new CornerRadius(12)
         };
         var root = new DockPanel();
         root.SizeChanged += (_,_) => root.Clip = new RectangleGeometry(new Rect(0,0,Math.Max(0,root.ActualWidth),Math.Max(0,root.ActualHeight)),10,10);
-        var header = new DockPanel { Background = (Brush)FindResource("HeaderFillBrush"), Margin = new Thickness(0), Height = 56 };
+        var header = new DockPanel { Background = GlassModal.ReadableSurface(this,true), Margin = new Thickness(0), Height = 56 };
         var close = new Button { Content = "✕", Width = 39, Height = 34, Margin = new Thickness(8,0,12,0), Style = (Style)FindResource("WindowControlButton") };
         close.Click += (_,_) => dialog.Close();
         GlassModal.StyleClose(close, this);
@@ -130,7 +130,7 @@ public partial class MainWindow
     }
     private Border ExtraCard(StackPanel body)
         => new Border { Child=body, Padding=new Thickness(15), Margin=new Thickness(0,0,0,12),
-            Background=(Brush)FindResource("CardFillBrush"), BorderBrush=(Brush)FindResource("AccentBrush"),
+            Background=GlassModal.ReadableSurface(this,true), BorderBrush=(Brush)FindResource("AccentBrush"),
             BorderThickness=new Thickness(1), CornerRadius=new CornerRadius(10) };
 
     private void Extras_Click(object sender,RoutedEventArgs e)
