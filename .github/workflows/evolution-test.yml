@@ -45,7 +45,20 @@ jobs:
           New-Item -ItemType Directory -Force "$app/licenses" | Out-Null
           Copy-Item tools/VocalDelivery/NAudio-LICENSE.txt "$app/licenses/NAudio-LICENSE.txt"
           $assets = Get-Content "$src/tools/VocalRemoverX/obj/project.assets.json" -Raw | ConvertFrom-Json
-          $runtimePacks=@($assets.project.frameworks.PSObject.Properties | ForEach-Object {$_.Value.downloadDependencies} | Where-Object { $_.name -match '^Microsoft\.(NETCore|WindowsDesktop)\.App\.Runtime\.win-x64
+          $runtimePacks=@($assets.project.frameworks.PSObject.Properties | ForEach-Object {$_.Value.downloadDependencies} | Where-Object { $_.name -match '^Microsoft\.(NETCore|WindowsDesktop)\.App\.Runtime\.win-x64$' })
+          if ($runtimePacks.Count -lt 2) { throw 'Exact .NET runtime pack identity unavailable' }
+          foreach($pack in $runtimePacks) {
+            $version=([regex]::Match($pack.version,'[0-9]+\.[0-9]+\.[0-9]+')).Value
+            $dir=Join-Path "$env:USERPROFILE/.nuget/packages" ($pack.name.ToLowerInvariant()+"/"+$version)
+            $notices=@(Get-ChildItem "$dir" -File | Where-Object {$_.Name -match 'LICENSE|NOTICE'})
+            if ($notices.Count -eq 0) { throw "Runtime notices missing: $dir" }
+            foreach($notice in $notices) { Copy-Item $notice.FullName "$app/licenses/$($pack.name)-$($notice.Name)" }
+          }
+          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$env:RUNNER_TEMP/vocal-bootstrap.json" pip==25.3 setuptools==69.5.1 wheel==0.45.1 gdown==5.2.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/VocalDelivery/build_delivery.py --validated validated-vocal/upstream-lock-candidate.json --bootstrap-report "$env:RUNNER_TEMP/vocal-bootstrap.json" --app "$app" --out vocal-delivery
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Run modular package regression tests
         shell: pwsh
         run: |
           dotnet run --project tools/ModularPackageTests/ModularPackageTests.csproj -c Release
@@ -101,67 +114,6 @@ jobs:
           $app=Start-Process "$root/DJRussoVocalRemoverX.exe" -WorkingDirectory "$root" -PassThru
           try { Start-Sleep -Seconds 5; $app.Refresh(); if ($app.HasExited) { throw "Vocal application exited: $($app.ExitCode)" } }
           finally { $app.Refresh(); if (!$app.HasExited) { Stop-Process -Id $app.Id -Force } }
-      - name: Smoke-test HUB startup
-        shell: pwsh
-        run: |
-          $p = Start-Process publish/DJRussoFXHub.exe -WorkingDirectory (Resolve-Path publish).Path -PassThru
-          try { Start-Sleep -Seconds 8; $p.Refresh(); if ($p.HasExited) { throw "HUB startup exited: $($p.ExitCode)" } }
-          finally { $p.Refresh(); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
-      - name: Smoke-test Analyzer standalone startup
-        shell: pwsh
-        run: |
-          $p = Start-Process publish/DJRussoHubPerformanceAnalyzer.exe -ArgumentList '--motion','off' -WorkingDirectory (Resolve-Path publish).Path -PassThru
-          try { Start-Sleep -Seconds 5; $p.Refresh(); if ($p.HasExited) { throw "Analyzer startup exited: $($p.ExitCode)" } }
-          finally { $p.Refresh(); if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
-      - name: Verify Analyzer header and content bounds
-        shell: pwsh
-        run: |
-          foreach ($language in @('en','it')) {
-            $p = Start-Process publish/DJRussoHubPerformanceAnalyzer.exe -ArgumentList '--layout-check','on','--lang',$language,'--motion','off' -WorkingDirectory (Resolve-Path publish).Path -PassThru
-            if (-not $p.WaitForExit(20000)) { Stop-Process -Id $p.Id -Force; throw 'Analyzer layout check timed out' }
-            if ($p.ExitCode -ne 0) { throw "Analyzer layout validation failed: $language" }
-          }
-      - uses: actions/upload-artifact@v6
-        with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST20-EVOLUTION-PORTABLE
-          path: publish/
-          compression-level: 6
-          if-no-files-found: error
- })
-          if ($runtimePacks.Count -lt 2) { throw 'Exact .NET runtime pack identity unavailable' }
-          foreach($pack in $runtimePacks) {
-            $version=([regex]::Match($pack.version,'[0-9]+\.[0-9]+\.[0-9]+')).Value
-            $dir=Join-Path "$env:USERPROFILE/.nuget/packages" ($pack.name.ToLowerInvariant()+"/"+$version)
-            $notices=@(Get-ChildItem "$dir" -File | Where-Object {$_.Name -match 'LICENSE|NOTICE'})
-            if ($notices.Count -eq 0) { throw "Runtime notices missing: $dir" }
-            foreach($notice in $notices) { Copy-Item $notice.FullName "$app/licenses/$($pack.name)-$($notice.Name)" }
-          }
-          python -m pip --isolated install --dry-run --ignore-installed --only-binary=:all: --index-url https://pypi.org/simple --report "$env:RUNNER_TEMP/vocal-bootstrap.json" pip==25.3 setuptools==69.5.1 wheel==0.45.1 gdown==5.2.0
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/VocalDelivery/build_delivery.py --validated validated-vocal/upstream-lock-candidate.json --bootstrap-report "$env:RUNNER_TEMP/vocal-bootstrap.json" --app "$app" --out vocal-delivery
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Run modular package regression tests
-        shell: pwsh
-        run: |
-          dotnet run --project tools/ModularPackageTests/ModularPackageTests.csproj -c Release
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Build test-only portable HUB
-        shell: pwsh
-        run: |
-          dotnet publish DJRussoFXHub.csproj -warnaserror:CS8602 -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableWindowsTargeting=true -o publish
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -m pip install Pillow==11.3.0
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools/PerformanceAnalyzer/build-icon.py
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o analyzer-output
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Copy-Item analyzer-output/DJRussoHubPerformanceAnalyzer.exe publish/DJRussoHubPerformanceAnalyzer.exe -Force
-          if ((Test-Path publish/vocal-preview.json) -or (Test-Path publish/vocal-remover-x-test-manifest.json)) { throw 'Legacy Vocal manifest unexpectedly bundled' }
-          $catalog = Get-Content publish/plugins.json -Raw | ConvertFrom-Json
-          if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
-          if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.9.0*') { throw 'Wrong HUB version' }
-          'Evolution v0.9.0 TEST 20 - isolated portable preview. Startup welcome wave protected from catalog rebuilds; global busy guard with Chip Player and read-only bell exceptions; real verification progress and no-repair result; official Vocal catalog logo; Vocal UI status snapshot, one startup catalog check, direct product notification navigation, compact Analyzer language menu, selective same-version file repair from verified cache, incomplete installation status, repair entry in plugin updates, missing component notification; Analyzer header/layout correction, compact setup and localized controls, Vocal-inspired Analyzer appearance, guide compile fix, recurring silent notification bell, compact galleries and guides, explicit plugin update results, and verified owner-local SCNet import. Remote theme artwork and upload-only catalog updates are supported. SCNet-large Vocal Remover X v0.1.42 is recognized; owner-only authenticated test download, visible local import, product guide and modular bulk install/archive; public upstream installation remains gated pending validation. Legacy HTDemucs manifests and binaries are not included. Other modular products remain available. Do not copy this preview into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
       - name: Smoke-test HUB startup
         shell: pwsh
         run: |
