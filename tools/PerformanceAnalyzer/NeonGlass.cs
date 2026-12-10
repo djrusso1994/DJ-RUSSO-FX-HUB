@@ -21,7 +21,7 @@ internal static class NeonGlass
     {
         if(r.Width<4||r.Height<4)return;
         using var shape=Rounded(r,radius);
-        using var fill=new LinearGradientBrush(r,Mix(panel,accent,.085f),panel,90f);
+        using var fill=new LinearGradientBrush(r,Mix(panel,cyan,.16f),Mix(panel,accent,.09f),90f);fill.InterpolationColors=new ColorBlend{Colors=new[]{Mix(panel,cyan,.18f),Mix(panel,accent,.12f),panel,Mix(panel,accent,.13f)},Positions=new[]{0f,.16f,.60f,1f}};
         g.FillPath(fill,shape);
         using var stroke=new Pen(Mix(panel,accent,.58f),1f);g.DrawPath(stroke,shape);
         if(r.Width>radius*3){using var shine=new Pen(Mix(panel,cyan,.38f),1f);g.DrawLine(shine,r.Left+radius,r.Top+2,r.Right-radius,r.Top+2);}

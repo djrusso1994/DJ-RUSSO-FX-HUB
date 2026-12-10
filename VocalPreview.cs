@@ -266,11 +266,22 @@ public partial class MainWindow{
  private void EvolutionBell_Click(object sender,RoutedEventArgs e){
   CloseEvolutionHint();StopBellSwing();
   if(evolutionPopup?.IsOpen==true){evolutionPopup.IsOpen=false;return;}
+  BuildEvolutionPopup();
+ }
+ private void BuildEvolutionPopup(){
   var root=new System.Windows.Controls.DockPanel{Width=336,Margin=new Thickness(8)};
   var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
-  System.Windows.Controls.DockPanel.SetDock(heading,System.Windows.Controls.Dock.Top);root.Children.Add(heading);
   var news=EvolutionNewsItems();
-  var mark=ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),"M2,10 L6,14 L13,5 M10,13 L12,15 L19,6",(_,_)=>{if(NotifyBusyIfNeeded())return;foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;});
+  var header=new System.Windows.Controls.DockPanel();
+  var trash=ExtraAction("", "M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5 M9,8 V15 M11,8 V15",(_,_)=>{
+    if(NeonDialog.Show(this,T2("Clear all notifications? Release history is preserved.","Cancellare tutte le notifiche? La cronologia resta invariata.","¿Borrar todas las notificaciones? Se conserva el historial.","Effacer toutes les notifications ? Historique conservé.","Alle Meldungen löschen? Verlauf bleibt erhalten."),"DJ RUSSO FX HUB",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+    DismissNews(EvolutionNewsItems());RefreshEvolutionBell();BuildEvolutionPopup();
+  });
+  trash.Width=40;trash.Height=32;trash.MinHeight=32;trash.Padding=new Thickness(3);trash.Margin=new Thickness(4,0,0,4);trash.IsEnabled=news.Count>0;
+  trash.ToolTip=T2("Clear all","Cancella tutte","Borrar todas","Tout effacer","Alle löschen");
+  System.Windows.Controls.DockPanel.SetDock(trash,System.Windows.Controls.Dock.Right);header.Children.Add(trash);header.Children.Add(heading);
+  System.Windows.Controls.DockPanel.SetDock(header,System.Windows.Controls.Dock.Top);root.Children.Add(header);
+  var mark=ExtraAction(T2("Mark all as read","Segna tutte come lette","Marcar como leídas","Tout marquer comme lu","Alles als gelesen markieren"),"M2,10 L6,14 L13,5 M10,13 L12,15 L19,6",(_,_)=>{foreach(var item in news)MarkEvolutionRead(item.id,false);SaveEvolutionRead();RefreshEvolutionBell();BuildEvolutionPopup();});
   mark.MinHeight=28;mark.Height=32;mark.FontSize=12;mark.Margin=new Thickness(0,6,0,0);mark.IsEnabled=EvolutionUnreadCount>0;
   System.Windows.Controls.DockPanel.SetDock(mark,System.Windows.Controls.Dock.Bottom);root.Children.Add(mark);
   var rows=new System.Windows.Controls.StackPanel();
@@ -294,17 +305,23 @@ public partial class MainWindow{
    System.Windows.Controls.Grid.SetColumn(arrow,2);row.Children.Add(arrow);
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{
-    if(NotifyBusyIfNeeded())return;
     foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;
-    if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal)){ShowReleaseNotes(notesScope);return;}
+    if(hasNotes){ShowReleaseNotes(notesScope);return;}
+    if(OperationBusy){NeonDialog.Show(this,description,title,MessageBoxButton.OK,MessageBoxImage.Information);return;}
     if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){SetAuxiliaryPanel(AuxiliaryPanel.None);selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}}}else ShowDocumentation(null);
    };
    if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal))button.ToolTip=NotesLabel+" · "+title;
+   button.Background=(System.Windows.Media.Brush)FindResource("CardFillBrush");button.Opacity=unread?1:.76;
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
   var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
   root.Children.Add(scroll);
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-296,StaysOpen=false,AllowsTransparency=true,Child=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("BgBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root}};
+  var frame=new System.Windows.Controls.Border{Background=(System.Windows.Media.Brush)FindResource("CardFillBrush"),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root};
+  if(evolutionPopup?.IsOpen==true){evolutionPopup.Child=frame;return;}
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-296,StaysOpen=false,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?System.Windows.Controls.Primitives.PopupAnimation.None:System.Windows.Controls.Primitives.PopupAnimation.Fade,Child=frame};
+  evolutionPopup.Closed+=(_,_)=>{EvolutionBell.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(32,40,67));EvolutionBell.BorderBrush=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(77,100,136));EvolutionBell.Effect=null;};
+  EvolutionBell.Background=(System.Windows.Media.Brush)FindResource("CardFillBrush");EvolutionBell.BorderBrush=(System.Windows.Media.Brush)FindResource("NeonCyanBrush");
+  if(GraphicsProfile!=0)EvolutionBell.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=System.Windows.Media.Color.FromRgb(90,230,255),BlurRadius=12,ShadowDepth=0,Opacity=.65};
   evolutionPopup.IsOpen=true;
  }
 }

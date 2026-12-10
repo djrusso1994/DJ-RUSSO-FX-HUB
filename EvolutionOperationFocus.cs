@@ -59,10 +59,10 @@ public partial class MainWindow{
         var progress=new Progress<ModularPackageService.RemovalProgress>(p=>{
             if(!ReferenceEquals(pluginDownloadCancellation,cts))return;
             var phase=p.phase=="inventory"?T2("Reading inventory","Lettura inventario","Leyendo inventario","Lecture de l’inventaire","Inventar lesen"):p.phase=="cleanup"?T2("Cleaning folders","Pulizia cartelle","Limpiando carpetas","Nettoyage des dossiers","Ordner bereinigen"):T2("Verifying and removing","Verifica e rimozione","Verificación y eliminación","Vérification et suppression","Prüfen und entfernen");
-            PluginDownloadProgress.IsIndeterminate=p.total<=0;
-            PluginDownloadProgress.Value=p.total>0?Math.Clamp(p.done*100d/p.total,0,100):0;
+            PluginDownloadProgress.IsIndeterminate=p.total<=0||p.phase=="cleanup";
+            PluginDownloadProgress.Value=p.phase=="complete"?100:p.total>0?Math.Clamp(p.done*100d/p.total,0,99):0;
             string eta=p.done>0&&p.total>p.done? " · ~"+TimeSpan.FromSeconds(Math.Clamp(p.elapsed*(p.total-p.done)/p.done,0,172800)).ToString(@"hh\:mm\:ss"):"";
-            InlineProgressStatus.Text=phase+(p.total>0?" · "+p.done+"/"+p.total+" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+"\n"+T2("Freed","Liberati","Liberados","Libérés","Freigegeben")+" "+(p.freed/1048576d).ToString("F1")+" MB · "+(p.read/1048576d/Math.Max(.1,p.elapsed)).ToString("F1")+" MB/s"+eta;
+            InlineProgressStatus.Text=(p.phase=="complete"?T2("Removal completed","Rimozione completata","Eliminación completada","Suppression terminée","Entfernung abgeschlossen"):phase)+(string.IsNullOrEmpty(p.component)?"":" · "+p.component)+(p.total>0?" · "+p.done+"/"+p.total+" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+"\n"+T2("Freed","Liberati","Liberados","Libérés","Freigegeben")+" "+(p.freed/1048576d).ToString("F1")+" MB · "+(p.read/1048576d/Math.Max(.1,p.elapsed)).ToString("F1")+" MB/s"+eta;
             if(bulkQueueCancellation?.IsCancellationRequested==true&&removalCommitActive)InlineProgressStatus.Text+=" · "+T2("Stopping after this product","Arresto dopo questo prodotto","Detener tras este producto","Arrêt après ce produit","Stopp nach diesem Produkt");
         });
         try{

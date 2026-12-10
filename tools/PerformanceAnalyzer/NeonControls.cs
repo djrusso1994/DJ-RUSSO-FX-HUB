@@ -90,6 +90,6 @@ internal sealed class NeonProgress:Control
         int x=dial.Right+S(18),w=Math.Max(1,Width-x-S(16));
         TextRenderer.DrawText(g,caption,Font,new Rectangle(x,S(9),w,Math.Max(1,Height-S(31))),fg,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
         var r=new Rectangle(x,Height-S(18),w,S(6));using var trackBrush=new SolidBrush(NeonGlass.Mix(panel,accent,.24f));g.FillRectangle(trackBrush,r);
-        if(shown>0){using var fill=new LinearGradientBrush(r,cyan,accent,0f);g.FillRectangle(fill,new Rectangle(r.X,r.Y,Math.Max(1,(int)(r.Width*shown/100)),r.Height));}
+        if(shown>0){using var fill=new LinearGradientBrush(r,cyan,accent,0f);var filled=new Rectangle(r.X,r.Y,Math.Max(1,(int)(r.Width*shown/100)),r.Height);using var shape=NeonGlass.Rounded(filled,Math.Max(1,r.Height/2f));g.FillPath(fill,shape);}
     }
 }

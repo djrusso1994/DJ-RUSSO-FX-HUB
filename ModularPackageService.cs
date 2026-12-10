@@ -474,7 +474,7 @@ internal static partial class ModularPackageService
         }finally{if(Directory.Exists(stage)){try{SafeTree(stage);Directory.Delete(stage,true);}catch{}}}
     }
 
-    internal record RemovalProgress(string phase,int done,int total,long read,long freed,double elapsed);
+    internal record RemovalProgress(string phase,int done,int total,long read,long freed,double elapsed,string component="");
     internal static long RemoveManagedPayload(string settings,string productId,string kind="standalone",IProgress<RemovalProgress>? progress=null,CancellationToken ct=default,Action? beginCommit=null)
     {
         string root=ProductRoot(settings,productId),current=InstalledFolder(settings,productId,kind);
@@ -519,12 +519,12 @@ internal static partial class ModularPackageService
         int total=generations.Sum(g=>g.receipt.files.Count)+cached.Count,done=0;
         long removed=0,read=0,lastReport=-1000;
         var gate=new object();
-        void Report(string phase,bool force=false){
+        void Report(string phase,bool force=false,string component=""){
             if(progress==null)return;
             lock(gate){
                 long now=watch.ElapsedMilliseconds;
                 if(!force&&now-lastReport<150)return;
-                lastReport=now;progress.Report(new(phase,Volatile.Read(ref done),total,Interlocked.Read(ref read),Interlocked.Read(ref removed),watch.Elapsed.TotalSeconds));
+                lastReport=now;progress.Report(new(phase,Volatile.Read(ref done),total,Interlocked.Read(ref read),Interlocked.Read(ref removed),watch.Elapsed.TotalSeconds,component));
             }
         }
         void DeleteKnown(string path){
@@ -535,8 +535,9 @@ internal static partial class ModularPackageService
         }
         void VerifyRemove(string file,string? expected){
             SafeTree(file);
-            if(File.Exists(file)&&(expected==null||Same(HashFile(file,CancellationToken.None,n=>{Interlocked.Add(ref read,n);Report("remove");}),expected)))DeleteKnown(file);
-            Interlocked.Increment(ref done);Report("remove");
+            string component=Path.GetFileName(file);
+            if(File.Exists(file)&&(expected==null||Same(HashFile(file,CancellationToken.None,n=>{Interlocked.Add(ref read,n);Report("remove",component:component);}),expected)))DeleteKnown(file);
+            Interlocked.Increment(ref done);Report("remove",component:component);
         }
         void RemoveEmpty(string folder){
             SafeTree(folder);
@@ -564,7 +565,7 @@ internal static partial class ModularPackageService
         if(Directory.Exists(cache))RemoveEmpty(cache);
         if(Directory.Exists(backups))RemoveEmpty(backups);
         if(!Directory.EnumerateFileSystemEntries(root).Any())Directory.Delete(root,false);
-        Report("cleanup",true);
+        Report("complete",true);
         return removed;
     }
     internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")

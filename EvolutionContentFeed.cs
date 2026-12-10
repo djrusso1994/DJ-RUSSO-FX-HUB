@@ -34,6 +34,18 @@ public partial class MainWindow{
   plugins=bundledProductCatalog.Concat(additions.Where(p=>!reserved.Contains(p.id))).Select(p=>p.status=="Planned"&&ModularReleaseFor(p.id) is { } r&&r.kind==p.kind?p with {status="ReleaseCandidate",version=r.version}:p).ToList();
  }
  private readonly HashSet<string> evolutionRead=new(StringComparer.Ordinal);
+ private readonly Dictionary<string,DateTime> evolutionReadDates=new(StringComparer.Ordinal);
+ private readonly HashSet<string> evolutionDismissed=new(StringComparer.Ordinal);
+ private string EvolutionNewsStateFile=>Path.Combine(HubBuildIdentity.SettingsRoot,"evolution-news-state.json");
+ private record NewsState(Dictionary<string,DateTime> read, string[] dismissed);
+ private void LoadNewsState(){
+  try{var state=JsonSerializer.Deserialize<NewsState>(File.ReadAllText(EvolutionNewsStateFile));if(state!=null){foreach(var p in state.read)evolutionReadDates[p.Key]=p.Value;foreach(var id in state.dismissed)evolutionDismissed.Add(id);}}catch{}
+  foreach(var id in evolutionRead)if(!evolutionReadDates.ContainsKey(id))evolutionReadDates[id]=DateTime.UtcNow;
+  foreach(var id in evolutionReadDates.Keys)evolutionRead.Add(id);
+ }
+ private bool ImportantNews(string id)=>id.StartsWith("vocal-repair@",StringComparison.Ordinal)||id.StartsWith("update-",StringComparison.Ordinal);
+ private void DismissNews(IEnumerable<EvolutionNews> news){foreach(var n in news){evolutionDismissed.Add(n.id);MarkEvolutionRead(n.id,false);}SaveEvolutionRead();}
+ private void SaveNewsState(){try{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionNewsStateFile+".tmp",JsonSerializer.Serialize(new NewsState(evolutionReadDates,evolutionDismissed.ToArray())));File.Move(EvolutionNewsStateFile+".tmp",EvolutionNewsStateFile,true);}catch(Exception ex){HubPerformanceTrace.Error("evolution.news.state",ex);}}
  private Popup? evolutionHint;
  private DispatcherTimer? evolutionHintTimer;
  private const string EvolutionContentUrl="https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/develop/v0.8.50-content-manager/evolution-content.json";
@@ -73,7 +85,9 @@ public partial class MainWindow{
   try{evolutionFeed=ParseEvolutionFeed(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"evolution-content.json")));}catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.bundled",ex);}
   try{var cached=ParseEvolutionFeed(File.ReadAllText(EvolutionCache));if(evolutionFeed==null||cached.revision>=evolutionFeed.revision)evolutionFeed=cached;}catch{}
   try{foreach(var id in JsonSerializer.Deserialize<string[]>(File.ReadAllText(EvolutionReadFile))??Array.Empty<string>())if(id.Length<=160)evolutionRead.Add(id);}catch{}
+  LoadNewsState();SaveNewsState();
   ApplyEvolutionProducts();
+  var newsClock=new DispatcherTimer{Interval=TimeSpan.FromHours(1)};newsClock.Tick+=(_,_)=>{RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();};newsClock.Start();Closed+=(_,_)=>newsClock.Stop();
   ContentRendered+=StartEvolutionCheckOnce;
  }
  private bool evolutionStartupChecked;
@@ -177,12 +191,15 @@ public partial class MainWindow{
     new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));
   }
   if(HasEvolutionUpdate(VocalPreview.ProductId)&&!AllModularReleases(evolutionFeed).Any(r=>r.productId==VocalPreview.ProductId)){var change="v"+VocalUiVersion+" → v"+AvailableVocalVersion;list.Add(new EvolutionNews("update-vocal-remover-x@"+AvailableVocalVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));}
-  return list;
+  bool changed=false;
+  foreach(var n in list)if(!ImportantNews(n.id)&&evolutionReadDates.TryGetValue(n.id,out var date)&&date<=DateTime.UtcNow.AddDays(-7))changed|=evolutionDismissed.Add(n.id);
+  if(changed)SaveNewsState();
+  return list.Where(n=>!evolutionDismissed.Contains(n.id)).ToList();
  }
  private int EvolutionUnreadCount=>EvolutionNewsItems().Count(n=>!EvolutionIsRead(n.id));
  private bool EvolutionIsRead(string id)=>evolutionRead.Contains(id);
- private void MarkEvolutionRead(string id,bool save=true){evolutionRead.Add(id);if(save){SaveEvolutionRead();RefreshEvolutionBell();}}
- private void SaveEvolutionRead(){try{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionReadFile+".tmp",JsonSerializer.Serialize(evolutionRead));File.Move(EvolutionReadFile+".tmp",EvolutionReadFile,true);}catch(Exception ex){HubPerformanceTrace.Error("evolution.news.read",ex);}}
+ private void MarkEvolutionRead(string id,bool save=true){evolutionRead.Add(id);if(!evolutionReadDates.ContainsKey(id))evolutionReadDates[id]=DateTime.UtcNow;if(save){SaveEvolutionRead();RefreshEvolutionBell();}}
+ private void SaveEvolutionRead(){try{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionReadFile+".tmp",JsonSerializer.Serialize(evolutionRead));File.Move(EvolutionReadFile+".tmp",EvolutionReadFile,true);SaveNewsState();}catch(Exception ex){HubPerformanceTrace.Error("evolution.news.read",ex);}}
  private void ShowEvolutionHint(){
   if(!IsLoaded||!IsVisible||WindowState==WindowState.Minimized||EvolutionUnreadCount==0||evolutionPopup?.IsOpen==true)return;
   CloseEvolutionHint();

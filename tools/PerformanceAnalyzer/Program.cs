@@ -151,12 +151,12 @@ internal sealed partial class Analyzer:Form
         try{
             int S(int n)=>Math.Max(1,(int)Math.Round(n*DeviceDpi/96d));
             int h=S(46),b=S(38),g=S(5);
-            header.Bounds=new Rectangle(0,0,ClientSize.Width,h);
-            closeWindow.Bounds=new Rectangle(header.Width-b-g,g,b,h-2*g);
+            int edge=S(2);header.Bounds=new Rectangle(edge,edge,Math.Max(1,ClientSize.Width-2*edge),h);
+            closeWindow.Bounds=new Rectangle(header.Width-b-g,g,b,h-2*g);closeWindow.BackColor=NeonGlass.Mix(panel,Color.FromArgb(130,42,75),.26f);
             minimize.Bounds=new Rectangle(header.Width-2*b-2*g,g,b,h-2*g);
             titleLabel.Bounds=new Rectangle(S(45),0,Math.Max(1,header.Width-2*b-S(60)),h);
             // Separate non-overlapping rectangles, independent of WinForms docking/z-order.
-            scrollHost.Bounds=new Rectangle(0,h,ClientSize.Width,Math.Max(1,ClientSize.Height-h));
+            scrollHost.Bounds=new Rectangle(edge,h+edge,Math.Max(1,ClientSize.Width-2*edge),Math.Max(1,ClientSize.Height-h-2*edge));
             header.BringToFront();
         }finally{chromeLayoutBusy=false;}
         LayoutAnalyzer();
