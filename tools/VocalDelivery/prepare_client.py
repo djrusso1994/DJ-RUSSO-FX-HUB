@@ -1,5 +1,5 @@
 """Local installation of pinned Vocal runtime; no Git, external Python or login."""
-import argparse, hashlib, importlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, importlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 
 def emit(phase, component, done=0, total=0, speed=0):
     print("VXPROGRESS "+json.dumps({"phase":phase,"component":component,"bytes":done,"total":total,"bytesPerSecond":speed}),flush=True)
@@ -68,9 +68,9 @@ def runtime(root, archive):
     (root/"python311._pth").write_text("python311.zip\n.\nLib/site-packages\nimport site\n",encoding="ascii")
     return site
 
-def run(*cmd):
-    p=subprocess.run([str(x) for x in cmd],check=False,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
-    if p.returncode:raise RuntimeError("Installer subprocess failed: "+p.stdout[-5000:])
+def run(*cmd, env=None):
+    p=subprocess.run([str(x) for x in cmd],env=env,check=False,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
+    if p.returncode:raise RuntimeError("Installer subprocess failed: "+str(cmd[0])+" "+str(cmd[1])+"\n"+p.stdout[-5000:])
 
 def unpack_wheel(path, site_dir):
     """Install verified wheel payloads into explicit embedded-Python paths.
@@ -114,19 +114,22 @@ def unpack_wheel(path, site_dir):
             else:
                 with z.open(entry) as src,target.open("xb") as out:shutil.copyfileobj(src,out,1024*1024)
 
+def build_source_wheel(file, wheel_dir):
+    # These pinned source archives are pure Python. Build them in an offline
+    # subprocess. Setuptools 69.5.1 supports stdlib distutils on Python 3.11.
+    # Limit the override to the pip build process and its build backend.
+    if not file.name.endswith(".tar.gz"):raise ValueError("Unexpected dependency archive: "+file.name)
+    wheel_dir.mkdir(parents=True,exist_ok=False)
+    env=dict(os.environ,SETUPTOOLS_USE_DISTUTILS="stdlib")
+    run(sys.executable,"-m","pip","--isolated","wheel","--disable-pip-version-check","--no-input","--no-deps","--no-index","--no-build-isolation","--wheel-dir",wheel_dir,file,env=env)
+    wheels=list(wheel_dir.glob("*.whl"))
+    if len(wheels)!=1:raise RuntimeError("Expected one locally built wheel for "+file.name)
+    return wheels[0]
+
 def pip_install(target, files):
     for file in files:
-        if file.suffix.lower()==".whl":
-            unpack_wheel(file,target)
-        else:
-            # The pinned MIDI inputs include two sdists; build locally, offline,
-            # with the already verified setuptools and wheel bootstrap.
-            if not file.name.endswith(".tar.gz"):raise ValueError("Unexpected dependency archive: "+file.name)
-            with tempfile.TemporaryDirectory(prefix="vocal-wheel-",dir=str(pathlib.Path(sys.executable).parent)) as tmp:
-                run(sys.executable,"-m","pip","--isolated","wheel","--disable-pip-version-check","--no-input","--no-deps","--no-index","--no-build-isolation","--wheel-dir",tmp,file)
-                wheels=list(pathlib.Path(tmp).glob("*.whl"))
-                if len(wheels)!=1:raise RuntimeError("Expected one locally built wheel for "+file.name)
-                unpack_wheel(wheels[0],target)
+        if file.suffix.lower()!=".whl":raise ValueError("Expected wheel: "+file.name)
+        unpack_wheel(file,target)
     importlib.invalidate_caches()
 
 def main():
@@ -150,14 +153,27 @@ def main():
     site.addsitedir(str(boot))
     if str(boot) not in sys.path:sys.path.insert(0,str(boot))
     importlib.invalidate_caches()
-    # Fail before downloading the large runtime if the bootstrap is not importable.
-    import gdown, pip, setuptools, wheel
-    run(sys.executable,"-c","import gdown,pip,setuptools,wheel; assert gdown.__version__=='5.2.0'")
+    # Import setuptools before anything that might import pip. Its Python 3.11
+    # distutils shim intentionally disables itself when pip is imported first.
+    # Check pip in a different interpreter; don't combine their import probes.
+    import setuptools, wheel, gdown
+    run(sys.executable,"-c","import setuptools,wheel,gdown; assert gdown.__version__=='5.2.0'")
+    run(sys.executable,"-m","pip","--version",env=dict(os.environ,SETUPTOOLS_USE_DISTUTILS="stdlib"))
     emit("verify","Installer",1,1)
+    # Validate the two offline source builds before downloading the large AI wheel.
+    built={}
+    for item in lock["ai"]+lock["midi"]:
+        if urllib.parse.urlsplit(item["url"]).path.endswith(".whl"):continue
+        key=item["sha256"]
+        if key in built:continue
+        source_file=cached(item,cache,"Installer / "+item["name"])
+        emit("extract","Installer / "+item["name"])
+        built[key]=build_source_wheel(source_file,pathlib.Path(sys.executable).parent/"built-wheels"/key)
+        emit("verify","Installer / "+item["name"],1,1)
     ai=runtime(stage/"engine",o.python_zip)
     midi=runtime(stage/"midi-engine",o.python_zip)
     for name,target,items in (("AI engine",ai,lock["ai"]),("MIDI engine",midi,lock["midi"])):
-        files=[cached(x,cache,name+" / "+x["name"]) for x in items]
+        files=[built[x["sha256"]] if x["sha256"] in built else cached(x,cache,name+" / "+x["name"]) for x in items]
         emit("extract",name)
         pip_install(target,files)
         if name=="AI engine":
