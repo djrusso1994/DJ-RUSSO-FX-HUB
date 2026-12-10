@@ -33,8 +33,12 @@ public partial class MainWindow
         if(!HubBuildIdentity.IsTest||!OperationBusy)return;
         // Visual hit testing also locates disabled action buttons, which normally
         // swallow input and give no explanation. Normal scrolling stays available.
-        var hit=VisualTreeHelper.HitTest(this,e.GetPosition(this))?.VisualHit;
-        if(BusyTargetBlocked(hit??e.OriginalSource as DependencyObject)){e.Handled=true;NotifyBusyIfNeeded();}
+        var source=e.OriginalSource as DependencyObject;
+        for(var node=source;node!=null;node=BusyParent(node))if(BusyAllowed(node)||node is ScrollBar)return;
+        DependencyObject? hit=null;
+        VisualTreeHelper.HitTest(this,node=>node is UIElement element&&!element.IsHitTestVisible?HitTestFilterBehavior.ContinueSkipSelfAndChildren:HitTestFilterBehavior.Continue,
+            result=>{hit=result.VisualHit;return HitTestResultBehavior.Stop;},new PointHitTestParameters(e.GetPosition(this)));
+        if(BusyTargetBlocked(source)||BusyTargetBlocked(hit)){e.Handled=true;NotifyBusyIfNeeded();}
     }
     private void BusyKeyDown(object sender,KeyEventArgs e){
         if(!HubBuildIdentity.IsTest||!OperationBusy||e.Key==Key.Tab||e.Key==Key.Escape)return;

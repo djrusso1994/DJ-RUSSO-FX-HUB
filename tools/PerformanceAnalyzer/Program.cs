@@ -123,6 +123,8 @@ internal sealed partial class Analyzer:Form
                     throw new InvalidOperationException("Analyzer hero intersects window chrome.");
             }
             Check();
+            // Verify that the two setup choices and the language selector fit at the standard size.
+            if(scrollHost.ClientSize.Height>=390*DeviceDpi/96d&&(auto.Bottom>scrollHost.ClientSize.Height||manual.Bottom>scrollHost.ClientSize.Height||language.Bottom>scrollHost.ClientSize.Height))throw new InvalidOperationException("Analyzer setup actions clipped.");
             finishedView=true;reportReady=true;completedAll=true;summary.SetResult("00:23",1,1,0,it,true);
             summary.SetMetrics("10%","35%","400 MB","42 ms");
             FitToScreen(false);LayoutChrome();Check();
@@ -243,7 +245,7 @@ internal sealed partial class Analyzer:Form
     private void Labels(){
         heading.Text="PERFORMANCE ANALYZER";
         if(!running&&!reportReady)remaining.Text=L("Ready for analysis","Pronto per l’analisi");
-        intro.Text=L("Automatic: 41 phases, silent HUB restarts and verified graphics optimization. Manual: record an issue without changing settings.","Automatico: 41 fasi, inclusi temi, preset e intensità effetti. HUB si riavvia bloccato e in muto. Una configurazione migliore verificata viene salvata con backup. La registrazione manuale non modifica i settaggi.");
+        intro.Text=L("Automatic: 41 phases, silent HUB restarts and verified graphics optimization. Manual: record an issue without changing settings.","Automatico: 41 fasi, riavvii silenziosi e ottimizzazione grafica verificata. Manuale: registra un problema senza cambiare impostazioni.");
         restoreGraphics.Text=L("Restore previous graphics","Ripristina grafica precedente");
         auto.Text=L("Complete automatic check","Controllo automatico completo");manual.Text=L("Record issue / installation","Registra problema / installazione");details.Text=L("Show details","Mostra dettagli");stop.Text=L("Stop & export","Termina ed esporta");mark.Text=L("Mark issue","Segna problema");browse.Text=L("Browse…","Sfoglia…");open.Text=L("Open report folder","Apri cartella report");copy.Text=L("Copy ZIP","Copia ZIP");saveZip.Text=L("Save ZIP as…","Salva ZIP come…");finish.Text=L("Close & reopen HUB","Chiudi e riapri HUB");
     }

@@ -663,7 +663,7 @@
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0,0,0,12" BorderBrush="#3FEFFF" Background="#0C3846"/>
   <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="14"/>
-  <TextBlock x:Name="InlineProgressStatus" Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,0,0,3" />
+  <TextBlock x:Name="InlineProgressStatus" Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" Foreground="{DynamicResource SecondaryBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Right" HorizontalAlignment="Stretch" Margin="0,0,0,3" />
   <local:NeonProgressBar x:Name="PluginDownloadProgress" Height="12" Margin="0,0,0,8" Minimum="0" Maximum="100" Visibility="Collapsed" />
   <UniformGrid Columns="2" Margin="0,0,0,3">
     <Button x:Name="PluginDownloadPauseButton" Content="PAUSE" Style="{StaticResource NeonActionButton}" Click="PluginDownloadPause_Click" Margin="0,0,3,5" BorderBrush="{DynamicResource AccentBrush}" Visibility="Collapsed" FontSize="13"/>

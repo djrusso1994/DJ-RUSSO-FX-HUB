@@ -43,6 +43,7 @@ internal sealed class NeonActionButton:Button
         float unit=DeviceDpi/96f;var transform=g.Save();g.ScaleTransform(unit,unit);float x=string.IsNullOrEmpty(Text)?Width/(2*unit)-8:12,y=Height/(2*unit)-8-(over&&Enabled&&!QuietMotion?2:0);
         PointF P(float a,float b)=>new(x+a,y+b);
         switch(glyph){
+            case "globe":g.DrawEllipse(pen,x+1,y+1,14,14);g.DrawEllipse(pen,x+5,y+1,6,14);g.DrawLine(pen,P(1,8),P(15,8));break;
             case "minus":g.DrawLine(pen,P(2,8),P(14,8));break;
             case "close":g.DrawLine(pen,P(3,3),P(13,13));g.DrawLine(pen,P(13,3),P(3,13));break;
             case "download":g.DrawLines(pen,new[]{P(8,1),P(8,11),P(4,7)});g.DrawLine(pen,P(8,11),P(12,7));g.DrawLines(pen,new[]{P(1,11),P(1,15),P(15,15),P(15,11)});break;

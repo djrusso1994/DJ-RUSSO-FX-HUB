@@ -84,9 +84,21 @@ public partial class MainWindow{
   if(!IsLoaded)return;
   await RefreshVocalUiStateAsync();
   if(!IsLoaded)return;
-  if(ready)Refresh(false);
+  if(ready){if(VocalUiManaged||VocalPreviewDetected)RefreshEvolutionWhenIdle();else if(selectedProductId==VocalPreview.ProductId)UpdateSelectedProductPanel();}
   RefreshEvolutionBell();
   if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();}
+ }
+ // Local UI refresh only; this does not schedule another network request.
+ private DispatcherTimer? evolutionUiRefresh;
+ private void RefreshEvolutionWhenIdle(){
+  if(!IsLoaded)return;
+  if(!OperationBusy){evolutionUiRefresh?.Stop();Refresh(false);return;}
+  if(evolutionUiRefresh==null){
+   evolutionUiRefresh=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(350)};
+   evolutionUiRefresh.Tick+=(_,_)=>{if(!OperationBusy){evolutionUiRefresh.Stop();if(IsLoaded)Refresh(false);}};
+   Closed+=(_,_)=>evolutionUiRefresh.Stop();
+  }
+  evolutionUiRefresh.Start();
  }
  private Task<bool>? evolutionRefreshTask;
  private Task<bool> RefreshEvolutionFeedAsync(){
@@ -105,7 +117,7 @@ public partial class MainWindow{
    if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return false;
    if(evolutionFeed!=null&&next.revision==evolutionFeed.revision)return true;
    await Task.Run(()=>{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);});evolutionFeed=next;
-   ApplyEvolutionProducts();if(ready)Refresh(false);return true;
+   ApplyEvolutionProducts();if(ready)RefreshEvolutionWhenIdle();return true;
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);return false;}
   finally{RefreshEvolutionBell();}
  }
