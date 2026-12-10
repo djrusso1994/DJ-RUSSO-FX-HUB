@@ -63,8 +63,13 @@ try
     Check(Directory.EnumerateDirectories(Path.Combine(M.ProductRoot(settings,id),"backups")).Any(),"previous generation backed up");
 
     File.Delete(Path.Combine(source,"app.zip"));
+    var enginePath=Path.Combine(current,"engine","data.bin");
+    var preservedStamp=new DateTime(2020,2,1,0,0,0,DateTimeKind.Utc);File.SetLastWriteTimeUtc(enginePath,preservedStamp);
+    var preservedHandle=File.Open(enginePath,FileMode.Open,FileAccess.Read,FileShare.Read);
     File.Delete(Path.Combine(current,"app.exe"));
     current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");
+    preservedHandle.Dispose();
+    Check(File.GetLastWriteTimeUtc(enginePath)==preservedStamp,"selective repair leaves healthy runtime untouched");
     Check(File.ReadAllText(Path.Combine(current,"app.exe"))=="second executable","missing file repaired from verified cache without source archive");
     File.WriteAllText(Path.Combine(current,"app.exe"),"corrupt");
     current=await Install(Manifest("0.1.42",app2,engine),"0.1.42");

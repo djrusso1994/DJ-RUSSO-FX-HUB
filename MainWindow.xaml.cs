@@ -921,7 +921,7 @@ public partial class MainWindow : Window
  private string StandalonePath(PluginInfo p)=>GenericInstalledPath(p.id)??(p.detector switch{"vocal-preview"=>vocalPreviewFolder??VocalPreview.DefaultFolder,"meter-exe"=>MeterExePath,_=>p.id=="meter-x"?MeterExePath:""});
  private string CatalogStandaloneReport(Func<string,string> readable)=>string.Join("\n",StandaloneCatalog().Select(p=>{
    var path=StandalonePath(p);
-   var status=p.name+" "+(GenericInstalledVersion(p.id) is { } installedVersion?"v"+installedVersion:p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalPreview.InstalledVersion(vocalPreviewFolder):CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
+   var status=p.name+" "+(GenericInstalledVersion(p.id) is { } installedVersion?"v"+installedVersion:p.detector=="vocal-preview"&&StandaloneDetected(p)?"v"+VocalUiVersion:CatalogVersion(p))+": "+readable(T(StandaloneDetected(p)?"diagMeterFound":"diagMeterMissing"));
    var detail=status;
    if(!string.IsNullOrWhiteSpace(path))detail+="\n  @path|"+path;
    if(p.detector=="vocal-preview"){
@@ -1287,8 +1287,8 @@ public partial class MainWindow : Window
    bool changed=selectedProductId!=card.Id;
    selectedProductId=card.Id;
    foreach(var visible in catalogCards) visible.IsSelected=visible.Id==selectedProductId;
-   if(changed)UpdateSelectedProductPanel();
    BounceProductCard(el,true);
+   if(changed){ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}
   }
  }
  private bool VstConflict(string id)=>id=="reverb-x"?ReverbInstaller.GetState() is ReverbInstaller.State.Conflict or ReverbInstaller.State.ModifiedManaged:id=="delay-x"?DelayInstaller.GetState() is DelayInstaller.State.Conflict or DelayInstaller.State.ModifiedManaged:id=="compressor-x"?CompressorInstaller.GetState() is CompressorInstaller.State.Conflict or CompressorInstaller.State.ModifiedManaged:id=="eq-x"?EqInstaller.GetState() is EqInstaller.State.Conflict or EqInstaller.State.ModifiedManaged:id=="drive-x"?DriveInstaller.GetState() is DriveInstaller.State.Conflict or DriveInstaller.State.ModifiedManaged:id=="stereo-x"?StereoInstaller.GetState() is StereoInstaller.State.Conflict or StereoInstaller.State.ModifiedManaged:id=="auto-master-x"?AutoMasterInstaller.GetState() is AutoMasterInstaller.State.Conflict or AutoMasterInstaller.State.ModifiedManaged:id=="transient-x"?TransientInstaller.GetState() is TransientInstaller.State.Conflict or TransientInstaller.State.ModifiedManaged:id=="pitch-x"?PitchInstaller.GetState() is PitchInstaller.State.Conflict or PitchInstaller.State.ModifiedManaged:IsShellProduct(id) && ShellInstaller.GetState() is ShellInstaller.State.Conflict or ShellInstaller.State.ModifiedManaged;

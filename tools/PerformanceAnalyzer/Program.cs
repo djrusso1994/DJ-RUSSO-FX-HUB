@@ -37,7 +37,7 @@ internal sealed partial class Analyzer:Form
     private bool reportReady;
     private readonly NeonLog log=new(){Font=new Font("Segoe UI",9.5f)};
     private readonly NeonActionButton auto=new("pulse"){AutoSize=true},manual=new("record"){AutoSize=true},browse=new("folder"){AutoSize=true},open=new("folder"){AutoSize=true,Enabled=false},stop=new("stop"){AutoSize=true,Enabled=false},copy=new("copy"){AutoSize=true,Enabled=false},mark=new("flag"){AutoSize=true,Enabled=false};
-    private readonly ComboBox language=new(){DropDownStyle=ComboBoxStyle.DropDownList,DrawMode=DrawMode.OwnerDrawFixed,FlatStyle=FlatStyle.Flat,Width=125};
+    private readonly NeonActionButton language=new("folder"){AutoSize=false,Width=125};
     private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=Size.Empty};
     private bool it,running,cancelRun;private int waitPid;private string? runOnShown;
     private readonly NeonProgress progress=new(){Height=48};
@@ -59,14 +59,16 @@ internal sealed partial class Analyzer:Form
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);ShowIcon=true;}catch{}
         heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);progress.Font=new Font("Segoe UI",12,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
         intro.AutoSize=false;intro.MaximumSize=Size.Empty;
-        language.Items.AddRange(new object[]{"English","Italiano"});language.SelectedIndex=it?1:0;
-        language.DrawItem+=(_,e)=>{
-            var selected=(e.State&DrawItemState.Selected)!=0;
-            using var brush=new SolidBrush(selected?NeonGlass.Mix(panel,accent,.25f):panel);
-            e.Graphics.FillRectangle(brush,e.Bounds);
-            if(e.Index>=0&&e.Index<language.Items.Count)TextRenderer.DrawText(e.Graphics,language.Items[e.Index]?.ToString()??"",language.Font,Rectangle.Inflate(e.Bounds,-6,0),fg,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.NoPrefix);
-            e.DrawFocusRectangle();
-        };
+        language.Text=it?"Italiano  ▾":"English  ▾";
+        language.Accent=accent;language.Highlight=cyan;language.QuietMotion=quietMotion;
+        var languages=new ContextMenuStrip{BackColor=panel,ForeColor=fg,ShowImageMargin=false,RenderMode=ToolStripRenderMode.Professional};
+        foreach(var locale in new[]{"English","Italiano"}){
+            var item=new ToolStripMenuItem(locale){BackColor=panel,ForeColor=fg};
+            item.Click+=(_,_)=>{it=locale=="Italiano";language.Text=locale+"  ▾";Labels();LayoutAnalyzer();};
+            languages.Items.Add(item);
+        }
+        language.Click+=(_,_)=>languages.Show(language,new Point(0,language.Height));
+        Disposed+=(_,_)=>languages.Dispose();
         foreach(var c in new Control[]{hero,heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log,summary,restoreGraphics,statusStrip,recommendation})viewport.Controls.Add(c);
         viewport.BackColor=bg;scrollHost.BackColor=bg;scrollHost.Accent=accent;scrollHost.Attach(viewport);scrollHost.Dock=DockStyle.None;scrollHost.Anchor=AnchorStyles.Top|AnchorStyles.Left;Controls.Add(scrollHost);
         header.BackColor=panel;header.Height=46;titleLabel.Text="DJ RUSSO  /  PERFORMANCE ANALYZER";titleLabel.Font=new Font("Segoe UI",10,FontStyle.Bold);titleLabel.ForeColor=cyan;titleLabel.TextAlign=ContentAlignment.MiddleLeft;titleLabel.AutoEllipsis=false;
@@ -81,7 +83,7 @@ internal sealed partial class Analyzer:Form
         scrollHost.Resize+=(_,_)=>LayoutAnalyzer();
         DpiChanged+=(_,_)=>BeginInvoke(new Action(()=>{FitToScreen(false);LayoutChrome();}));
         foreach(var b in new[]{auto,manual,browse,open,stop,copy,mark,saveZip,finish,details,minimize,closeWindow,restoreGraphics}){b.AutoSize=false;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderColor=accent;b.BackColor=panel;b.ForeColor=fg;b.Padding=new Padding(8,5,8,5);b.Margin=new Padding(0,0,8,6);b.Accent=accent;b.Highlight=cyan;b.QuietMotion=quietMotion;}
-        auto.Primary=saveZip.Primary=finish.Primary=true;progress.QuietMotion=quietMotion;summary.QuietMotion=quietMotion;
+        auto.Primary=saveZip.Primary=finish.Primary=true;language.BackColor=panel;language.ForeColor=fg;progress.QuietMotion=quietMotion;summary.QuietMotion=quietMotion;
         minimize.MinimumSize=closeWindow.MinimumSize=Size.Empty;minimize.Padding=closeWindow.Padding=Padding.Empty;minimize.AccessibleName=L("Minimize","Riduci a icona");closeWindow.AccessibleName=L("Close analyzer","Chiudi Analyzer");
         foreach(var c in new Control[]{path,log,language}){c.BackColor=panel;c.ForeColor=fg;}
         path.BorderStyle=BorderStyle.FixedSingle;log.Accent=accent;summary.SetPalette(bg,panel,fg,accent,cyan);
@@ -90,7 +92,6 @@ internal sealed partial class Analyzer:Form
             var installed=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"DJ RUSSO FX HUB","DJRussoFXHub.exe");
             if(File.Exists(local))path.Text=local;else if(File.Exists(installed))path.Text=installed;
         }
-        language.SelectedIndexChanged+=(_,_)=>{it=language.SelectedIndex==1;Labels();LayoutAnalyzer();};
         Labels();
         browse.Click+=(_,_)=>{using var d=new OpenFileDialog{Filter="DJ RUSSO FX HUB|DJRussoFXHub.exe",CheckFileExists=true};if(d.ShowDialog(this)==DialogResult.OK)path.Text=d.FileName;};
         auto.Click+=async (_,_)=>await Run(true);manual.Click+=async (_,_)=>await Run(false);
@@ -192,7 +193,7 @@ internal sealed partial class Analyzer:Form
             heading.Text=setup?"PERFORMANCE ANALYZER":running?L("Analysis in progress","Analisi in corso"):completedAll?L("Analysis complete","Analisi completata"):L("Analysis finished","Analisi terminata");
             hero.SetCopy(heading.Text,L("DJ RUSSO FX · Local performance diagnostics","DJ RUSSO FX · Diagnostica prestazioni locale"),setup?L("41 automatic phases  /  manual recording","41 fasi automatiche  /  registrazione manuale"):running?L("Live test · measurements in progress","Test live · misurazioni in corso"):L("Report & export","Report ed esportazione"));
             hero.Bounds=new Rectangle(x,y,w,S(90));y+=hero.Height+gap;
-            if(setup){language.ItemHeight=S(24);language.Bounds=new Rectangle(x,y,Math.Min(w,S(150)),S(30));y+=language.Height+gap;}
+            if(setup){language.Bounds=new Rectangle(x,y,Math.Min(w,S(140)),S(36));y+=language.Height+gap;}
             if(summary.Visible){summary.Bounds=new Rectangle(x,y,w,S(218));y+=summary.Height+gap;}
             if(progress.Visible){progress.Bounds=new Rectangle(x,y,w,S(104));y+=progress.Height+gap;}
             if(remaining.Visible){remaining.Bounds=new Rectangle(x,y,w,S(40));y+=remaining.Height+gap;}
@@ -209,7 +210,7 @@ internal sealed partial class Analyzer:Form
             if(setup){int bh=S(40),bw=Math.Min(S(125),w/3);path.Bounds=new Rectangle(x,y+(bh-path.PreferredHeight)/2,Math.Max(1,w-bw-gap),path.PreferredHeight);browse.Bounds=new Rectangle(x+w-bw,y,bw,bh);y+=bh+gap;}
             var actions=setup?new[]{auto,manual}:running?(automaticRun?new[]{stop}:new[]{mark,stop}):reportReady?new[]{saveZip,open,copy,details,finish}:new[]{auto,manual,details,finish};
             if(restoreGraphics.Visible)actions=actions.Concat(new[]{restoreGraphics}).ToArray();
-            int cols=w>=S(440)?2:1,cell=(w-(cols-1)*gap)/cols,h=S(43),idx=0;
+            int cols=w>=S(440)?2:1,cell=(w-(cols-1)*gap)/cols,h=S(setup?64:43),idx=0;
             foreach(var button in actions){
                 button.MinimumSize=Size.Empty;
                 bool full=ReferenceEquals(button,saveZip)||actions.Length==1;

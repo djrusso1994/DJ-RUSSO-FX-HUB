@@ -54,8 +54,34 @@ internal static class VocalPreview{
 
 public partial class MainWindow{
  private string? vocalPreviewFolder;
- private bool VocalPreviewDetected=>VocalPreview.Detect(vocalPreviewFolder);
- private bool VocalPreviewIncomplete=>VocalPreview.IsManagedFolder(vocalPreviewFolder)&&!VocalPreviewDetected;
+ private sealed record VocalUiSnapshot(string? Folder,bool Managed,string Version,bool ExecutableValid);
+ private VocalUiSnapshot vocalUi=new(null,false,VocalPreview.Version,false);
+ private bool vocalUiReady;
+ private bool VocalUiManaged=>vocalUiReady&&string.Equals(vocalUi.Folder,vocalPreviewFolder,StringComparison.OrdinalIgnoreCase)&&vocalUi.Managed;
+ private string VocalUiVersion=>VocalUiManaged?vocalUi.Version:VocalPreview.Version;
+ private bool VocalUiOwnerRepair=>VocalUiManaged&&VocalUiVersion==VocalPreview.Version;
+ private bool VocalPreviewDetected=>vocalUiReady&&string.Equals(vocalUi.Folder,vocalPreviewFolder,StringComparison.OrdinalIgnoreCase)&&vocalUi.ExecutableValid&&vocalPreviewFolder is { } folder&&File.Exists(Path.Combine(folder,VocalPreview.Executable))&&VocalPreview.Components.All(c=>VocalPreview.HasComponent(folder,c));
+ private bool VocalPreviewIncomplete=>VocalUiManaged&&!VocalPreviewDetected;
+ private async Task RefreshVocalUiStateAsync(){
+  if(!HubBuildIdentity.IsTest)return;
+  var folder=vocalPreviewFolder;
+  var next=await Task.Run(()=>{
+   using var trace=HubPerformanceTrace.Measure("vocal.status.background");
+   try{
+    if(string.IsNullOrWhiteSpace(folder))return new VocalUiSnapshot(folder,false,VocalPreview.Version,false);
+    var managed=string.Equals(Path.GetFullPath(folder),Path.GetFullPath(VocalPreview.ManagedFolder),StringComparison.OrdinalIgnoreCase)?ModularPackageService.ReadReceipt(folder,VocalPreview.ProductId):null;
+    string version=managed?.version??VocalPreview.Version;
+    var exe=Path.Combine(folder,VocalPreview.Executable);
+    bool valid=false;
+    if((managed!=null||File.Exists(VocalPreview.ManifestFile))&&File.Exists(exe)&&System.Version.TryParse(version,out var expected)&&expected>=System.Version.Parse(VocalPreview.Version)){
+     var info=FileVersionInfo.GetVersionInfo(exe);valid=info.FileMajorPart==expected.Major&&info.FileMinorPart==expected.Minor&&info.FileBuildPart==expected.Build;
+    }
+    return new VocalUiSnapshot(folder,managed!=null,version,valid);
+   }catch{return new VocalUiSnapshot(folder,false,VocalPreview.Version,false);}
+  });
+  if(!string.Equals(folder,vocalPreviewFolder,StringComparison.OrdinalIgnoreCase))return;
+  vocalUi=next;vocalUiReady=true;
+ }
  private string VocalPreviewBadgeTip=>VocalPreviewDetected?T2("Detected · executable verified at launch","Rilevato · verifica eseguibile all’avvio","Detectado · verificación al iniciar","Détecté · vérification au lancement","Erkannt · Prüfung beim Start"):VocalPreviewIncomplete?T2("Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparación necesaria","Installation incomplète — réparation nécessaire","Unvollständige Installation — Reparatur erforderlich"):T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
  private ModularPackageService.Release? VocalOnlineRelease(){
   var release=ModularReleaseFor(VocalPreview.ProductId);
@@ -63,23 +89,23 @@ public partial class MainWindow{
  }
  private void InitializeVocalPreview(){
   if(!HubBuildIdentity.IsTest)return;
-  try{vocalPreviewFolder=VocalPreview.IsManagedFolder(VocalPreview.ManagedFolder)?VocalPreview.ManagedFolder:File.Exists(VocalPreview.LinkFile)?File.ReadAllText(VocalPreview.LinkFile).Trim():VocalPreview.DefaultFolder;}catch{vocalPreviewFolder=VocalPreview.DefaultFolder;}
+  try{vocalPreviewFolder=File.Exists(Path.Combine(VocalPreview.ManagedFolder,".hub-package-receipt.json"))?VocalPreview.ManagedFolder:File.Exists(VocalPreview.LinkFile)?File.ReadAllText(VocalPreview.LinkFile).Trim():VocalPreview.DefaultFolder;}catch{vocalPreviewFolder=VocalPreview.DefaultFolder;}
  }
  private void UpdateVocalPreviewPanel(string name){
-  bool found=VocalPreviewDetected,managed=VocalPreview.IsManagedFolder(vocalPreviewFolder);
+  bool found=VocalPreviewDetected,managed=VocalUiManaged;
   var release=VocalOnlineRelease();
-  var installed=VocalPreview.InstalledVersion(vocalPreviewFolder);
+  var installed=VocalUiVersion;
   var available=release?.version??VocalPreview.Version;
-  bool ownerRepair=VocalPreview.CanRepairOwner(vocalPreviewFolder);
+  bool ownerRepair=VocalUiOwnerRepair;
   bool update=managed&&release!=null&&System.Version.TryParse(available,out var av)&&System.Version.TryParse(installed,out var iv)&&av>iv;
   bool older=managed&&System.Version.TryParse(available,out var previous)&&System.Version.TryParse(installed,out var current)&&previous<current;
   ProductPanelTitle.Text=name;ProductPanelVersion.Text=(found||managed)?"v"+installed+(update?" → v"+available:""):"v"+available;
-  ProductPanelLogo.Source=Asset("vocal-remover-x-banner")??Asset("vocal-remover-x");
-  ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Visibility=Visibility.Visible;
-  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local\n\nSCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale\n\nSCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local\n\nSCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\n\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal\n\nSCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
+  ProductPanelLogo.Source=CardLogo("vocal-detail",Asset("vocal-remover-x")??Asset("vocal-remover-x-banner"),true);
+  ProductPanelLogo.Height=132;ProductPanelLogo.Width=double.NaN;ProductPanelLogo.Stretch=System.Windows.Media.Stretch.Uniform;ProductPanelLogo.Visibility=ProductPanelLogo.Source==null?Visibility.Collapsed:Visibility.Visible;
+  ProductPanelDescription.Text=T2("Separate. Convert. Create.\n100% Free · 100% Local · SCNet-large · 2/4 stems · CPU/CUDA\nMIDI · Piano roll · Waveform","Separa. Converti. Crea.\n100% gratuito · 100% locale · SCNet-large · 2/4 stem · CPU/CUDA\nMIDI · Piano roll · Forma d’onda","Separa. Convierte. Crea.\n100% gratis · 100% local · SCNet-large · 2/4 pistas · CPU/CUDA\nMIDI · Piano roll · Forma de onda","Séparez. Convertissez. Créez.\n100% gratuit · 100% local\nSCNet-large · 2/4 pistes · CPU/CUDA\nMIDI · Piano roll · Forme d’onde","Trennen. Konvertieren. Erstellen.\n100% kostenlos · 100% lokal · SCNet-large · 2/4 Stems · CPU/CUDA\nMIDI · Piano Roll · Wellenform")+"\nWAV / MP3 / FLAC / MIDI";
   ProductGuideButton.Visibility=Visibility.Visible;ProductGuideButton.ToolTip=T2("User manual","Manuale utente","Manual de usuario","Manuel utilisateur","Benutzerhandbuch");
   PluginDownloadButton.Visibility=Visibility.Collapsed;PluginUpdatesButton.Visibility=Visibility.Visible;PluginUpdatesButton.IsEnabled=!OperationBusy;
-  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=!OperationBusy&&((release!=null&&!older)||ownerRepair);
+  MeterPanelInstallButton.Visibility=Visibility.Visible;MeterPanelInstallButton.IsEnabled=vocalUiReady&&!OperationBusy&&((release!=null&&!older)||ownerRepair);
   MeterPanelInstallButton.Content=update?T2("UPDATE","AGGIORNA","ACTUALIZAR","METTRE À JOUR","AKTUALISIEREN"):managed&&(release!=null&&!older||ownerRepair)?T2("REPAIR","RIPARA","REPARAR","RÉPARER","REPARIEREN"):T2("DOWNLOAD","DOWNLOAD","DESCARGAR","TÉLÉCHARGER","HERUNTERLADEN");
   ApplyExtraActionIcon(MeterPanelInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");
   MeterPanelLaunchButton.Visibility=Visibility.Visible;MeterPanelLaunchButton.IsEnabled=found&&!OperationBusy;
@@ -87,7 +113,7 @@ public partial class MainWindow{
   MeterPanelRemoveButton.Visibility=(found||managed)?Visibility.Visible:Visibility.Collapsed;MeterPanelRemoveButton.IsEnabled=(found||managed)&&!OperationBusy;
   MeterPanelRemoveButton.Content=managed?T2("UNINSTALL","DISINSTALLA","DESINSTALAR","DÉSINSTALLER","DEINSTALLIEREN"):T2("UNLINK","SCOLLEGA","DESVINCULAR","DÉLIER","VERKNÜPFUNG LÖSEN");
   ApplyExtraActionIcon(MeterPanelRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
-  MeterPanelState.Text=VocalPreviewBadgeTip+(release==null&&ownerRepair?"\n"+T2("Local repair available — no online download.","Riparazione locale disponibile — nessun download online.","Reparación local disponible — sin descarga en línea.","Réparation locale disponible — sans téléchargement.","Lokale Reparatur verfügbar — kein Download."):"")+(release==null?"\n"+T2("Download not yet available: license review.","Download non ancora disponibile: verifica licenze.","Descarga no disponible: revisión de licencias.","Téléchargement indisponible : vérification des licences.","Download noch nicht verfügbar: Lizenzprüfung."):"");
+  MeterPanelState.Text=(!vocalUiReady?T2("Checking local installation…","Verifica installazione locale…","Verificando instalación local…","Vérification locale…","Lokale Installation prüfen…"):VocalPreviewBadgeTip)+(release==null&&ownerRepair?"\n"+T2("Local repair available — no online download.","Riparazione locale disponibile — nessun download online.","Reparación local disponible — sin descarga en línea.","Réparation locale disponible — sans téléchargement.","Lokale Reparatur verfügbar — kein Download."):"")+(release==null?"\n"+T2("Download not yet available: license review.","Download non ancora disponibile: verifica licenze.","Descarga no disponible: revisión de licencias.","Téléchargement indisponible : vérification des licences.","Download noch nicht verfügbar: Lizenzprüfung."):"");
   VocalComponents.Visibility=Visibility.Visible;
   VocalImportButton.Visibility=release==null?Visibility.Visible:Visibility.Collapsed;
   VocalLinkButton.Visibility=File.Exists(VocalPreview.ManifestFile)&&!managed?Visibility.Visible:Visibility.Collapsed;
@@ -173,8 +199,8 @@ public partial class MainWindow{
     try{Directory.CreateDirectory(Path.GetDirectoryName(VocalPreview.OwnerManifestCache)!);File.WriteAllBytes(VocalPreview.OwnerManifestCache+".tmp",pinned);File.Move(VocalPreview.OwnerManifestCache+".tmp",VocalPreview.OwnerManifestCache,true);}
     catch(Exception ex){HubPerformanceTrace.Error("vocal.manifest.cache",ex);}
    }
-   VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;
-   if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalPreview.InstalledVersion(folder));SaveEvolutionRead();}
+   VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;await RefreshVocalUiStateAsync();
+   if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalUiVersion);SaveEvolutionRead();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
    InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();
    NeonToast.Show(this,repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft"):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
@@ -182,11 +208,11 @@ public partial class MainWindow{
   catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
  }
- private void RemoveVocalInstallation(){
+ private async void RemoveVocalInstallation(){
   if(!VocalPreview.IsManagedFolder(vocalPreviewFolder)){UnlinkVocalPreview();return;}
   if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X first.","Chiudi prima Vocal Remover X.","Cierra Vocal Remover X.","Fermez Vocal Remover X.","Vocal Remover X zuerst schließen."),"VOCAL REMOVER X");return;}
   if(NeonDialog.Show(this,T2("Remove the managed test installation? It will be moved to a local backup; personal files will not be deleted.","Disinstallare l’installazione di test gestita? Verrà spostata in un backup locale; i file personali non verranno eliminati.","¿Eliminar la instalación de prueba? Se moverá a una copia local; no se borrarán archivos personales.","Retirer l’installation de test ? Elle sera déplacée vers une sauvegarde locale.","Testinstallation entfernen? Sie wird in eine lokale Sicherung verschoben; persönliche Dateien bleiben erhalten."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-  try{ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId);VocalPreview.SaveLink(null);vocalPreviewFolder=null;Refresh();}
+  try{ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId);VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();Refresh();}
   catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
  }
  private async void LinkVocalPreview(){
@@ -202,13 +228,13 @@ public partial class MainWindow{
  }
  private async Task WithVocalVerification(string folder,Action action){
   if(OperationBusy)return;pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;InlineProgressStatus.Text=T2("Verifying application…","Verifica applicazione…","Verificando aplicación…","Vérification…","Anwendung prüfen…");UpdateSelectedProductPanel();
-  try{await Task.Run(()=>VocalPreview.Verify(folder));action();}
+  try{await Task.Run(()=>VocalPreview.Verify(folder));action();await RefreshVocalUiStateAsync();}
   catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginCheckBusy=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;Refresh();}
  }
- private void UnlinkVocalPreview(){
+ private async void UnlinkVocalPreview(){
   if(NeonDialog.Show(this,T2("Unlink only? No files will be deleted.","Scollegare soltanto? Nessun file verrà eliminato.","¿Desvincular sin borrar archivos?","Délier sans supprimer les fichiers ?","Nur Verknüpfung lösen? Keine Dateien werden gelöscht."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-  try{VocalPreview.SaveLink(null);vocalPreviewFolder=null;Refresh();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X");}
+  try{VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();Refresh();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X");}
  }
  private void OpenVocalPreviewGuide()=>OpenProductManual(VocalPreview.ProductId,"VOCAL REMOVER X");
  private System.Windows.Controls.Primitives.Popup? evolutionPopup;
@@ -253,10 +279,10 @@ public partial class MainWindow{
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{
     foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;
-    if(hasNotes){ShowReleaseNotes(notesScope);return;}
-    if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}}}else ShowDocumentation(null);
+    if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal)){ShowReleaseNotes(notesScope);return;}
+    if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}}}else ShowDocumentation(null);
    };
-   if(hasNotes)button.ToolTip=NotesLabel+" · "+title;
+   if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal))button.ToolTip=NotesLabel+" · "+title;
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
   var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};

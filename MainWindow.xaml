@@ -642,7 +642,7 @@
     </DockPanel>
    </Border>
    <Border Grid.Column="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.7" CornerRadius="13" Margin="0,0,0,10" Padding="16">
- <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0"><StackPanel Margin="0,0,10,0">
+ <ScrollViewer x:Name="ProductDetailsScroll" VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0"><StackPanel Margin="0,0,10,0">
   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="54"/></Grid.RowDefinitions>
    <TextBlock Text="DJ RUSSO" FontSize="17" FontWeight="SemiBold" FontStyle="Italic" HorizontalAlignment="Center" Foreground="{DynamicResource FgBrush}"/>
@@ -659,7 +659,7 @@
   <Button x:Name="ProductReleaseNotesButton" Visibility="Collapsed" Content="What’s new" Click="ProductReleaseNotes_Click" Style="{StaticResource NeonStableActionButton}" Margin="0,0,0,8"/>
   <Image x:Name="ProductPanelLogo" Source="Assets/meter-x.png" Height="132" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,0,0,9" RenderOptions.BitmapScalingMode="Fant"/>
   <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
-  <Expander x:Name="VocalComponents" Visibility="Collapsed" Margin="0,0,0,10" Foreground="{DynamicResource InfoBrush}"><StackPanel><TextBlock x:Name="VocalComponentsText" TextWrapping="Wrap" FontSize="12" Margin="4,5,4,0"/><TextBlock x:Name="VocalLocationText" TextWrapping="Wrap" FontSize="11" Margin="4,5,4,0"/><Button x:Name="VocalImportButton" Content="IMPORT TEST PACKAGES" Style="{StaticResource NeonActionButton}" Click="VocalImport_Click" Margin="0,6,0,4"/><Button x:Name="VocalLinkButton" Content="LINK EXISTING INSTALLATION" Style="{StaticResource NeonActionButton}" Click="VocalLink_Click" Margin="0,0,0,4"/></StackPanel></Expander><Button x:Name="MeterPanelInstallButton" Content="INSTALL / INSTALLA" Style="{StaticResource NeonActionButton}" Click="SelectedProductInstall_Click" Margin="0,0,0,8" BorderBrush="#24E977" Background="#0D3729"/>
+  <Button x:Name="MeterPanelInstallButton" Content="INSTALL / INSTALLA" Style="{StaticResource NeonActionButton}" Click="SelectedProductInstall_Click" Margin="0,0,0,8" BorderBrush="#24E977" Background="#0D3729"/>
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0,0,0,12" BorderBrush="#3FEFFF" Background="#0C3846"/>
   <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="14"/>
@@ -672,6 +672,7 @@
   <Button x:Name="ProductFolderButton" Content="OPEN FOLDER" Style="{StaticResource NeonActionButton}" Click="ProductFolder_Click" Margin="0,0,0,8" Visibility="Collapsed" FontSize="13"/>
   <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="14" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
   <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+  <Expander x:Name="VocalComponents" Visibility="Collapsed" Margin="0,0,0,10" Foreground="{DynamicResource InfoBrush}"><StackPanel><TextBlock x:Name="VocalComponentsText" TextWrapping="Wrap" FontSize="12" Margin="4,5,4,0"/><TextBlock x:Name="VocalLocationText" TextWrapping="Wrap" FontSize="11" Margin="4,5,4,0"/><Button x:Name="VocalImportButton" Content="IMPORT TEST PACKAGES" Style="{StaticResource NeonActionButton}" Click="VocalImport_Click" Margin="0,6,0,4"/><Button x:Name="VocalLinkButton" Content="LINK EXISTING INSTALLATION" Style="{StaticResource NeonActionButton}" Click="VocalLink_Click" Margin="0,0,0,4"/></StackPanel></Expander>
    <local:NeonGlowBorder GlowColor="#8B45FF" GlowRadius="17" GlowOpacity="0.5" BottomOnly="false" Margin="0,12,0,0" Padding="9" CornerRadius="8" Background="{DynamicResource ChipSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">
    
    <StackPanel>

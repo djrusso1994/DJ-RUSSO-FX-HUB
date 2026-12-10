@@ -275,7 +275,7 @@ internal static class ModularPackageService
         }finally{if(File.Exists(temp))File.Delete(temp);}
     }
 
-    private static void Extract(string archive,string stage,Component component,Entry[] inventory,IProgress<ProgressInfo>? progress,CancellationToken ct)
+    private static void Extract(string archive,string stage,Component component,Entry[] inventory,IProgress<ProgressInfo>? progress,CancellationToken ct,HashSet<string>? only=null)
     {
         var expected=inventory.ToDictionary(x=>x.path,StringComparer.OrdinalIgnoreCase);
         var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long done=0;var timer=Stopwatch.StartNew();long last=-1000;
@@ -286,6 +286,7 @@ internal static class ModularPackageService
         {
             ct.ThrowIfCancellationRequested();
             if(!ValidRelative(file.FullName)||!expected.TryGetValue(file.FullName,out var spec)||!seen.Add(file.FullName)||file.Length!=spec.sizeBytes||((file.ExternalAttributes>>16)&0xf000)==0xa000||(file.ExternalAttributes&(int)FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("Invalid ZIP entry: "+file.FullName);
+            if(only!=null&&!only.Contains(spec.path))continue;
             string target=Inside(stage,spec.path);SafeTree(target);Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             using(var src=file.Open())
             using(var dst=new FileStream(target,FileMode.CreateNew,FileAccess.Write,FileShare.None))
@@ -302,7 +303,7 @@ internal static class ModularPackageService
             }
             if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,component.uncompressedSizeBytes,0));}
         }
-        if(seen.Count!=inventory.Length||done!=component.uncompressedSizeBytes)throw new InvalidDataException("Incomplete extraction.");
+        if(seen.Count!=inventory.Length||done!=(only==null?component.uncompressedSizeBytes:inventory.Where(e=>only.Contains(e.path)).Sum(e=>e.sizeBytes)))throw new InvalidDataException("Incomplete extraction.");
     }
 
     private static bool CanReuse(string current,Component component,Entry[] entries,Receipt? old,CancellationToken ct)
@@ -339,6 +340,59 @@ internal static class ModularPackageService
         }
     }
 
+    // Same exact generation: restore only missing/corrupt files. Stage and verify
+    // all replacements before commit; keep damaged originals in a repair backup.
+    private static async Task<bool> TryRepairAsync(Manifest m,Receipt old,string current,string cache,string stage,string backups,Release? release,string? local,IProgress<ProgressInfo>? progress,CancellationToken ct,TransferControl? control)
+    {
+        if(!Same(old.version,m.version)||old.components.Count!=m.components.Length||m.components.Any(c=>!old.components.TryGetValue(c.id,out var h)||!Same(h,c.archiveSha256)))return false;
+        var inventories=new List<(Component component,Entry[] entries)>();
+        var all=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        foreach(var c in m.components){
+            var ip=await GetAssetAsync(c.inventory,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false);
+            var es=ReadInventory(ip,c);
+            foreach(var e in es)if(!all.TryAdd(e.path,e.sha256))throw new InvalidDataException("Overlapping component file.");
+            inventories.Add((c,es));
+        }
+        if(all.Count!=old.files.Count||all.Any(e=>!old.files.TryGetValue(e.Key,out var hash)||!Same(hash,e.Value)))return false;
+        var damaged=new List<Entry>();
+        foreach(var (c,es) in inventories){
+            var bad=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach(var e in es){ct.ThrowIfCancellationRequested();if(!Verified(Inside(current,e.path),e.sizeBytes,e.sha256,ct)){bad.Add(e.path);damaged.Add(e);}}
+            if(bad.Count==0)continue;
+            var parts=new List<string>();
+            foreach(var part in c.parts)parts.Add(await GetAssetAsync(part,cache,release,local,progress,c.id,ct,control).ConfigureAwait(false));
+            var zip=await JoinPartsAsync(c,parts.ToArray(),cache,ct).ConfigureAwait(false);
+            Extract(zip,stage,c,es,progress,ct,bad);
+        }
+        if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if(damaged.Count==0)return true;
+        string backup=Path.Combine(backups,"repair-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
+        SafeTree(backup);Directory.CreateDirectory(backup);
+        var moved=new List<(string target,string saved,bool hadOriginal,bool installed)>();
+        progress?.Report(new ProgressInfo("commit","",1,1,0));
+        try{
+            foreach(var e in damaged){
+                string target=Inside(current,e.path),replacement=Inside(stage,e.path),saved=Inside(backup,e.path);
+                SafeTree(target);SafeTree(replacement);SafeTree(saved);
+                if(!Verified(replacement,e.sizeBytes,e.sha256,CancellationToken.None))throw new InvalidDataException("Repair replacement changed.");
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                bool had=File.Exists(target);
+                if(had){Directory.CreateDirectory(Path.GetDirectoryName(saved)!);File.Move(target,saved);}
+                moved.Add((target,saved,had,false));
+                File.Move(replacement,target);
+                moved[moved.Count-1]=(target,saved,had,true);
+            }
+            return true;
+        }catch{
+            foreach(var x in moved.AsEnumerable().Reverse()){
+                if(x.installed)File.Delete(x.target);
+                if(x.hadOriginal)File.Move(x.saved,x.target);
+            }
+            throw;
+        }
+    }
+
     internal static async Task<string> InstallAsync(byte[] manifestBytes,string productId,string? expectedVersion,string executable,Version hub,string settings,Release? release,string? local,IProgress<ProgressInfo>? progress,CancellationToken ct,TransferControl? control=null)
     {
         if(!ValidBinary(executable))throw new InvalidDataException("Invalid executable name.");
@@ -351,12 +405,14 @@ internal static class ModularPackageService
         var old=ReadReceipt(current,productId);
         if(Directory.Exists(current)&&old==null)throw new IOException("Existing unverified installation will not be overwritten.");
         var drive=new DriveInfo(Path.GetPathRoot(root)!);
-        if(drive.AvailableFreeSpace<checked(m.totalInstalledBytes+m.totalDownloadBytes+512L*1024*1024))throw new IOException("Insufficient disk space for verified staging and backup.");
+        // Full generation staging requires the full-space check; same-version repairs stage only damaged files.
         Directory.CreateDirectory(cache);Directory.CreateDirectory(stage);
         var all=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         var components=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
         string? backup=null;
         try{
+            if(old!=null&&await TryRepairAsync(m,old,current,cache,stage,backups,release,local,progress,ct,control).ConfigureAwait(false))return current;
+            if(drive.AvailableFreeSpace<checked(m.totalInstalledBytes+m.totalDownloadBytes+512L*1024*1024))throw new IOException("Insufficient disk space for verified staging and backup.");
             foreach(var c in m.components)
             {
                 ct.ThrowIfCancellationRequested();

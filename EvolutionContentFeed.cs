@@ -73,7 +73,17 @@ public partial class MainWindow{
   try{var cached=ParseEvolutionFeed(File.ReadAllText(EvolutionCache));if(evolutionFeed==null||cached.revision>=evolutionFeed.revision)evolutionFeed=cached;}catch{}
   try{foreach(var id in JsonSerializer.Deserialize<string[]>(File.ReadAllText(EvolutionReadFile))??Array.Empty<string>())if(id.Length<=160)evolutionRead.Add(id);}catch{}
   ApplyEvolutionProducts();
-  if(!HubPerformanceTrace.Auto)Loaded+=async (_,_)=>{await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();};
+  ContentRendered+=StartEvolutionCheckOnce;
+ }
+ private bool evolutionStartupChecked;
+ private async void StartEvolutionCheckOnce(object? sender,EventArgs e){
+  ContentRendered-=StartEvolutionCheckOnce;
+  if(evolutionStartupChecked)return;evolutionStartupChecked=true;
+  await RefreshVocalUiStateAsync();
+  if(!IsLoaded)return;
+  if(ready)Refresh(false);
+  RefreshEvolutionBell();
+  if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();}
  }
  private async Task<bool> RefreshEvolutionFeedAsync(){
   if(evolutionFeedBusy)return false;evolutionFeedBusy=true;
@@ -84,9 +94,9 @@ public partial class MainWindow{
    response.EnsureSuccessStatusCode();if(response.Content.Headers.ContentLength>262144)throw new InvalidDataException("Content catalog too large.");
    await using var stream=await response.Content.ReadAsStreamAsync(timeout.Token);using var memory=new MemoryStream();var buffer=new byte[8192];
    while(true){int read=await stream.ReadAsync(buffer.AsMemory(),timeout.Token);if(read==0)break;if(memory.Length+read>262144)throw new InvalidDataException("Content catalog too large.");memory.Write(buffer,0,read);}
-   var raw=Encoding.UTF8.GetString(memory.ToArray());var next=ParseEvolutionFeed(raw);
+   var raw=Encoding.UTF8.GetString(memory.ToArray());var next=await Task.Run(()=>ParseEvolutionFeed(raw));
    if(evolutionFeed!=null&&next.revision<evolutionFeed.revision)return false;
-   Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);evolutionFeed=next;
+   await Task.Run(()=>{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionCache+".tmp",raw,new UTF8Encoding(false));File.Move(EvolutionCache+".tmp",EvolutionCache,true);});evolutionFeed=next;
    ApplyEvolutionProducts();if(ready)Refresh(false);return true;
   }catch(Exception ex){HubPerformanceTrace.Error("evolution.feed.refresh",ex);return false;}
   finally{evolutionFeedBusy=false;RefreshEvolutionBell();}
@@ -97,7 +107,7 @@ public partial class MainWindow{
  }
  private bool evolutionFeedBusy;
  private string? KnownInstalledVersion(string id){
-  if(id==VocalPreview.ProductId)return VocalPreviewDetected?VocalPreview.InstalledVersion(vocalPreviewFolder):null;
+  if(id==VocalPreview.ProductId)return VocalPreviewDetected?VocalUiVersion:null;
   var managed=GenericInstalledVersion(id);if(managed!=null)return managed;
   // Legacy VST adapters only report a version when the pinned binary is detected.
   if(id=="meter-x"){
@@ -126,7 +136,7 @@ public partial class MainWindow{
  }
  private List<EvolutionNews> EvolutionNewsItems(){
   var list=evolutionFeed?.news.ToList()??new List<EvolutionNews>();
-  if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalPreview.InstalledVersion(vocalPreviewFolder),"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
+  if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalUiVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>())list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",new[]{t.name,t.name,t.name,t.name,t.name},new[]{"FL Studio theme · test v"+t.version,"Tema FL Studio · test v"+t.version,"Tema FL Studio · prueba v"+t.version,"Thème FL Studio · test v"+t.version,"FL Studio Theme · Test v"+t.version}));
   foreach(var r in AllModularReleases(evolutionFeed)){
    if(!HasEvolutionUpdate(r.productId))continue;

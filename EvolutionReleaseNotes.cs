@@ -86,7 +86,7 @@ public partial class MainWindow
         bellReminderHasUnread=unread.Length>0;
         if(!bellReminderHasUnread){bellReminder?.Stop();StopBellSwing();return;}
         if(bellReminder==null){
-            bellReminder=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(25)};
+            bellReminder=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(15)};
             bellReminder.Tick+=(_,_)=>{if(bellReminderHasUnread)SwingBell();else bellReminder.Stop();};
             Closed+=(_,_)=>{bellReminder.Stop();bellReminderHasUnread=false;StopBellSwing();};
         }
@@ -98,8 +98,8 @@ public partial class MainWindow
     }
     private void SwingBell()
     {
-        if(!bellReminderHasUnread||!IsVisible||GraphicsProfile==0||!GraphicsMotionActive||!SystemParameters.ClientAreaAnimation||WindowState==WindowState.Minimized||GlassModal.IsBlurred(this)||evolutionPopup?.IsOpen==true)return;
-        if(EvolutionBellIcon.RenderTransform is not RotateTransform rotation){rotation=new RotateTransform();EvolutionBellIcon.RenderTransform=rotation;}
+        if(!bellReminderHasUnread||!IsVisible||!SystemParameters.ClientAreaAnimation||WindowState==WindowState.Minimized||GlassModal.IsBlurred(this)||evolutionPopup?.IsOpen==true)return;
+        if(EvolutionBellIcon.RenderTransform is not RotateTransform rotation||rotation.IsFrozen){rotation=new RotateTransform();EvolutionBellIcon.RenderTransform=rotation;}
         var swing=new DoubleAnimationUsingKeyFrames{Duration=TimeSpan.FromMilliseconds(850),FillBehavior=FillBehavior.Stop};
         var times=new[]{0,110,220,330,440,550,660,850};
         var angles=new[]{0d,-15,14,-10,8,-4,2,0};
