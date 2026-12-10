@@ -1,0 +1,84 @@
+using System;
+using System.Linq;
+using System.ComponentModel;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Shell;
+
+namespace DJRussoFXHub;
+public partial class MainWindow{
+    private Popup? vocalGearPopup;
+    private bool polishReady,progressPanelActive;
+    private void LoadApprovedHeader(){
+        // Full image, no transparent-pixel cropping and no change to application .ico.
+        var image=Asset("hub-header-official");
+        if(image==null)return;
+        OfficialHeaderBanner.Source=image;
+        OfficialHeaderBanner.Visibility=Visibility.Visible;
+        LegacyHeaderTitle.Visibility=Visibility.Collapsed;
+    }
+    private void InitializeEvolutionPolish(){
+        if(!HubBuildIdentity.IsTest)return;
+        TaskbarItemInfo=new TaskbarItemInfo();
+        void Observe(DependencyProperty property,DependencyObject target){
+            DependencyPropertyDescriptor.FromProperty(property,target.GetType())?.AddValueChanged(target,(_,_)=>SyncEvolutionProgress());
+        }
+        foreach(var bar in new[]{PluginDownloadProgress,EvolutionBulkProgress}){
+            Observe(UIElement.VisibilityProperty,bar);Observe(RangeBase.ValueProperty,bar);Observe(ProgressBar.IsIndeterminateProperty,bar);
+        }
+        Observe(TextBlock.TextProperty,InlineProgressStatus);Observe(TextBlock.TextProperty,ShellSectionStatus);
+        polishReady=true;SyncEvolutionProgress();
+    }
+    private string OfficialProductName(string id)=>id=="fx-shell"?"FX SHELL":plugins.FirstOrDefault(p=>p.id==id)?.name??id.Replace('-',' ').ToUpperInvariant();
+    private void SyncEvolutionProgress(){
+        if(!polishReady)return;
+        bool active=PluginDownloadProgress.Visibility==Visibility.Visible||EvolutionBulkProgress.Visibility==Visibility.Visible;
+        bool cancel=pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped;
+        if(active&&!progressPanelActive)GlobalOperationProgress.ResetAppearance();
+        progressPanelActive=active;
+        GlobalOperationPanel.Visibility=active?Visibility.Visible:Visibility.Collapsed;
+        InlineProgressProduct.Text=OfficialProductName(selectedProductId);
+        GlobalOperationStatus.Text=active?(bulkBusy?ShellSectionStatus.Text+"\n"+InlineProgressStatus.Text.Replace("\n"," "):OfficialProductName(selectedProductId)+" · "+InlineProgressStatus.Text.Replace("\n"," ")):"";
+        GlobalOperationProgress.IsIndeterminate=PluginDownloadProgress.IsIndeterminate;
+        GlobalOperationProgress.Value=PluginDownloadProgress.Value;
+        GlobalCancelButton.Visibility=active&&pluginDownloadInProgress?Visibility.Visible:Visibility.Collapsed;
+        GlobalCancelButton.IsEnabled=cancel;
+        GlobalSkipButton.Visibility=active&&bulkBusy?Visibility.Visible:Visibility.Collapsed;
+        GlobalSkipButton.IsEnabled=cancel&&!bulkSkipRequested;
+        GlobalCancelButton.Content=bulkBusy?T2("CANCEL ALL","ANNULLA TUTTO","CANCELAR TODO","TOUT ANNULER","ALLES ABBRECHEN"):T2("CANCEL","ANNULLA","CANCELAR","ANNULER","ABBRECHEN");
+        GlobalSkipButton.Content=T2("SKIP PRODUCT","SALTA PRODOTTO","OMITIR PRODUCTO","IGNORER PRODUIT","PRODUKT ÜBERSPRINGEN");
+        ApplyExtraActionIcon(GlobalCancelButton,"M4,4 L16,16 M16,4 L4,16");
+        ApplyExtraActionIcon(GlobalSkipButton,"M4,3 L14,10 L4,17 Z M16,3 V17");
+        ShellInstallButton.Visibility=GlobalSkipButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+        ShellRemoveButton.Visibility=GlobalCancelButton.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible;
+        if(TaskbarItemInfo==null)return;
+        var source=bulkBusy?EvolutionBulkProgress:PluginDownloadProgress;
+        TaskbarItemInfo.ProgressValue=Math.Clamp(source.Value/Math.Max(1,source.Maximum),0,1);
+        TaskbarItemInfo.ProgressState=!active?TaskbarItemProgressState.None:modularTransfer?.IsPaused==true?TaskbarItemProgressState.Paused:source.IsIndeterminate?TaskbarItemProgressState.Indeterminate:TaskbarItemProgressState.Normal;
+    }
+    private async Task CompleteSharedOperationAsync(){
+        PluginDownloadProgress.IsIndeterminate=false;
+        PluginDownloadProgress.Value=100;
+        SyncEvolutionProgress();
+        await Task.WhenAll(CompleteNeonProgress(PluginDownloadProgress),CompleteNeonProgress(GlobalOperationProgress));
+    }
+    private void GlobalSkipButton_Click(object sender,RoutedEventArgs e){
+        if(!bulkBusy||!pluginDownloadCanStop||pluginDownloadUserStopped||bulkQueueCancellation==null||pluginDownloadCancellation==null)return;
+        bulkSkipRequested=true;pluginDownloadUserStopped=true;pluginDownloadCancellation.Cancel();modularTransfer?.Resume();UpdatePluginDownloadStop();
+    }
+    private void VocalGearButton_Click(object sender,RoutedEventArgs e){
+        if(OperationBusy||selectedProductId!=VocalPreview.ProductId)return;
+        if(vocalGearPopup?.IsOpen==true){vocalGearPopup.IsOpen=false;return;}
+        var body=new StackPanel();
+        var menu=new Popup{PlacementTarget=VocalGearButton,Placement=PlacementMode.Bottom,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?PopupAnimation.None:PopupAnimation.Fade,StaysOpen=false};
+        if(VocalUiManaged){
+            body.Children.Add(ExtraAction(T2("Repair installation","Ripara installazione","Reparar instalación","Réparer l’installation","Installation reparieren"),"M3,17 L12,8 M11,3 Q15,1 18,4 L14,8 L12,8 M3,17 L5,19",(_,_)=>{menu.IsOpen=false;InstallVocalPackages(false);}));
+        }
+        body.Children.Add(ExtraAction(T2("Open folder","Apri cartella","Abrir carpeta","Ouvrir le dossier","Ordner öffnen"),"M3,5 H8 L10,7 H17 V17 H3 Z",(_,_)=>{menu.IsOpen=false;ProductFolder_Click(this,new RoutedEventArgs());}));
+        body.Children.Add(ExtraAction(VocalUiManaged?T2("Uninstall","Disinstalla","Desinstalar","Désinstaller","Deinstallieren"):T2("Unlink","Scollega","Desvincular","Délier","Verknüpfung lösen"),"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5",(_,_)=>{menu.IsOpen=false;RemoveVocalInstallation();}));
+        var frame=ExtraCard(body);frame.Width=240;frame.Margin=new Thickness(0);frame.Padding=new Thickness(8);menu.Child=frame;vocalGearPopup=menu;menu.IsOpen=true;
+    }
+}

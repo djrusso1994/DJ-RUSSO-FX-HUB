@@ -60,7 +60,7 @@ public partial class MainWindow
         private Effect? oldEffect;
         private Transform? oldTransform;
         private double start;
-        private bool shown;
+        private bool shown,genericTop;
         public SectionNavigation(MainWindow hub,StackPanel body)
         {
             this.hub=hub;this.body=body;
@@ -105,13 +105,13 @@ public partial class MainWindow
         public void RefreshLabel()
         {
             if(up==null)return;
-            string label=hub.T2("Back to contents","Torna all'indice","Volver al índice","Retour au sommaire","Zurück zum Inhaltsverzeichnis");
+            string label=genericTop?hub.T2("Back to top","Torna in alto","Volver arriba","Retour en haut","Nach oben"):hub.T2("Back to contents","Torna all'indice","Volver al índice","Retour au sommaire","Zurück zum Inhaltsverzeichnis");
             up.ToolTip=label;System.Windows.Automation.AutomationProperties.SetName(up,label);
         }
         public void ResetToTop(){Cancel();ClearHighlight();scroll?.ScrollToTop();}
-        public Grid Attach(ScrollViewer viewer,FrameworkElement index,bool bottom=false)
+        public Grid Attach(ScrollViewer viewer,FrameworkElement index,bool bottom=false,bool topOnly=false)
         {
-            scroll=viewer;
+            scroll=viewer;genericTop=topOnly;
             viewer.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=(Style)hub.FindResource("NeonGuideScrollBar");
             var overlay=new Grid();overlay.Children.Add(viewer);
             var button=new Button{Width=42,Height=42,HorizontalAlignment=HorizontalAlignment.Right,VerticalAlignment=bottom?VerticalAlignment.Bottom:VerticalAlignment.Top,
@@ -134,7 +134,7 @@ public partial class MainWindow
             frame.AppendChild(presenter);button.Template=new ControlTemplate(typeof(Button)){VisualTree=frame};overlay.Children.Add(button);
             void Refresh(){
                 if(!index.IsLoaded||!viewer.IsLoaded)return;
-                double end=index.TransformToAncestor(body).Transform(new Point(0,0)).Y+index.ActualHeight+body.Margin.Top;
+                double end=bottom?0:index.TransformToAncestor(body).Transform(new Point(0,0)).Y+index.ActualHeight+body.Margin.Top;
                 bool show=viewer.ScrollableHeight>0&&viewer.VerticalOffset>(bottom?Math.Min(40,viewer.ScrollableHeight/2):Math.Min(end,Math.Max(24,viewer.ScrollableHeight/2)));
                 if(show==shown)return;shown=show;button.IsHitTestVisible=show;button.IsTabStop=show;
                 double from=button.Opacity;button.BeginAnimation(UIElement.OpacityProperty,null);

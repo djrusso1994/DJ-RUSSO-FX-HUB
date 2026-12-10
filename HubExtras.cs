@@ -46,7 +46,7 @@ public partial class MainWindow
             "M4,4 H16 V17 H4 Z M7,1 H13 V5 M7,9 H13 M7,13 H13");
     }
 
-    private Window ExtrasWindow(string title, StackPanel body)
+    private Window ExtrasWindow(string title, StackPanel body,bool backToTop=false)
     {
         var dialog = new Window
         {
@@ -74,7 +74,8 @@ public partial class MainWindow
         DockPanel.SetDock(header,Dock.Top);
         root.Children.Add(header);
         body.Margin = new Thickness(18,16,18,18);
-        root.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });
+        var viewer=new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        root.Children.Add(backToTop?new SectionNavigation(this,body).Attach(viewer,body,true,true):viewer);
         // Use the very same implicit scrollbar style and theme resources as the main window.
         dialog.Resources.MergedDictionaries.Add(Resources);
         dialog.UseLayoutRounding=true;
@@ -136,7 +137,7 @@ public partial class MainWindow
     {
         if(OperationBusy)return;
         var body=new StackPanel();
-        var dialog=ExtrasWindow(T2("Bonus & Extras","Bonus & Extra","Bonus y extras","Bonus & extras","Bonus & Extras"),body);
+        var dialog=ExtrasWindow(T2("Bonus & Extras","Bonus & Extra","Bonus y extras","Bonus & extras","Bonus & Extras"),body,true);
         // Keep the existing modal, owner, installer actions and shared graphics.
         dialog.Width=Math.Min(1060,Math.Max(680,ActualWidth-48));
         dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));

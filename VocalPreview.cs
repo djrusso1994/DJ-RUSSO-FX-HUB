@@ -133,7 +133,10 @@ public partial class MainWindow{
   VocalComponents.Header=T2("Components","Componenti","Componentes","Composants","Komponenten")+" · "+components.Count(c=>c.Item1)+"/5";
   VocalComponentsText.Text=string.Join("\n",components.Select(c=>(c.Item1?"✓ ":"— ")+c.Item2));
   VocalLocationText.Text=string.IsNullOrWhiteSpace(folder)?VocalPreview.DefaultFolder:folder;
-  RefreshProductFolder();UpdatePluginDownloadStop();
+  RefreshProductFolder();
+  VocalGearButton.Visibility=(managed||found)?Visibility.Visible:Visibility.Collapsed;VocalGearButton.IsEnabled=!OperationBusy;VocalGearButton.ToolTip=T2("Product settings","Gestione prodotto","Gestión del producto","Gestion du produit","Produktverwaltung");
+  if(managed||found){MeterPanelRemoveButton.Visibility=Visibility.Collapsed;if(managed&&!update)MeterPanelInstallButton.Visibility=Visibility.Collapsed;ProductFolderButton.Visibility=Visibility.Collapsed;}
+  UpdatePluginDownloadStop();
  }
  private void VocalImport_Click(object sender,RoutedEventArgs e)=>InstallVocalPackages(true);
  private void VocalLink_Click(object sender,RoutedEventArgs e)=>LinkVocalPreview();
@@ -209,7 +212,7 @@ public partial class MainWindow{
    VocalPreview.SaveLink(folder);vocalPreviewFolder=folder;await RefreshVocalUiStateAsync();
    if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalUiVersion);SaveEvolutionRead();}
    PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Value=100;
-   InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();
+   InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();
    NeonToast.Show(this,repair&&repairedFiles==0?T2("No repair needed — all files verified","Nessuna riparazione necessaria — tutti i file verificati","No se necesita reparar — archivos verificados","Aucune réparation nécessaire — fichiers vérifiés","Keine Reparatur nötig — Dateien geprüft"):repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft")+(repairedFiles>0?" · "+repairedFiles+" "+T2("files restored","file ripristinati","archivos restaurados","fichiers restaurés","Dateien wiederhergestellt"):""):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
   }catch(OperationCanceledException){NeonToast.Show(this,T2("Operation canceled; previous installation preserved.","Operazione annullata; installazione precedente conservata.","Operación cancelada; instalación anterior conservada.","Opération annulée ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
   catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}

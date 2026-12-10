@@ -19,7 +19,7 @@ internal static class NeonDialog
         => Show(Application.Current?.MainWindow, message, caption, buttons, image);
 
     public static MessageBoxResult Show(Window? owner, string message, string caption = "",
-        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null)
+        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null, string[]? productNames = null, string[]? neutralStatuses = null, string[]? warningStatuses = null)
     {
         owner=GlassModal.CurrentOwner(owner);
         Brush Resource(string name, Brush fallback)
@@ -205,14 +205,14 @@ internal static class NeonDialog
             var heading=new TextBlock{Text=new[]{"Included packages","Pacchetti interessati","Paquetes incluidos","Paquets concernés","Betroffene Pakete"}[lang],Foreground=cyan,FontSize=16,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)};
             content.Children.Add(heading);
             var products=new UniformGrid{Columns=2,Margin=new Thickness(0,0,0,10)};
-            foreach(var name in new[]{"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","PITCH X","METER X"}){
+            foreach(var name in productNames??new[]{"FX SHELL","REVERB X","DELAY X","COMPRESSOR X","EQ X","DRIVE X","STEREO X","AUTO MASTER X","TRANSIENT X","PITCH X","METER X"}){
                 var productRow=new StackPanel{Orientation=Orientation.Horizontal};
                 productRow.Children.Add(CreateProductIcon(name,bg,cyan));
                 productRow.Children.Add(new TextBlock{Text=name,Foreground=fg,FontSize=14,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center});
                 products.Children.Add(new Border{Child=productRow,Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(8,5,8,5),Margin=new Thickness(0,0,6,6)});
             }
             content.Children.Add(products);
-            var details=removal?new[]{"Only HUB-managed packages will be removed. External VST3 files are protected. Close FL Studio and METER X.","Saranno rimossi solo i pacchetti gestiti dal HUB. I VST3 esterni sono protetti. Chiudi FL Studio e METER X.","Solo se eliminarán los paquetes gestionados por el HUB. Los VST3 externos están protegidos. Cierra FL Studio y METER X.","Seuls les paquets gérés par le HUB seront supprimés. Les VST3 externes sont protégés. Fermez FL Studio et METER X.","Nur vom HUB verwaltete Pakete werden entfernt. Externe VST3-Dateien sind geschützt. FL Studio und METER X schließen."}[lang]:
+            var details=productNames!=null?message:removal?new[]{"Only HUB-managed packages will be removed. External VST3 files are protected. Close FL Studio and METER X.","Saranno rimossi solo i pacchetti gestiti dal HUB. I VST3 esterni sono protetti. Chiudi FL Studio e METER X.","Solo se eliminarán los paquetes gestionados por el HUB. Los VST3 externos están protegidos. Cierra FL Studio y METER X.","Seuls les paquets gérés par le HUB seront supprimés. Les VST3 externes sont protégés. Fermez FL Studio et METER X.","Nur vom HUB verwaltete Pakete werden entfernt. Externe VST3-Dateien sind geschützt. FL Studio und METER X schließen."}[lang]:
                 new[]{"VST3 installation requires administrator approval. Close FL Studio before continuing.","L'installazione dei VST3 richiede l'autorizzazione dell'amministratore. Chiudi FL Studio prima di continuare.","La instalación de VST3 requiere permisos de administrador. Cierra FL Studio antes de continuar.","L'installation des VST3 nécessite les droits administrateur. Fermez FL Studio avant de continuer.","Die VST3-Installation benötigt Administratorrechte. FL Studio vor dem Fortfahren schließen."}[lang];
             content.Children.Add(new Border{Background=surface,CornerRadius=new CornerRadius(8),Padding=new Thickness(12),Child=new TextBlock{Text=details,Foreground=fg,FontSize=14,TextWrapping=TextWrapping.Wrap,LineHeight=21}});
             messageScroll.Content=content;
@@ -245,8 +245,9 @@ internal static class NeonDialog
                     text.VerticalAlignment=VerticalAlignment.Center;
                     Grid.SetColumn(text,1);namePanel.Children.Add(text);
                     grid.Children.Add(namePanel);
-                    var statusText=new TextBlock{Text=(success?"✓  ":"")+status,TextWrapping=TextWrapping.Wrap,
-                        TextAlignment=TextAlignment.Right,Foreground=success?cyan:fg,FontSize=14,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,0,0)};
+                    bool neutral=neutralStatuses!=null&&Array.Exists(neutralStatuses,x=>x==status);bool warning=warningStatuses!=null&&Array.Exists(warningStatuses,x=>x==status);
+                    var statusText=new TextBlock{Text=(success?"✓  ":warning?"!  ":neutral?"—  ":"✕  ")+status,TextWrapping=TextWrapping.Wrap,
+                        TextAlignment=TextAlignment.Right,Foreground=success?new SolidColorBrush(Color.FromRgb(91,225,147)):warning?glyphColor:neutral?fg:new SolidColorBrush(Color.FromRgb(255,119,149)),FontSize=14,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(10,0,0,0)};
                     Grid.SetColumn(statusText,1);grid.Children.Add(statusText);item.Child=grid;
                 }else item.Child=text;
                 content.Children.Add(item);

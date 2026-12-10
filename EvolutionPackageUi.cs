@@ -101,7 +101,7 @@ public partial class MainWindow
             var hub=typeof(MainWindow).Assembly.GetName().Version??new Version(0,8,56);
             string installed=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,release.productId,release.version,release.executable,hub,HubBuildIdentity.SettingsRoot,release,null,progress,cancellation.Token,transfer));
             await Task.Run(()=>ModularPackageService.VerifyExecutable(installed,release.productId,release.executable));
-            lastDownloadedFolder=installed;pluginDownloadCanStop=false;UpdatePluginDownloadStop();PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";
+            lastDownloadedFolder=installed;pluginDownloadCanStop=false;UpdatePluginDownloadStop();PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteSharedOperationAsync();
             NeonToast.Show(this,T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"));
         }catch(OperationCanceledException){NeonToast.Show(this,T2("Canceled; previous installation preserved.","Annullato; installazione precedente conservata.","Cancelado; instalación anterior conservada.","Annulé ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
         catch(Exception ex){HubPerformanceTrace.Error("modular.install",ex);NeonDialog.Show(this,ex.Message,"Evolution",MessageBoxButton.OK,MessageBoxImage.Warning);}
