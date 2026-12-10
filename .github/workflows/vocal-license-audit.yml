@@ -1,0 +1,31 @@
+name: Vocal SCNet exact-artifact license audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop/vocal-remover-x]
+    paths:
+      - '.github/workflows/vocal-license-audit.yml'
+      - 'tools/VocalRemoverX/audit_review_draft.py'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Inspect exact pinned draft packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/VocalRemoverX/audit_review_draft.py
+      - name: Upload license inventory only (no model or binaries)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: vocal-v0.1.42-license-audit
+          path: vocal-license-audit/
+          if-no-files-found: warn
+          retention-days: 7
