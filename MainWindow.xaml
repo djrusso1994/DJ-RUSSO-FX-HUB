@@ -672,7 +672,8 @@
   <Button x:Name="ProductFolderButton" Content="OPEN FOLDER" Style="{StaticResource NeonActionButton}" Click="ProductFolder_Click" Margin="0,0,0,8" Visibility="Collapsed" FontSize="13"/>
   <Button x:Name="PluginUpdatesButton" Foreground="{DynamicResource PluginUpdateTextBrush}" Content="AGGIORNAMENTI PLUGIN" Style="{StaticResource NeonActionButton}" Click="CheckPluginUpdates_Click" Margin="0,0,0,10" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" FontSize="14" ToolTip="Controlla aggiornamenti plugin / Check plugin updates" />
   <TextBlock x:Name="MeterPanelState" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-  <Expander x:Name="VocalComponents" Visibility="Collapsed" Margin="0,0,0,10" Foreground="{DynamicResource InfoBrush}"><StackPanel><TextBlock x:Name="VocalComponentsText" TextWrapping="Wrap" FontSize="12" Margin="4,5,4,0"/><TextBlock x:Name="VocalLocationText" TextWrapping="Wrap" FontSize="11" Margin="4,5,4,0"/><Button x:Name="VocalImportButton" Content="IMPORT TEST PACKAGES" Style="{StaticResource NeonActionButton}" Click="VocalImport_Click" Margin="0,6,0,4"/><Button x:Name="VocalLinkButton" Content="LINK EXISTING INSTALLATION" Style="{StaticResource NeonActionButton}" Click="VocalLink_Click" Margin="0,0,0,4"/></StackPanel></Expander>
+  <Button x:Name="VocalImportButton" Content="IMPORT TEST PACKAGES" Style="{StaticResource NeonActionButton}" Click="VocalImport_Click" Margin="0,0,0,8" Visibility="Collapsed"/>
+  <Expander x:Name="VocalComponents" Visibility="Collapsed" Margin="0,0,0,10" Foreground="{DynamicResource InfoBrush}"><StackPanel><TextBlock x:Name="VocalComponentsText" TextWrapping="Wrap" FontSize="12" Margin="4,5,4,0"/><TextBlock x:Name="VocalLocationText" TextWrapping="Wrap" FontSize="11" Margin="4,5,4,0"/><Button x:Name="VocalLinkButton" Content="LINK EXISTING INSTALLATION" Style="{StaticResource NeonActionButton}" Click="VocalLink_Click" Margin="0,0,0,4"/></StackPanel></Expander>
    <local:NeonGlowBorder GlowColor="#8B45FF" GlowRadius="17" GlowOpacity="0.5" BottomOnly="false" Margin="0,12,0,0" Padding="9" CornerRadius="8" Background="{DynamicResource ChipSurfaceBrush}" BorderBrush="{DynamicResource SocialBorderBrush}" BorderThickness="1">
    
    <StackPanel>
@@ -696,6 +697,7 @@
      <TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/>
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
      <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+    <local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="9" Minimum="0" Maximum="100" Margin="0,6,8,0" Visibility="Collapsed"/>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
     <Button Grid.Column="2" x:Name="ShellRemoveButton" Click="RemoveShell_Click" Style="{StaticResource NeonActionButton}" Background="#392044" BorderBrush="#E13AF5" MinWidth="145" Margin="0"/>

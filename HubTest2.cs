@@ -237,7 +237,7 @@ public partial class MainWindow
         }finally{traySettingsLoading=false;}
     }
     private void HideInTray(){
-        if(bulkBusy||HubPerformanceTrace.Auto)return;
+        if((bulkBusy&&!HubBuildIdentity.IsTest)||HubPerformanceTrace.Auto)return;
         if(trayIcon==null){WindowState=WindowState.Minimized;return;}
         trayIcon.Visible=true;Hide();
     }

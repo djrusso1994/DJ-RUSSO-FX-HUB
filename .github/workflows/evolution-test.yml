@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 18
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 19
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -40,7 +40,7 @@ jobs:
           $catalog = Get-Content publish/plugins.json -Raw | ConvertFrom-Json
           if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
           if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.9.0*') { throw 'Wrong HUB version' }
-          'Evolution v0.9.0 TEST 18 - isolated portable preview. Startup welcome wave protected from catalog rebuilds; global busy guard with Chip Player and read-only bell exceptions; real verification progress and no-repair result; official Vocal catalog logo; Vocal UI status snapshot, one startup catalog check, direct product notification navigation, compact Analyzer language menu, selective same-version file repair from verified cache, incomplete installation status, repair entry in plugin updates, missing component notification; Analyzer header/layout correction, compact setup and localized controls, Vocal-inspired Analyzer appearance, guide compile fix, recurring silent notification bell, compact galleries and guides, explicit plugin update results, and verified owner-local SCNet import. Remote theme artwork and upload-only catalog updates are supported. SCNet-large Vocal Remover X v0.1.42 is recognized; online packages remain disabled until a separately reviewed release is published. Legacy HTDemucs manifests and binaries are not included. Other modular products remain available. Do not copy this preview into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
+          'Evolution v0.9.0 TEST 19 - isolated portable preview. Startup welcome wave protected from catalog rebuilds; global busy guard with Chip Player and read-only bell exceptions; real verification progress and no-repair result; official Vocal catalog logo; Vocal UI status snapshot, one startup catalog check, direct product notification navigation, compact Analyzer language menu, selective same-version file repair from verified cache, incomplete installation status, repair entry in plugin updates, missing component notification; Analyzer header/layout correction, compact setup and localized controls, Vocal-inspired Analyzer appearance, guide compile fix, recurring silent notification bell, compact galleries and guides, explicit plugin update results, and verified owner-local SCNet import. Remote theme artwork and upload-only catalog updates are supported. SCNet-large Vocal Remover X v0.1.42 is recognized; owner-only authenticated test download, visible local import, product guide and modular bulk install/archive; public upstream installation remains gated pending validation. Legacy HTDemucs manifests and binaries are not included. Other modular products remain available. Do not copy this preview into your stable HUB folder.' | Set-Content publish/EVOLUTION-TEST.txt
       - name: Smoke-test HUB startup
         shell: pwsh
         run: |
@@ -63,7 +63,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST18-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST19-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error

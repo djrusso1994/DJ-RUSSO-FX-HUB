@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 8,
+  "revision": 9,
   "themes": [
     {
       "id": "neon-ghost",
@@ -232,11 +232,11 @@
         "Vocal Remover X"
       ],
       "text": [
-        "Online installation temporarily suspended for third-party license review. Existing local files are preserved.",
-        "Installazione online temporaneamente sospesa per verifica delle licenze di terze parti. I file locali esistenti sono conservati.",
-        "Instalación en línea suspendida temporalmente para revisar licencias. Se conservan los archivos locales.",
-        "Installation en ligne suspendue temporairement pour vérifier les licences. Les fichiers locaux sont conservés.",
-        "Online-Installation zur Lizenzprüfung vorübergehend ausgesetzt. Lokale Dateien bleiben erhalten."
+        "Owner test: use DOWNLOAD TEST in TEST 19 with an authorized GitHub CLI account, or import the original manifest. Public upstream delivery is still being validated.",
+        "Test riservato: nel TEST 19 usa SCARICA TEST con un account GitHub CLI autorizzato, oppure importa il manifest originale. Distribuzione pubblica in validazione.",
+        "Prueba privada: DESCARGAR TEST en TEST 19 con GitHub CLI autorizado o importa el manifiesto. Distribución pública en validación.",
+        "Test privé : TÉLÉCHARGER TEST dans TEST 19 avec GitHub CLI autorisé ou importez le manifeste. Distribution publique en validation.",
+        "Privater Test: TEST LADEN in TEST 19 mit autorisiertem GitHub CLI oder Originalmanifest importieren. Öffentliche Verteilung in Validierung."
       ]
     },
     {

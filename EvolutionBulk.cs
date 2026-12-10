@@ -1,0 +1,112 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace DJRussoFXHub;
+public partial class MainWindow{
+    private ModularPackageService.Release[] BulkReleases()=>AllModularReleases(evolutionFeed).GroupBy(x=>x.productId,StringComparer.OrdinalIgnoreCase).Select(g=>g.First()).ToArray();
+    private ModularPackageService.Release[] BulkTargets(bool remove){
+        return BulkReleases().Where(r=>{
+            var receipt=ManagedPackageReceipt(r);
+            if(remove)return ModularPackageService.ReadReceipt(ManagedPackageFolder(r),r.productId)!=null;
+            return receipt==null||Version.Parse(receipt.version)<Version.Parse(r.version);
+        }).ToArray();
+    }
+    private void UpdateEvolutionBulkAvailability(){
+        if(!HubBuildIdentity.IsTest)return;
+        var available=BulkTargets(false);
+        var installed=BulkTargets(true);
+        bool localVocal=VocalUiManaged&&!installed.Any(x=>x.productId==VocalPreview.ProductId);
+        ShellInstallButton.IsEnabled=!OperationBusy&&available.Length>0;
+        ShellRemoveButton.IsEnabled=!OperationBusy&&(installed.Length>0||localVocal);
+        ShellSectionHint.Text=T2("Install available modular products; private Vocal tests are separate. Remove moves only managed test files to backup.","Installa i prodotti modulari disponibili; Vocal test riservato è separato. Rimuovi sposta in backup solo le installazioni di test gestite.","Instala productos modulares disponibles; Vocal privado por separado. Elimina solo instalaciones gestionadas a la copia.","Installez les produits modulaires disponibles ; test Vocal privé séparé. Seules les installations gérées sont sauvegardées.","Verfügbare modulare Produkte installieren; privater Vocal-Test separat. Nur verwaltete Testinstallationen werden gesichert.");
+        if(!bulkBusy)ShellSectionStatus.Text=T2("Available","Disponibili","Disponibles","Disponibles","Verfügbar")+": "+available.Length+" · "+T2("Managed","Gestiti","Gestionados","Gérés","Verwaltet")+": "+(installed.Length+(localVocal?1:0));
+        ShellInstallButton.ToolTip=ShellRemoveButton.ToolTip=ShellSectionHint.Text;
+    }
+    private static bool ProcessRunning(string name){var all=Process.GetProcessesByName(name);try{return all.Length>0;}finally{foreach(var p in all)p.Dispose();}}
+    private void SelectBulkProduct(string id,string[]? effects){
+        var product=plugins.FirstOrDefault(x=>x.id==id||(effects?.Contains(x.id)==true));
+        if(product==null)return;
+        selectedProductId=product.id;foreach(var card in catalogCards)card.IsSelected=card.Id==selectedProductId;
+        ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();
+    }
+    private async void RunEvolutionBulk(bool remove){
+        if(!HubBuildIdentity.IsTest||NotifyBusyIfNeeded())return;
+        var queue=BulkTargets(remove);
+        bool localVocal=remove&&VocalUiManaged&&!queue.Any(r=>r.productId==VocalPreview.ProductId);
+        int total=queue.Length+(localVocal?1:0);if(total==0)return;
+        if(queue.Any(r=>r.kind=="vst3")&&(ProcessRunning("FL64")||ProcessRunning("FL"))){
+            NeonDialog.Show(this,T2("Close FL Studio before modifying test VST3s.","Chiudi FL Studio prima di modificare i VST3 di test.","Cierra FL Studio antes de modificar VST3.","Fermez FL Studio avant de modifier les VST3.","FL Studio vor VST3-Änderungen schließen."),"Evolution");return;
+        }
+        if(NeonDialog.Show(this,(remove?T2("Move managed test products to local backups? Stable products and personal files are preserved.","Spostare i prodotti di test gestiti nei backup locali? Prodotti stabili e file personali conservati.","¿Mover productos de prueba gestionados a copias locales?","Déplacer les produits de test gérés vers les sauvegardes ?","Verwaltete Testprodukte lokal sichern?"):T2("Download and install available modular test products? Existing stable files are preserved.","Scaricare e installare i prodotti di test modulari disponibili? I file stabili restano invariati.","¿Descargar e instalar productos modulares de prueba?","Télécharger et installer les produits modulaires de test ?","Verfügbare modulare Testprodukte herunterladen und installieren?"))+"\n\n"+string.Join("\n",queue.Select(r=>r.productId).Concat(localVocal?new[]{VocalPreview.ProductId}:Array.Empty<string>())),"Evolution",MessageBoxButton.YesNo,remove?MessageBoxImage.Warning:MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
+        var outcomes=new List<string>();int completed=0;string previous=selectedProductId;
+        bulkBusy=true;pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
+        using var cts=new CancellationTokenSource();pluginDownloadCancellation=cts;
+        var control=new ModularPackageService.TransferControl();modularTransfer=remove?null:control;modularTransferPhase=false;
+        EvolutionBulkProgress.ResetAppearance();EvolutionBulkProgress.Value=0;EvolutionBulkProgress.Visibility=Visibility.Visible;
+        PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Visibility=Visibility.Visible;PluginDownloadProgress.IsIndeterminate=true;
+        UpdateEvolutionBulkAvailability();UpdatePluginDownloadStop();
+        try{
+            foreach(var r in queue){
+                cts.Token.ThrowIfCancellationRequested();SelectBulkProduct(r.productId,r.effectIds);
+                string heading=(completed+1)+"/"+total+" · "+r.productId;
+                ShellSectionStatus.Text=heading;InlineProgressStatus.Text=heading;
+                pluginDownloadCanStop=true;UpdatePluginDownloadStop();
+                var progress=new Progress<ModularPackageService.ProgressInfo>(q=>{
+                    if(!ReferenceEquals(pluginDownloadCancellation,cts)||pluginDownloadUserStopped||control.IsPaused||q.phase=="repair-result")return;
+                    modularTransferPhase=q.phase=="download"||q.phase=="copy";
+                    if(q.phase=="commit")pluginDownloadCanStop=false;
+                    UpdatePluginDownloadStop();
+                    PluginDownloadProgress.IsIndeterminate=q.total<=0;
+                    PluginDownloadProgress.Value=Math.Clamp(q.bytes*100d/Math.Max(1,q.total),0,100);
+                    string phase=q.phase switch{
+                        "download"=>T2("Download","Download","Descarga","Téléchargement","Download"),
+                        "verify"=>T2("Verify","Verifica","Verificar","Vérifier","Prüfen"),
+                        "extract"=>T2("Extract","Estrazione","Extracción","Extraction","Entpacken"),
+                        "reuse"=>T2("Reuse","Riutilizzo","Reutilizar","Réutiliser","Wiederverwenden"),
+                        _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
+                    InlineProgressStatus.Text=heading+"\n"+phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+VerificationDetails(q);
+                });
+                try{
+                    if(r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))throw new IOException("FL Studio is running.");
+                    if(r.kind=="standalone"&&ProcessRunning(Path.GetFileNameWithoutExtension(r.executable)))throw new IOException("Application is running.");
+                    if(remove){
+                        // Directory rename is the critical section; no destructive deletion.
+                        pluginDownloadCanStop=false;UpdatePluginDownloadStop();cts.Token.ThrowIfCancellationRequested();
+                        await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,r.productId,r.kind));
+                        if(r.productId==VocalPreview.ProductId){VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();}
+                    }else{
+                        string cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,r.productId),"cache");
+                        var hub=typeof(MainWindow).Assembly.GetName().Version??new Version(0,9,0);
+                        var manifest=await Task.Run(()=>ModularPackageService.FetchManifestAsync(r,cache,progress,cts.Token,control));
+                        string installed=await Task.Run(()=>ModularPackageService.InstallAsync(manifest,r.productId,r.version,r.executable,hub,HubBuildIdentity.SettingsRoot,r,null,progress,cts.Token,control));
+                        await Task.Run(()=>ModularPackageService.VerifyExecutable(installed,r.productId,r.executable));
+                        if(r.productId==VocalPreview.ProductId){VocalPreview.SaveLink(installed);vocalPreviewFolder=installed;await RefreshVocalUiStateAsync();}
+                    }
+                    outcomes.Add(r.productId+" · "+T2("OK","OK","OK","OK","OK"));
+                }catch(OperationCanceledException){throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.modular",ex);outcomes.Add(r.productId+" · "+ex.Message);}
+                completed++;EvolutionBulkProgress.Value=100d*completed/total;
+            }
+            if(localVocal){
+                cts.Token.ThrowIfCancellationRequested();SelectBulkProduct(VocalPreview.ProductId,null);
+                try{if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");pluginDownloadCanStop=false;UpdatePluginDownloadStop();
+                    await Task.Run(()=>ModularPackageService.ArchiveInstallation(HubBuildIdentity.SettingsRoot,VocalPreview.ProductId));
+                    VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();
+                    outcomes.Add(VocalPreview.ProductId+" · OK");
+                }catch(Exception ex){outcomes.Add(VocalPreview.ProductId+" · "+ex.Message);}
+                completed++;EvolutionBulkProgress.Value=100d*completed/total;
+            }
+        }catch(OperationCanceledException){outcomes.Add(T2("Canceled; completed products kept.","Annullato; prodotti completati conservati.","Cancelado; productos completados conservados.","Annulé ; produits terminés conservés.","Abgebrochen; fertige Produkte behalten."));}
+        finally{
+            bulkBusy=false;pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;
+            EvolutionBulkProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;
+            selectedProductId=previous;UpdatePluginDownloadStop();Refresh();
+        }
+        if(outcomes.Count>0)NeonDialog.Show(this,string.Join("\n",outcomes),"Evolution",MessageBoxButton.OK,MessageBoxImage.Information);
+    }
+}

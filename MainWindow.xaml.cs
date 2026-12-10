@@ -333,7 +333,7 @@ public partial class MainWindow : Window
   }catch{return false;}
  }
  private void UpdateBulkInstallAvailability(){
-     if(HubBuildIdentity.IsTest){ShellInstallButton.IsEnabled=false;return;}
+     if(HubBuildIdentity.IsTest){UpdateEvolutionBulkAvailability();return;}
      var shellState=ShellInstaller.GetState();
      ShellInstallButton.IsEnabled=(shellState==ShellInstaller.State.Missing && UiPayload(ShellInstaller.PayloadPath,ShellInstaller.HasExpectedPayload)) || (ReverbInstaller.GetState()==ReverbInstaller.State.Missing && UiPayload(ReverbInstaller.PayloadPath,ReverbInstaller.HasExpectedPayload)) || (DelayInstaller.GetState()==DelayInstaller.State.Missing && UiPayload(DelayInstaller.PayloadPath,DelayInstaller.HasExpectedPayload)) || (CompressorInstaller.GetState()==CompressorInstaller.State.Missing && UiPayload(CompressorInstaller.PayloadPath,CompressorInstaller.HasExpectedPayload)) || (EqInstaller.GetState()==EqInstaller.State.Missing && UiPayload(EqInstaller.PayloadPath,EqInstaller.HasExpectedPayload)) || (DriveInstaller.GetState()==DriveInstaller.State.Missing && UiPayload(DriveInstaller.PayloadPath,DriveInstaller.HasExpectedPayload)) || (StereoInstaller.GetState()==StereoInstaller.State.Missing && UiPayload(StereoInstaller.PayloadPath,StereoInstaller.HasExpectedPayload)) || (AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Missing && UiPayload(AutoMasterInstaller.PayloadPath,AutoMasterInstaller.HasExpectedPayload)) || (TransientInstaller.GetState()==TransientInstaller.State.Missing && UiPayload(TransientInstaller.PayloadPath,TransientInstaller.HasExpectedPayload)) || (PitchInstaller.GetState()==PitchInstaller.State.Missing && UiPayload(PitchInstaller.PayloadPath,PitchInstaller.HasExpectedPayload)) || (!File.Exists(MeterExePath) && File.Exists(BundledMeterPath));
  }
@@ -404,13 +404,13 @@ public partial class MainWindow : Window
          ShellInstaller.State.Conflict=>"shellOther",
          ShellInstaller.State.ModifiedManaged=>"shellModified",
          _=>"shellMissing"};
-     ShellSectionStatus.Text=T(shellStatusKey);
+     if(!HubBuildIdentity.IsTest)ShellSectionStatus.Text=T(shellStatusKey);
      // A conflicting VST3 must never be overwritten or removed automatically.
      // Explain disabled actions in the selected language.
      ShellInstallButton.ToolTip=BulkHintLabels[Index];
      ShellRemoveButton.ToolTip=BulkHintLabels[Index];
      UpdateBulkInstallAvailability();
-     ShellRemoveButton.IsEnabled=!HubBuildIdentity.IsTest&&(shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || PitchInstaller.GetState()==PitchInstaller.State.Managed || File.Exists(MeterExePath));
+     if(!HubBuildIdentity.IsTest)ShellRemoveButton.IsEnabled=(shellState==ShellInstaller.State.Managed || ReverbInstaller.GetState()==ReverbInstaller.State.Managed || DelayInstaller.GetState()==DelayInstaller.State.Managed || CompressorInstaller.GetState()==CompressorInstaller.State.Managed || EqInstaller.GetState()==EqInstaller.State.Managed || DriveInstaller.GetState()==DriveInstaller.State.Managed || StereoInstaller.GetState()==StereoInstaller.State.Managed || AutoMasterInstaller.GetState()==AutoMasterInstaller.State.Managed || TransientInstaller.GetState()==TransientInstaller.State.Managed || PitchInstaller.GetState()==PitchInstaller.State.Managed || File.Exists(MeterExePath));
      // Selected-product controls are updated after the card list is rebuilt.
      bool shellVerified=shellState is ShellInstaller.State.Managed or ShellInstaller.State.ExternalSameBinary;
      var verifiedIds=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -553,7 +553,8 @@ public partial class MainWindow : Window
   }catch(Exception ex){HubPerformanceTrace.Error("hub.caught",ex);detail="METER X: "+ex.Message;return false;}
  }
  private void InstallShell_Click(object sender,RoutedEventArgs e){
-  if(OperationBusy||HubBuildIdentity.IsTest)return;
+  if(NotifyBusyIfNeeded())return;
+  if(HubBuildIdentity.IsTest){RunEvolutionBulk(false);return;}
   if(NeonDialog.Show(this,new[]{
      "Install available FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X? VST3 installation requires administrator approval. Close FL Studio first.",
      "Installare FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X disponibili? I VST3 richiedono autorizzazione amministratore. Chiudi prima FL Studio.",
@@ -677,7 +678,8 @@ public partial class MainWindow : Window
   }finally{Refresh(false);}
  }
  private void RemoveShell_Click(object sender,RoutedEventArgs e){
-  if(OperationBusy||HubBuildIdentity.IsTest)return;
+  if(NotifyBusyIfNeeded())return;
+  if(HubBuildIdentity.IsTest){RunEvolutionBulk(true);return;}
   if(NeonDialog.Show(this,new[]{
      "Remove HUB-managed FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X? External files are untouched. Close FL Studio and METER X.",
      "Rimuovere FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X gestiti dall'HUB? I file esterni non saranno toccati. Chiudi FL Studio e METER X.",
@@ -1314,7 +1316,7 @@ public partial class MainWindow : Window
   if(fx==null)return;
   RefreshProductReleaseNotes(fx.id);
   if(fx.id=="vocal-remover-x"&&HubBuildIdentity.IsTest){UpdateVocalPreviewPanel(fx.name);return;}
-  VocalComponents.Visibility=Visibility.Collapsed;
+  VocalComponents.Visibility=Visibility.Collapsed;VocalImportButton.Visibility=Visibility.Collapsed;
   RefreshProductFolder();
   MeterPanelInstallButton.ContentTemplate=MeterPanelRemoveButton.ContentTemplate=MeterPanelLaunchButton.ContentTemplate=null;
   MeterPanelInstallButton.Visibility=Visibility.Visible;
@@ -2387,7 +2389,7 @@ public partial class MainWindow : Window
  private void ProductGuide_Click(object sender,RoutedEventArgs e){
   
   var product=plugins.FirstOrDefault(p=>p.id==selectedProductId);
-  if(product!=null)ShowDocumentation(product.name);
+  if(product!=null){if(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest)OpenVocalPreviewGuide();else ShowDocumentation(product.name);}
  }
 
  // Standalone offline product manuals. No WebView, external scripts or network dependencies.
@@ -2543,7 +2545,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    if(id=="sidechain-x")body[1]=italian?"La schermata principale di FX SHELL v3.0.3 mostra Amount, Mix, Rate (Hz), Release (ms), Bypass e la curva di pumping. La scheda Trigger gestisce le modalità disponibili; non confondere Rate in Hz con una divisione musicale.":"The FX SHELL v3.0.3 main view shows Amount, Mix, Rate (Hz), Release (ms), Bypass and the pumping curve. The Trigger tab manages available modes; do not confuse free Rate in Hz with musical division.";
    if(id=="sidechain-x")body[3]=italian?"Se il basso scompare, riduci Amount o Mix. Se senti click, smussa la curva e regola Release. Se il trigger esterno non reagisce, verifica routing e mappatura degli ingressi se supportati.":"If the bass disappears, reduce Amount or Mix. For clicks, smooth the curve and adjust Release. If external triggering fails, verify routing and host input mapping where supported.";
    if(id=="reverb-x")body[1]=italian?"Le sei manopole visibili sono Decay, Pre-Delay, Size, Damping, Width e Mix. Le scorciatoie preset comprendono Room, Hall, Plate, Cathedral e Ambient. Consulta la tabella per ciascun controllo.":"The six visible knobs are Decay, Pre-Delay, Size, Damping, Width and Mix. Preset shortcuts include Room, Hall, Plate, Cathedral and Ambient. See the table for each control.";
-   var remoteManual=RemoteManual(id);if(remoteManual!=null)body=remoteManual.body;else if(id=="vocal-remover-x")body=VocalManualBody();else if(lang>1)body=LocalizedManualBlock("body",id,lang,body);
+   var remoteManual=RemoteManual(id);if(id==VocalPreview.ProductId&&HubBuildIdentity.IsTest)body=VocalManualBody();else if(remoteManual!=null)body=remoteManual.body;else if(lang>1)body=LocalizedManualBlock("body",id,lang,body);
    string back="<a href='#top'>"+(L("Back to contents","Torna all’indice","Volver al índice","Retour au sommaire","Zurück zum Inhalt"))+"</a>";
    for(int i=0;i<headings.Length;i++){
     html.Append("<section id='"+prefix+"section"+i+"'><h2>"+(i+1)+". "+Esc(headings[i])+"</h2>");
@@ -2571,7 +2573,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
    }
    }
    if(!planned){
-    string install=RemoteManual(requestedId)?.install??(requestedId=="vocal-remover-x"?VocalInstallHelp():requestedId=="meter-x"?(L("Install METER X through the HUB and launch it as a standalone application.","Installa METER X tramite HUB e avvialo come applicazione standalone.","Instala METER X desde HUB e inícialo como aplicación independiente.","Installez METER X via le HUB et lancez-le en tant qu’application autonome.","METER X über den HUB installieren und als eigenständige Anwendung starten.")):(L("Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.","Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.","Cierra la DAW, instala desde HUB y en FL Studio abre Options > Manage plugins y ejecuta Find installed plugins. Abre el efecto desde Mixer. Sidechain X, Reverse FX y Stutter FX comparten FX SHELL.","Fermez la STAN, installez via le HUB, puis dans FL Studio ouvrez Options > Manage plugins et lancez Find installed plugins. Ouvrez l’effet depuis le Mixer. Sidechain X, Reverse FX et Stutter FX partagent FX SHELL.","DAW schließen, über den HUB installieren, dann in FL Studio Options > Manage plugins öffnen und Find installed plugins ausführen. Effekt im Mixer öffnen. Sidechain X, Reverse FX und Stutter FX teilen sich FX SHELL.")));
+    string install=(requestedId==VocalPreview.ProductId&&HubBuildIdentity.IsTest?VocalInstallHelp():RemoteManual(requestedId)?.install)??(requestedId=="vocal-remover-x"?VocalInstallHelp():requestedId=="meter-x"?(L("Install METER X through the HUB and launch it as a standalone application.","Installa METER X tramite HUB e avvialo come applicazione standalone.","Instala METER X desde HUB e inícialo como aplicación independiente.","Installez METER X via le HUB et lancez-le en tant qu’application autonome.","METER X über den HUB installieren und als eigenständige Anwendung starten.")):(L("Close your DAW, install through the HUB, then in FL Studio open Options > Manage plugins and run Find installed plugins. Open the effect from the Mixer. Sidechain X, Reverse FX and Stutter FX share FX SHELL.","Chiudi la DAW, installa tramite HUB, poi in FL Studio apri Options > Manage plugins ed esegui Find installed plugins. Apri il plugin dal mixer. Sidechain X, Reverse FX e Stutter FX condividono FX SHELL.","Cierra la DAW, instala desde HUB y en FL Studio abre Options > Manage plugins y ejecuta Find installed plugins. Abre el efecto desde Mixer. Sidechain X, Reverse FX y Stutter FX comparten FX SHELL.","Fermez la STAN, installez via le HUB, puis dans FL Studio ouvrez Options > Manage plugins et lancez Find installed plugins. Ouvrez l’effet depuis le Mixer. Sidechain X, Reverse FX et Stutter FX partagent FX SHELL.","DAW schließen, über den HUB installieren, dann in FL Studio Options > Manage plugins öffnen und Find installed plugins ausführen. Effekt im Mixer öffnen. Sidechain X, Reverse FX und Stutter FX teilen sich FX SHELL.")));
     html.Append("<section id='install'><h2>"+installTitle+"</h2><p>"+Esc(install)+"</p><p>"+(L("Windows x64. Suggested settings are starting points, not required values; controls can vary between builds.","Windows x64. Le impostazioni suggerite sono esempi, non valori obbligatori; i controlli possono variare tra build.","Windows x64. Los ajustes sugeridos son ejemplos, no valores obligatorios; los controles pueden variar entre versiones.","Windows x64. Les réglages conseillés sont des exemples, pas des valeurs obligatoires ; les commandes peuvent varier selon la version.","Windows x64. Empfohlene Einstellungen sind Beispiele, keine Pflichtwerte; Bedienelemente können je nach Build variieren."))+"</p></section>");
    }
    html.Append("<footer>DJ RUSSO FX HUB · "+Esc("v"+(typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")+Test2BuildSuffix)+" · "+(L("Offline documentation","Documentazione offline","Documentación sin conexión","Documentation hors ligne","Offline-Dokumentation"))+" · <a href='https://github.com/djrusso1994/DJ-RUSSO-FX-HUB'>GitHub</a></footer></main></body></html>");
@@ -2726,13 +2728,14 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      productSection=new Border{Child=heading,Background=(Brush)FindResource("CardFillBrush"),CornerRadius=new CornerRadius(7),Padding=new Thickness(7),Margin=new Thickness(0,12,0,6)};
      guideBody.Children.Add(productSection);sectionLinks[product.name.ToUpperInvariant()]=productSection;
      var remote=RemoteManual(product.id);
-     var shortGuide=remote?.body??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());
+     var shortGuide=(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest?new[]{VocalInstallHelp()}.Concat(VocalManualBody()).ToArray():remote?.body)??(product.id=="vocal-remover-x"?VocalManualBody():ProductManuals.TryGetValue(product.id,out var blocks)?(Index>1?LocalizedManualBlock("body",product.id,Index,blocks[0]):blocks[Index]):Array.Empty<string>());
      foreach(var line in shortGuide.Take(2))guideBody.Children.Add(ExtraText(line));
      var jump=SectionNavigationButton(product.name,product.name,out _);var captured=productSection;jump.Click+=(_,_)=>navigation.Navigate(captured);guideGroups[1].Children.Add(jump);
      guideBody.Children.Add(ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
     }else{
      int next=guideBody.Children.IndexOf(productSection)+1;
      while(next<guideBody.Children.Count&&guideBody.Children[next] is not Border)next++;
+     if(product.id==VocalPreview.ProductId&&HubBuildIdentity.IsTest){guideBody.Children.Insert(next,ExtraText(VocalInstallHelp()));next++;}
      guideBody.Children.Insert(next,ExtraAction(T2("Full HTML manual","Manuale HTML completo","Manual HTML completo","Manuel HTML complet","Vollständiges HTML-Handbuch"),NotesGlyph,(_,_)=>OpenProductManual(product.id,product.name)));
     }
    }
