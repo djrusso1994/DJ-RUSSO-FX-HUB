@@ -130,7 +130,6 @@ public partial class MainWindow
     private async Task CheckEvolutionPluginUpdatesAsync()
     {
         if(OperationBusy)return;
-        if(evolutionFeedBusy){NeonToast.Show(this,T2("Catalog check already running.","Controllo catalogo già in corso.","Comprobación en curso.","Vérification en cours.","Katalogprüfung läuft bereits."));return;}
         pluginCheckBusy=true;PluginUpdatesButton.IsEnabled=false;
         PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
         InlineProgressStatus.Text=T2("Checking all products…","Controllo tutti i prodotti…","Comprobando productos…","Vérification des produits…","Alle Produkte prüfen…");
