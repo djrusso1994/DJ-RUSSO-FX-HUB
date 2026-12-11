@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 15,
+  "revision": 16,
   "themes": [
     {
       "id": "neon-ghost",
@@ -289,11 +289,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "1.2.7",
-      "tag": "evolution-meter-x-1.2.7-test",
-      "manifestFile": "meter-x-1.2.7.manifest.json",
+      "version": "1.2.8",
+      "tag": "evolution-meter-x-1.2.8-test",
+      "manifestFile": "meter-x-1.2.8.manifest.json",
       "manifestSizeBytes": 900,
-      "manifestSha256": "58b1fe3d3edf6c6a7c80628839f247177eda47e590a767fdb64df6b6a6f305f9",
+      "manifestSha256": "4e9b9e043f3cca2211de39db33e6f5c6b9d25022a0573fab04654f2f374ab12c",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -936,6 +936,65 @@
               "Los metadatos del ejecutable coinciden con la versión de la aplicación.",
               "Les métadonnées de l'exécutable correspondent à la version de l'application.",
               "Die EXE-Versionsmetadaten stimmen jetzt mit der Anwendungsversion überein."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-neon-ghost-128",
+      "productId": "meter-x",
+      "version": "1.2.8",
+      "date": "2026-12-11",
+      "title": [
+        "Neon Ghost redesign",
+        "Restyling Neon Ghost",
+        "Rediseño Neon Ghost",
+        "Refonte Neon Ghost",
+        "Neon Ghost Neugestaltung"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Rounded glass window and panels, scalable brand typography and dark custom settings.",
+              "Finestra e pannelli in vetro arrotondati, scritte scalabili e impostazioni scure personalizzate.",
+              "Ventana y paneles de vidrio redondeados, tipografía escalable y ajustes oscuros personalizados.",
+              "Fenêtre et panneaux arrondis, typographie vectorielle et paramètres sombres personnalisés.",
+              "Abgerundetes Glasfenster, skalierbare Schrift und dunkle Einstellungen."
+            ],
+            [
+              "Subtle animated particles in Balanced and Ultra; Eco stays lightweight.",
+              "Particelle animate discrete in Bilanciato e Ultra; Eco resta leggero.",
+              "Partículas animadas discretas en Equilibrado y Ultra; Eco sigue ligero.",
+              "Particules discrètes en Équilibré et Ultra ; Eco reste léger.",
+              "Dezente animierte Partikel in Ausgewogen und Ultra; Eco bleibt schlank."
+            ]
+          ]
+        },
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Adaptive spectrum and correlation scales; improved peak/RMS layout.",
+              "Scale adattive di spettro e correlazione; disposizione Peak/RMS migliorata.",
+              "Escalas adaptables de espectro y correlación; diseño Peak/RMS mejorado.",
+              "Échelles adaptatives du spectre et de la corrélation ; disposition Peak/RMS améliorée.",
+              "Adaptive Spektrum- und Korrelationsskalen; verbessertes Peak/RMS-Layout."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "Batched waveform and spectrogram drawing; audio capture and FFT unchanged.",
+              "Disegno ottimizzato di waveform e spettrogramma; acquisizione audio e FFT invariate.",
+              "Dibujo optimizado de forma de onda y espectrograma; captura de audio y FFT sin cambios.",
+              "Rendu optimisé de la forme d’onde et du spectrogramme ; capture audio et FFT inchangées.",
+              "Optimierte Wellenform- und Spektrogrammdarstellung; Audioaufnahme und FFT unverändert."
             ]
           ]
         }
