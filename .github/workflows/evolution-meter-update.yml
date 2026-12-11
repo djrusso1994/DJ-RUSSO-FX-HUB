@@ -2,7 +2,7 @@ name: Evolution - independent METER X 1.2.7 test update
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
-    paths: ['delivery/meter-x-1.2.7/DJ RUSSO METER X.exe']
+    paths: ['delivery/meter-x-1.2.7/DJ RUSSO METER X.exe', '.github/workflows/evolution-meter-update.yml', 'tools/package-meter-update.py', 'tools/publish-meter-feed.py']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: evolution-meter-x-1.2.7-test
-      PACKAGE_DIR: ${{ runner.temp }}/meter-packages
+      PACKAGE_DIR: ${{ github.workspace }}/.meter-packages
     steps:
       - uses: actions/checkout@v5
       - name: Package verified METER X binary
