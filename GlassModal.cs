@@ -202,6 +202,7 @@ internal static class GlassModal
         var diagnosticDriver=HubPerformanceTrace.TakeModalDriver();
         var owner=CurrentOwner(dialog.Owner);
         if(owner!=null&&!ReferenceEquals(owner,dialog)){dialog.Owner=owner;Fit(dialog,owner);}
+        using var bounds=ModalWorkArea.Track(dialog,owner);
         using var blur=Blur(owner,deferActivation:animate);
         modals.Add(dialog);
         using var feedback=new GlassFocusFeedback(dialog,canClose);
@@ -274,8 +275,10 @@ internal static class GlassModal
     public static void Attach(Window dialog,bool animate=true)
     {
         // For existing modeless progress and informational toasts.
-        var lease=Blur(CurrentOwner(dialog.Owner));
-        dialog.Closed+=(_,_)=>lease.Dispose();
+        var owner=CurrentOwner(dialog.Owner);var lease=Blur(owner);
+        if(owner!=null)Fit(dialog,owner);
+        var bounds=ModalWorkArea.Track(dialog,owner);
+        dialog.Closed+=(_,_)=>{bounds.Dispose();lease.Dispose();};
         if(animate)dialog.Loaded+=(_,_)=>FadeIn(dialog);
     }
     // Shared readable glass: retain theme hue and highlights, never expose underlying text.

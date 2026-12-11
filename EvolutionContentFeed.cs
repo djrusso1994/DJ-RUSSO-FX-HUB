@@ -234,8 +234,18 @@ public partial class MainWindow{
  private void ShowEvolutionHint(){
   if(!IsLoaded||!IsVisible||WindowState==WindowState.Minimized||EvolutionUnreadCount==0||evolutionPopup?.IsOpen==true)return;
   CloseEvolutionHint();
-  var text=new TextBlock{Text=T2("New content — open the bell above","Nuovi contenuti — apri la campanella in alto","Nuevo contenido — abre la campana","Nouveau contenu — ouvrez la cloche","Neue Inhalte — Glocke oben öffnen"),TextWrapping=TextWrapping.Wrap,MaxWidth=290,Foreground=(Brush)FindResource("FgBrush"),Padding=new Thickness(10)};
-  evolutionHint=new Popup{PlacementTarget=EvolutionBell,Placement=PlacementMode.Bottom,HorizontalOffset=-220,StaysOpen=true,AllowsTransparency=true,IsHitTestVisible=false,Child=new Border{Child=text,Background=(Brush)FindResource("BgBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8)}};
+  int count=EvolutionUnreadCount;
+  var body=new DockPanel{Width=Math.Min(336,GlassModal.AvailableWorkArea(this).Width-20)};
+  var glyph=GlassModal.VectorGlyph("M4,14 H20 L17,11 V7 A5,5 0 0 0 7,7 V11 Z M10,17 Q12,20 14,17",(Brush)FindResource("SecondaryBrush"),24);
+  var plate=new Border{Child=glyph,Background=GlassModal.ReadableSurface(this,true),CornerRadius=new CornerRadius(8),Padding=new Thickness(9),Margin=new Thickness(0,0,10,0),VerticalAlignment=VerticalAlignment.Center};
+  DockPanel.SetDock(plate,Dock.Left);body.Children.Add(plate);
+  var labels=new StackPanel();
+  labels.Children.Add(new TextBlock{Text=T2("New content available","Nuovi contenuti disponibili","Nuevo contenido disponible","Nouveaux contenus disponibles","Neue Inhalte verfügbar"),Foreground=(Brush)FindResource("SecondaryBrush"),FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,FontSize=14});
+  labels.Children.Add(new TextBlock{Text=count+" · "+T2("Unread notifications","Notifiche da leggere","Notificaciones sin leer","Notifications non lues","Ungelesene Meldungen"),Foreground=(Brush)FindResource("FgBrush"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,0),FontSize=13});
+  labels.Children.Add(new TextBlock{Text=T2("Open the bell to see what’s new.","Apri la campanella per scoprire le novità.","Abre la campana para ver las novedades.","Ouvrez la cloche pour voir les nouveautés.","Glocke öffnen, um Neuigkeiten zu sehen."),Foreground=(Brush)FindResource("InfoBrush"),TextWrapping=TextWrapping.Wrap,FontSize=12,Margin=new Thickness(0,3,0,0)});
+  body.Children.Add(labels);
+  var frame=new Border{Child=body,Padding=new Thickness(11),Background=GlassModal.ReadableSurface(this),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12)};
+  evolutionHint=new Popup{PlacementTarget=EvolutionBell,Placement=PlacementMode.Bottom,HorizontalOffset=40-body.Width-22,StaysOpen=true,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?PopupAnimation.None:PopupAnimation.Fade,IsHitTestVisible=false,Child=frame};
   evolutionHint.IsOpen=true;evolutionHintTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(5)};evolutionHintTimer.Tick+=(_,_)=>CloseEvolutionHint();evolutionHintTimer.Start();
   Closed+=(_,_)=>CloseEvolutionHint();
  }

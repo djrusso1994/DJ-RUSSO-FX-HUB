@@ -2125,7 +2125,8 @@ public partial class MainWindow : Window
   Metric(count+" / "+total,new[]{"VST effects detected","Effetti VST rilevati","Efectos VST detectados","Effets VST détectés","Erkannte VST-Effekte"}[Index]);
   Metric((total-count).ToString(),new[]{"Not verified","Non verificati","No verificados","Non vérifiés","Nicht verifiziert"}[Index]);
    Metric(StandaloneCatalog().Count(StandaloneDetected)+" / "+StandaloneCatalog().Count(),T2("Standalone apps detected","Applicazioni standalone rilevate","Aplicaciones independientes detectadas","Applications autonomes détectées","Erkannte eigenständige Anwendungen"));
-  FitScanColumns(metrics,400);
+  void FitMetrics(double width){int cols=width>=690?3:width>=400?2:1;if(metrics.Columns!=cols)metrics.Columns=cols;}
+  metrics.SizeChanged+=(_,e)=>FitMetrics(e.NewSize.Width);metrics.Loaded+=(_,_)=>FitMetrics(metrics.ActualWidth);
   ScanVisualResults.Children.Add(metrics);
   ScanVisualResults.Children.Add(new NeonProgressBar{Minimum=0,Maximum=Math.Max(1,total),Value=count,Height=7,Foreground=cyan,Background=surface,Margin=new Thickness(3,0,3,8)});
   var rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
@@ -2143,7 +2144,8 @@ public partial class MainWindow : Window
   FitScanColumns(rows,540);
   ScanVisualResults.Children.Add(rows);
   ScanVisualResults.Children.Add(new TextBlock{Text=new[]{"Standalone application","Applicazione standalone","Aplicación independiente","Application autonome","Eigenständige Anwendung"}[Index],Foreground=cyan,FontWeight=FontWeights.SemiBold,Margin=new Thickness(3,8,3,3)});
-  rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=1};
+  rows=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
+  FitScanColumns(rows,540);
   foreach(var p in StandaloneCatalog())Product(p.id,p.name,StandaloneDetected(p),false,false," · EXE");
   ScanVisualResults.Children.Add(rows);
  }

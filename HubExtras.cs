@@ -486,11 +486,14 @@ public partial class MainWindow
         if(OperationBusy)return;
         var body=new StackPanel();
         var dialog=ExtrasWindow(T2("Version Manager","Gestione versioni","Gestor de versiones","Gestion des versions","Versionsmanager"),body);
+        dialog.Width=Math.Min(1020,GlassModal.AvailableWorkArea(this).Width);
         var hub=new StackPanel();
         hub.Children.Add(ExtraText("DJ RUSSO FX HUB",true));
         hub.Children.Add(ExtraText(T2("Installed HUB version: ","Versione HUB installata: ","Versión instalada: ","Version installée : ","Installierte Version: ")+
             (typeof(MainWindow).Assembly.GetName().Version?.ToString(3)??"0.8.49")));
-        hub.Children.Add(ExtraAction(T2("Open official release archive","Apri archivio release ufficiali","Abrir versiones oficiales","Ouvrir les versions officielles","Offizielle Releases öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
+        var hubActions=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
+        hub.Children.Add(hubActions);
+        hubActions.Children.Add(ExtraAction(T2("Open official release archive","Apri archivio release ufficiali","Abrir versiones oficiales","Ouvrir les versions officielles","Offizielle Releases öffnen"),"M2,5 H8 L10,7 H18 L16,17 H2 Z M2,10 H19 L16,17",(_,_)=>{
             Process.Start(new ProcessStartInfo("https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases"){UseShellExecute=true});
         }));
         hub.Children.Add(ExtraText(T2("Back up before running an older installer. Older releases may not recognize newly added plugins.",
@@ -498,7 +501,7 @@ public partial class MainWindow
             "Haz una copia antes de instalar una versión anterior. Puede no reconocer plugins nuevos.",
             "Sauvegardez avant d'installer une ancienne version. Elle peut ignorer les nouveaux plugins.",
             "Vor einer älteren Installation sichern. Ältere Versionen erkennen neue Plugins eventuell nicht.")));
-        if(HubBuildIdentity.IsTest){hub.Children.Add(MakeReleaseNotesButton("hub",dialog));hub.Children.Add(ExtraAction(T2("All release notes","Tutti i changelog","Todas las notas","Toutes les notes","Alle Versionshinweise"),NotesGlyph,(_,_)=>ShowReleaseNotes(null,dialog)));}
+        if(HubBuildIdentity.IsTest){hubActions.Children.Add(MakeReleaseNotesButton("hub",dialog));hubActions.Children.Add(ExtraAction(T2("All release notes","Tutti i changelog","Todas las notas","Toutes les notes","Alle Versionshinweise"),NotesGlyph,(_,_)=>ShowReleaseNotes(null,dialog)));}
         body.Children.Add(ExtraCard(hub));
         var packages=new StackPanel();
         packages.Children.Add(ExtraText(HubBuildIdentity.IsTest?T2("Product versions","Versioni dei prodotti","Versiones de productos","Versions des produits","Produktversionen"):T2("Bundled plugin versions","Versioni dei plugin inclusi","Versiones incluidas","Versions incluses","Enthaltene Plugin-Versionen"),true));
@@ -507,10 +510,22 @@ public partial class MainWindow
             "Solo se pueden instalar paquetes actuales verificados. La sustitución por versiones anteriores aún no está habilitada.",
             "Seuls les paquets actuels vérifiés sont installables. Le remplacement par d'anciennes versions n'est pas encore activé.",
             "Nur geprüfte aktuelle Pakete sind installierbar. Der Austausch gegen ältere VST ist noch nicht aktiviert.")));
-        void VersionRow(string name,string version,string status){
-            var row=new DockPanel{Margin=new Thickness(0,0,0,5)};
+        var versionGrid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
+        packages.Children.Add(versionGrid);
+        versionGrid.SizeChanged+=(_,e)=>{int cols=e.NewSize.Width>=650?2:1;if(versionGrid.Columns!=cols)versionGrid.Columns=cols;};
+        StackPanel VersionRow(string name,string version,string status){
+            var row=new DockPanel{Margin=new Thickness(0,0,0,3)};
             var glyph=NeonDialog.CreateProductIcon(name,(Brush)FindResource("BgBrush"),(Brush)FindResource("SecondaryBrush"));DockPanel.SetDock(glyph,Dock.Left);row.Children.Add(glyph);
-            var label=new StackPanel();label.Children.Add(ExtraText(name+"  •  "+version,true));if(status.Length>0)label.Children.Add(ExtraText(status));row.Children.Add(label);var wrapper=new StackPanel();wrapper.Children.Add(row);packages.Children.Add(ExtraCard(wrapper));
+            var label=new StackPanel();var heading=ExtraText(name+"  •  "+version,true);heading.FontSize=14;heading.Margin=new Thickness(0,0,0,3);label.Children.Add(heading);
+            if(status.Length>0){var text=ExtraText(status);text.Margin=new Thickness(0,0,0,3);label.Children.Add(text);}row.Children.Add(label);
+            var wrapper=new StackPanel();wrapper.Children.Add(row);
+            var card=ExtraCard(wrapper);card.Padding=new Thickness(9);card.Margin=new Thickness(3,3,3,3);versionGrid.Children.Add(card);return wrapper;
+        }
+        void AddProductActions(StackPanel row,string productId,string notesId){
+            var actions=new System.Windows.Controls.Primitives.UniformGrid{Columns=ReleaseNotesFor(notesId).Any()?2:1};
+            if(ReleaseNotesFor(notesId).Any()){var notes=MakeReleaseNotesButton(notesId,dialog);notes.MinHeight=30;notes.Margin=new Thickness(0,3,3,0);actions.Children.Add(notes);}
+            var open=ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(productId);});
+            open.MinHeight=30;open.Margin=new Thickness(3,3,0,0);actions.Children.Add(open);row.Children.Add(actions);
         }
         if(HubBuildIdentity.IsTest){
             var listed=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -520,20 +535,14 @@ public partial class MainWindow
                 listed.Add(r.productId);foreach(var effect in r.effectIds??Array.Empty<string>())listed.Add(effect);
                 var installed=KnownInstalledVersion(r.productId);
                 var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(installed==null?"—":"v"+installed)+"  •  "+T2("Available: ","Disponibile: ","Disponible: ","Disponible : ","Verfügbar: ")+"v"+r.version;
-                VersionRow(r.productId=="fx-shell"?"FX SHELL":p.name,"v"+r.version,state+(HasEvolutionUpdate(r.productId)?"\n"+EvolutionUpdateLabel:""));
-                if(ReleaseNotesFor(r.productId).Any())packages.Children.Add(MakeReleaseNotesButton(r.productId,dialog));
-                {
-                    var id=p.id;
-                    packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(id);}));
-                }
+                var card=VersionRow(r.productId=="fx-shell"?"FX SHELL":p.name,"v"+r.version,state+(HasEvolutionUpdate(r.productId)?"\n"+EvolutionUpdateLabel:""));
+                AddProductActions(card,p.id,r.productId);
             }
             foreach(var p in ActiveCatalog().Where(p=>!listed.Contains(p.id))){
                 var local=KnownInstalledVersion(p.id);
                 var state=T2("Installed: ","Installato: ","Instalado: ","Installé : ","Installiert: ")+(local==null?"—":"v"+local)+" · "+(p.id==VocalPreview.ProductId?VocalPreviewBadgeTip:T2("Check product availability","Verifica disponibilità del prodotto","Consultar disponibilidad","Vérifier disponibilité","Verfügbarkeit prüfen"));
-                VersionRow(p.name,CatalogVersion(p),state);
-                if(ReleaseNotesFor(p.id).Any())packages.Children.Add(MakeReleaseNotesButton(p.id,dialog));
-                var id=p.id;
-                packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(id);}));
+                var card=VersionRow(p.name,CatalogVersion(p),state);
+                AddProductActions(card,p.id,p.id);
             }
         }else{
             VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");
