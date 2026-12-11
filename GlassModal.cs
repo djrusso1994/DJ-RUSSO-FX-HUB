@@ -274,7 +274,7 @@ internal static class GlassModal
     }
     public static void Attach(Window dialog,bool animate=true)
     {
-        // For existing modeless progress and informational toasts.
+        // For modeless progress dialogs only. NeonToast owns its positioning and never blurs the owner.
         var owner=CurrentOwner(dialog.Owner);var lease=Blur(owner);
         if(owner!=null)Fit(dialog,owner);
         var bounds=ModalWorkArea.Track(dialog,owner);

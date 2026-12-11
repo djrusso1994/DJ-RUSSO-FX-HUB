@@ -175,7 +175,10 @@ internal static class NeonToast
         };
         bool animate=(owner as MainWindow)?.GraphicsProfile!=0;
         if(animate)border.Opacity=0;else slide.Y=0;
-        GlassModal.Attach(window,false);window.Show();
+        // A toast is non-modal: its own Position() anchors it at the bottom right.
+        // Never attach modal blur or adaptive-dialog centering to it.
+        window.Show();
+        if(window.IsVisible)Position();
         if(animate){border.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(1,TimeSpan.FromMilliseconds(320)));slide.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(0,TimeSpan.FromMilliseconds(320)){EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}});}
         if(animate){var elapsed=new DoubleAnimation(100,0,timer.Interval);Timeline.SetDesiredFrameRate(elapsed,15);lifetime.BeginAnimation(ProgressBar.ValueProperty,elapsed);}
         timer.Start();
