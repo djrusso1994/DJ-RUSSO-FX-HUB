@@ -2,34 +2,38 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
+// The Analyzer uses the entire body width. No visible outer scrollbar.
+ // On unusually small work areas, retain wheel/keyboard access as a safety fallback.
 internal sealed class NeonViewport:Panel{
     private Panel? content;private int extent,offset;
     internal Color Accent=Color.MediumPurple;
-    internal int ContentWidth=>Math.Max(1,ClientSize.Width-Math.Max(9,DeviceDpi/10));
+    internal int ContentWidth=>Math.Max(1,ClientSize.Width);
     internal NeonViewport(){DoubleBuffered=true;AutoScroll=false;TabStop=false;}
     internal void Attach(Panel panel){
         content=panel;panel.AutoScroll=false;Controls.Add(panel);
         panel.MouseWheel+=Wheel;
-        foreach(Control c in panel.Controls)if(c is not NeonLog&&c is not ComboBox)c.MouseWheel+=Wheel;
+        foreach(Control c in panel.Controls){
+            if(c is not NeonLog&&c is not ComboBox)c.MouseWheel+=Wheel;
+            c.Enter+=(_,_)=>EnsureVisible(c);
+        }
     }
     internal void SetExtent(int height){extent=Math.Max(0,height);Reposition();}
     internal void ScrollTop(){offset=0;Reposition();}
     private int MaxOffset=>Math.Max(0,extent-ClientSize.Height);
-    private void Reposition(){if(content==null)return;offset=Math.Clamp(offset,0,MaxOffset);content.Bounds=new Rectangle(0,-offset,ContentWidth,Math.Max(extent,ClientSize.Height));Invalidate();}
-    protected override void OnResize(EventArgs e){base.OnResize(e);Reposition();}
-    private void Wheel(object? sender,MouseEventArgs e){offset-=e.Delta*Math.Max(1,DeviceDpi/3)/120;Reposition();}
-    protected override void OnMouseWheel(MouseEventArgs e){base.OnMouseWheel(e);Wheel(this,e);}
-    protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.X>=ContentWidth&&MaxOffset>0){offset=(int)(MaxOffset*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));Reposition();Capture=true;}}
-    protected override void OnMouseMove(MouseEventArgs e){base.OnMouseMove(e);if(Capture&&e.Button==MouseButtons.Left){offset=(int)(MaxOffset*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));Reposition();}}
-    protected override void OnMouseUp(MouseEventArgs e){Capture=false;base.OnMouseUp(e);}
-    protected override void OnPaint(PaintEventArgs e){
-        base.OnPaint(e);if(MaxOffset<=0)return;
-        int inset=Math.Max(12,DeviceDpi/8),track=Height-2*inset;if(track<24)return;
-        int h=Math.Clamp((int)(track*(double)ClientSize.Height/Math.Max(1,extent)),Math.Min(22,track),Math.Max(22,(int)(track*.76)));
-        h=Math.Min(h,track);int y=inset+(track-h)*offset/MaxOffset;
-        using var pen=new Pen(Color.FromArgb(135,Accent),Math.Max(2,DeviceDpi/48f)){StartCap=LineCap.Round,EndCap=LineCap.Round};
-        int x=(ContentWidth+Width)/2;e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.DrawLine(pen,x,y+3,x,y+h-3);
+    private void Reposition(){
+        if(content==null)return;
+        offset=Math.Clamp(offset,0,MaxOffset);
+        content.Bounds=new Rectangle(0,-offset,ContentWidth,Math.Max(extent,ClientSize.Height));Invalidate();
     }
+    private void EnsureVisible(Control c){
+        if(MaxOffset==0||!c.Visible)return;
+        if(c.Top<offset)offset=c.Top;
+        else if(c.Bottom>offset+ClientSize.Height)offset=c.Bottom-ClientSize.Height;
+        Reposition();
+    }
+    protected override void OnResize(EventArgs e){base.OnResize(e);Reposition();}
+    private void Wheel(object? sender,MouseEventArgs e){if(MaxOffset==0)return;offset-=e.Delta*Math.Max(1,DeviceDpi/3)/120;Reposition();}
+    protected override void OnMouseWheel(MouseEventArgs e){base.OnMouseWheel(e);Wheel(this,e);}
 }
 internal sealed class NeonLog:Control{
     private readonly List<string> lines=new(),wrapped=new();private int first;private bool follow=true;

@@ -6,7 +6,7 @@ internal sealed class NeonActionButton:Button
 {
     private readonly string glyph;
     private bool over,down;
-    internal bool Primary,QuietMotion;
+    internal bool Primary,QuietMotion,MenuOpen;
     internal Color Accent=Color.FromArgb(163,106,255),Highlight=Color.FromArgb(125,239,255);
     public NeonActionButton(string glyph)
     {
@@ -36,7 +36,7 @@ internal sealed class NeonActionButton:Button
         if(down)top=ControlPaint.Dark(top,.1f);
         using var fill=new LinearGradientBrush(rect,top,BackColor,90f);g.FillPath(fill,shape);
         // The gradient supplies the highlight; avoid isolated bright lines.
-        using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused?Highlight:Color.FromArgb(Primary?220:120,Accent),1.2f);
+        using var border=new Pen(!Enabled?Color.FromArgb(110,Accent):over||Focused||MenuOpen?Highlight:Color.FromArgb(Primary?220:120,Accent),1.2f);
         g.DrawPath(border,shape);
         var textColor=Enabled?ForeColor:Color.FromArgb(125,ForeColor);
         using var pen=new Pen(Enabled?Highlight:textColor,1.6f){StartCap=LineCap.Round,EndCap=LineCap.Round,LineJoin=LineJoin.Round};
@@ -57,7 +57,8 @@ internal sealed class NeonActionButton:Button
             case "flag":g.DrawLines(pen,new[]{P(2,16),P(2,1),P(15,1),P(12,6),P(15,10),P(2,10)});break;
             default:g.DrawLines(pen,new[]{P(1,15),P(1,2),P(7,2),P(9,5),P(16,5),P(16,15),P(1,15)});break;
         }
-        g.Restore(transform);int left=(int)Math.Ceiling(36*unit);if(!string.IsNullOrEmpty(Text))TextRenderer.DrawText(g,Text,Font,new Rectangle(left,0,Math.Max(0,Width-left-(int)(9*unit)),Height),textColor,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis);
+        if(glyph=="globe"){float ax=Width/unit-17,ay=Height/(2*unit);float dy=MenuOpen?-1:1;g.DrawLines(pen,new[]{new PointF(ax-4,ay-2*dy),new PointF(ax,ay+2*dy),new PointF(ax+4,ay-2*dy)});}
+        g.Restore(transform);int left=(int)Math.Ceiling(36*unit),right=(int)((glyph=="globe"?28:9)*unit);if(!string.IsNullOrEmpty(Text))TextRenderer.DrawText(g,Text,Font,new Rectangle(left,0,Math.Max(0,Width-left-right),Height),textColor,TextFormatFlags.VerticalCenter|TextFormatFlags.Left|TextFormatFlags.WordBreak|TextFormatFlags.EndEllipsis);
     }
 }
 

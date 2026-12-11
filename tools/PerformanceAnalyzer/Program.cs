@@ -59,15 +59,21 @@ internal sealed partial class Analyzer:Form
         try{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);ShowIcon=true;}catch{}
         heading.ForeColor=cyan;remaining.ForeColor=cyan;remaining.Font=new Font("Segoe UI",11,FontStyle.Bold);progress.Font=new Font("Segoe UI",12,FontStyle.Bold);section.ForeColor=cyan;section.Font=new Font("Segoe UI",11,FontStyle.Bold);
         intro.AutoSize=false;intro.MaximumSize=Size.Empty;
-        language.Text=it?"Italiano  ▾":"English  ▾";
+        language.Text=it?"Italiano":"English";
         language.Accent=accent;language.Highlight=cyan;language.QuietMotion=quietMotion;language.MinimumSize=Size.Empty;
-        var languages=new ContextMenuStrip{BackColor=panel,ForeColor=fg,ShowImageMargin=false,RenderMode=ToolStripRenderMode.Professional};
+        var languages=new NeonLanguageMenu(panel,fg,accent,cyan);
         foreach(var locale in new[]{"English","Italiano"}){
-            var item=new ToolStripMenuItem(locale){BackColor=panel,ForeColor=fg,AutoSize=false,Height=Math.Max(34,(int)Math.Round(34*DeviceDpi/96d))};
-            item.Click+=(_,_)=>{it=locale=="Italiano";language.Text=locale+"  ▾";Labels();LayoutAnalyzer();};
+            var item=new ToolStripMenuItem(locale){Tag=locale=="Italiano",BackColor=panel,ForeColor=fg,AutoSize=false};
+            item.Click+=(_,_)=>{it=locale=="Italiano";language.Text=locale;Labels();LayoutAnalyzer();};
             languages.Items.Add(item);
         }
-        language.Click+=(_,_)=>{languages.MinimumSize=new Size(language.Width,0);foreach(ToolStripItem item in languages.Items){item.Width=language.Width-4;if(item is ToolStripMenuItem m)m.Checked=m.Text==(it?"Italiano":"English");}languages.Show(language,new Point(0,language.Height));};
+        language.Click+=(_,_)=>{
+            if(languages.Visible){languages.Close();return;}
+            languages.Prepare(language.Width,DeviceDpi,it);
+            languages.Show(language,new Point(0,language.Height+Math.Max(2,DeviceDpi/32)));
+        };
+        languages.Opened+=(_,_)=>{language.MenuOpen=true;language.Invalidate();};
+        languages.Closed+=(_,_)=>{language.MenuOpen=false;language.Invalidate();};
         Disposed+=(_,_)=>languages.Dispose();
         foreach(var c in new Control[]{hero,heading,language,intro,path,browse,auto,manual,mark,stop,open,copy,saveZip,finish,details,section,progress,remaining,log,summary,restoreGraphics,statusStrip,recommendation})viewport.Controls.Add(c);
         viewport.BackColor=bg;scrollHost.BackColor=bg;scrollHost.Accent=accent;scrollHost.Attach(viewport);scrollHost.Dock=DockStyle.None;scrollHost.Anchor=AnchorStyles.Top|AnchorStyles.Left;Controls.Add(scrollHost);
@@ -101,7 +107,7 @@ internal sealed partial class Analyzer:Form
         copy.Click+=(_,_)=>{if(zipPath!=null)try{var files=new System.Collections.Specialized.StringCollection();files.Add(zipPath);Clipboard.SetFileDropList(files);Say(L("ZIP copied to clipboard.","ZIP copiato negli appunti."));}catch{Say(L("Clipboard unavailable.","Appunti non disponibili."));}};
         saveZip.Click+=(_,_)=>SaveReportCopy();
         finish.Click+=(_,_)=>ReopenHubAndClose();
-        details.Click+=(_,_)=>{showDetails=!showDetails;details.Text=showDetails?L("Hide details","Nascondi dettagli"):L("Show details","Mostra dettagli");LayoutAnalyzer();};
+        details.Click+=(_,_)=>{showDetails=!showDetails;details.Text=showDetails?L("Hide details","Nascondi dettagli"):L("Show details","Mostra dettagli");FitToScreen(false);LayoutChrome();};
         FormClosing+=(_,e)=>{
             if(running){e.Cancel=true;Say(L("Finish the recording before closing.","Termina la registrazione prima di chiudere."));}
         };
@@ -124,7 +130,7 @@ internal sealed partial class Analyzer:Form
             }
             Check();
             // Verify that the two setup choices and the language selector fit at the standard size.
-            if(scrollHost.ClientSize.Height>=390*DeviceDpi/96d&&(auto.Bottom>scrollHost.ClientSize.Height||manual.Bottom>scrollHost.ClientSize.Height||language.Bottom>scrollHost.ClientSize.Height))throw new InvalidOperationException("Analyzer setup actions clipped.");
+            if(scrollHost.ClientSize.Height>=400*DeviceDpi/96d&&scrollHost.ContentWidth>=600*DeviceDpi/96d&&(auto.Bottom>scrollHost.ClientSize.Height||manual.Bottom>scrollHost.ClientSize.Height||language.Bottom>scrollHost.ClientSize.Height))throw new InvalidOperationException("Analyzer setup actions clipped.");
             finishedView=true;reportReady=true;completedAll=true;summary.SetResult("00:23",1,1,0,it,true);
             summary.SetMetrics("10%","35%","400 MB","42 ms");
             FitToScreen(false);LayoutChrome();Check();
@@ -166,7 +172,7 @@ internal sealed partial class Analyzer:Form
         int pad=Math.Max(8,DeviceDpi/12);
         var max=new Size(Math.Max(200,work.Width-2*pad),Math.Max(200,work.Height-2*pad));
         MinimumSize=Size.Empty;MaximumSize=Size.Empty;
-        Size=new Size(Math.Min((int)Math.Round(760*DeviceDpi/96d),max.Width),Math.Min((int)Math.Round((!running&&!finishedView?440:700)*DeviceDpi/96d),max.Height));
+        Size=new Size(Math.Min((int)Math.Round(760*DeviceDpi/96d),max.Width),Math.Min((int)Math.Round((!running&&!finishedView?(OptimizerBackupAvailable?530:480):finishedView&&showDetails?810:700)*DeviceDpi/96d),max.Height));
         MinimumSize=MaximumSize=Size;
         int radius=Math.Max(8,(int)Math.Round(15*DeviceDpi/96d));using var shape=RoundedWindow(radius);var previous=Region;Region=new Region(shape);previous?.Dispose();Invalidate();
         if(center)Location=new Point(work.Left+(work.Width-Width)/2,work.Top+(work.Height-Height)/2);
@@ -177,7 +183,7 @@ internal sealed partial class Analyzer:Form
         layoutBusy=true;viewport.SuspendLayout();
         try{
             int S(int n)=>Math.Max(1,(int)Math.Round(n*DeviceDpi/96d));
-            int pad=S(18),gap=S(8),w=Math.Max(1,scrollHost.ContentWidth-2*pad);
+            int pad=S(14),gap=S(6),w=Math.Max(1,scrollHost.ContentWidth-2*pad);
             int x=pad,y=pad;
             bool setup=!running&&!finishedView;
             heading.Visible=false;section.Visible=true;hero.Visible=true;language.Visible=setup;intro.Visible=!running;
@@ -195,7 +201,7 @@ internal sealed partial class Analyzer:Form
             heading.Text=setup?"PERFORMANCE ANALYZER":running?L("Analysis in progress","Analisi in corso"):completedAll?L("Analysis complete","Analisi completata"):L("Analysis finished","Analisi terminata");
             hero.SetCopy(heading.Text,L("DJ RUSSO FX · Local performance diagnostics","DJ RUSSO FX · Diagnostica prestazioni locale"),setup?L("41 automatic phases  /  manual recording","41 fasi automatiche  /  registrazione manuale"):running?L("Live test · measurements in progress","Test live · misurazioni in corso"):L("Report & export","Report ed esportazione"));
             hero.Bounds=new Rectangle(x,y,w,S(90));y+=hero.Height+gap;
-            if(setup){language.Bounds=new Rectangle(x,y,Math.Min(w,S(140)),S(36));y+=language.Height+gap;}
+            if(setup){language.Bounds=new Rectangle(x,y,Math.Min(w,S(164)),S(36));y+=language.Height+gap;}
             if(summary.Visible){summary.Bounds=new Rectangle(x,y,w,S(218));y+=summary.Height+gap;}
             if(progress.Visible){progress.Bounds=new Rectangle(x,y,w,S(104));y+=progress.Height+gap;}
             if(remaining.Visible){remaining.Bounds=new Rectangle(x,y,w,S(40));y+=remaining.Height+gap;}
@@ -221,7 +227,7 @@ internal sealed partial class Analyzer:Form
                 idx+=full?cols:1;
             }
             y+=((idx+cols-1)/cols)*(h+gap);
-            if(log.Visible){int lh=Math.Max(S(112),scrollHost.ClientSize.Height-y-pad);log.Bounds=new Rectangle(x,y,w,lh);y+=lh;}
+            if(log.Visible){int lh=Math.Max(S(90),scrollHost.ClientSize.Height-y-pad);log.Bounds=new Rectangle(x,y,w,lh);y+=lh;}
             scrollHost.SetExtent(y+pad);
         }finally{viewport.ResumeLayout(false);layoutBusy=false;}
     }
