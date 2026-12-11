@@ -52,6 +52,7 @@ internal sealed class NeonActionButton:Button
             case "pulse":g.DrawLines(pen,new[]{P(0,8),P(4,8),P(7,1),P(11,15),P(14,8),P(17,8)});break;
             case "record":g.DrawEllipse(pen,x+1,y+1,14,14);g.DrawEllipse(pen,x+5,y+5,6,6);break;
             case "stop":g.DrawRectangle(pen,x+2,y+2,12,12);break;
+            case "export":g.DrawLines(pen,new[]{P(3,14),P(3,2),P(9,2),P(13,6),P(13,8)});g.DrawLines(pen,new[]{P(9,2),P(9,6),P(13,6)});g.DrawLines(pen,new[]{P(10,9),P(10,15),P(7,12)});g.DrawLine(pen,P(10,15),P(13,12));break;
             case "copy":g.DrawRectangle(pen,x+5,y+5,11,11);g.DrawLines(pen,new[]{P(1,11),P(1,1),P(12,1),P(12,3)});break;
             case "flag":g.DrawLines(pen,new[]{P(2,16),P(2,1),P(15,1),P(12,6),P(15,10),P(2,10)});break;
             default:g.DrawLines(pen,new[]{P(1,15),P(1,2),P(7,2),P(9,5),P(16,5),P(16,15),P(1,15)});break;

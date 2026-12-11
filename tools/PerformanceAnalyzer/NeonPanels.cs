@@ -22,7 +22,14 @@ internal sealed class NeonViewport:Panel{
     protected override void OnMouseDown(MouseEventArgs e){base.OnMouseDown(e);if(e.X>=ContentWidth&&MaxOffset>0){offset=(int)(MaxOffset*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));Reposition();Capture=true;}}
     protected override void OnMouseMove(MouseEventArgs e){base.OnMouseMove(e);if(Capture&&e.Button==MouseButtons.Left){offset=(int)(MaxOffset*Math.Clamp(e.Y/(double)Math.Max(1,Height),0,1));Reposition();}}
     protected override void OnMouseUp(MouseEventArgs e){Capture=false;base.OnMouseUp(e);}
-    protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);if(MaxOffset<=0)return;int h=Math.Max(22,Height*Height/Math.Max(1,extent));int y=(Height-h)*offset/MaxOffset;using var pen=new Pen(Color.FromArgb(160,Accent),Math.Max(2,DeviceDpi/48f)){StartCap=LineCap.Round,EndCap=LineCap.Round};int x=(ContentWidth+Width)/2;e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.DrawLine(pen,x,y+3,x,y+h-3);}
+    protected override void OnPaint(PaintEventArgs e){
+        base.OnPaint(e);if(MaxOffset<=0)return;
+        int inset=Math.Max(12,DeviceDpi/8),track=Height-2*inset;if(track<24)return;
+        int h=Math.Clamp((int)(track*(double)ClientSize.Height/Math.Max(1,extent)),Math.Min(22,track),Math.Max(22,(int)(track*.76)));
+        h=Math.Min(h,track);int y=inset+(track-h)*offset/MaxOffset;
+        using var pen=new Pen(Color.FromArgb(135,Accent),Math.Max(2,DeviceDpi/48f)){StartCap=LineCap.Round,EndCap=LineCap.Round};
+        int x=(ContentWidth+Width)/2;e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;e.Graphics.DrawLine(pen,x,y+3,x,y+h-3);
+    }
 }
 internal sealed class NeonLog:Control{
     private readonly List<string> lines=new(),wrapped=new();private int first;private bool follow=true;
@@ -63,8 +70,11 @@ internal sealed class NeonLog:Control{
     protected override bool IsInputKey(Keys keyData)=>keyData==Keys.Up||keyData==Keys.Down||keyData==Keys.PageUp||keyData==Keys.PageDown||base.IsInputKey(keyData);
     protected override void OnKeyDown(KeyEventArgs e){base.OnKeyDown(e);int delta=e.KeyCode switch{Keys.Up=>-1,Keys.Down=>1,Keys.PageUp=>-VisibleCount,Keys.PageDown=>VisibleCount,_=>0};if(delta!=0){first=Math.Clamp(first+delta,0,MaxFirst);follow=first==MaxFirst;Invalidate();e.Handled=true;}}
     protected override void OnPaint(PaintEventArgs e){
-        var g=e.Graphics;g.Clear(BackColor);if(Width<4||Height<4)return;
-        g.SmoothingMode=SmoothingMode.AntiAlias;int d=Math.Max(2,Math.Min(16,Math.Min(Width-1,Height-1)));using var outline=new GraphicsPath();outline.AddArc(0,0,d,d,180,90);outline.AddArc(Width-1-d,0,d,d,270,90);outline.AddArc(Width-1-d,Height-1-d,d,d,0,90);outline.AddArc(0,Height-1-d,d,d,90,90);outline.CloseFigure();using var border=new Pen(Color.FromArgb(140,Accent));g.DrawPath(border,outline);
+        var g=e.Graphics;g.Clear(Parent?.BackColor??BackColor);if(Width<4||Height<4)return;
+        g.SmoothingMode=SmoothingMode.AntiAlias;
+        using var outline=NeonGlass.Rounded(new RectangleF(1,1,Width-3,Height-3),Math.Max(5,DeviceDpi/12f));
+        using var fill=new SolidBrush(BackColor);g.FillPath(fill,outline);
+        using var border=new Pen(Color.FromArgb(140,Accent));g.DrawPath(border,outline);
         int row=RowHeight,pad=Pad,shown=VisibleCount;
         for(int i=0;i<shown&&first+i<wrapped.Count;i++)
             TextRenderer.DrawText(g,wrapped[first+i],Font,new Rectangle(pad,pad+i*row,TextWidth,row),ForeColor,Flags);

@@ -21,7 +21,7 @@ internal static class NeonGlass
     {
         if(r.Width<4||r.Height<4)return;
         using var shape=Rounded(r,radius);
-        using var fill=new LinearGradientBrush(r,Mix(panel,cyan,.16f),Mix(panel,accent,.09f),90f);fill.InterpolationColors=new ColorBlend{Colors=new[]{Mix(panel,cyan,.18f),Mix(panel,accent,.12f),panel,Mix(panel,accent,.13f)},Positions=new[]{0f,.16f,.60f,1f}};
+        using var fill=new LinearGradientBrush(r,Mix(panel,cyan,.09f),Mix(panel,accent,.05f),90f);fill.InterpolationColors=new ColorBlend{Colors=new[]{Mix(panel,cyan,.10f),Mix(panel,accent,.065f),panel,Mix(panel,accent,.075f)},Positions=new[]{0f,.16f,.60f,1f}};
         g.FillPath(fill,shape);
         using var stroke=new Pen(Mix(panel,accent,.58f),1f);g.DrawPath(stroke,shape);
         // No disconnected highlight line: the continuous gradient supplies the glass sheen.

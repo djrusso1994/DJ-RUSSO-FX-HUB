@@ -36,7 +36,7 @@ internal sealed partial class Analyzer:Form
     private string? testedExe;
     private bool reportReady;
     private readonly NeonLog log=new(){Font=new Font("Segoe UI",9.5f)};
-    private readonly NeonActionButton auto=new("pulse"){AutoSize=true},manual=new("record"){AutoSize=true},browse=new("folder"){AutoSize=true},open=new("folder"){AutoSize=true,Enabled=false},stop=new("stop"){AutoSize=true,Enabled=false},copy=new("copy"){AutoSize=true,Enabled=false},mark=new("flag"){AutoSize=true,Enabled=false};
+    private readonly NeonActionButton auto=new("pulse"){AutoSize=true},manual=new("record"){AutoSize=true},browse=new("folder"){AutoSize=true},open=new("folder"){AutoSize=true,Enabled=false},stop=new("export"){AutoSize=true,Enabled=false},copy=new("copy"){AutoSize=true,Enabled=false},mark=new("flag"){AutoSize=true,Enabled=false};
     private readonly NeonActionButton language=new("globe"){AutoSize=false,Width=125};
     private readonly Label heading=new(){AutoSize=true,Font=new Font("Segoe UI",15,FontStyle.Bold)},intro=new(){AutoSize=true,MaximumSize=Size.Empty};
     private bool it,running,cancelRun;private int waitPid;private string? runOnShown;
@@ -113,7 +113,7 @@ internal sealed partial class Analyzer:Form
         // CI-only layout validation: never start HUB, collect diagnostics or write a report.
         try{
             void Check(){
-                if(header.Bottom!=scrollHost.Top||scrollHost.Bottom>ClientSize.Height||ClientSize.Height-scrollHost.Bottom>Math.Max(1,(int)Math.Round(2*DeviceDpi/96d))||header.Bounds.IntersectsWith(scrollHost.Bounds))
+                if(header.Bottom!=scrollHost.Top||scrollHost.Bottom>ClientSize.Height||ClientSize.Height-scrollHost.Bottom>Math.Max(1,(int)Math.Round(7*DeviceDpi/96d))||header.Bounds.IntersectsWith(scrollHost.Bounds))
                     throw new InvalidOperationException("Analyzer chrome overlaps body.");
                 scrollHost.ScrollTop();
                 if(hero.Top<0||hero.Bottom>scrollHost.ClientSize.Height||hero.Width<=0)
@@ -151,7 +151,7 @@ internal sealed partial class Analyzer:Form
         try{
             int S(int n)=>Math.Max(1,(int)Math.Round(n*DeviceDpi/96d));
             int h=S(46),b=S(38),g=S(5);
-            int edge=S(2);header.Bounds=new Rectangle(edge,edge,Math.Max(1,ClientSize.Width-2*edge),h);
+            int edge=S(7);header.Bounds=new Rectangle(edge,edge,Math.Max(1,ClientSize.Width-2*edge),h);
             closeWindow.Bounds=new Rectangle(header.Width-b-g,g,b,h-2*g);closeWindow.BackColor=NeonGlass.Mix(panel,Color.FromArgb(130,42,75),.26f);
             minimize.Bounds=new Rectangle(header.Width-2*b-2*g,g,b,h-2*g);
             titleLabel.Bounds=new Rectangle(S(45),0,Math.Max(1,header.Width-2*b-S(60)),h);
@@ -159,7 +159,7 @@ internal sealed partial class Analyzer:Form
             scrollHost.Bounds=new Rectangle(edge,h+edge,Math.Max(1,ClientSize.Width-2*edge),Math.Max(1,ClientSize.Height-h-2*edge));
             header.BringToFront();
         }finally{chromeLayoutBusy=false;}
-        LayoutAnalyzer();
+        LayoutAnalyzer();Invalidate();
     }
     private void FitToScreen(bool center){
         var work=Screen.FromControl(this).WorkingArea;
@@ -168,7 +168,7 @@ internal sealed partial class Analyzer:Form
         MinimumSize=Size.Empty;MaximumSize=Size.Empty;
         Size=new Size(Math.Min((int)Math.Round(760*DeviceDpi/96d),max.Width),Math.Min((int)Math.Round((!running&&!finishedView?440:700)*DeviceDpi/96d),max.Height));
         MinimumSize=MaximumSize=Size;
-        int radius=Math.Max(8,(int)Math.Round(16*DeviceDpi/96d));using var shape=RoundedWindow(radius);var previous=Region;Region=new Region(shape);previous?.Dispose();
+        int radius=Math.Max(8,(int)Math.Round(15*DeviceDpi/96d));using var shape=RoundedWindow(radius);var previous=Region;Region=new Region(shape);previous?.Dispose();Invalidate();
         if(center)Location=new Point(work.Left+(work.Width-Width)/2,work.Top+(work.Height-Height)/2);
         else Location=new Point(Math.Clamp(Left,work.Left,Math.Max(work.Left,work.Right-Width)),Math.Clamp(Top,work.Top,Math.Max(work.Top,work.Bottom-Height)));
     }
@@ -221,16 +221,25 @@ internal sealed partial class Analyzer:Form
                 idx+=full?cols:1;
             }
             y+=((idx+cols-1)/cols)*(h+gap);
-            if(log.Visible){int lh=Math.Max(S(112),scrollHost.ClientSize.Height-y-pad);log.Bounds=new Rectangle(x,y,w,lh);y+=lh+gap;}
+            if(log.Visible){int lh=Math.Max(S(112),scrollHost.ClientSize.Height-y-pad);log.Bounds=new Rectangle(x,y,w,lh);y+=lh;}
             scrollHost.SetExtent(y+pad);
         }finally{viewport.ResumeLayout(false);layoutBusy=false;}
     }
-    private System.Drawing.Drawing2D.GraphicsPath RoundedWindow(int radius,int inset=0){
-        var path=new System.Drawing.Drawing2D.GraphicsPath();int w=ClientSize.Width-1-2*inset,h=ClientSize.Height-1-2*inset,d=Math.Max(2,Math.Min(radius*2,Math.Min(w,h)));
-        if(w<=2||h<=2){path.AddRectangle(new Rectangle(0,0,Math.Max(1,w),Math.Max(1,h)));return path;}
-        path.AddArc(inset,inset,d,d,180,90);path.AddArc(inset+w-d,inset,d,d,270,90);path.AddArc(inset+w-d,inset+h-d,d,d,0,90);path.AddArc(inset,inset+h-d,d,d,90,90);path.CloseFigure();return path;
+    // The Region only clips the outer silhouette; it never doubles as the painted stroke.
+    // Header and body are inset far enough that their child HWNDs cannot erase the frame.
+    private System.Drawing.Drawing2D.GraphicsPath RoundedWindow(int radius,float inset=0){
+        float w=Math.Max(1,ClientSize.Width-2*inset),h=Math.Max(1,ClientSize.Height-2*inset);
+        return NeonGlass.Rounded(new RectangleF(inset,inset,w,h),Math.Max(1,radius-inset));
     }
-    protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);int inset=Math.Max(1,(int)Math.Round(DeviceDpi/96d));using var pen=new Pen(accent,inset);using var shape=RoundedWindow(Math.Max(8,(int)Math.Round(16*DeviceDpi/96d))-inset,inset);e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;e.Graphics.DrawPath(pen,shape);}
+    protected override void OnPaint(PaintEventArgs e){
+        base.OnPaint(e);
+        if(ClientSize.Width<20||ClientSize.Height<20)return;
+        float z=DeviceDpi/96f, inset=2.5f*z;
+        using var shape=RoundedWindow(Math.Max(8,(int)Math.Round(15*z)),inset);
+        using var pen=new Pen(NeonGlass.Mix(bg,accent,.88f),Math.Max(1,1.25f*z)){LineJoin=System.Drawing.Drawing2D.LineJoin.Round};
+        e.Graphics.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        e.Graphics.DrawPath(pen,shape);
+    }
     private string PhaseName(string mode)=>mode.StartsWith("ui-mouse-opt-",StringComparison.Ordinal)?OptimizerPhaseName(mode):mode switch{
         "full"=>L("Startup · Ultra","Avvio · Ultra"),"no-wave"=>L("Startup · without wave","Avvio · senza onda"),"no-bounce"=>L("Startup · without bounce","Avvio · senza rimbalzo"),"no-particles"=>L("Startup · without particles","Avvio · senza particelle"),"no-fade"=>L("Startup · without fade","Avvio · senza dissolvenze"),"no-seasonal"=>L("Startup · without seasonal effects","Avvio · senza effetti stagionali"),"eco"=>L("Startup · Eco","Avvio · Eco"),"full-repeat"=>L("Startup · repeat Ultra","Avvio · ripetizione Ultra"),"ui-ultra"=>L("UI and mouse · Ultra","Interfaccia e mouse · Ultra"),"ui-balanced"=>L("UI and mouse · Balanced","Interfaccia e mouse · Bilanciato"),"ui-eco"=>L("UI and mouse · Eco","Interfaccia e mouse · Eco"),"ui-no-reflection"=>L("UI · without reflections","Interfaccia · senza riflessi"),"ui-no-blur"=>L("UI · without blur","Interfaccia · senza sfocatura"),"ui-no-seasonal"=>L("UI · without seasonal effects","Interfaccia · senza effetti stagionali"),"ui-ultra-repeat"=>L("UI and mouse · repeat Ultra","Interfaccia e mouse · ripetizione Ultra"),"ui-install-sim"=>L("Installation simulation · Ultra","Simulazione installazione · Ultra"),"ui-install-eco"=>L("Installation simulation · Eco","Simulazione installazione · Eco"),"ui-mouse-ultra"=>L("Mouse stress · Ultra","Stress mouse · Ultra"),"ui-mouse-eco"=>L("Mouse stress · Eco","Stress mouse · Eco"),"ui-mouse-no-reflection"=>L("Mouse stress · no reflections","Stress mouse · senza riflessi"),"ui-mouse-no-particles"=>L("Mouse stress · no particles","Stress mouse · senza particelle"),"ui-mouse-no-seasonal"=>L("Mouse stress · no seasonal effects","Stress mouse · senza effetti stagionali"),"ui-mouse-ultra-repeat"=>L("Mouse stress · repeat Ultra","Stress mouse · ripetizione Ultra"),"ui-mouse-snow-legacy"=>L("Mouse stress · previous snow renderer","Stress mouse · motore neve precedente"),"ui-mouse-snow-batch"=>L("Mouse stress · previous batched snow","Stress mouse · neve raggruppata precedente"),"ui-mouse-no-glow"=>L("Mouse stress · without glow","Stress mouse · senza glow"),"ui-mouse-glow-legacy"=>L("Mouse stress · original shader glow","Stress mouse · glow shader originale"),_=>L("Manual recording / installation","Registrazione manuale / installazione")};
     private void UpdateProgress(int percent,string stage,string time){
