@@ -254,6 +254,10 @@ internal static partial class ModularPackageService
             return r;
         }catch{return null;}
     }
+    internal static long? MeasureManagedFiles(string folder,string id,CancellationToken ct){
+        var receipt=ReadReceipt(folder,id);if(receipt==null)return null;
+        long size=0;foreach(var relative in receipt.files.Keys){ct.ThrowIfCancellationRequested();var path=Inside(folder,relative);SafeTree(path);if(File.Exists(path))size=checked(size+new FileInfo(path).Length);}return size;
+    }
     internal static (int valid,int invalid,int total) CheckInstalledIntegrity(string folder,string id,CancellationToken ct)
     {
         var receipt=ReadReceipt(folder,id)??throw new InvalidDataException("Managed package receipt missing.");

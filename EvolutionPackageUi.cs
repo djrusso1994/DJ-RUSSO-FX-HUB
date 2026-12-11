@@ -82,6 +82,7 @@ public partial class MainWindow
         UpdateSelectedProductPanel();
         var progress=new Progress<ModularPackageService.ProgressInfo>(p=>{
             if(!ReferenceEquals(pluginDownloadCancellation,cancellation)||pluginDownloadUserStopped||transfer.IsPaused||p.phase=="repair-result")return;
+            ObserveOperationPhase(p);
             bool downloading=p.phase=="download"||p.phase=="copy";
             if(modularTransferPhase!=downloading){modularTransferPhase=downloading;UpdatePluginDownloadStop();}
             if(p.phase=="commit"){pluginDownloadCanStop=false;UpdatePluginDownloadStop();}
@@ -93,7 +94,7 @@ public partial class MainWindow
               "extract"=>T2("Extract and verify","Estrazione e verifica","Extracción y verificación","Extraction et vérification","Entpacken und prüfen"),
               "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
               _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
-            string eta=p.bytesPerSecond>0?" · "+(p.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((p.total-p.bytes)/p.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
+            string eta=TransferDetail(p);
             InlineProgressStatus.Text=phase+" · "+p.component+(p.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+eta+VerificationDetails(p);
         });
         try{

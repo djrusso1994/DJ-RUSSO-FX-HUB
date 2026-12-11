@@ -56,7 +56,8 @@ public partial class MainWindow{
             Observe(UIElement.VisibilityProperty,bar);Observe(RangeBase.ValueProperty,bar);Observe(ProgressBar.IsIndeterminateProperty,bar);
         }
         Observe(TextBlock.TextProperty,InlineProgressStatus);Observe(TextBlock.TextProperty,ShellSectionStatus);
-        polishReady=true;SyncEvolutionProgress();
+        InitializeOperationTiming();polishReady=true;SyncEvolutionProgress();
+        ContentRendered+=(_,_)=>ScheduleSizeMetadata();
     }
     private string OfficialProductName(string id)=>id=="fx-shell"?"FX SHELL":plugins.FirstOrDefault(p=>p.id==id)?.name??id.Replace('-',' ').ToUpperInvariant();
     private void SyncEvolutionProgress(){
@@ -64,6 +65,7 @@ public partial class MainWindow{
         bool active=PluginDownloadProgress.Visibility==Visibility.Visible||EvolutionBulkProgress.Visibility==Visibility.Visible;
         bool cancel=pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped;
         if(active&&!progressPanelActive)GlobalOperationProgress.ResetAppearance();
+        if(!active&&progressPanelActive)InvalidateInstalledSizes();
         progressPanelActive=active;
         GlobalOperationPanel.Visibility=active?Visibility.Visible:Visibility.Collapsed;
         var product=OfficialProductName(selectedProductId);InlineProgressProduct.Text=product;
@@ -73,7 +75,11 @@ public partial class MainWindow{
         GlobalQueueVisualProgress.Value=queueValue;
         GlobalQueueLabel.Text=T2("Queue progress","Avanzamento complessivo","Progreso total","Progression globale","Gesamtfortschritt")+" · "+queueValue.ToString("F0")+"%";
         var detail=InlineProgressStatus.Text;
-        GlobalOperationStatus.Text=active?(bulkBusy?(detail.StartsWith(ShellSectionStatus.Text,StringComparison.Ordinal)?detail:ShellSectionStatus.Text+"\n"+detail):OfficialProductName(selectedProductId)+" · "+detail):"";
+        ShellSectionStatus.Visibility=active?Visibility.Collapsed:Visibility.Visible;
+        ShellSectionHint.Visibility=active?Visibility.Collapsed:Visibility.Visible;
+        var activeName=bulkBusy?ShellSectionStatus.Text:OfficialProductName(ActiveTimingProduct??selectedProductId)+" · "+FocusVerb(focusMode);
+        GlobalOperationStatus.Text=active?(detail.StartsWith(activeName,StringComparison.Ordinal)?detail:activeName+"\n"+detail):"";
+        SyncOperationTiming(active);
         SyncOperationFocus();
         GlobalOperationProgress.IsIndeterminate=PluginDownloadProgress.IsIndeterminate;
         GlobalOperationProgress.Value=PluginDownloadProgress.Value;
@@ -94,6 +100,7 @@ public partial class MainWindow{
     }
     private void SharedOperationError(){if(TaskbarItemInfo!=null&&progressPanelActive)TaskbarItemInfo.ProgressState=TaskbarItemProgressState.Error;}
     private async Task CompleteSharedOperationAsync(){
+        MarkTimingSuccess();
         PluginDownloadProgress.IsIndeterminate=false;
         PluginDownloadProgress.Value=100;
         SyncEvolutionProgress();

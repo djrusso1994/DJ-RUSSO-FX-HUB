@@ -67,6 +67,7 @@ public partial class MainWindow{
                 GlobalOperationProgress.ResetAppearance();PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;pluginDownloadCanStop=true;UpdatePluginDownloadStop();
                 var progress=new Progress<ModularPackageService.ProgressInfo>(q=>{
                     if(!ReferenceEquals(pluginDownloadCancellation,cts)||pluginDownloadUserStopped||control.IsPaused||q.phase=="repair-result")return;
+                    ObserveOperationPhase(q);
                     modularTransferPhase=q.phase=="download"||q.phase=="copy";
                     if(q.phase=="commit")pluginDownloadCanStop=false;
                     UpdatePluginDownloadStop();
@@ -78,7 +79,7 @@ public partial class MainWindow{
                         "extract"=>T2("Extract","Estrazione","Extracción","Extraction","Entpacken"),
                         "reuse"=>T2("Reuse","Riutilizzo","Reutilizar","Réutiliser","Wiederverwenden"),
                         _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
-                    InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+(q.bytesPerSecond>0?" · "+(q.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((q.total-q.bytes)/q.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"")+VerificationDetails(q);
+                    InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+TransferDetail(q)+VerificationDetails(q);
                 });
                 try{
                     if(r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))throw new IOException("FL Studio is running.");

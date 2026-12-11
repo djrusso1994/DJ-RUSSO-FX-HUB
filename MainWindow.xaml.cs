@@ -31,6 +31,9 @@ public partial class MainWindow : Window
 
  private record PluginInfo(string id,string name,string category,string status,string? kind=null,string? version=null,string? logo=null,string? detector=null);
  private sealed class PluginCard : System.ComponentModel.INotifyPropertyChanged { public string Id {get;set;}=""; private bool isSelected; public bool IsSelected {get=>isSelected;set{if(isSelected==value)return;isSelected=value;PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(IsSelected)));}} public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+ public string SizeLabel {get;private set;}="";
+ public Visibility SizeVisibility=>string.IsNullOrEmpty(SizeLabel)?Visibility.Collapsed:Visibility.Visible;
+ public void SetSize(string label){if(SizeLabel==label)return;SizeLabel=label;PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(SizeLabel)));PropertyChanged?.Invoke(this,new System.ComponentModel.PropertyChangedEventArgs(nameof(SizeVisibility)));}
  public string OperationState {get;private set;}="";
  public string OperationLabel {get;private set;}="";
  public double OperationValue {get;private set;}
@@ -454,6 +457,7 @@ public partial class MainWindow : Window
          });
      }
      catalogCards=cards;
+     ApplySizeLabels();
      ApplyCatalogFilter();
      SyncOperationFocus();
      if(DashboardText!=null)DashboardText.Text=$"{T("products")}: {cards.Count}    •    {T("installedShort")}: {cards.Count(q=>q.BadgeSymbol=="✓")}    •    {T("comingSoonShort")}: {cards.Count(q=>q.BadgeSymbol=="…")}";
@@ -1343,6 +1347,7 @@ public partial class MainWindow : Window
   var fx=plugins.FirstOrDefault(p=>p.id==selectedProductId);
   if(fx==null){selectedProductId="meter-x";fx=plugins.FirstOrDefault(p=>p.id=="meter-x");}
   if(fx==null)return;
+  RefreshSelectedSize(fx.id);
   RefreshProductReleaseNotes(fx.id);
   VocalGearButton.Visibility=Visibility.Collapsed;if(vocalGearPopup!=null)vocalGearPopup.IsOpen=false;
   if(fx.id=="vocal-remover-x"&&HubBuildIdentity.IsTest){UpdateVocalPreviewPanel(fx.name);return;}
@@ -1479,6 +1484,7 @@ public partial class MainWindow : Window
  private async void PluginDownload_Click(object sender,RoutedEventArgs e){
   if(OperationBusy)return;
   string id=IsShellProduct(selectedProductId)?"fx-shell":selectedProductId;
+  StartOperationFocus("download",id);
   pluginDownloadInProgress=true;pluginDownloadUserStopped=false;pluginDownloadCanStop=true;
   PluginDownloadButton.IsEnabled=false;UpdatePluginDownloadStop();
   PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;
@@ -1503,7 +1509,7 @@ public partial class MainWindow : Window
    if(!Path.GetExtension(dialog.FileName).Equals(Path.GetExtension(package.FileName),StringComparison.OrdinalIgnoreCase))
     throw new IOException("Invalid file extension.");
    PluginDownloadProgress.IsIndeterminate=false;
-   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped&&ReferenceEquals(pluginDownloadCancellation,timeout)){PluginDownloadProgress.Value=p.Percent;InlineProgressStatus.Text=p.Percent+"%   •   "+p.MiBPerSecond.ToString("F1")+" MB/s   •   "+(p.SecondsRemaining.HasValue?"~"+TimeSpan.FromSeconds(Math.Clamp(p.SecondsRemaining.Value,0,86400)).ToString(@"hh\:mm\:ss"):"—");}});
+   var progress=new Progress<PluginDownload.TransferProgress>(p=>{if(pluginDownloadInProgress&&pluginDownloadCanStop&&!pluginDownloadUserStopped&&ReferenceEquals(pluginDownloadCancellation,timeout)){PluginDownloadProgress.Value=p.Percent;ObserveOperationPhase(new ModularPackageService.ProgressInfo("download",package.FileName,(long)(package.Size*p.Percent/100d),package.Size,p.MiBPerSecond*1048576d));InlineProgressStatus.Text=p.Percent+"%   •   "+FormatTransferSize((long)(package.Size*p.Percent/100d))+" / "+FormatTransferSize(package.Size)+" · "+p.MiBPerSecond.ToString("F1")+" MB/s";}});
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
    lastDownloadedFolder=Path.GetDirectoryName(dialog.FileName);
    pluginDownloadCanStop=false;UpdatePluginDownloadStop();

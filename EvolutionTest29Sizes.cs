@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace DJRussoFXHub;
+public partial class MainWindow{
+    private record PackageSizes(string identity,long? download,long? installedTarget,bool partial=false);
+    private readonly Dictionary<string,PackageSizes> packageSizes=new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string,long?> installedSizes=new(StringComparer.OrdinalIgnoreCase);
+    private bool sizeMetadataBusy,installedSizeBusy;
+    private CancellationTokenSource? sizeLifetime;
+    private string FormatTransferSize(long bytes){
+        double n=Math.Max(0,bytes);string[] units={"B","KB","MB","GB","TB"};int i=0;
+        while(n>=1024&&i<units.Length-1){n/=1024;i++;}
+        return n.ToString(i==0?"F0":n>=100?"F0":n>=10?"F1":"F2")+" "+units[i];
+    }
+    private string SizeKey(string id)=>IsShellProduct(id)?"fx-shell":id;
+    private string SizeIdentity(string id)=>id==VocalPreview.ProductId?(RemoteVocalDelivery?.manifestSha256??BundledVocalDelivery.Value?.@lock.sha256??""):(ModularReleaseFor(id)?.manifestSha256??"");
+    private string CardSizeLabel(string id){
+        string key=SizeKey(id);if(!packageSizes.TryGetValue(key,out var s)||s.identity!=SizeIdentity(key)||!s.download.HasValue)return "";
+        return T2("Download","Download","Descarga","Téléchargement","Download")+": "+(s.partial?"≥ ":"")+FormatTransferSize(s.download.Value);
+    }
+    private void ApplySizeLabels(){foreach(var card in catalogCards)card.SetSize(CardSizeLabel(card.Id));}
+    private void RefreshSelectedSize(string id){
+        string key=SizeKey(id);string text=CardSizeLabel(id);
+        if(packageSizes.TryGetValue(key,out var s)&&s.identity==SizeIdentity(key)){
+            if(s.partial)text+=" · "+T2("known minimum; runtime varies","minimo noto; runtime variabile","mínimo conocido; runtime variable","minimum connu ; runtime variable","bekanntes Minimum; Laufzeitpakete variabel");
+            if(s.installedTarget.HasValue)text+="\n"+T2("Package unpacked","Pacchetto estratto","Paquete extraído","Paquet extrait","Entpacktes Paket")+": "+FormatTransferSize(s.installedTarget.Value);
+        }
+        if(installedSizes.TryGetValue(key,out var actual)&&actual.HasValue)text+=(text.Length>0?"\n":"")+T2("Installed files","File installati","Archivos instalados","Fichiers installés","Installierte Dateien")+": "+FormatTransferSize(actual.Value);
+        ProductSizeDetails.Text=text;ProductSizeDetails.Visibility=string.IsNullOrEmpty(text)?Visibility.Collapsed:Visibility.Visible;
+        if(IsLoaded&&!OperationBusy&&!HubPerformanceTrace.Auto){ScheduleSizeMetadata();ScheduleInstalledSize(key);}
+    }
+    private CancellationToken SizeToken(){
+        if(sizeLifetime==null){sizeLifetime=new CancellationTokenSource();Closed+=(_,_)=>sizeLifetime.Cancel();}
+        return sizeLifetime.Token;
+    }
+    private async void ScheduleSizeMetadata(){
+        if(sizeMetadataBusy||!IsLoaded||OperationBusy||HubPerformanceTrace.Auto||!HubBuildIdentity.IsTest)return;
+        var releases=AllModularReleases(evolutionFeed).Where(r=>r.productId!=VocalPreview.ProductId).ToArray();
+        var pending=releases.Where(r=>!packageSizes.TryGetValue(r.productId,out var s)||s.identity!=r.manifestSha256).ToArray();
+        string vocalIdentity=SizeIdentity(VocalPreview.ProductId);
+        bool needVocal=!string.IsNullOrEmpty(vocalIdentity)&&(!packageSizes.TryGetValue(VocalPreview.ProductId,out var v)||v.identity!=vocalIdentity);
+        if(pending.Length==0&&!needVocal)return;
+        sizeMetadataBusy=true;var token=SizeToken();
+        try{
+            foreach(var r in pending){
+                if(OperationBusy||token.IsCancellationRequested)break;
+                try{
+                    using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);timeout.CancelAfter(TimeSpan.FromSeconds(12));
+                    var sizes=await Task.Run(async ()=>{
+                        string cache=Path.Combine(HubBuildIdentity.SettingsRoot,"size-metadata",r.productId);
+                        var bytes=await ModularPackageService.FetchManifestAsync(r,cache,null,timeout.Token);
+                        var m=ModularPackageService.ParseManifest(bytes,r.productId,r.version,typeof(MainWindow).Assembly.GetName().Version??new Version(0,9,0));
+                        return new PackageSizes(r.manifestSha256,m.totalDownloadBytes,m.totalInstalledBytes);
+                    });
+                    packageSizes[r.productId]=sizes;
+                }catch{packageSizes[r.productId]=new PackageSizes(r.manifestSha256,null,null);}
+                if(token.IsCancellationRequested)return;
+                ApplySizeLabels();RefreshSelectedSize(selectedProductId);
+            }
+            if(needVocal&&!OperationBusy&&!token.IsCancellationRequested){
+                var d=BundledVocalDelivery.Value;
+                if(RemoteVocalDelivery is { } r){
+                    try{using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);timeout.CancelAfter(TimeSpan.FromSeconds(12));var bytes=await Task.Run(()=>ModularPackageService.FetchManifestAsync(r,Path.Combine(HubBuildIdentity.SettingsRoot,"size-metadata",r.productId),null,timeout.Token));d=ModularPackageService.ParseVocalDelivery(bytes,r.version);}catch{d=null;}
+                }
+                packageSizes[VocalPreview.ProductId]=new PackageSizes(vocalIdentity,d==null?null:checked(d.app.sizeBytes+d.@lock.sizeBytes),null,true);
+                if(!token.IsCancellationRequested){ApplySizeLabels();RefreshSelectedSize(selectedProductId);}
+            }
+        }finally{sizeMetadataBusy=false;}
+    }
+    private async void ScheduleInstalledSize(string id){
+        if(installedSizeBusy||installedSizes.ContainsKey(id)||OperationBusy||HubPerformanceTrace.Auto)return;
+        var r=ModularReleaseFor(id);
+        string? folder=id==VocalPreview.ProductId&&VocalUiManaged?vocalPreviewFolder:r!=null?ManagedPackageFolder(r):null;
+        if(string.IsNullOrEmpty(folder))return;
+        installedSizeBusy=true;var token=SizeToken();string path=folder;
+        try{long? size=await Task.Run(()=>ModularPackageService.MeasureManagedFiles(path,id,token),token);installedSizes[id]=size;}
+        catch{installedSizes[id]=null;}
+        finally{installedSizeBusy=false;if(!token.IsCancellationRequested&&SizeKey(selectedProductId)==id)RefreshSelectedSize(selectedProductId);}
+    }
+    private void InvalidateInstalledSizes(){installedSizes.Clear();}
+}

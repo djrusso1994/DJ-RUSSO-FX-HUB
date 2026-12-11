@@ -22,6 +22,7 @@ public partial class MainWindow{
     private string AvailableVocalVersion=>RemoteVocalDelivery?.version??(BundledVocalAvailable?BundledVocalDelivery.Value?.version:null)??VocalOnlineRelease()?.version??VocalPreview.Version;
     private IProgress<ModularPackageService.ProgressInfo> CreateVocalDeliveryProgress(CancellationTokenSource cts)=>new Progress<ModularPackageService.ProgressInfo>(q=>{
         if(!ReferenceEquals(pluginDownloadCancellation,cts)||pluginDownloadUserStopped||q.phase=="repair-result")return;
+        ObserveOperationPhase(q);
         if(q.phase=="commit")pluginDownloadCanStop=false;
         UpdatePluginDownloadStop();
         PluginDownloadProgress.IsIndeterminate=q.total<=0;
@@ -32,7 +33,7 @@ public partial class MainWindow{
             "extract"=>T2("Installation","Installazione","Instalación","Installation","Installation"),
             "reuse"=>T2("Verified cache","Cache verificata","Caché verificada","Cache vérifié","Geprüfter Cache"),
             _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
-        var speed=q.bytesPerSecond>0?" · "+(q.bytesPerSecond/1048576d).ToString("F1")+" MB/s · ~"+TimeSpan.FromSeconds(Math.Clamp((q.total-q.bytes)/q.bytesPerSecond,0,172800)).ToString(@"hh\:mm\:ss"):"";
+        var speed=TransferDetail(q);
         InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+speed+VerificationDetails(q);
     });
     private async Task InstallCurrentVocalDeliveryAsync(IProgress<ModularPackageService.ProgressInfo> progress,CancellationToken ct){

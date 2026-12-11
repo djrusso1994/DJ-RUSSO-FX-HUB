@@ -270,11 +270,11 @@
    <Setter.Value>
     <ControlTemplate TargetType="ComboBoxItem">
      <Border x:Name="ItemFrame" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}" Margin="4,2" SnapsToDevicePixels="True">
-      <ContentPresenter ContentSource="Content" VerticalAlignment="Center" HorizontalAlignment="Stretch"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><ContentPresenter ContentSource="Content" VerticalAlignment="Center" HorizontalAlignment="Stretch"/><Path x:Name="SelectedTick" Grid.Column="1" Data="M2,7 L6,11 L14,2" Stroke="{DynamicResource ComboTextBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Width="13" Height="13" Margin="7,0,0,0" Visibility="Hidden" VerticalAlignment="Center"/></Grid>
      </Border>
      <ControlTemplate.Triggers>
       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource ComboHoverBrush}"/></Trigger>
-      <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource ComboSelectedBrush}"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemFrame" Property="Background" Value="{DynamicResource ComboSelectedBrush}"/><Setter TargetName="SelectedTick" Property="Visibility" Value="Visible"/></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ItemFrame" Property="Opacity" Value="0.48"/></Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
@@ -629,7 +629,7 @@
        <TextBlock x:Name="FilterCaption" Text="FILTER PRODUCTS" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="2,0,0,5"/><ComboBox x:Name="ProductFilter" FontSize="14" FontWeight="SemiBold" SelectionChanged="ProductFilter_Changed" SelectedIndex="0" MinHeight="30"><ComboBoxItem Content="All products" ContentTemplate="{StaticResource FilterAllTemplate}"/><ComboBoxItem Content="Installed" ContentTemplate="{StaticResource FilterInstalledTemplate}"/><ComboBoxItem Content="Available" ContentTemplate="{StaticResource FilterAvailableTemplate}"/><ComboBoxItem Content="Coming soon" ContentTemplate="{StaticResource FilterSoonTemplate}"/></ComboBox>
       </StackPanel>
       <ScrollViewer x:Name="CatalogScroll" PreviewMouseWheel="CatalogManualScroll" PreviewMouseDown="CatalogManualPointer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,8,0"><ItemsControl x:Name="PluginList" HorizontalAlignment="Stretch" Margin="0,12,0,0"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemWidth="210"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
- <ItemsControl.ItemTemplate><DataTemplate><local:RoundedProductBorder Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseEnter="ProductCard_MouseEnter" MouseLeftButtonUp="ProductCard_Click" ToolTip="{Binding SelectTip}" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+ <ItemsControl.ItemTemplate><DataTemplate><local:RoundedProductBorder Width="196" Height="264" Margin="0,0,14,14" Cursor="Hand" MouseEnter="ProductCard_MouseEnter" MouseLeftButtonUp="ProductCard_Click" ToolTip="{Binding SelectTip}" Style="{StaticResource ProductCardStyle}"><Grid Margin="12,11,12,12"><Grid.RowDefinitions><RowDefinition Height="103"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid>
    <Image Loaded="Test9LogoLoaded" Source="{Binding Logo}" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True" HorizontalAlignment="Center" Height="{Binding LogoHeight}" MaxWidth="{Binding LogoMaxWidth}" VerticalAlignment="Center" UseLayoutRounding="True"/>
    <TextBlock Text="{Binding FallbackName}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Foreground="{DynamicResource FgBrush}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="170">
@@ -656,6 +656,10 @@
    <TextBlock Text="{Binding OperationLabel}" Foreground="{Binding OperationBrush}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap"/>
    <local:NeonProgressBar Height="7" Minimum="0" Maximum="100" Value="{Binding OperationValue, Mode=OneWay}" IsIndeterminate="{Binding OperationIndeterminate}" Visibility="{Binding OperationBarVisibility}" Margin="0,7,0,0"/>
   </StackPanel>
+  <StackPanel Grid.Row="3" Orientation="Horizontal" Visibility="{Binding SizeVisibility}" Margin="0,6,0,0" ToolTip="{Binding SizeLabel}">
+   <Path Data="M2,4 H16 V14 H2 Z M4,10 H14 M5,12 H6 M8,12 H9" Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.3" StrokeLineJoin="Round" Margin="0,0,5,0" VerticalAlignment="Center"/>
+   <TextBlock Text="{Binding SizeLabel}" Foreground="{DynamicResource InfoBrush}" FontSize="11" TextTrimming="CharacterEllipsis" MaxWidth="148" VerticalAlignment="Center"/>
+  </StackPanel>
  </Grid></local:RoundedProductBorder></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
 
     </DockPanel>
@@ -675,6 +679,7 @@
     </Button>
   </Grid>
   <TextBlock x:Name="ProductPanelVersion" Text="v1.2.6  •  NEON GHOST" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,12"/>
+  <TextBlock x:Name="ProductSizeDetails" Visibility="Collapsed" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,9" TextAlignment="Center"/>
   <Button x:Name="ProductReleaseNotesButton" Visibility="Collapsed" Content="What’s new" Click="ProductReleaseNotes_Click" Style="{StaticResource NeonStableActionButton}" Margin="0,0,0,8"/>
   <Image x:Name="ProductPanelLogo" Source="Assets/meter-x.png" Height="132" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" Margin="0,0,0,9" RenderOptions.BitmapScalingMode="Fant"/>
   <TextBlock x:Name="ProductPanelDescription" Text="Spectrum · Waveform · Spectrogram · Loudness · Peak/RMS · Vectorscope · Frequency Bands · Correlation" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource InfoBrush}" Margin="0,5,0,13"/>
@@ -722,9 +727,10 @@
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
      <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
     <StackPanel x:Name="GlobalOperationPanel" Visibility="Collapsed" Margin="0,8,8,0">
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" MinHeight="40" MaxHeight="64" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" MinHeight="20" MaxHeight="50" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
+      <TextBlock x:Name="GlobalOperationTiming" Foreground="{DynamicResource InfoBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
       <local:NeonProgressBar x:Name="GlobalOperationProgress" Height="12" Minimum="0" Maximum="100" Margin="0,4,0,0"/>
-      <TextBlock x:Name="GlobalQueueLabel" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}" Foreground="{DynamicResource InfoBrush}" FontSize="11" Margin="0,5,0,0"/><local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="0" Minimum="0" Maximum="100" Visibility="Collapsed"/><local:NeonProgressBar x:Name="GlobalQueueVisualProgress" Height="8" Minimum="0" Maximum="100" Margin="0,3,0,0" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}"/>
+      <TextBlock x:Name="GlobalQueueTiming" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}" Foreground="{DynamicResource InfoBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/><TextBlock x:Name="GlobalQueueLabel" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}" Foreground="{DynamicResource InfoBrush}" FontSize="11" Margin="0,5,0,0"/><local:NeonProgressBar x:Name="EvolutionBulkProgress" Height="0" Minimum="0" Maximum="100" Visibility="Collapsed"/><local:NeonProgressBar x:Name="GlobalQueueVisualProgress" Height="8" Minimum="0" Maximum="100" Margin="0,3,0,0" Visibility="{Binding Visibility, ElementName=EvolutionBulkProgress}"/>
      </StackPanel>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
