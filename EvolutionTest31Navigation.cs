@@ -38,7 +38,14 @@ public partial class MainWindow{
             timer.Start();
         }));
     }
-    private void FitComboDropDown(object sender,EventArgs e){
+    // Loaded is a routed WPF event; DropDownOpened is a CLR event and cannot be an EventSetter.
+    private void RegisterAdaptiveCombo(object sender,RoutedEventArgs e){
+        if(sender is not ComboBox combo)return;
+        combo.DropDownOpened-=FitComboDropDown;
+        combo.DropDownOpened+=FitComboDropDown;
+        FitComboDropDown(combo,EventArgs.Empty);
+    }
+    private void FitComboDropDown(object? sender,EventArgs e){
         if(sender is not ComboBox combo||!combo.IsLoaded)return;
         var p=combo.PointToScreen(new Point(0,0));var dpi=VisualTreeHelper.GetDpi(combo);
         var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)p.X,(int)p.Y)).WorkingArea;
