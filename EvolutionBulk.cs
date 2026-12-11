@@ -79,7 +79,7 @@ public partial class MainWindow{
                         "extract"=>T2("Extract","Estrazione","Extracción","Extraction","Entpacken"),
                         "reuse"=>T2("Reuse","Riutilizzo","Reutilizar","Réutiliser","Wiederverwenden"),
                         _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
-                    InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+TransferDetail(q)+VerificationDetails(q);
+                    InlineProgressStatus.Text=phase+" · "+LocalizedComponent(q.component)+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+TransferDetail(q)+VerificationDetails(q);
                 });
                 try{
                     if(r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))throw new IOException("FL Studio is running.");

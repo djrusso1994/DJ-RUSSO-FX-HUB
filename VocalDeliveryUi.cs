@@ -34,7 +34,7 @@ public partial class MainWindow{
             "reuse"=>T2("Verified cache","Cache verificata","Caché verificada","Cache vérifié","Geprüfter Cache"),
             _=>T2("Processing","Elaborazione","Procesando","Traitement","Bearbeitung")};
         var speed=TransferDetail(q);
-        InlineProgressStatus.Text=phase+" · "+q.component+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+speed+VerificationDetails(q);
+        InlineProgressStatus.Text=phase+" · "+LocalizedComponent(q.component)+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+speed+VerificationDetails(q);
     });
     private async Task InstallCurrentVocalDeliveryAsync(IProgress<ModularPackageService.ProgressInfo> progress,CancellationToken ct){
         var remote=RemoteVocalDelivery;

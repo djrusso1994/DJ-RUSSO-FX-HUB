@@ -122,6 +122,17 @@ public partial class MainWindow{
         GlobalOperationTiming.Text=elapsed+" "+FormatDuration(productClock.Elapsed.TotalSeconds)+" · "+left+" "+(paused?pause:FormatRemaining(RemainingProduct())+referenceLabel)+" · "+phase+" "+(paused?pause:FormatRemaining(RemainingPhase()));
         GlobalQueueTiming.Text=T2("Queue elapsed","Tempo coda","Tiempo de cola","Temps de file","Warteschlangenzeit")+" "+FormatDuration(operationClock.Elapsed.TotalSeconds)+" · "+T2("Total remaining","Rimanente complessivo","Restante total","Restant total","Gesamtrestzeit")+" "+(paused?pause:FormatRemaining(RemainingQueue()));
     }
+    private string LocalizedComponent(string component){
+        var slash=component.IndexOf(" / ",StringComparison.Ordinal);if(slash>0)return LocalizedComponent(component[..slash])+component[slash..];
+        return component switch{
+            "Application"=>T2("Application","Applicazione","Aplicación","Application","Anwendung"),
+            "Runtime"=>T2("Runtime","Runtime","Entorno de ejecución","Environnement d’exécution","Laufzeitumgebung"),
+            "Installer"=>T2("Installer","Programma di installazione","Instalador","Installateur","Installationsprogramm"),
+            "AI engine"=>T2("AI engine","Motore AI","Motor IA","Moteur IA","KI-Engine"),
+            "MIDI engine"=>T2("MIDI engine","Motore MIDI","Motor MIDI","Moteur MIDI","MIDI-Engine"),
+            "manifest"=>T2("Package manifest","Manifest del pacchetto","Manifiesto del paquete","Manifeste du paquet","Paketmanifest"),
+            _=>component};
+    }
     private string TransferDetail(ModularPackageService.ProgressInfo p){
         if(p.phase!="download"&&p.phase!="copy"&&p.phase!="extract")return "";
         string size=p.total>0?" · "+FormatTransferSize(p.bytes)+" / "+FormatTransferSize(p.total):p.bytes>0?" · "+FormatTransferSize(p.bytes):"";

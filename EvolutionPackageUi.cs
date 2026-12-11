@@ -95,7 +95,7 @@ public partial class MainWindow
               "reuse"=>T2("Reuse verified files","Riutilizzo file verificati","Reutilizar archivos verificados","Réutiliser les fichiers vérifiés","Geprüfte Dateien wiederverwenden"),
               _=>T2("Installing","Installazione","Instalación","Installation","Installation")};
             string eta=TransferDetail(p);
-            InlineProgressStatus.Text=phase+" · "+p.component+(p.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+eta+VerificationDetails(p);
+            InlineProgressStatus.Text=phase+" · "+LocalizedComponent(p.component)+(p.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+eta+VerificationDetails(p);
         });
         try{
             var cache=Path.Combine(ModularPackageService.ProductRoot(HubBuildIdentity.SettingsRoot,release.productId),"cache");

@@ -317,7 +317,7 @@ internal static partial class ModularPackageService
                 }
                 if(count!=spec.sizeBytes||!Same(Convert.ToHexString(sha.GetHashAndReset()),spec.sha256))throw new InvalidDataException("Extracted file SHA-256 mismatch: "+spec.path);
             }
-            if(timer.ElapsedMilliseconds-last>=150||done==extractTotal){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,extractTotal,0));}
+            if(timer.ElapsedMilliseconds-last>=150||done==extractTotal){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("extract",component.id,done,extractTotal,done/Math.Max(.1,timer.Elapsed.TotalSeconds)));}
         }
         if(seen.Count!=inventory.Length||done!=extractTotal)throw new InvalidDataException("Incomplete extraction.");
     }
@@ -335,7 +335,7 @@ internal static partial class ModularPackageService
             string src=Inside(current,entry.path),dst=Inside(stage,entry.path);SafeTree(src);SafeTree(dst);
             Directory.CreateDirectory(Path.GetDirectoryName(dst)!);File.Copy(src,dst,false);
             if(!Verified(dst,entry.sizeBytes,entry.sha256,ct))throw new InvalidDataException("Component changed while being reused.");
-            done+=entry.sizeBytes;if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("reuse",component.id,done,component.uncompressedSizeBytes,0));}
+            done+=entry.sizeBytes;if(timer.ElapsedMilliseconds-last>=150||done==component.uncompressedSizeBytes){last=timer.ElapsedMilliseconds;progress?.Report(new ProgressInfo("reuse",component.id,done,component.uncompressedSizeBytes,done/Math.Max(.1,timer.Elapsed.TotalSeconds)));}
         }
     }
 

@@ -14,6 +14,11 @@ public partial class MainWindow{
     private VocalMeasuredSize? VocalReference(){var d=BundledVocalDelivery.Value;var m=bundledVocalMeasured.Value;return RemoteVocalDelivery==null&&d!=null&&m!=null&&m.version==d.version&&string.Equals(m.lockSha256,d.@lock.sha256,StringComparison.OrdinalIgnoreCase)&&m.downloadBytes>0&&m.installedBytes>0&&double.IsFinite(m.coldSeconds)&&m.coldSeconds>=1&&m.coldSeconds<=172800?m:null;}
     private readonly Dictionary<string,PackageSizes> packageSizes=new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string,long?> installedSizes=new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string,long> sizeRetryAfter=new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Lazy<Dictionary<string,(string version,long bytes)>> bundledBinarySizes=new(()=>{
+        var result=new Dictionary<string,(string,long)>(StringComparer.OrdinalIgnoreCase);
+        try{using var json=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"plugin-updates.json")));foreach(var item in json.RootElement.GetProperty("packages").EnumerateArray()){var bytes=item.GetProperty("download").GetProperty("sizeBytes").GetInt64();if(bytes>0&&item.GetProperty("id").GetString() is { } id&&item.GetProperty("version").GetString() is { } version)result[id]=(version,bytes);}}catch{}return result;
+    });
     private bool sizeMetadataBusy,installedSizeBusy;
     private CancellationTokenSource? sizeLifetime;
     private string FormatTransferSize(long bytes){
@@ -24,13 +29,19 @@ public partial class MainWindow{
     private string SizeKey(string id)=>IsShellProduct(id)?"fx-shell":id;
     private string SizeIdentity(string id)=>id==VocalPreview.ProductId?(RemoteVocalDelivery?.manifestSha256??BundledVocalDelivery.Value?.@lock.sha256??""):(ModularReleaseFor(id)?.manifestSha256??"");
     private string CardSizeLabel(string id){
-        string key=SizeKey(id);if(!packageSizes.TryGetValue(key,out var s)||s.identity!=SizeIdentity(key)||!s.download.HasValue)return "";
+        string key=SizeKey(id);
+        if(key==VocalPreview.ProductId&&VocalReference() is { } measured)return T2("Download","Download","Descarga","Téléchargement","Download")+": "+FormatTransferSize(measured.downloadBytes);
+        if(!packageSizes.TryGetValue(key,out var s)||s.identity!=SizeIdentity(key)||!s.download.HasValue){
+            if(bundledBinarySizes.Value.TryGetValue(key,out var binary)&&string.Equals(binary.version,ModularReleaseFor(key)?.version??plugins.FirstOrDefault(p=>p.id==key)?.version,StringComparison.Ordinal))return T2("Binary","File","Archivo","Fichier","Datei")+": "+FormatTransferSize(binary.bytes);
+            return "";
+        }
         return (s.partial?T2("App package","Pacchetto app","Paquete app","Paquet app","App-Paket"):T2("Download","Download","Descarga","Téléchargement","Download"))+": "+FormatTransferSize(s.download.Value);
     }
     private void ApplySizeLabels(){foreach(var card in catalogCards)card.SetSize(CardSizeLabel(card.Id));}
     private void RefreshSelectedSize(string id){
         string key=SizeKey(id);string text=CardSizeLabel(id);
-        if(packageSizes.TryGetValue(key,out var s)&&s.identity==SizeIdentity(key)){
+        if(key==VocalPreview.ProductId&&VocalReference() is { } measured)text+="\n"+T2("Package unpacked","Pacchetto estratto","Paquete extraído","Paquet extrait","Entpacktes Paket")+": "+FormatTransferSize(measured.installedBytes);
+        else if(packageSizes.TryGetValue(key,out var s)&&s.identity==SizeIdentity(key)){
             if(s.partial)text+=" · "+T2("runtime download size unavailable","dimensione runtime non disponibile","tamaño de runtime no disponible","taille du runtime indisponible","Laufzeitgröße nicht verfügbar");
             if(s.installedTarget.HasValue)text+="\n"+T2("Package unpacked","Pacchetto estratto","Paquete extraído","Paquet extrait","Entpacktes Paket")+": "+FormatTransferSize(s.installedTarget.Value);
         }
@@ -45,9 +56,10 @@ public partial class MainWindow{
     private async void ScheduleSizeMetadata(){
         if(sizeMetadataBusy||!IsLoaded||OperationBusy||HubPerformanceTrace.Auto||!HubBuildIdentity.IsTest||!startupWaveFinished.Task.IsCompleted)return;
         var releases=AllModularReleases(evolutionFeed).Where(r=>r.productId!=VocalPreview.ProductId).ToArray();
-        var pending=releases.Where(r=>!packageSizes.TryGetValue(r.productId,out var s)||s.identity!=r.manifestSha256).ToArray();
+        var pending=releases.Where(r=>(!packageSizes.TryGetValue(r.productId,out var s)||s.identity!=r.manifestSha256||!s.download.HasValue)&&(!sizeRetryAfter.TryGetValue(r.productId,out var retry)||Environment.TickCount64>=retry)).ToArray();
         string vocalIdentity=SizeIdentity(VocalPreview.ProductId);
         bool needVocal=!string.IsNullOrEmpty(vocalIdentity)&&(!packageSizes.TryGetValue(VocalPreview.ProductId,out var v)||v.identity!=vocalIdentity);
+        if(needVocal&&VocalReference() is { } reference){packageSizes[VocalPreview.ProductId]=new PackageSizes(vocalIdentity,reference.downloadBytes,reference.installedBytes);needVocal=false;ApplySizeLabels();}
         if(pending.Length==0&&!needVocal)return;
         sizeMetadataBusy=true;var token=SizeToken();
         try{
@@ -62,7 +74,7 @@ public partial class MainWindow{
                         return new PackageSizes(r.manifestSha256,m.totalDownloadBytes,m.totalInstalledBytes);
                     });
                     packageSizes[r.productId]=sizes;
-                }catch{packageSizes[r.productId]=new PackageSizes(r.manifestSha256,null,null);}
+                }catch{packageSizes[r.productId]=new PackageSizes(r.manifestSha256,null,null);sizeRetryAfter[r.productId]=Environment.TickCount64+60000;}
                 if(token.IsCancellationRequested)return;
                 ApplySizeLabels();RefreshSelectedSize(selectedProductId);
             }
