@@ -38,19 +38,18 @@ public partial class MainWindow{
             timer.Start();
         }));
     }
-    // Loaded is a routed WPF event; DropDownOpened is a CLR event and cannot be an EventSetter.
-    private void RegisterAdaptiveCombo(object sender,RoutedEventArgs e){
-        if(sender is not ComboBox combo)return;
-        combo.DropDownOpened-=FitComboDropDown;
-        combo.DropDownOpened+=FitComboDropDown;
-        FitComboDropDown(combo,EventArgs.Empty);
-    }
+    // Only measure a visible, attached control when its dropdown actually opens.
+    // Hidden settings controls may receive Loaded before having a presentation source.
     private void FitComboDropDown(object? sender,EventArgs e){
-        if(sender is not ComboBox combo||!combo.IsLoaded)return;
-        var p=combo.PointToScreen(new Point(0,0));var dpi=VisualTreeHelper.GetDpi(combo);
-        var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)p.X,(int)p.Y)).WorkingArea;
-        double above=(p.Y-area.Top)/dpi.DpiScaleY,below=(area.Bottom-p.Y)/dpi.DpiScaleY-combo.ActualHeight;
-        combo.SetCurrentValue(ComboBox.MaxDropDownHeightProperty,Math.Max(80,Math.Max(above,below)-20));
+        if(sender is not ComboBox combo||!combo.IsLoaded||!combo.IsVisible||PresentationSource.FromVisual(combo)==null)return;
+        try{
+            var p=combo.PointToScreen(new Point(0,0));var dpi=VisualTreeHelper.GetDpi(combo);
+            var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)p.X,(int)p.Y)).WorkingArea;
+            double above=(p.Y-area.Top)/dpi.DpiScaleY,below=(area.Bottom-p.Y)/dpi.DpiScaleY-combo.ActualHeight;
+            double height=Math.Max(80,Math.Max(above,below)-20);
+            if(double.IsFinite(height)&&Math.Abs(combo.MaxDropDownHeight-height)>1)combo.SetCurrentValue(ComboBox.MaxDropDownHeightProperty,height);
+        }catch(InvalidOperationException ex){HubPerformanceTrace.Error("combo.fit",ex);}
+        catch(System.ComponentModel.Win32Exception ex){HubPerformanceTrace.Error("combo.fit",ex);}
     }
     private int extrasTargetCategory=-1;
     private string? extrasTargetId;

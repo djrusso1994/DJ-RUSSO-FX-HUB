@@ -53,6 +53,14 @@ public partial class App : Application
             if(!RemixPreviewWindow.TryOpen(e.Args))Shutdown(2);return;
         }
         if(HubBuildIdentity.IsTest&&!StartTestInstance()){Shutdown();return;}
+        // Capture the actual startup exception in CI, without suppressing failures.
+        if(HubBuildIdentity.IsTest&&Environment.GetEnvironmentVariable("CI")=="true"){
+            void RecordStartupFailure(object? error){
+                try{System.IO.File.AppendAllText(System.IO.Path.Combine(AppContext.BaseDirectory,"hub-startup-error.log"),DateTime.UtcNow.ToString("O")+" "+error+Environment.NewLine);}catch{}
+            }
+            DispatcherUnhandledException+=(_,args)=>RecordStartupFailure(args.Exception);
+            AppDomain.CurrentDomain.UnhandledException+=(_,args)=>RecordStartupFailure(args.ExceptionObject);
+        }
         HubPerformanceTrace.Start();
         if(HubPerformanceTrace.Enabled){
             DispatcherUnhandledException+=(_,args)=>HubPerformanceTrace.Error("dispatcher.unhandled",args.Exception);
