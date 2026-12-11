@@ -103,7 +103,15 @@ internal static partial class ModularPackageService
                         try{var p=JsonSerializer.Deserialize<ProgressInfo>(line[11..],Json);if(p!=null)progress?.Report(p);}catch(JsonException){}
                     }
                     await process.WaitForExitAsync(ct);var err=await errors;ct.ThrowIfCancellationRequested();
-                    if(process.ExitCode!=0)throw new IOException("Runtime installation failed: "+(err.Length>1800?err[^1800..]:err));
+                    if(process.ExitCode!=0){
+                        // Preserve the full technical error locally, not as product rows in the UI.
+                        string code=err.Contains("CERTIFICATE_VERIFY_FAILED",StringComparison.OrdinalIgnoreCase)||err.Contains("certificate verify failed",StringComparison.OrdinalIgnoreCase)?"TLS_CERTIFICATE":err.Contains("DOWNLOAD_FAILED",StringComparison.OrdinalIgnoreCase)?"DOWNLOAD_FAILED":"RUNTIME_FAILED";
+                        try{
+                            string log=Path.Combine(root,"last-install-error.txt");SafeTree(log);
+                            File.WriteAllText(log,DateTime.UtcNow.ToString("O")+" | "+code+Environment.NewLine+(err.Length>65536?err[^65536..]:err));
+                        }catch{}
+                        throw new IOException("VOCAL_"+code);
+                    }
                 }finally{Kill();}
             }
             var required=new[]{VocalExe,"run_scnet.py","midi_ai.py","THIRD-PARTY-NOTICES.md","engine/python.exe","engine/scnet-source/scnet/SCNet.py","model-cache/scnet-large/scnet-large.th","model-cache/scnet-large/config.yaml","model-cache/scnet-large/identity.json","midi-engine/READY.txt","export-tools/ffmpeg.exe"};

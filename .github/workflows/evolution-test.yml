@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 29
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 30
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -61,6 +61,8 @@ jobs:
       - name: Verify localization and release content
         shell: pwsh
         run: |
+          python -m py_compile tools/VocalDelivery/prepare_client.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/validate-localization.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Run modular package regression tests
@@ -144,7 +146,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST29-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST30-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error

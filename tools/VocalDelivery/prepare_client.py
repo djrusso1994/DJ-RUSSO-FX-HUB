@@ -1,5 +1,5 @@
 """Local installation of pinned Vocal runtime; no Git, external Python or login."""
-import argparse, hashlib, importlib, json, os, pathlib, re, shutil, subprocess, sys, time, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, http.client, importlib, json, os, pathlib, re, shutil, ssl, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request, zipfile
 
 def emit(phase, component, done=0, total=0, speed=0):
     print("VXPROGRESS "+json.dumps({"phase":phase,"component":component,"bytes":done,"total":total,"bytesPerSecond":speed}),flush=True)
@@ -10,6 +10,80 @@ def sha(path):
 def allowed(url):
     u=urllib.parse.urlsplit(url)
     return u.scheme=="https" and u.hostname in {"www.python.org","files.pythonhosted.org","download.pytorch.org","download-r2.pytorch.org","github.com","codeload.github.com"} and not u.username and not u.password
+
+# Always validate HTTPS and pinned SHA-256. No certificate bypass.
+TLS_CONTEXT=ssl.create_default_context()
+MAX_DOWNLOAD=8*1024**3
+
+class HttpsOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme.lower()!="https":
+            raise urllib.error.URLError("Insecure redirect rejected")
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+def tls_error(exc):
+    seen=set()
+    while exc is not None and id(exc) not in seen:
+        seen.add(id(exc))
+        if isinstance(exc,ssl.SSLCertVerificationError) or "CERTIFICATE_VERIFY_FAILED" in str(exc):
+            return True
+        exc=getattr(exc,"reason",None) or getattr(exc,"__cause__",None)
+        if not isinstance(exc,BaseException): break
+    return False
+
+def transient_error(exc):
+    if isinstance(exc,urllib.error.HTTPError):
+        return exc.code in (408,429,500,502,503,504)
+    return isinstance(exc,(urllib.error.URLError,TimeoutError,ConnectionError,http.client.IncompleteRead))
+
+def python_download(url,part,label):
+    opener=urllib.request.build_opener(HttpsOnlyRedirect(),urllib.request.HTTPSHandler(context=TLS_CONTEXT))
+    req=urllib.request.Request(url,headers={"User-Agent":"DJRussoFX/0.9","Accept-Encoding":"identity"})
+    start=time.monotonic();last=0;done=0
+    with opener.open(req,timeout=90) as response,part.open("wb") as out:
+        total=int(response.headers.get("Content-Length",0))
+        if total<0 or total>MAX_DOWNLOAD: raise ValueError("Unexpected upstream size")
+        while True:
+            data=response.read(1024*1024)
+            if not data: break
+            done+=len(data)
+            if done>MAX_DOWNLOAD: raise ValueError("Upstream download exceeds limit")
+            out.write(data)
+            if time.monotonic()-last>=0.25:
+                last=time.monotonic()
+                emit("download",label,done,total,done/max(0.1,last-start))
+        if total and done!=total: raise http.client.IncompleteRead(b"",total-done)
+
+def windows_download(url,part,label):
+    # System curl uses its own trusted HTTPS implementation (Schannel on standard Windows).
+    # -q must be first: never honor a user curl config that could disable verification.
+    exe=pathlib.Path(os.environ.get("SystemRoot",r"C:\Windows"))/"System32"/"curl.exe"
+    if not exe.is_file(): raise IOError("Windows HTTPS client unavailable")
+    if part.exists(): part.unlink()
+    emit("download",label)
+    start=time.monotonic()
+    with tempfile.TemporaryFile() as err:
+        proc=subprocess.Popen([str(exe),"-q","--fail","--location","--max-redirs","8",
+            "--proto","=https","--proto-redir","=https","--connect-timeout","25",
+            "--max-time","3600","--retry","2","--retry-delay","2",
+            "--max-filesize",str(MAX_DOWNLOAD),"--silent","--show-error",
+            "--user-agent","DJRussoFX/0.9","--output",str(part),url],
+            stdout=subprocess.DEVNULL,stderr=err)
+        try:
+            while proc.poll() is None:
+                time.sleep(.5)
+                done=part.stat().st_size if part.exists() else 0
+                if done>MAX_DOWNLOAD: raise ValueError("Upstream download exceeds limit")
+                emit("download",label,done,0,done/max(.1,time.monotonic()-start))
+            if proc.returncode:
+                err.seek(0)
+                detail=err.read(4096).decode("utf-8","replace")
+                if proc.returncode in (51,60,77): raise ssl.SSLCertVerificationError("CERTIFICATE_VERIFY_FAILED: Windows HTTPS client: "+detail)
+                raise IOError("Windows HTTPS download failed: "+detail)
+        finally:
+            if proc.poll() is None:
+                proc.kill();proc.wait()
+    if not part.is_file() or part.stat().st_size>MAX_DOWNLOAD: raise IOError("Incomplete Windows download")
 
 def cached(asset, cache, label):
     url,h=asset["url"],asset["sha256"].lower()
@@ -23,24 +97,44 @@ def cached(asset, cache, label):
         return file
     if file.exists(): file.unlink()
     part=folder/(name+".partial")
-    start=time.monotonic();last=0;done=0
     try:
-        req=urllib.request.Request(url,headers={"User-Agent":"DJRussoFX/0.9"})
-        with urllib.request.urlopen(req,timeout=90) as src,part.open("wb") as out:
-            total=int(src.headers.get("Content-Length",0))
-            while True:
-                data=src.read(1024*1024)
-                if not data: break
-                out.write(data);done+=len(data)
-                if time.monotonic()-last>=0.25:
-                    last=time.monotonic()
-                    emit("download",label,done,total,done/max(0.1,last-start))
-            if total and done!=total: raise IOError("Incomplete download: "+label)
+        for attempt in range(3):
+            try:
+                python_download(url,part,label)
+                break
+            except Exception as exc:
+                if tls_error(exc):
+                    # Retry with Windows trust, never with an unverified Python context.
+                    emit("retry",label)
+                    try: windows_download(url,part,label)
+                    except Exception as fallback:
+                        raise IOError("CERTIFICATE_VERIFY_FAILED: "+label+" ("+urllib.parse.urlsplit(url).hostname+")") from fallback
+                    break
+                if not transient_error(exc) or attempt==2:
+                    raise IOError("DOWNLOAD_FAILED: "+label+" ("+urllib.parse.urlsplit(url).hostname+")") from exc
+                emit("retry",label)
+                time.sleep(2**attempt)
         if sha(part)!=h: raise ValueError("SHA-256 mismatch: "+label)
-        part.replace(file);emit("download",label,done,done)
+        part.replace(file);emit("download",label,file.stat().st_size,file.stat().st_size)
         return file
     finally:
         if part.exists(): part.unlink()
+
+def configure_verified_ca(boot):
+    # certifi is part of the hash-pinned bootstrap, never fetched unverified.
+    # Combine its public CA bundle with server-auth roots from the default OS context
+    # so requests/gdown and urllib use a consistent trusted bundle.
+    global TLS_CONTEXT
+    import certifi
+    context=ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    bundle=boot/"djrusso-trusted-ca.pem"
+    roots=context.get_ca_certs(binary_form=True)
+    if not roots: raise ssl.SSLCertVerificationError("CERTIFICATE_VERIFY_FAILED: no trusted roots")
+    bundle.write_text("".join(ssl.DER_cert_to_PEM_cert(root) for root in roots),encoding="ascii")
+    TLS_CONTEXT=context
+    os.environ["REQUESTS_CA_BUNDLE"]=str(bundle)
+    os.environ["SSL_CERT_FILE"]=str(bundle)
 
 def safe_extract(z,dest,prefix=""):
     dest=dest.resolve()
@@ -157,6 +251,7 @@ def main():
     # distutils shim intentionally disables itself when pip is imported first.
     # Check pip in a different interpreter; don't combine their import probes.
     import setuptools, wheel, gdown
+    configure_verified_ca(boot)
     run(sys.executable,"-c","import setuptools,wheel,gdown; assert gdown.__version__=='5.2.0'")
     run(sys.executable,"-m","pip","--version",env=dict(os.environ,SETUPTOOLS_USE_DISTUTILS="stdlib"))
     emit("verify","Installer",1,1)
@@ -198,7 +293,14 @@ def main():
             emit("download","SCNet / "+name)
             part=folder/(name+".partial")
             if part.exists():part.unlink()
-            if not gdown.download(id=file_id,output=str(part),quiet=True):raise IOError("Model download failed")
+            for attempt in range(3):
+                try:
+                    if part.exists():part.unlink()
+                    if not gdown.download(id=file_id,output=str(part),quiet=True):raise IOError("Model download failed")
+                    break
+                except Exception as exc:
+                    if tls_error(exc) or attempt==2:raise
+                    emit("retry","SCNet / "+name);time.sleep(2**attempt)
             if sha(part)!=h:part.unlink();raise ValueError("Model SHA-256 mismatch")
             part.replace(file)
         shutil.copyfile(file,model/name)

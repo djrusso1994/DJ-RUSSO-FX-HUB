@@ -114,7 +114,7 @@ public partial class MainWindow{
                         await InstallCurrentVocalDeliveryAsync(CreateVocalDeliveryProgress(cts),cts.Token);
                     }
                     pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();outcomes[VocalPreview.ProductId]=success;
-                }catch(OperationCanceledException){outcomes[VocalPreview.ProductId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.vocal",ex);SharedOperationError();outcomes[VocalPreview.ProductId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+ex.Message;}
+                }catch(OperationCanceledException){outcomes[VocalPreview.ProductId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.vocal",ex);SharedOperationError();outcomes[VocalPreview.ProductId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+VocalInstallError(ex);}
                 FinishBulkFocus(outcomes.TryGetValue(VocalPreview.ProductId,out var vocalOutcome)&&vocalOutcome==success?"ok":vocalOutcome==skipped?"skip":"error");
                 completed++;EvolutionBulkProgress.Value=100d*completed/total;
             }
