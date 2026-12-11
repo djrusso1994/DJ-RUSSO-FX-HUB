@@ -621,8 +621,12 @@
    </StackPanel>
   </Border>
 
-   <TextBlock x:Name="SourceText" Foreground="{DynamicResource InfoBrush}" Margin="0,0,0,3"/>
-   <TextBlock x:Name="StatusText" Foreground="{DynamicResource InfoBrush}" Margin="0,0,0,7" TextWrapping="Wrap"/>
+   <Border CornerRadius="9" Background="{DynamicResource CardFillBrush}" BorderBrush="{DynamicResource CardStrokeBrush}" BorderThickness="1" Padding="9,5" Margin="0,0,0,7">
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Path Data="M12,2 A10,10 0 1 1 11.99,2 Z M2,12 H22 M12,2 Q4,12 12,22 M12,2 Q20,12 12,22" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,10,0" VerticalAlignment="Center"/>
+     <StackPanel Grid.Column="1"><TextBlock x:Name="SourceText" Foreground="{DynamicResource SecondaryBrush}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/><TextBlock x:Name="StatusText" Foreground="{DynamicResource InfoBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"/></StackPanel>
+    </Grid>
+   </Border>
   </StackPanel>
   <Grid x:Name="ProductDashboard" Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="DetailColumn" Width="310"/></Grid.ColumnDefinitions>
    <Border Grid.Column="0" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="13" Margin="0,0,12,10" Padding="15">
@@ -691,7 +695,7 @@
   <Button x:Name="MeterPanelRemoveButton" Content="REMOVE / RIMUOVI" Style="{StaticResource NeonActionButton}" Click="SelectedProductRemove_Click" Margin="0,0,0,8" BorderBrush="#E13AF5" Background="#392044"/>
   <Grid Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
   <Button x:Name="MeterPanelLaunchButton" Content="▶  LAUNCH / AVVIA" Style="{StaticResource NeonActionButton}" Click="SelectedProductLaunch_Click" Margin="0" BorderBrush="#3FEFFF" Background="#0C3846"/>
-   <Button x:Name="VocalGearButton" Grid.Column="1" Width="44" Height="40" Margin="7,0,0,0" Style="{StaticResource NeonActionButton}" Visibility="Collapsed" Click="VocalGearButton_Click" Background="{DynamicResource CardFillBrush}" BorderBrush="{DynamicResource AccentBrush}"><Path Data="M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z" Width="21" Height="21" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
+   <Button x:Name="VocalGearButton" AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Padding="0" Grid.Column="1" Width="44" Height="40" Margin="7,0,0,0" Style="{StaticResource NeonActionButton}" Visibility="Collapsed" Click="VocalGearButton_Click" Background="{DynamicResource CardFillBrush}" BorderBrush="{DynamicResource AccentBrush}"><Path Data="M9,1 H15 L15.6,4.2 L17.5,5.3 L20.6,4.3 L23.6,9.5 L21.2,11.7 V12.3 L23.6,14.5 L20.6,19.7 L17.5,18.7 L15.6,19.8 L15,23 H9 L8.4,19.8 L6.5,18.7 L3.4,19.7 L0.4,14.5 L2.8,12.3 V11.7 L0.4,9.5 L3.4,4.3 L6.5,5.3 L8.4,4.2 Z M12,8 A4,4 0 1 1 12,16 A4,4 0 1 1 12,8 Z" Width="21" Height="21" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
   </Grid>
   <Button x:Name="PluginDownloadButton" Content="DOWNLOAD PACKAGE" Style="{StaticResource NeonActionButton}" Click="PluginDownload_Click" Margin="0,0,0,8" BorderBrush="{DynamicResource PluginUpdateBorderBrush}" Background="{DynamicResource PluginUpdateSurfaceBrush}" Foreground="{DynamicResource PluginUpdateTextBrush}" FontSize="14"/>
   <Border Visibility="{Binding Visibility, ElementName=PluginDownloadProgress}" CornerRadius="8" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Background="{DynamicResource PanelBrush}" Padding="9,9,9,7" Margin="0,4,0,7"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="64"/></Grid.RowDefinitions><StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Path Data="M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.7" Margin="0,0,7,0"/><TextBlock x:Name="InlineProgressProduct" FontWeight="SemiBold" Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis" MaxWidth="220"/></StackPanel>
@@ -727,9 +731,9 @@
   <Border Grid.Row="2" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="12" Padding="17,16" Margin="0,5,0,0">
    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-     <TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/>
+     <StackPanel Orientation="Horizontal"><Path Data="M2,6 L10,2 L18,6 V15 L10,19 L2,15 Z M2,6 L10,10 L18,6 M10,10 V19" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/></StackPanel>
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-     <TextBlock x:Name="ShellSectionStatus" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+     <Border Visibility="{Binding Visibility, ElementName=ShellSectionStatus}" CornerRadius="5" Background="{DynamicResource CardFillBrush}" Padding="7,3" HorizontalAlignment="Left" Margin="0,3,0,0"><TextBlock x:Name="ShellSectionStatus" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" TextWrapping="Wrap"/></Border>
     <StackPanel x:Name="GlobalOperationPanel" Visibility="Collapsed" Margin="0,8,8,0">
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><ContentControl x:Name="GlobalOperationIcon" VerticalAlignment="Center"/><TextBlock Grid.Column="1" x:Name="GlobalOperationStatus" MinHeight="20" MaxHeight="50" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryBrush}" FontSize="13" FontWeight="SemiBold" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/></Grid>
       <TextBlock x:Name="GlobalOperationTiming" Foreground="{DynamicResource InfoBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>

@@ -20,7 +20,8 @@ public partial class MainWindow{
  private record EvolutionTheme(string id,string name,string version,string[] palette,ThemeArtwork? artwork=null);
  private record EvolutionNews(string id,string action,string[] title,string[] text);
  private record EvolutionManual(string install,string[] body);
- private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null,List<EvolutionReleaseNote>? releaseNotes=null,ModularPackageService.Release? vocalDelivery=null);
+ private record EvolutionExtra(string id,string category,string version,string[] title,string[] description,string url,long bytes,string sha256);
+ private record EvolutionFeed(int schemaVersion,string channel,int revision,List<EvolutionTheme> themes,List<EvolutionNews> news,Dictionary<string,Dictionary<string,EvolutionManual>> manuals,List<PluginInfo>? products=null,List<ModularPackageService.Release>? releases=null,List<ModularPackageService.Release>? productReleases=null,List<EvolutionReleaseNote>? releaseNotes=null,ModularPackageService.Release? vocalDelivery=null,List<EvolutionExtra>? extras=null);
  private record ThemeReceipt(string version,string path,string sha256,Dictionary<string,string>? files=null);
  private EvolutionFeed? evolutionFeed;
  private static IEnumerable<ModularPackageService.Release> AllModularReleases(EvolutionFeed? feed)=>(feed?.releases??new List<ModularPackageService.Release>()).Concat(feed?.productReleases??new List<ModularPackageService.Release>());
@@ -61,7 +62,7 @@ public partial class MainWindow{
   foreach(var t in x.themes)if(!SafeId(t.id)||!SafeText(t.name,64)||!Regex.IsMatch(t.name,@"\A[A-Za-z0-9][A-Za-z0-9 _-]{0,63}\z")||!Version.TryParse(t.version,out _)||t.palette==null||t.palette.Length!=7||t.palette.Any(c=>c==null||!Regex.IsMatch(c,@"\A#[0-9a-fA-F]{6}\z")))throw new InvalidDataException("Invalid theme.");
   foreach(var t in x.themes)if(!ValidThemeArtwork(t.artwork)||(IsOriginalTheme(t)&&t.name!=NeonThemeName))throw new InvalidDataException("Invalid theme artwork or original theme identity.");
   if(x.themes.Select(t=>t.name).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=x.themes.Count)throw new InvalidDataException("Duplicate theme name.");
-  foreach(var n in x.news)if(!SafeId(n.id)||(n.action!="guide"&&n.action!="themes")||n.title==null||n.title.Length!=5||n.title.Any(s=>!SafeText(s,120))||n.text==null||n.text.Length!=5||n.text.Any(s=>!SafeText(s,1000)))throw new InvalidDataException("Invalid news.");
+  foreach(var n in x.news)if(!SafeId(n.id)||(!ValidEvolutionAction(n.action))||n.title==null||n.title.Length!=5||n.title.Any(s=>!SafeText(s,120))||n.text==null||n.text.Length!=5||n.text.Any(s=>!SafeText(s,1000)))throw new InvalidDataException("Invalid news.");
   foreach(var p in x.manuals){if(!SafeId(p.Key)||p.Value==null||p.Value.Count>5)throw new InvalidDataException("Invalid manual.");foreach(var l in p.Value){if(!new[]{"en","it","es","fr","de"}.Contains(l.Key)||l.Value==null||!SafeText(l.Value.install,2500)||l.Value.body==null||l.Value.body.Length!=4||l.Value.body.Any(s=>!SafeText(s,6000)))throw new InvalidDataException("Invalid manual section.");}}
   if(x.products!=null){
    if(x.products.Count>100)throw new InvalidDataException("Too many product entries.");
@@ -77,6 +78,7 @@ public partial class MainWindow{
   if(allReleases.Select(r=>r.productId).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=allReleases.Length)throw new InvalidDataException("Duplicate modular release.");
   var claimed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);foreach(var r in allReleases)foreach(var id in new[]{r.productId}.Concat(r.effectIds??Array.Empty<string>()).Distinct(StringComparer.OrdinalIgnoreCase))if(!claimed.Add(id))throw new InvalidDataException("Overlapping modular effect IDs.");
   ValidateReleaseNotes(x.releaseNotes);
+  ValidateRemoteExtras(x.extras);
   return x;
  }
  private void InitializeEvolutionFeed(){
@@ -87,7 +89,7 @@ public partial class MainWindow{
   try{foreach(var id in JsonSerializer.Deserialize<string[]>(File.ReadAllText(EvolutionReadFile))??Array.Empty<string>())if(id.Length<=160)evolutionRead.Add(id);}catch{}
   LoadNewsState();SaveNewsState();
   ApplyEvolutionProducts();
-  var newsClock=new DispatcherTimer{Interval=TimeSpan.FromHours(1)};newsClock.Tick+=(_,_)=>{RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();};newsClock.Start();Closed+=(_,_)=>newsClock.Stop();
+  var newsClock=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMinutes(5)};newsClock.Tick+=async (_,_)=>{if(!HubPerformanceTrace.Auto&&!OperationBusy)await RefreshLiveNews();};newsClock.Start();Closed+=(_,_)=>newsClock.Stop();
   ContentRendered+=StartEvolutionCheckOnce;
  }
  private bool evolutionStartupChecked;
@@ -101,7 +103,7 @@ public partial class MainWindow{
   if(!IsLoaded)return;
   if(ready){if(VocalUiManaged||VocalPreviewDetected)RefreshEvolutionWhenIdle();else if(selectedProductId==VocalPreview.ProductId)UpdateSelectedProductPanel();}
   RefreshEvolutionBell();
-  if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();ScheduleSizeMetadata();}
+  if(!HubPerformanceTrace.Auto){await RefreshLiveNews();ShowEvolutionHint();ScheduleSizeMetadata();}
  }
  // Local UI refresh only; this does not schedule another network request.
  private DispatcherTimer? evolutionUiRefresh;
@@ -114,6 +116,12 @@ public partial class MainWindow{
    Closed+=(_,_)=>evolutionUiRefresh.Stop();
   }
   evolutionUiRefresh.Start();
+ }
+ private bool liveNewsBusy;
+ private async Task RefreshLiveNews(){
+  if(liveNewsBusy||!IsLoaded)return;liveNewsBusy=true;
+  try{await Task.WhenAll(RefreshEvolutionFeedAsync(),RefreshRemixNewsAsync());if(!IsLoaded)return;RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();ScheduleSizeMetadata();}
+  finally{liveNewsBusy=false;}
  }
  private Task<bool>? evolutionRefreshTask;
  private Task<bool> RefreshEvolutionFeedAsync(){
@@ -175,6 +183,7 @@ public partial class MainWindow{
    if(note.productId=="themes"||evolutionFeed?.themes.Any(t=>t.id==note.productId)==true)continue;
    var product=plugins.FirstOrDefault(p=>p.id==note.productId||ModularReleaseFor(note.productId)?.effectIds?.Contains(p.id)==true);
    if(note.productId!="hub"&&product==null)continue;
+   if(product!=null&&HasEvolutionUpdate(product.id))continue; // one actionable update notification per release
    string action=note.productId=="hub"?"guide":"product:"+product!.id;
    var changes=note.sections.SelectMany(s=>s.lines).ToArray();if(changes.Length==0)continue;
    var summary=Enumerable.Range(0,5).Select(i=>string.Join("\n",changes.Take(3).Select(line=>"• "+line[i]))).ToArray();
@@ -183,8 +192,8 @@ public partial class MainWindow{
   }
   if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalUiVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
-   var note=ReleaseNotesFor(t.id).FirstOrDefault(n=>n.version==t.version);if(note==null)continue;
-   var changes=note.sections.SelectMany(s=>s.lines).ToArray();if(changes.Length==0)continue;
+   var note=ReleaseNotesFor(t.id).FirstOrDefault(n=>n.version==t.version);
+   var changes=note?.sections.SelectMany(s=>s.lines).ToArray()??new[]{new[]{"Theme and wallpaper available","Tema e wallpaper disponibili","Tema y fondo disponibles","Thème et fond disponibles","Theme und Hintergrund verfügbar"}};
    list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",Enumerable.Repeat(t.name+" · v"+t.version,5).ToArray(),Enumerable.Range(0,5).Select(i=>string.Join("\n",changes.Select(line=>line[i]))).ToArray()));
   }
   foreach(var r in AllModularReleases(evolutionFeed)){
@@ -194,9 +203,17 @@ public partial class MainWindow{
    var name=r.productId=="fx-shell"?"FX SHELL":product.name;
    var change="v"+KnownInstalledVersion(r.productId)+" → v"+r.version;
    list.Add(new EvolutionNews("update-"+r.productId+"@"+r.version,"product:"+product.id,new[]{name,name,name,name,name},
-    new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));
+    UpdateNewsText(r.productId,r.version,change)));
   }
   if(HasEvolutionUpdate(VocalPreview.ProductId)&&!AllModularReleases(evolutionFeed).Any(r=>r.productId==VocalPreview.ProductId)){var change="v"+VocalUiVersion+" → v"+AvailableVocalVersion;list.Add(new EvolutionNews("update-vocal-remover-x@"+AvailableVocalVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));}
+  list.AddRange(RemixLiveNews());
+  foreach(var extra in evolutionFeed?.extras??new List<EvolutionExtra>())list.Add(new EvolutionNews("extra-"+extra.id+"@"+extra.version,"extra:"+extra.id,extra.title.Select(s=>s+" · v"+extra.version).ToArray(),extra.description));
+  foreach(var r in AllModularReleases(evolutionFeed)){
+   if(HasEvolutionUpdate(r.productId)||ReleaseNotesFor(r.productId).Any(n=>n.version==r.version))continue;
+   var p=plugins.FirstOrDefault(p=>p.id==r.productId||r.effectIds?.Contains(p.id)==true);if(p==null)continue;
+   list.Add(new EvolutionNews("available-"+r.productId+"@"+r.version,"product:"+p.id,Enumerable.Repeat(p.name+" · v"+r.version,5).ToArray(),new[]{"Package available","Pacchetto disponibile","Paquete disponible","Paquet disponible","Paket verfügbar"}));
+  }
+  list=list.GroupBy(n=>n.id,StringComparer.Ordinal).Select(group=>group.First()).ToList();
   bool changed=false;
   foreach(var n in list)if(!ImportantNews(n.id)&&evolutionReadDates.TryGetValue(n.id,out var date)&&date<=DateTime.UtcNow.AddDays(-7))changed|=evolutionDismissed.Add(n.id);
   if(changed)SaveNewsState();

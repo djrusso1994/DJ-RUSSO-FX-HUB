@@ -50,7 +50,7 @@ public partial class MainWindow
     {
         var dialog = new Window
         {
-            Owner = this, Title = title, Width = 680, Height = 555, MinWidth = 460, MinHeight = 350,
+            Owner = this, Title = title, Width = 680, SizeToContent=SizeToContent.Height, MinWidth = 460, MinHeight = 220,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, WindowStyle = WindowStyle.None,
             AllowsTransparency = true, ResizeMode = ResizeMode.CanResize, ShowInTaskbar = false,
             Background = Brushes.Transparent, Foreground = (Brush)FindResource("FgBrush"), FontFamily = FontFamily
@@ -140,7 +140,7 @@ public partial class MainWindow
         var dialog=ExtrasWindow(T2("Bonus & Extras","Bonus & Extra","Bonus y extras","Bonus & extras","Bonus & Extras"),body,true);
         // Keep the existing modal, owner, installer actions and shared graphics.
         dialog.Width=Math.Min(1060,Math.Max(680,ActualWidth-48));
-        dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));
+        dialog.SizeToContent=SizeToContent.Manual;dialog.Height=Math.Min(790,Math.Max(500,ActualHeight-70));
         var themeCard=new StackPanel();
         if(!HubBuildIdentity.IsTest)themeCard.Children.Add(ExtraText(HubBuildIdentity.IsTest?"FL STUDIO · "+T2("THEME COLLECTION","COLLEZIONE TEMI","COLECCIÓN DE TEMAS","COLLECTION DE THÈMES","THEME-SAMMLUNG"):"FL STUDIO · NEON GHOST",true));
         if(!HubBuildIdentity.IsTest)themeCard.Children.Add(ExtraText(T2(
@@ -282,9 +282,9 @@ public partial class MainWindow
         var categories=new[]{
             (Title:T2("Themes & Skins","Temi e skin","Temas y skins","Thèmes et skins","Themes & Skins"),Description:T2("FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost","FL Studio · Neon Ghost"),Icon:"M2,6 L10,2 L18,6 L10,10 Z M2,10 L10,14 L18,10 M2,14 L10,18 L18,14",Ready:true),
             (Title:T2("Wallpaper Collection","Collezione wallpaper","Colección de fondos","Collection de fonds","Wallpaper-Sammlung"),Description:T2("Official 4K artwork","Sfondo ufficiale 4K","Fondo oficial 4K","Fond officiel 4K","Offizielles 4K-Motiv"),Icon:"M2,3 H18 V17 H2 Z M3,15 L8,9 L11,12 L14,7 L17,12 M5,6 H7",Ready:true),
-            (Title:"Sample Packs",Description:T2("Original drums, loops and effects","Batterie, loop ed effetti originali","Baterías, loops y efectos originales","Batteries, boucles et effets originaux","Eigene Drums, Loops und Effekte"),Icon:"M1,10 H3 M5,6 V14 M8,2 V18 M11,5 V15 M14,3 V17 M17,7 V13 M19,10 H20",Ready:false),
-            (Title:"FL Studio Templates",Description:T2("Production project templates","Progetti di produzione","Proyectos de producción","Projets de production","Produktionsvorlagen"),Icon:"M3,2 H13 L17,6 V18 H3 Z M13,2 V6 H17 M6,9 H14 M6,12 H14 M6,15 H11",Ready:false),
-            (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:false),
+            (Title:"Sample Packs",Description:T2("Original drums, loops and effects","Batterie, loop ed effetti originali","Baterías, loops y efectos originales","Batteries, boucles et effets originaux","Eigene Drums, Loops und Effekte"),Icon:"M1,10 H3 M5,6 V14 M8,2 V18 M11,5 V15 M14,3 V17 M17,7 V13 M19,10 H20",Ready:HasRemoteExtras("sample")),
+            (Title:"FL Studio Templates",Description:T2("Production project templates","Progetti di produzione","Proyectos de producción","Projets de production","Produktionsvorlagen"),Icon:"M3,2 H13 L17,6 V18 H3 Z M13,2 V6 H17 M6,9 H14 M6,12 H14 M6,15 H11",Ready:HasRemoteExtras("template")),
+            (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:HasRemoteExtras("preset")),
             (Title:"Official Remix Packs",Description:T2("Official DJ RUSSO remix stems and MIDI","Remix pack ufficiali DJ RUSSO, stems e MIDI","Packs oficiales DJ RUSSO, stems y MIDI","Packs remix officiels DJ RUSSO, stems et MIDI","Offizielle DJ RUSSO Remix-Packs, Stems und MIDI"),Icon:"M10,1 A9,9 0 1 1 9.99,1 Z M10,7 A3,3 0 1 1 9.99,7 Z M5,5 L7,7 M13,13 L15,15",Ready:true)
         };
         var detailTitle=ExtraText("",true);
@@ -293,7 +293,8 @@ public partial class MainWindow
         var detailContent=new ContentControl{HorizontalContentAlignment=HorizontalAlignment.Stretch};
         detail.Children.Add(detailContent);
         var themeFrame=ExtraCard(themeCard);var wallpaperFrame=ExtraCard(wallpaperCard);
-        var remixFrame=BuildOfficialRemixCatalog(dialog);
+        var remixFrame=BuildOfficialRemixCatalog(dialog,extrasTargetCategory==5?extrasTargetId:null);
+        var sampleFrame=BuildRemoteExtras("sample",dialog,extrasTargetId);var templateFrame=BuildRemoteExtras("template",dialog,extrasTargetId);var presetFrame=BuildRemoteExtras("preset",dialog,extrasTargetId);
         if(preview!=null&&!HubBuildIdentity.IsTest)
         {
             foreach(var panel in new[]{themeCard,wallpaperCard}){
@@ -316,7 +317,7 @@ public partial class MainWindow
                 detailFrame.Visibility=Visibility.Collapsed;
             }else{
                 detailTitle.Text=categories[selected].Title+"  ·  "+(categories[selected].Ready?available:soon);
-                detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:upcoming;
+                detailContent.Content=selected==0?themeFrame:selected==1?wallpaperFrame:selected==5?remixFrame:!categories[selected].Ready?upcoming:selected==2?sampleFrame:selected==3?templateFrame:presetFrame;
                 detailFrame.Visibility=Visibility.Visible;
             }
             for(int j=0;j<buttons.Count;j++){
@@ -358,7 +359,8 @@ public partial class MainWindow
         }
         search.TextChanged+=(_,_)=>Filter();
         body.SizeChanged+=(_,_)=>{int cols=body.ActualWidth>=810?3:body.ActualWidth>=520?2:1;if(grid.Columns!=cols)grid.Columns=cols;};
-        Select(-1);Filter();
+        Select(extrasTargetCategory);Filter();
+        if(extrasTargetCategory>=0)detailFrame.Loaded+=(_,_)=>detailFrame.BringIntoView();
     }
 
     private static bool IsFlThemesFolder(string path)
@@ -522,7 +524,7 @@ public partial class MainWindow
                 if(ReleaseNotesFor(r.productId).Any())packages.Children.Add(MakeReleaseNotesButton(r.productId,dialog));
                 {
                     var id=p.id;
-                    packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;UpdateSelectedProductPanel();}));
+                    packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(id);}));
                 }
             }
             foreach(var p in ActiveCatalog().Where(p=>!listed.Contains(p.id))){
@@ -531,7 +533,7 @@ public partial class MainWindow
                 VersionRow(p.name,CatalogVersion(p),state);
                 if(ReleaseNotesFor(p.id).Any())packages.Children.Add(MakeReleaseNotesButton(p.id,dialog));
                 var id=p.id;
-                packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();SetAuxiliaryPanel(AuxiliaryPanel.None);selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}));
+                packages.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(id);}));
             }
         }else{
             VersionRow("FX SHELL",VersionDisplay("fx-shell"),"");

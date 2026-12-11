@@ -134,7 +134,7 @@ public partial class MainWindow{
   VocalComponentsText.Text=string.Join("\n",components.Select(c=>(c.Item1?"✓ ":"— ")+c.Item2));
   VocalLocationText.Text=string.IsNullOrWhiteSpace(folder)?VocalPreview.DefaultFolder:folder;
   RefreshProductFolder();
-  VocalGearButton.Visibility=(managed||found)?Visibility.Visible:Visibility.Collapsed;VocalGearButton.IsEnabled=!OperationBusy;VocalGearButton.ToolTip=T2("Product settings","Gestione prodotto","Gestión del producto","Gestion du produit","Produktverwaltung");
+  VocalGearButton.Visibility=(managed||found)?Visibility.Visible:Visibility.Collapsed;VocalGearButton.IsEnabled=!OperationBusy;VocalGearButton.ToolTip=T2("Product settings","Impostazioni prodotto","Ajustes del producto","Paramètres du produit","Produkteinstellungen");
   if(managed||found){MeterPanelRemoveButton.Visibility=Visibility.Collapsed;if(managed&&!update)MeterPanelInstallButton.Visibility=Visibility.Collapsed;ProductFolderButton.Visibility=Visibility.Collapsed;}
   UpdatePluginDownloadStop();
  }
@@ -270,7 +270,7 @@ public partial class MainWindow{
   BuildEvolutionPopup();
  }
  private void BuildEvolutionPopup(){
-  var root=new System.Windows.Controls.DockPanel{Width=336,Margin=new Thickness(8)};
+  var root=new System.Windows.Controls.DockPanel{Width=Math.Min(420,GlassModal.AvailableWorkArea(this).Width-20),Margin=new Thickness(8)};
   var heading=ExtraText(T2("Notification center","Centro notifiche","Centro de notificaciones","Centre de notifications","Benachrichtigungen"),true);heading.Margin=new Thickness(4,2,4,8);
   var news=EvolutionNewsItems();
   var header=new System.Windows.Controls.DockPanel();
@@ -316,19 +316,19 @@ public partial class MainWindow{
    var button=new System.Windows.Controls.Button{Content=row,Style=(Style)FindResource("NeonStableActionButton"),MinHeight=42,Height=double.NaN,MaxHeight=double.PositiveInfinity,Padding=new Thickness(7,5,7,5),Margin=new Thickness(0,0,0,4),HorizontalContentAlignment=HorizontalAlignment.Stretch,ToolTip=description};
    button.Click+=(_,_)=>{
     foreach(var x in group)MarkEvolutionRead(x.id,false);SaveEvolutionRead();RefreshEvolutionBell();evolutionPopup!.IsOpen=false;
-    if(hasNotes){ShowReleaseNotes(notesScope);return;}
+    if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal)&&!item.action.StartsWith("extra:",StringComparison.Ordinal)&&!item.action.StartsWith("remix:",StringComparison.Ordinal)){ShowReleaseNotes(notesScope);return;}
     if(OperationBusy){NeonDialog.Show(this,description,title,MessageBoxButton.OK,MessageBoxImage.Information);return;}
-    if(item.action=="themes")Extras_Click(this,new RoutedEventArgs());else if(item.action.StartsWith("product:",StringComparison.Ordinal)){if(!OperationBusy){var id=item.action.Substring(8);if(plugins.Any(p=>p.id==id)){SetAuxiliaryPanel(AuxiliaryPanel.None);selectedProductId=id;foreach(var card in catalogCards)card.IsSelected=card.Id==id;ProductDetailsScroll.ScrollToTop();UpdateSelectedProductPanel();}}}else ShowDocumentation(null);
+    if(item.action=="themes")OpenExtrasTarget(0,null);else if(item.action.StartsWith("remix:",StringComparison.Ordinal))OpenExtrasTarget(5,item.action.Substring(6));else if(item.action.StartsWith("extra:",StringComparison.Ordinal))OpenRemoteExtra(item.action.Substring(6));else if(item.action.StartsWith("product:",StringComparison.Ordinal))NavigateToCatalogProduct(item.action.Substring(8));else ShowDocumentation(null);
    };
    if(hasNotes&&!item.action.StartsWith("product:",StringComparison.Ordinal))button.ToolTip=NotesLabel+" · "+title;
    button.Background=GlassModal.ReadableSurface(this,true);button.Opacity=unread?1:.88;
    LiquidHover.SetEnabled(button,true);EnableExtrasMotion(button,button);rows.Children.Add(button);
   }
-  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,Math.Min(340,ActualHeight-160)),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
+  var scroll=new System.Windows.Controls.ScrollViewer{MaxHeight=Math.Max(100,GlassModal.AvailableWorkArea(this).Height-180),VerticalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=System.Windows.Controls.ScrollBarVisibility.Disabled,Content=rows};
   root.Children.Add(scroll);
   var frame=new System.Windows.Controls.Border{Background=GlassModal.ReadableSurface(this),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root};
   if(evolutionPopup?.IsOpen==true){evolutionPopup.Child=frame;return;}
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=-296,StaysOpen=false,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?System.Windows.Controls.Primitives.PopupAnimation.None:System.Windows.Controls.Primitives.PopupAnimation.Fade,Child=frame};
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=40-root.Width,StaysOpen=false,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?System.Windows.Controls.Primitives.PopupAnimation.None:System.Windows.Controls.Primitives.PopupAnimation.Fade,Child=frame};
   evolutionPopup.Closed+=(_,_)=>{EvolutionBell.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(32,40,67));EvolutionBell.BorderBrush=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(77,100,136));EvolutionBell.Effect=null;};
   EvolutionBell.Background=(System.Windows.Media.Brush)FindResource("CardFillBrush");EvolutionBell.BorderBrush=(System.Windows.Media.Brush)FindResource("NeonCyanBrush");
   if(GraphicsProfile!=0)EvolutionBell.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=System.Windows.Media.Color.FromRgb(90,230,255),BlurRadius=12,ShadowDepth=0,Opacity=.65};

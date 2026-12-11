@@ -171,6 +171,12 @@ internal static class GlassModal
         state.Blur.BeginAnimation(BlurEffect.RadiusProperty,transition,HandoffBehavior.SnapshotAndReplace);
     }
     public static void RefreshProfile(){foreach(var pair in states)if(pair.Value.Count>0&&!pair.Value.PendingActivation){if(Hub?.GraphicsProfile!=0)EnableOwnerCache(pair.Key,pair.Value);UpdateRadius(pair.Value);}}
+    internal static Size AvailableWorkArea(Window owner){
+        var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;
+        var work=System.Windows.Forms.Screen.FromHandle(handle).WorkingArea;
+        var dpi=VisualTreeHelper.GetDpi(owner);
+        return new Size(Math.Max(280,work.Width/dpi.DpiScaleX-36),Math.Max(220,work.Height/dpi.DpiScaleY-36));
+    }
     public static void Fit(Window dialog,Window owner)
     {
         var handle=new System.Windows.Interop.WindowInteropHelper(owner).Handle;

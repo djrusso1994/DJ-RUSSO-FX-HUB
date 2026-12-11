@@ -359,7 +359,7 @@ public partial class MainWindow : Window
   using var trace=HubPerformanceTrace.Measure("catalog.refresh");
      if(refreshLabels){
      RefreshEvolutionBell();SetNavIcon(PerformanceAnalyzerButton,T2("PERFORMANCE ANALYZER","ANALISI PRESTAZIONI","ANÁLISIS DE RENDIMIENTO","ANALYSE DES PERFORMANCES","LEISTUNGSANALYSE"),"M2,15 H5 L8,6 L12,17 L15,9 H18 M2,2 V18 H19");PerformanceAnalyzerButton.ToolTip=T2("Record issues and export a ZIP report","Registra problemi ed esporta un report ZIP","Registra problemas y exporta un informe ZIP","Enregistrer les problèmes et exporter un rapport ZIP","Probleme aufzeichnen und ZIP-Bericht exportieren");
-     SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
+     SetNavIcon(SettingsButton,T("settings"),"M9,1 H15 L15.6,4.2 L17.5,5.3 L20.6,4.3 L23.6,9.5 L21.2,11.7 V12.3 L23.6,14.5 L20.6,19.7 L17.5,18.7 L15.6,19.8 L15,23 H9 L8.4,19.8 L6.5,18.7 L3.4,19.7 L0.4,14.5 L2.8,12.3 V11.7 L0.4,9.5 L3.4,4.3 L6.5,5.3 L8.4,4.2 Z M12,8 A4,4 0 1 1 12,16 A4,4 0 1 1 12,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
      RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");
      ProductSearch.ToolTip=T("searchTip");ProductFilter.ToolTip=T("filterTip");
@@ -2959,6 +2959,7 @@ table{width:100%;border-collapse:collapse;line-height:1.55}th,td{text-align:left
      original.Children.Remove(content);
      var caption=panel==AuxiliaryPanel.Settings?T("settings"):T2("Detect VST","Rileva VST","Detectar VST","Détecter VST","VST erkennen");
      var dialog=new Window{Owner=this,Title="DJ RUSSO FX HUB • "+caption,Width=panel==AuxiliaryPanel.Settings?980:880,Height=panel==AuxiliaryPanel.Settings?740:680,MinWidth=520,MinHeight=350,WindowStartupLocation=WindowStartupLocation.CenterOwner,WindowStyle=WindowStyle.None,ResizeMode=ResizeMode.NoResize,AllowsTransparency=true,Background=Brushes.Transparent,ShowInTaskbar=false,FontFamily=FontFamily,UseLayoutRounding=true,SnapsToDevicePixels=true};
+     if(panel==AuxiliaryPanel.Scan){dialog.SizeToContent=SizeToContent.Height;dialog.Height=double.NaN;}
      dialog.Resources.MergedDictionaries.Add(Resources);
      System.Windows.Shell.WindowChrome.SetWindowChrome(dialog,new System.Windows.Shell.WindowChrome{CaptionHeight=0,ResizeBorderThickness=new Thickness(0),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(0),UseAeroCaptionButtons=false});
      content.Margin=new Thickness(2);content.MaxHeight=double.PositiveInfinity;content.CornerRadius=new CornerRadius(12);content.BorderThickness=new Thickness(1.5);

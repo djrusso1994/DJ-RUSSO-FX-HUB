@@ -57,11 +57,11 @@ internal static class NeonDialog
         var dialog = new Window
         {
             Title = string.IsNullOrWhiteSpace(caption) ? "DJ RUSSO FX HUB" : caption,
-            Width = 630,
+            Width = confirmation && caption.Contains(" — ",StringComparison.Ordinal) ? 760 : summary ? 740 : 630,
             MinWidth = 400,
             MaxWidth = 790,
             SizeToContent = SizeToContent.Height,
-            MaxHeight = 650,
+            MaxHeight = double.PositiveInfinity,
             WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
             WindowStyle = WindowStyle.None,
             AllowsTransparency = true,
@@ -182,7 +182,6 @@ internal static class NeonDialog
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            MaxHeight = 365,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
         // Reuse the exact main-window scrollbar template and current theme brushes.
@@ -308,8 +307,11 @@ internal static class NeonDialog
                 Add(summary?new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[lang]:"OK", MessageBoxResult.OK, primary: true, cancel: true);
                 break;
         }
+        // Dock the footer before the fill row so WPF measures the real available body height.
+        root.Children.Remove(row);
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
+        root.Children.Add(row);
         outer.Child = root;
         if(System.Windows.Application.Current?.MainWindow is MainWindow sharedHub)dialog.Resources.MergedDictionaries.Add(sharedHub.Resources);
         dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
@@ -393,7 +395,7 @@ internal static class NeonDialog
         cardSurface=GlassModal.ReadableSurface(owner,true);
         var dialog=new Window {
             Owner=owner, Title=caption, Width=780, MinWidth=520, MinHeight=350, MaxWidth=Math.Max(520,owner.ActualWidth-24),
-            MaxHeight=Math.Max(300,Math.Min(880,SystemParameters.WorkArea.Height-48)),
+            MaxHeight=double.PositiveInfinity,
             SizeToContent=SizeToContent.Height, WindowStartupLocation=WindowStartupLocation.CenterOwner,
             WindowStyle=WindowStyle.None, AllowsTransparency=true, Background=Brushes.Transparent,
             ResizeMode=ResizeMode.NoResize, ShowInTaskbar=false, Foreground=fg,
@@ -423,7 +425,7 @@ internal static class NeonDialog
         var stack=new StackPanel{Margin=new Thickness(0,0,12,0)};
         var scroll=new ScrollViewer{Content=stack,Margin=new Thickness(20,0,10,0),
             VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,
-            MaxHeight=Math.Max(160,dialog.MaxHeight-150)};
+            };
         if(owner.TryFindResource(typeof(ScrollBar)) is Style style){
             scroll.Resources[typeof(ScrollBar)]=style;
             scroll.Resources["ScrollRailBrush"]=R("ScrollRailBrush",panel);
@@ -534,8 +536,7 @@ internal static class NeonDialog
         }
         // Render the actual diagnostics window first, with a truthful loading state.
         // Fixed initial height prevents a resize jump when the report replaces it.
-        dialog.SizeToContent=SizeToContent.Manual;
-        dialog.Height=dialog.MaxHeight;
+        dialog.SizeToContent=SizeToContent.Height;
         dialog.MinHeight=Math.Min(dialog.MinHeight,dialog.MaxHeight);
         var loading=new StackPanel{Margin=new Thickness(12,24,12,24)};
         loading.Children.Add(Label(new[]{"Checking plugins and package integrity…","Controllo plugin e integrità dei pacchetti…","Comprobando plugins e integridad de paquetes…","Vérification des plugins et de l’intégrité des paquets…","Plugins und Paketintegrität werden geprüft…"}[language],secondary,16));

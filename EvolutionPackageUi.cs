@@ -163,7 +163,7 @@ public partial class MainWindow
             if(product==null)continue;
             var card=new StackPanel();card.Children.Add(ExtraText(NoteProductName(release.productId)+" · v"+KnownInstalledVersion(release.productId)+" → v"+release.version,true));
             if(ReleaseNotesFor(release.productId).Any())card.Children.Add(MakeReleaseNotesButton(release.productId,dialog));
-            card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();selectedProductId=product.id;foreach(var item in catalogCards)item.IsSelected=item.Id==product.id;UpdateSelectedProductPanel();}));
+            card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(product.id);}));
             body.Children.Add(ExtraCard(card));
         }
         if(VocalUiManaged||extraVocal){

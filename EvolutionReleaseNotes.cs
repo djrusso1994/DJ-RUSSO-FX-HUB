@@ -51,7 +51,7 @@ public partial class MainWindow
         if(parent!=null&&parent.IsLoaded)dialog.Owner=parent;
         body.Children.Add(ExtraText(id==null?T2("Release history","Storico aggiornamenti","Historial de versiones","Historique des versions","Versionsverlauf"):NoteProductName(id),true));
         var notes=ReleaseNotesFor(id).ToArray();
-        if(notes.Length<=1){dialog.SizeToContent=SizeToContent.Height;dialog.MinHeight=220;dialog.MaxHeight=Math.Min(620,SystemParameters.WorkArea.Height*.80);}
+        if(notes.Length<=1){dialog.SizeToContent=SizeToContent.Height;dialog.MinHeight=220;}
         if(notes.Length==0)body.Children.Add(ExtraText(T2("No release notes available.","Nessun changelog disponibile.","No hay notas de versión.","Aucune note de version disponible.","Keine Versionshinweise verfügbar.")));
         foreach(var note in notes){
             var card=new StackPanel();

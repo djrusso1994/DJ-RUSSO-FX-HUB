@@ -134,7 +134,7 @@ public partial class MainWindow
         }catch(OperationCanceledException){throw;}catch{return await ReadCached();}
     }
 
-    private FrameworkElement BuildOfficialRemixCatalog(Window owner)
+    private FrameworkElement BuildOfficialRemixCatalog(Window owner,string? targetId=null)
     {
         var panel=new StackPanel();
         panel.Children.Add(ExtraText("DJ RUSSO · OFFICIAL REMIX PACKS",true));
@@ -364,7 +364,7 @@ public partial class MainWindow
                 }catch when(!lifetime.IsCancellationRequested&&File.Exists(cache)){entries=ParseRemixCatalog(File.ReadAllBytes(cache));offline=true;}
                 if(closed)return;
                 int generation=++catalogGeneration;
-                string? previous=selectedItem?.id;
+                string? previous=selectedItem?.id??targetId;
                 list.Children.Clear();rows.Clear();
                 foreach(var entry in entries){
                     var button=ExtraAction(RemixSubmissionTitle(entry),"M10,1 A9,9 0 1 1 9.99,1 Z M10,7 A3,3 0 1 1 9.99,7 Z",async (_,_)=>{if(activeDownload!=null)return;SetPicker(false);await SelectItem(entry);});
