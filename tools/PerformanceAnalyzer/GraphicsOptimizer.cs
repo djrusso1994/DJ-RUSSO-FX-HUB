@@ -33,8 +33,8 @@ internal sealed partial class Analyzer{
         modes.Add(original.Mode+"-baseline");modes.Add("ui-mouse-opt-sliders");return modes.ToArray();
     }
     private string OptimizerPhaseName(string mode){
-        if(mode=="ui-mouse-opt-sliders")return L("Theme & slider sweep","Test temi e slider");
-        var c=ParseChoice(mode);return c==null?mode:(mode.EndsWith("-baseline",StringComparison.Ordinal)?L("Original graphics · ","Grafica originale · "):L("Graphics tuning · ","Ottimizzazione grafica · "))+c.Description;
+        if(mode=="ui-mouse-opt-sliders")return L("Theme & slider sweep","Test temi e slider","Comparación de temas y deslizadores","Comparaison des thèmes et curseurs","Design- und Reglervergleich");
+        var c=ParseChoice(mode);return c==null?mode:(mode.EndsWith("-baseline",StringComparison.Ordinal)?L("Original graphics · ","Grafica originale · ","Gráficos originales · ","Graphismes d’origine · ","Ursprüngliche Grafik · "):L("Graphics tuning · ","Ottimizzazione grafica · ","Ajuste gráfico · ","Réglage graphique · ","Grafikoptimierung · "))+c.Description;
     }
     private static GraphicsChoice? ParseChoice(string mode){
         var f=mode.Split('-');
@@ -71,7 +71,7 @@ internal sealed partial class Analyzer{
             var measures=results.Where(r=>r.Mode.StartsWith("ui-mouse-opt-",StringComparison.Ordinal)&&!r.Mode.EndsWith("-baseline",StringComparison.Ordinal)).Select(MeasureGraphics).Where(x=>x!=null).Cast<GraphicsMeasure>().ToList();
             foreach(var x in measures)sb.AppendLine($"{x.Choice.Description}: latency p95 {N(x.Latency)} ms; slow callbacks {N(x.Slow)}%; input queue p95 {N(x.Queue)} ms; rate {N(x.Rate)} Hz");
             if(baseline==null||measures.Count<12||results.Any(r=>!r.Complete||r.ExitCode!=0||r.Rows.Any(x=>x.Kind=="error")||(r.Mode.StartsWith("ui-",StringComparison.Ordinal)&&!r.Rows.Any(x=>x.Name=="ui.complete")))||ReadGraphics()!=optimizerOriginal){
-                Done(L("Graphics unchanged: incomplete or non-comparable optimization data.","Grafica invariata: dati di ottimizzazione incompleti o non confrontabili."));return;
+                Done(L("Graphics unchanged: incomplete or non-comparable optimization data.","Grafica invariata: dati di ottimizzazione incompleti o non confrontabili.","Gráficos sin cambios: datos de optimización incompletos o no comparables.","Graphismes inchangés : données d’optimisation incomplètes ou non comparables.","Grafik unverändert: unvollständige oder nicht vergleichbare Optimierungsdaten."));return;
             }
             sb.AppendLine($"Original: {baseline.Choice.Description}; p95 {N(baseline.Latency)} ms; slow {N(baseline.Slow)}%; score {N(baseline.Score)}");
             // Do not permanently disable effects or choose Eco. Prefer original theme
@@ -81,13 +81,13 @@ internal sealed partial class Analyzer{
                 x.Rate>=baseline.Rate*.80&&x.Latency<=baseline.Latency*1.10+1&&x.Slow<=baseline.Slow+1.5&&x.Score<=baseline.Score*.85)
                 .OrderByDescending(x=>x.Choice.Theme==optimizerOriginal.Theme).ThenByDescending(x=>x.Choice.Quality).ThenBy(x=>x.Score).ToList();
             // If already smooth, keep the current preferences rather than degrading quality.
-            if(baseline.Latency<=24&&baseline.Slow<=2&&baseline.Queue<=12){Done(L("Graphics unchanged: original settings already meet responsiveness targets.","Grafica invariata: impostazioni originali già entro gli obiettivi di reattività."));return;}
-            if(eligible.Count==0){Done(L("Graphics unchanged: no sufficiently reliable improvement with all effects enabled.","Grafica invariata: nessun miglioramento sufficientemente affidabile con tutti gli effetti attivi."));return;}
-            var best=eligible[0];if(best.Choice==optimizerOriginal){Done(L("Current configuration confirmed.","Configurazione attuale confermata."));return;}
-            if(HubRunning()){Done(L("Graphics unchanged: HUB is running.","Grafica invariata: HUB attivo."));return;}
+            if(baseline.Latency<=24&&baseline.Slow<=2&&baseline.Queue<=12){Done(L("Graphics unchanged: original settings already meet responsiveness targets.","Grafica invariata: impostazioni originali già entro gli obiettivi di reattività.","Gráficos sin cambios: los ajustes originales ya cumplen los objetivos de respuesta.","Graphismes inchangés : les paramètres d’origine satisfont déjà les objectifs de réactivité.","Grafik unverändert: ursprüngliche Einstellungen erfüllen bereits die Reaktionsziele."));return;}
+            if(eligible.Count==0){Done(L("Graphics unchanged: no sufficiently reliable improvement with all effects enabled.","Grafica invariata: nessun miglioramento sufficientemente affidabile con tutti gli effetti attivi.","Gráficos sin cambios: no hay mejora suficientemente fiable con todos los efectos activos.","Graphismes inchangés : aucune amélioration suffisamment fiable avec tous les effets actifs.","Grafik unverändert: keine ausreichend zuverlässige Verbesserung bei allen aktiven Effekten."));return;}
+            var best=eligible[0];if(best.Choice==optimizerOriginal){Done(L("Current configuration confirmed.","Configurazione attuale confermata.","Configuración actual confirmada.","Configuration actuelle confirmée.","Aktuelle Konfiguration bestätigt."));return;}
+            if(HubRunning()){Done(L("Graphics unchanged: HUB is running.","Grafica invariata: HUB attivo.","Gráficos sin cambios: el HUB está abierto.","Graphismes inchangés : le HUB est actif.","Grafik unverändert: HUB läuft."));return;}
             ApplyGraphicsPreferences(best.Choice);
-            Done(L("Graphics saved: ","Grafica salvata: ")+best.Choice.Description+L(" | measured score improvement "," | miglioramento indice misurato ")+N((1-best.Score/Math.Max(.001,baseline.Score))*100)+"%"+L(" | backup available."," | backup disponibile."));
-        }catch(Exception ex){Done(L("Optimization not applied: ","Ottimizzazione non applicata: ")+ex.GetType().Name);}
+            Done(L("Graphics saved: ","Grafica salvata: ","Gráficos guardados: ","Graphismes enregistrés : ","Grafik gespeichert: ")+best.Choice.Description+L(" | measured score improvement "," | miglioramento indice misurato "," | mejora medida de la puntuación "," | amélioration mesurée du score "," | gemessene Score-Verbesserung ")+N((1-best.Score/Math.Max(.001,baseline.Score))*100)+"%"+L(" | backup available."," | backup disponibile."," | copia de seguridad disponible."," | sauvegarde disponible."," | Sicherung verfügbar."));
+        }catch(Exception ex){Done(L("Optimization not applied: ","Ottimizzazione non applicata: ","Optimización no aplicada: ","Optimisation non appliquée : ","Optimierung nicht angewendet: ")+ex.GetType().Name);}
     }
     private static Dictionary<string,string?> SnapshotGraphics(){
         var values=new Dictionary<string,string?>(StringComparer.Ordinal);
@@ -122,8 +122,8 @@ internal sealed partial class Analyzer{
     }
     private void RestoreOptimizerPreferences(){
         if(running||!OptimizerBackupAvailable)return;
-        if(HubRunning()){MessageBox.Show(this,L("Close HUB before restoring graphics.","Chiudi l'HUB prima di ripristinare la grafica."),Text);return;}
-        if(MessageBox.Show(this,L("Restore the graphics settings from before the last optimization?","Ripristinare la grafica precedente all'ultima ottimizzazione?"),Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+        if(HubRunning()){MessageBox.Show(this,L("Close HUB before restoring graphics.","Chiudi l'HUB prima di ripristinare la grafica.","Cierra el HUB antes de restaurar los gráficos.","Fermez le HUB avant de restaurer les graphismes.","HUB vor der Grafikwiederherstellung schließen."),Text);return;}
+        if(MessageBox.Show(this,L("Restore the graphics settings from before the last optimization?","Ripristinare la grafica precedente all'ultima ottimizzazione?","¿Restaurar los ajustes gráficos anteriores a la última optimización?","Restaurer les paramètres graphiques antérieurs à la dernière optimisation ?","Grafikeinstellungen vor der letzten Optimierung wiederherstellen?"),Text,MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
         try{
             var saved=JsonSerializer.Deserialize<Dictionary<string,string?>>(File.ReadAllText(BackupFile))??throw new InvalidDataException();
             // Preserve all current non-graphics JSON properties and window position.
@@ -139,8 +139,8 @@ internal sealed partial class Analyzer{
                 merged["visual-prefs.txt"]=Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join("\n",currentVisual)));
             }
             try{RestoreSnapshot(merged);}catch{RestoreSnapshot(current);throw;}
-            File.Delete(BackupFile);optimizationMessage=L("Previous graphics restored.","Grafica precedente ripristinata.");Say(optimizationMessage);
+            File.Delete(BackupFile);optimizationMessage=L("Previous graphics restored.","Grafica precedente ripristinata.","Gráficos anteriores restaurados.","Graphismes précédents restaurés.","Vorherige Grafik wiederhergestellt.");Say(optimizationMessage);
             intro.Text=optimizationMessage;MessageBox.Show(this,optimizationMessage,Text);LayoutAnalyzer();
-        }catch(Exception ex){MessageBox.Show(this,L("Restore failed: ","Ripristino non riuscito: ")+ex.GetType().Name,Text);}
+        }catch(Exception ex){MessageBox.Show(this,L("Restore failed: ","Ripristino non riuscito: ","Error de restauración: ","Échec de la restauration : ","Wiederherstellung fehlgeschlagen: ")+ex.GetType().Name,Text);}
     }
 }
