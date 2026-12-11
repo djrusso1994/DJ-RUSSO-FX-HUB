@@ -1956,7 +1956,7 @@ public partial class MainWindow : Window
    if(ExternalAudioPlaying)return;
    if(!startupFinished)FinishIntro(false);
    string file=Path.Combine(AppContext.BaseDirectory,"ChipMusic",$"ghost-chip-{chipIndex+1:00}.wav");
-   if(!File.Exists(file)){ChipTrackLabel.Text="CHIP AUDIO UNAVAILABLE";return;}
+   if(!File.Exists(file)){ChipTrackLabel.Text=T2("CHIP AUDIO UNAVAILABLE","AUDIO CHIP NON DISPONIBILE","AUDIO CHIP NO DISPONIBLE","AUDIO CHIP INDISPONIBLE","CHIP-AUDIO NICHT VERFÜGBAR");return;}
    LoadWaveEnvelope();chipPlayer.Open(new Uri(file));chipHasTrack=true;chipPlayer.Volume=(chipMuted||HubPerformanceTrace.Silent)?0:ChipVolumeSlider.Value/100.0;
    chipPlayer.Play();chipPaused=false;SetChipPlaying(true);
    ChipTrackLabel.Text=$"{ChipNames[chipIndex]}  •  {chipIndex+1:00}/{ChipNames.Length:00}";chipTimer.Stop();chipTimer.Start();

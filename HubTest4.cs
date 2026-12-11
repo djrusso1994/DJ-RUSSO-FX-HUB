@@ -173,7 +173,7 @@ public partial class MainWindow{
             meters.Children.Add(analyzerLink);
             var support=CreateSupportCard();support.Margin=new Thickness(0);
             var indexPanel=BuildSettingsSections(settings,left,right,meters,security,support);
-            settingsSectionLabels.Add(()=>analyzerLink.Content=lang=="it"?"Apri Performance Analyzer":"Open Performance Analyzer");
+            settingsSectionLabels.Add(()=>analyzerLink.Content=T2("Open Performance Analyzer","Apri Performance Analyzer","Abrir Performance Analyzer","Ouvrir Performance Analyzer","Performance Analyzer öffnen"));
             RefreshSettingsSections();
             // Keep the heading visible; constrain the body to the actual content viewport.
             var header=settings.Children[0];

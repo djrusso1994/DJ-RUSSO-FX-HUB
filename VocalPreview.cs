@@ -301,7 +301,7 @@ public partial class MainWindow{
   foreach(var group in groups){
    var item=group[0];bool unread=group.Any(x=>!EvolutionIsRead(x.id));bool isTheme=item.id.StartsWith("theme-",StringComparison.Ordinal);
    var title=isTheme?group.Length+" "+T2("FL Studio themes","temi FL Studio","temas FL Studio","thèmes FL Studio","FL-Studio-Themes"):item.title[Index];
-   var description=isTheme?string.Join(" · ",group.Select(x=>x.title[Index])):item.text[Index];
+   var description=isTheme?item.text[Index].Split('\n')[0]+"\n"+string.Join(" · ",group.Select(x=>x.title[Index])):item.text[Index];
    string? notesScope=isTheme?"themes":item.action.StartsWith("product:",StringComparison.Ordinal)?item.action.Substring(8):(item.id.StartsWith("evolution-",StringComparison.Ordinal)||item.id.StartsWith("notes-hub-",StringComparison.Ordinal))?"hub":item.id=="vocal-license-review"?"vocal-remover-x":null;
    bool hasNotes=notesScope!=null&&ReleaseNotesFor(notesScope).Any();
    var row=new System.Windows.Controls.Grid();row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});row.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition{Width=GridLength.Auto});

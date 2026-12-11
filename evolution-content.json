@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 13,
+  "revision": 14,
   "themes": [
     {
       "id": "neon-ghost",
@@ -794,11 +794,11 @@
               "Automatische Installation von Vocal Remover X und KI-, MIDI- und Exportkomponenten aus Originalquellen."
             ],
             [
-              "Product release notes, notification history and complete localized manuals accessible from the HUB.",
-              "Changelog dei prodotti, cronologia delle notifiche e manuali completi tradotti accessibili dall’HUB.",
-              "Notas de versión, historial de notificaciones y manuales completos traducidos accesibles desde el HUB.",
-              "Notes de version, historique des notifications et manuels complets traduits accessibles depuis le HUB.",
-              "Versionshinweise, Benachrichtigungsverlauf und vollständige lokalisierte Handbücher im HUB."
+              "Product release notes, notification center and localized manuals accessible from the HUB.",
+              "Changelog dei prodotti, centro notifiche e manuali tradotti accessibili dall’HUB.",
+              "Notas de versión, centro de notificaciones y manuales traducidos accesibles desde el HUB.",
+              "Notes de version, centre de notifications et manuels traduits accessibles depuis le HUB.",
+              "Versionshinweise, Benachrichtigungszentrum und lokalisierte Handbücher im HUB."
             ]
           ]
         },

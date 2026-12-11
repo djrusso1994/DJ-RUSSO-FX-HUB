@@ -58,6 +58,11 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/VocalDelivery/build_delivery.py --validated validated-vocal/upstream-lock-candidate.json --bootstrap-report "$env:RUNNER_TEMP/vocal-bootstrap.json" --app "$app" --out vocal-delivery
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify localization and release content
+        shell: pwsh
+        run: |
+          python tools/validate-localization.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Run modular package regression tests
         shell: pwsh
         run: |
@@ -74,7 +79,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/PerformanceAnalyzer/build-icon.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o analyzer-output
+          dotnet publish tools/PerformanceAnalyzer/PerformanceAnalyzer.csproj -warnaserror:CS8602 -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o analyzer-output
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item analyzer-output/DJRussoHubPerformanceAnalyzer.exe publish/DJRussoHubPerformanceAnalyzer.exe -Force
           if ((Test-Path publish/vocal-preview.json) -or (Test-Path publish/vocal-remover-x-test-manifest.json)) { throw 'Legacy Vocal manifest unexpectedly bundled' }
