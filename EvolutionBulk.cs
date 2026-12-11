@@ -27,7 +27,7 @@ public partial class MainWindow{
         bool installVocal=HasVocalDelivery&&!available.Any(x=>x.productId==VocalPreview.ProductId)&&(!VocalUiManaged||HasEvolutionUpdate(VocalPreview.ProductId)||VocalPreviewIncomplete);
         ShellInstallButton.IsEnabled=!OperationBusy&&(available.Length>0||installVocal);
         ShellRemoveButton.IsEnabled=!OperationBusy&&(installed.Length>0||localVocal);
-        ShellSectionHint.Text=T2("Install available products. Removal deletes verified program files and downloads.","Installa i prodotti disponibili. La rimozione elimina file verificati e download.","Instala productos disponibles. Elimina archivos verificados.","Installez les produits disponibles. Suppression des fichiers vérifiés.","Verfügbare Produkte installieren. Geprüfte Dateien werden entfernt.");
+        ShellSectionHint.Text=T2("Verified installation and removal · personal files protected","Installazione e rimozione verificate · file personali protetti","Instalación y eliminación verificadas · archivos personales protegidos","Installation et suppression vérifiées · fichiers personnels protégés","Geprüfte Installation und Entfernung · persönliche Dateien geschützt");
         if(!bulkBusy)ShellSectionStatus.Text=T2("Available","Disponibili","Disponibles","Disponibles","Verfügbar")+": "+(available.Length+(installVocal?1:0))+" · "+T2("Managed","Gestiti","Gestionados","Gérés","Verwaltet")+": "+(installed.Length+(localVocal?1:0));
         ShellInstallButton.ToolTip=ShellRemoveButton.ToolTip=ShellSectionHint.Text;
     }

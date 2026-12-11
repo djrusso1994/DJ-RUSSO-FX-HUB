@@ -406,14 +406,14 @@ public partial class MainWindow : Window
       VirusTotalManualButton.Content=T2("Manual upload","Caricamento manuale","Subida manual","Envoi manuel","Manuell hochladen");
       VirusTotalHubButton.Content=T2("Check HUB","Verifica HUB","Comprobar HUB","Vérifier HUB","HUB prüfen");
      CopyInstallerHashButton.Content=new[]{"Copy SHA-256","Copia SHA-256","Copiar SHA-256","Copier SHA-256","SHA-256 kopieren"}[Index];
-     SourceText.Text=T("source");Subtitle.Text=T("subtitle");ApplyExtrasLabels();
+     SourceText.Text=HubBuildIdentity.IsTest?T2("Update services · Official GitHub","Servizi di aggiornamento · GitHub ufficiale","Servicios de actualización · GitHub oficial","Services de mise à jour · GitHub officiel","Update-Dienste · Offizielles GitHub"):T("source");Subtitle.Text=T("subtitle");ApplyExtrasLabels();
      SetNavIcon(UpdatesButton,T("updates"),"M17,8 A7,7 0 0 0 4,6 M17,3 V8 H12 M3,12 A7,7 0 0 0 16,14 M3,17 V12 H8"); SetNavIcon(DiagnosticsButton,T("diagnostics"),"M1,10 H5 L8,3 L12,17 L15,10 H19");SetNavIcon(BackupButton,T("backup"),"M3,2 H14 L17,5 V18 H3 Z M6,2 V8 H14 V2 M6,18 V12 H14 V18");SetNavIcon(OpenBackupFolderButton,new[]{"OPEN BACKUPS","APRI BACKUP","ABRIR COPIAS","OUVRIR SAUVEGARDES","BACKUPS ÖFFNEN"}[Index],"M2,5 H7 L9,7 H18 V9 M2,5 V17 H16 L19,9 H5 L2,17");OpenBackupFolderButton.ToolTip=new[]{"Open the most recent backup folder","Apri la cartella dell'ultimo backup","Abrir la carpeta de la última copia","Ouvrir le dossier de la dernière sauvegarde","Letzten Backup-Ordner öffnen"}[Index];SetNavIcon(FolderButton,T("folder"),"M2,4 H7 L9,7 H18 V17 H2 Z M2,7 H9");SetNavIcon(ScanButton,T("scan"),"M8,2 A6,6 0 1 1 7.99,2 Z M12,12 L18,18");
      PluginUpdatesButton.Content=new[]{"PLUGIN UPDATES","AGGIORNAMENTI PLUGIN","ACTUALIZAR PLUGINS","MAJ PLUGINS","PLUGIN-UPDATES"}[Index];
       PluginUpdatesButton.ToolTip=new[]{"Check for plugin updates","Controlla aggiornamenti plugin","Buscar actualizaciones de plugins","Vérifier les mises à jour des plugins","Plugin-Updates prüfen"}[Index];
       ShellSectionTitle.Text=BulkTitleLabels[Index];ShellSectionHint.Text=CollectionFooter();
      ShellInstallButton.Content=BulkInstallLabels[Index]; ShellRemoveButton.Content=BulkRemoveLabels[Index];
      ApplyExtraActionIcon(ShellInstallButton,"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13");ApplyExtraActionIcon(ShellRemoveButton,"M4,5 H16 M7,5 V2 H13 V5 M6,5 L7,18 H13 L14,5");
-     StatusText.Text=T("ready");
+     StatusText.Text=HubBuildIdentity.IsTest?LiveCatalogStatus():T("ready");
      ((ComboBoxItem)SettingsThemeBox.Items[0]).Content=T("neon");((ComboBoxItem)SettingsThemeBox.Items[1]).Content=T("dark");((ComboBoxItem)SettingsThemeBox.Items[2]).Content=T("light");
      }
      var shellState=ShellInstaller.GetState();
@@ -558,7 +558,7 @@ public partial class MainWindow : Window
  };
  private static readonly string[] BulkInstallLabels={"INSTALL ALL","INSTALLA TUTTO","INSTALAR TODO","TOUT INSTALLER","ALLES INSTALLIEREN"};
  private static readonly string[] BulkRemoveLabels={"REMOVE ALL","RIMUOVI TUTTO","ELIMINAR TODO","TOUT SUPPRIMER","ALLES ENTFERNEN"};
- private static readonly string[] BulkTitleLabels={"AVAILABLE SOFTWARE","SOFTWARE DISPONIBILI","SOFTWARE DISPONIBLE","LOGICIELS DISPONIBLES","VERFÜGBARE SOFTWARE"};
+ private static readonly string[] BulkTitleLabels={"SOFTWARE MANAGEMENT","GESTIONE SOFTWARE","GESTIÓN DE SOFTWARE","GESTION DES LOGICIELS","SOFTWAREVERWALTUNG"};
  private static readonly string[] BulkHintLabels={"Install bundled FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X and METER X.","Installa FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X e METER X inclusi.","Instala FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X y METER X incluidos.","Installez FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X et METER X inclus.","FX SHELL, REVERB X, DELAY X, COMPRESSOR X, EQ X, DRIVE X, STEREO X, AUTO MASTER X, TRANSIENT X, PITCH X und METER X installieren."};
  private static readonly string[] MeterInstallLabels={"INSTALL","INSTALLA","INSTALAR","INSTALLER","INSTALLIEREN"};
  private string BundledMeterPath=>Path.Combine(AppContext.BaseDirectory,"Payload","DJ RUSSO METER X.exe");

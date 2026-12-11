@@ -291,6 +291,7 @@
   <Setter Property="FontWeight" Value="SemiBold"/>
   <Setter Property="MinHeight" Value="37"/>
   <Setter Property="MaxDropDownHeight" Value="230"/>
+  <EventSetter Event="DropDownOpened" Handler="FitComboDropDown"/>
   <Setter Property="VerticalContentAlignment" Value="Center"/>
   <Setter Property="Template">
    <Setter.Value>

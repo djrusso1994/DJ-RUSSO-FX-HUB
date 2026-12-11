@@ -38,6 +38,13 @@ public partial class MainWindow{
             timer.Start();
         }));
     }
+    private void FitComboDropDown(object sender,EventArgs e){
+        if(sender is not ComboBox combo||!combo.IsLoaded)return;
+        var p=combo.PointToScreen(new Point(0,0));var dpi=VisualTreeHelper.GetDpi(combo);
+        var area=System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point((int)p.X,(int)p.Y)).WorkingArea;
+        double above=(p.Y-area.Top)/dpi.DpiScaleY,below=(area.Bottom-p.Y)/dpi.DpiScaleY-combo.ActualHeight;
+        combo.SetCurrentValue(ComboBox.MaxDropDownHeightProperty,Math.Max(80,Math.Max(above,below)-20));
+    }
     private int extrasTargetCategory=-1;
     private string? extrasTargetId;
     private void OpenExtrasTarget(int category,string? id){

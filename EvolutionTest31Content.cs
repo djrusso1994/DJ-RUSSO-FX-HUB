@@ -45,13 +45,32 @@ public partial class MainWindow{
             liveRemixItems=items;
         }catch(Exception ex){HubPerformanceTrace.Error("remix.news.refresh",ex);}
     }
-    private IEnumerable<EvolutionNews> RemixLiveNews(){
-        if(remixBaseline==null)yield break;
-        foreach(var r in liveRemixItems){
-            bool known=remixBaseline.TryGetValue(r.id,out var hash);
+    private static IEnumerable<EvolutionNews> BuildRemixNews(IEnumerable<RemixItem> items,Dictionary<string,string>? baseline){
+        if(baseline==null)yield break;
+        foreach(var r in items){
+            bool known=baseline.TryGetValue(r.id,out var hash);
             if(known&&string.Equals(hash,r.sha256,StringComparison.OrdinalIgnoreCase))continue;
             yield return new EvolutionNews("remix-"+r.id+"@"+r.sha256.ToLowerInvariant(),"remix:"+r.id,Enumerable.Repeat(r.title,5).ToArray(),known?new[]{"Remix pack updated","Remix pack aggiornato","Pack remix actualizado","Pack remix mis à jour","Remix-Pack aktualisiert"}:new[]{"New official remix pack","Nuovo remix pack ufficiale","Nuevo pack remix oficial","Nouveau pack remix officiel","Neuer offizieller Remix-Pack"});
         }
+    }
+    private static IEnumerable<EvolutionNews> BuildExtraNews(IEnumerable<EvolutionExtra> extras)=>extras.Select(extra=>new EvolutionNews("extra-"+extra.id+"@"+extra.version,"extra:"+extra.id,extra.title.Select(s=>s+" · v"+extra.version).ToArray(),extra.description));
+    internal static void VerifyContentRefreshFixture(){
+        var path=Path.Combine(AppContext.BaseDirectory,"evolution-content.json");
+        var initial=ParseEvolutionFeed(File.ReadAllText(path));
+        var fixture=new EvolutionExtra("fixture-preset","preset","1.0",Enumerable.Repeat("Fixture",5).ToArray(),Enumerable.Repeat("Fixture description",5).ToArray(),"https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/fixture/preset.zip",100,new string('a',64));
+        var next=initial with {revision=initial.revision+1,extras=new List<EvolutionExtra>{fixture}};
+        var parsed=ParseEvolutionFeed(JsonSerializer.Serialize(next));
+        if(parsed.revision<=initial.revision||parsed.extras==null||BuildExtraNews(parsed.extras).Single().action!="extra:fixture-preset")throw new InvalidDataException("Remote preset fixture failed.");
+        var updated=fixture with {version="1.1"};
+        if(BuildExtraNews(new[]{updated}).Single().id==BuildExtraNews(new[]{fixture}).Single().id)throw new InvalidDataException("Extra version identity failed.");
+        var invalid=next with {extras=new List<EvolutionExtra>{fixture with {url="http://example.org/a.zip"}}};
+        bool rejected=false;try{ParseEvolutionFeed(JsonSerializer.Serialize(invalid));}catch(InvalidDataException){rejected=true;}if(!rejected)throw new InvalidDataException("Unsafe extra accepted.");
+        RemixItem Make(string id,char hash)=>new(id,id,"DJ Russo",id+".zip",100,new string(hash,64),128,1,1,RemixReleaseBase+"fixture/"+id+".jpg",RemixReleaseBase+"fixture/"+id+".zip",null,null);
+        var existing=Make("fixture-old",'a');var added=Make("fixture-new",'b');var changed=Make("fixture-old",'c');
+        var baseline=new Dictionary<string,string>{{existing.id,existing.sha256}};
+        if(BuildRemixNews(new[]{existing},baseline).Any())throw new InvalidDataException("Existing remix notified again.");
+        var news=BuildRemixNews(new[]{changed,added},baseline).ToArray();
+        if(news.Length!=2||news.Select(n=>n.id).Distinct().Count()!=2||!news.Any(n=>n.action=="remix:fixture-new")||!news.Select(n=>n.id).SequenceEqual(BuildRemixNews(new[]{changed,added},baseline).Select(n=>n.id)))throw new InvalidDataException("Remix notification fixture failed.");
     }
     private bool HasRemoteExtras(string category)=>evolutionFeed?.extras?.Any(e=>e.category==category)==true;
     private FrameworkElement BuildRemoteExtras(string category,Window owner,string? target){

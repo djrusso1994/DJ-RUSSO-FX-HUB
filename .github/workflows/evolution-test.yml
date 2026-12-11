@@ -89,6 +89,12 @@ jobs:
           if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
           if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.9.0*') { throw 'Wrong HUB version' }
           'Evolution v0.9.0 - unified product management, package verification, documentation, release notes, notifications and automatic Vocal component installation. Existing stable installations remain separate. The portable folder contains the Vocal application and runtime lock; original providers supply the runtime at installation.' | Set-Content publish/EVOLUTION-README.txt
+      - name: Verify dynamic content and notification identities
+        shell: pwsh
+        run: |
+          $p=Start-Process publish/DJRussoFXHub.exe -ArgumentList '--content-self-test' -WorkingDirectory (Resolve-Path publish).Path -PassThru
+          if (-not $p.WaitForExit(30000)) { Stop-Process -Id $p.Id -Force; throw 'Content fixture timed out' }
+          if ($p.ExitCode -ne 0) { throw "Content fixture failed: $($p.ExitCode)" }
       - name: Validate the actual one-click installer
         shell: pwsh
         env:

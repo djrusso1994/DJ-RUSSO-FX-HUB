@@ -44,7 +44,7 @@ public partial class MainWindow{
   foreach(var id in evolutionRead)if(!evolutionReadDates.ContainsKey(id))evolutionReadDates[id]=DateTime.UtcNow;
   foreach(var id in evolutionReadDates.Keys)evolutionRead.Add(id);
  }
- private bool ImportantNews(string id)=>id.StartsWith("vocal-repair@",StringComparison.Ordinal)||id.StartsWith("update-",StringComparison.Ordinal);
+ private bool ImportantNews(string id)=>id.StartsWith("vocal-repair@",StringComparison.Ordinal)||id.StartsWith("update-",StringComparison.Ordinal)||id.StartsWith("release-",StringComparison.Ordinal);
  private void DismissNews(IEnumerable<EvolutionNews> news){foreach(var n in news){evolutionDismissed.Add(n.id);MarkEvolutionRead(n.id,false);}SaveEvolutionRead();}
  private void SaveNewsState(){try{Directory.CreateDirectory(HubBuildIdentity.SettingsRoot);File.WriteAllText(EvolutionNewsStateFile+".tmp",JsonSerializer.Serialize(new NewsState(evolutionReadDates,evolutionDismissed.ToArray())));File.Move(EvolutionNewsStateFile+".tmp",EvolutionNewsStateFile,true);}catch(Exception ex){HubPerformanceTrace.Error("evolution.news.state",ex);}}
  private Popup? evolutionHint;
@@ -118,9 +118,11 @@ public partial class MainWindow{
   evolutionUiRefresh.Start();
  }
  private bool liveNewsBusy;
+ private bool? catalogOnline;
+ private string LiveCatalogStatus()=>catalogOnline==true?T2("Catalog synchronized · automatic checks enabled","Catalogo sincronizzato · controlli automatici attivi","Catálogo sincronizado · controles automáticos activos","Catalogue synchronisé · contrôles automatiques actifs","Katalog synchronisiert · automatische Prüfungen aktiv"):catalogOnline==false?T2("Offline catalog · automatic retry enabled","Catalogo locale · nuovo tentativo automatico","Catálogo local · reintento automático","Catalogue local · nouvelle tentative automatique","Lokaler Katalog · automatische Wiederholung"):T2("Local catalog · automatic sync enabled","Catalogo locale · sincronizzazione automatica attiva","Catálogo local · sincronización automática activa","Catalogue local · synchronisation automatique active","Lokaler Katalog · automatische Synchronisierung aktiv");
  private async Task RefreshLiveNews(){
   if(liveNewsBusy||!IsLoaded)return;liveNewsBusy=true;
-  try{await Task.WhenAll(RefreshEvolutionFeedAsync(),RefreshRemixNewsAsync());if(!IsLoaded)return;RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();ScheduleSizeMetadata();}
+  try{var feed=RefreshEvolutionFeedAsync();await Task.WhenAll(feed,RefreshRemixNewsAsync());if(!IsLoaded)return;catalogOnline=await feed;if(!OperationBusy)StatusText.Text=LiveCatalogStatus();RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();ScheduleSizeMetadata();}
   finally{liveNewsBusy=false;}
  }
  private Task<bool>? evolutionRefreshTask;
@@ -132,7 +134,7 @@ public partial class MainWindow{
   try{
    using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(10));
    using var http=new HttpClient();http.DefaultRequestHeaders.UserAgent.ParseAdd("DJRussoFXHub/Evolution");
-   using var response=await http.GetAsync(EvolutionContentUrl,HttpCompletionOption.ResponseHeadersRead,timeout.Token);
+   using var response=await http.GetAsync(EvolutionContentUrl+"?r="+DateTimeOffset.UtcNow.ToUnixTimeSeconds()/60,HttpCompletionOption.ResponseHeadersRead,timeout.Token);
    response.EnsureSuccessStatusCode();if(response.Content.Headers.ContentLength>262144)throw new InvalidDataException("Content catalog too large.");
    await using var stream=await response.Content.ReadAsStreamAsync(timeout.Token);using var memory=new MemoryStream();var buffer=new byte[8192];
    while(true){int read=await stream.ReadAsync(buffer.AsMemory(),timeout.Token);if(read==0)break;if(memory.Length+read>262144)throw new InvalidDataException("Content catalog too large.");memory.Write(buffer,0,read);}
@@ -177,6 +179,12 @@ public partial class MainWindow{
   if(p.id==VocalPreview.ProductId&&VocalUiManaged)return "v"+VocalUiVersion+(HasEvolutionUpdate(p.id)?" → v"+AvailableVocalVersion:"");
   return installed!=null&&ModularReleaseFor(p.id) is { } r?"v"+installed+(HasEvolutionUpdate(p.id)?" → v"+r.version:""):CatalogVersion(p);
  }
+ private string ReleaseNewsId(string id,string version,string? legacyNote=null){
+  var key="release-"+id+"@"+version;
+  var aliases=new[]{"update-"+id+"@"+version,"available-"+id+"@"+version,legacyNote??""};
+  foreach(var old in aliases){if(evolutionRead.Contains(old)&&evolutionRead.Add(key))evolutionReadDates[key]=evolutionReadDates.TryGetValue(old,out var date)?date:DateTime.UtcNow;if(evolutionDismissed.Contains(old))evolutionDismissed.Add(key);}
+  return key;
+ }
  private List<EvolutionNews> EvolutionNewsItems(){
   var list=(evolutionFeed?.news??new List<EvolutionNews>()).Where(n=>!n.id.StartsWith("evolution-test",StringComparison.Ordinal)&&n.id!="vocal-license-review"&&n.id!="evolution-content-1"&&n.id!="theme-artwork-2").ToList();
   foreach(var note in ReleaseNotesFor(null).GroupBy(n=>n.productId,StringComparer.OrdinalIgnoreCase).Select(g=>g.First())){
@@ -188,7 +196,7 @@ public partial class MainWindow{
    var changes=note.sections.SelectMany(s=>s.lines).ToArray();if(changes.Length==0)continue;
    var summary=Enumerable.Range(0,5).Select(i=>string.Join("\n",changes.Take(3).Select(line=>"• "+line[i]))).ToArray();
    var title=note.title.Select(s=>s+" · v"+note.version).ToArray();
-   list.Add(new EvolutionNews("notes-"+note.id,action,title,summary));
+   list.Add(new EvolutionNews(note.productId=="hub"?"notes-"+note.id:ReleaseNewsId(note.productId,note.version,"notes-"+note.id),action,title,summary));
   }
   if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalUiVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
   foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
@@ -202,16 +210,16 @@ public partial class MainWindow{
    if(product==null)continue;
    var name=r.productId=="fx-shell"?"FX SHELL":product.name;
    var change="v"+KnownInstalledVersion(r.productId)+" → v"+r.version;
-   list.Add(new EvolutionNews("update-"+r.productId+"@"+r.version,"product:"+product.id,new[]{name,name,name,name,name},
+   list.Add(new EvolutionNews(ReleaseNewsId(r.productId,r.version,ReleaseNotesFor(r.productId).FirstOrDefault(n=>n.version==r.version) is { } note?"notes-"+note.id:null),"product:"+product.id,new[]{name,name,name,name,name},
     UpdateNewsText(r.productId,r.version,change)));
   }
-  if(HasEvolutionUpdate(VocalPreview.ProductId)&&!AllModularReleases(evolutionFeed).Any(r=>r.productId==VocalPreview.ProductId)){var change="v"+VocalUiVersion+" → v"+AvailableVocalVersion;list.Add(new EvolutionNews("update-vocal-remover-x@"+AvailableVocalVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Update available · "+change,"Aggiornamento disponibile · "+change,"Actualización disponible · "+change,"Mise à jour disponible · "+change,"Update verfügbar · "+change}));}
-  list.AddRange(RemixLiveNews());
-  foreach(var extra in evolutionFeed?.extras??new List<EvolutionExtra>())list.Add(new EvolutionNews("extra-"+extra.id+"@"+extra.version,"extra:"+extra.id,extra.title.Select(s=>s+" · v"+extra.version).ToArray(),extra.description));
+  if(HasEvolutionUpdate(VocalPreview.ProductId)&&!AllModularReleases(evolutionFeed).Any(r=>r.productId==VocalPreview.ProductId)){var change="v"+VocalUiVersion+" → v"+AvailableVocalVersion;list.Add(new EvolutionNews(ReleaseNewsId(VocalPreview.ProductId,AvailableVocalVersion,ReleaseNotesFor(VocalPreview.ProductId).FirstOrDefault(n=>n.version==AvailableVocalVersion) is { } vocalNote?"notes-"+vocalNote.id:null),"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},UpdateNewsText(VocalPreview.ProductId,AvailableVocalVersion,change)));}
+  list.AddRange(BuildRemixNews(liveRemixItems,remixBaseline));
+  list.AddRange(BuildExtraNews(evolutionFeed?.extras??new List<EvolutionExtra>()));
   foreach(var r in AllModularReleases(evolutionFeed)){
    if(HasEvolutionUpdate(r.productId)||ReleaseNotesFor(r.productId).Any(n=>n.version==r.version))continue;
    var p=plugins.FirstOrDefault(p=>p.id==r.productId||r.effectIds?.Contains(p.id)==true);if(p==null)continue;
-   list.Add(new EvolutionNews("available-"+r.productId+"@"+r.version,"product:"+p.id,Enumerable.Repeat(p.name+" · v"+r.version,5).ToArray(),new[]{"Package available","Pacchetto disponibile","Paquete disponible","Paquet disponible","Paket verfügbar"}));
+   list.Add(new EvolutionNews(ReleaseNewsId(r.productId,r.version),"product:"+p.id,Enumerable.Repeat(p.name+" · v"+r.version,5).ToArray(),new[]{"Package available","Pacchetto disponibile","Paquete disponible","Paquet disponible","Paket verfügbar"}));
   }
   list=list.GroupBy(n=>n.id,StringComparer.Ordinal).Select(group=>group.First()).ToList();
   bool changed=false;

@@ -23,6 +23,9 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if(HubBuildIdentity.IsTest&&e.Args.Length==1&&e.Args[0]=="--content-self-test"&&Environment.GetEnvironmentVariable("CI")=="true"){
+            try{DJRussoFXHub.MainWindow.VerifyContentRefreshFixture();Shutdown(0);}catch(Exception ex){Console.Error.WriteLine(ex);Shutdown(7);}return;
+        }
         if(HubBuildIdentity.IsTest&&e.Args.Length>0&&e.Args[0]!="--remix-preview"){Shutdown(8);return;}
         if((e.Args.Length==2||e.Args.Length==3)&&BulkVstWorker.IsVerb(e.Args[0]))Environment.Exit(BulkVstWorker.Run(e.Args[0],e.Args[1],e.Args.Length==3?e.Args[2]:null));
         if (e.Args.Length == 1 && ShellInstaller.IsWorkerArgument(e.Args[0]))
