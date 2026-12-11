@@ -170,17 +170,23 @@ public partial class MainWindow{
   return installed!=null&&ModularReleaseFor(p.id) is { } r?"v"+installed+(HasEvolutionUpdate(p.id)?" → v"+r.version:""):CatalogVersion(p);
  }
  private List<EvolutionNews> EvolutionNewsItems(){
-  var list=(evolutionFeed?.news??new List<EvolutionNews>()).Where(n=>!n.id.StartsWith("evolution-test",StringComparison.Ordinal)&&n.id!="vocal-license-review").ToList();
+  var list=(evolutionFeed?.news??new List<EvolutionNews>()).Where(n=>!n.id.StartsWith("evolution-test",StringComparison.Ordinal)&&n.id!="vocal-license-review"&&n.id!="evolution-content-1"&&n.id!="theme-artwork-2").ToList();
   foreach(var note in ReleaseNotesFor(null).GroupBy(n=>n.productId,StringComparer.OrdinalIgnoreCase).Select(g=>g.First())){
    if(note.productId=="themes"||evolutionFeed?.themes.Any(t=>t.id==note.productId)==true)continue;
    var product=plugins.FirstOrDefault(p=>p.id==note.productId||ModularReleaseFor(note.productId)?.effectIds?.Contains(p.id)==true);
    if(note.productId!="hub"&&product==null)continue;
    string action=note.productId=="hub"?"guide":"product:"+product!.id;
-   var summary=note.sections.SelectMany(s=>s.lines).FirstOrDefault();if(summary==null)continue;
-   list.Add(new EvolutionNews("notes-"+note.id,action,note.title,summary));
+   var changes=note.sections.SelectMany(s=>s.lines).ToArray();if(changes.Length==0)continue;
+   var summary=Enumerable.Range(0,5).Select(i=>string.Join("\n",changes.Take(3).Select(line=>"• "+line[i]))).ToArray();
+   var title=note.title.Select(s=>s+" · v"+note.version).ToArray();
+   list.Add(new EvolutionNews("notes-"+note.id,action,title,summary));
   }
   if(VocalPreviewIncomplete)list.Add(new EvolutionNews("vocal-repair@"+VocalUiVersion,"product:"+VocalPreview.ProductId,new[]{"VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X","VOCAL REMOVER X"},new[]{"Incomplete installation — repair required","Installazione incompleta — riparazione necessaria","Instalación incompleta — reparar","Installation incomplète — réparer","Unvollständige Installation — reparieren"}));
-  foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>())list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",new[]{t.name,t.name,t.name,t.name,t.name},new[]{"FL Studio theme · v"+t.version,"Tema FL Studio · v"+t.version,"Tema FL Studio · v"+t.version,"Thème FL Studio · v"+t.version,"FL Studio Theme · v"+t.version}));
+  foreach(var t in evolutionFeed?.themes??new List<EvolutionTheme>()){
+   var note=ReleaseNotesFor(t.id).FirstOrDefault(n=>n.version==t.version);if(note==null)continue;
+   var changes=note.sections.SelectMany(s=>s.lines).ToArray();if(changes.Length==0)continue;
+   list.Add(new EvolutionNews("theme-"+t.id+"@"+t.version,"themes",Enumerable.Repeat(t.name+" · v"+t.version,5).ToArray(),Enumerable.Range(0,5).Select(i=>string.Join("\n",changes.Select(line=>line[i]))).ToArray()));
+  }
   foreach(var r in AllModularReleases(evolutionFeed)){
    if(!HasEvolutionUpdate(r.productId))continue;
    var product=plugins.FirstOrDefault(p=>p.id==r.productId||r.effectIds?.Contains(p.id)==true);

@@ -39,13 +39,13 @@ internal sealed class NeonLanguageMenu:ContextMenuStrip
             var g=e.Graphics;var item=e.Item;bool selected=item is ToolStripMenuItem m&&m.Checked;
             if(!item.Selected&&!selected)return;
             var r=new RectangleF(1,1,Math.Max(1,item.Width-3),Math.Max(1,item.Height-3));g.SmoothingMode=SmoothingMode.AntiAlias;
-            using var shape=NeonGlass.Rounded(r,Math.Max(4,e.ToolStrip.DeviceDpi/12f));
+            using var shape=NeonGlass.Rounded(r,Math.Max(4,(e.ToolStrip?.DeviceDpi??e.Item.Owner?.DeviceDpi??96)/12f));
             using var brush=new SolidBrush(NeonGlass.Mix(panel,cyan,item.Selected?.20f:.12f));g.FillPath(brush,shape);
             using var border=new Pen(NeonGlass.Mix(panel,cyan,item.Selected?.85f:.38f));g.DrawPath(border,shape);
         }
         protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e){ }
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e){
-            var g=e.Graphics;float z=e.ToolStrip.DeviceDpi/96f;
+            var g=e.Graphics;float z=(e.ToolStrip?.DeviceDpi??e.Item.Owner?.DeviceDpi??96)/96f;
             int S(int n)=>Math.Max(1,(int)Math.Round(n*z));
             bool italian=e.Item.Tag is bool value&&value;
             var flag=new Rectangle(S(8),(e.Item.Height-S(14))/2,S(22),S(14));

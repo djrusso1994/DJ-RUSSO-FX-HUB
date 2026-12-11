@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 12,
+  "revision": 13,
   "themes": [
     {
       "id": "neon-ghost",
@@ -220,86 +220,49 @@
       }
     }
   ],
-  "news": [
-    {
-      "id": "evolution-content-1",
-      "action": "guide",
-      "title": [
-        "Evolution Update",
-        "Evolution Update",
-        "Evolution Update",
-        "Evolution Update",
-        "Evolution Update"
-      ],
-      "text": [
-        "The catalog updates independently. Eight new theme variants for FL Studio.",
-        "Il catalogo si aggiorna indipendentemente. Otto nuove varianti per FL Studio.",
-        "El catálogo se actualiza de forma independiente. Ocho nuevos temas.",
-        "Le catalogue se met à jour indépendamment. Huit nouveaux thèmes.",
-        "Der Katalog aktualisiert sich unabhängig. Acht neue Themes."
-      ]
-    },
-    {
-      "id": "theme-artwork-2",
-      "action": "themes",
-      "title": [
-        "4K theme artwork",
-        "Wallpaper 4K per i temi",
-        "Fondos 4K para temas",
-        "Fonds 4K pour les thèmes",
-        "4K-Theme-Hintergründe"
-      ],
-      "text": [
-        "Eight coordinated wallpapers and theme previews.",
-        "Otto sfondi coordinati e anteprime dei temi.",
-        "Ocho fondos y vistas previas a juego.",
-        "Huit fonds assortis et aperçus.",
-        "Acht passende Hintergründe und Vorschauen."
-      ]
-    }
-  ],
+  "news": [],
   "manuals": {
     "vocal-remover-x": {
       "en": {
-        "install": "Choose DOWNLOAD in the HUB to install the application and runtime from original providers. Repair checks installed files; local import is optional.",
+        "install": "Select DOWNLOAD in the HUB to install the application and all five required components from their original sources. Repair verifies installed files.",
         "body": [
-          "SCNet-large separates audio locally into two or four stems. MIDI estimation is a separate function. Windows CPU separation has passed validation; NVIDIA CUDA performance and musical quality still require real testing.",
+          "SCNet-large separates audio locally into two or four stems. MIDI estimation is independent. CPU, Auto and compatible NVIDIA CUDA devices are supported; results are estimates rather than original multitracks.",
           "Import WAV, MP3 or FLAC, choose 2/4 stems and device, then start separation. Follow progress and time. Preview with playback, waveform, zoom and seek; use MIX. MIDI preview, piano roll and quantization help inspect estimated notes, tempo and key; drum extraction is heuristic. Export WAV, MP3, FLAC or MIDI. History and settings support the local workflow; Analyzer measures UI performance. Eco reduces motion; adjust Liquid Glass and Particular as needed.",
           "Export stems to a new folder. Drag audio into the FL Studio Playlist and import MIDI into a compatible channel/Piano Roll. Align to project tempo and verify notes and levels. Not a VST3.",
           "If CUDA fails, try Auto or CPU; verify drivers, disk space and all five package components. Preserve original audio and exported files. Separation may contain bleed and MIDI wrong notes. Check Analyzer for UI issues. Unlink does not delete files."
         ]
       },
       "it": {
-        "install": "Premi SCARICA nell’HUB per installare l’applicazione e i componenti dalle fonti originali. Ripara verifica i file installati; l’importazione locale è facoltativa.",
+        "install": "Premi SCARICA nell’HUB per installare l’applicazione e tutti e cinque i componenti dalle fonti originali. Ripara verifica i file installati.",
         "body": [
-          "SCNet-large separa l’audio localmente in due o quattro stem. La stima MIDI è una funzione separata. Il test di separazione su CPU Windows è riuscito; prestazioni CUDA e qualità musicale restano da verificare su brani reali.",
+          "SCNet-large separa l’audio localmente in due o quattro stem. La stima MIDI è indipendente. Sono disponibili CPU, Auto e NVIDIA CUDA compatibile; i risultati sono stime, non multitraccia originali.",
           "Importa WAV, MP3 o FLAC, scegli 2/4 stem e dispositivo, avvia la separazione. Segui avanzamento e tempi. Ascolta con player, waveform, zoom e seek; usa MIX. Anteprima MIDI, piano roll e quantizzazione aiutano a controllare note, BPM e tonalità stimati; la batteria è estratta in modo euristico. Esporta WAV, MP3, FLAC o MIDI. Cronologia e impostazioni supportano il flusso locale; Analyzer misura le prestazioni grafiche. Eco riduce le animazioni; regola Liquid Glass e Particular.",
           "Esporta gli stem in una nuova cartella. Trascina l’audio nella Playlist di FL Studio e importa il MIDI in un canale/Piano Roll compatibile. Allinea al BPM del progetto e verifica note e livelli. Non è un VST3.",
           "Se CUDA fallisce, prova Auto o CPU; verifica driver, spazio e tutti i cinque componenti. Conserva audio originale e file esportati. Gli stem possono contenere residui e il MIDI note errate. Consulta Analyzer per problemi grafici. Scollega non elimina file."
         ]
       },
       "es": {
-        "install": "Pulsa DESCARGAR en el HUB para instalar la aplicación y sus componentes desde las fuentes originales.",
+        "install": "Pulsa DESCARGAR en el HUB para instalar la aplicación y los cinco componentes desde las fuentes originales. Reparar verifica los archivos instalados.",
         "body": [
-          "SCNet-large separa audio localmente en dos o cuatro pistas. La estimación MIDI es independiente. Separación validada en CPU Windows; CUDA y calidad musical pendientes de pruebas reales.",
+          "SCNet-large separa audio localmente en dos o cuatro pistas. La estimación MIDI es independiente. Admite CPU, Auto y NVIDIA CUDA compatible; los resultados son estimaciones, no multipistas originales.",
           "Importa WAV, MP3 o FLAC, elige 2/4 pistas y dispositivo e inicia separación. Sigue progreso y tiempo. Escucha con reproductor, forma de onda, zoom y búsqueda; usa MIX. Revisa notas, tempo y tonalidad con vista MIDI, piano roll y cuantización; batería heurística. Exporta WAV, MP3, FLAC o MIDI. Historial y ajustes locales; Analyzer mide rendimiento gráfico. Eco reduce animaciones; ajusta Liquid Glass y Particular.",
           "Exporta pistas a una carpeta nueva. Arrastra audio a Playlist de FL Studio e importa MIDI en un canal/Piano Roll compatible. Alinea tempo y comprueba notas y niveles. No es VST3.",
           "Si falla CUDA, prueba Auto o CPU; comprueba controladores, espacio y cinco componentes. Conserva originales y exportaciones. Puede haber residuos y notas incorrectas. Revisa Analyzer. Desvincular no borra archivos."
         ]
       },
       "fr": {
-        "install": "Cliquez TÉLÉCHARGER dans le HUB pour installer l’application et ses composants depuis les sources originales.",
+        "install": "Cliquez sur TÉLÉCHARGER dans le HUB pour installer l’application et les cinq composants depuis les sources originales. Réparer vérifie les fichiers installés.",
         "body": [
-          "SCNet-large sépare localement deux ou quatre pistes. L’estimation MIDI est indépendante. Séparation validée sur CPU Windows ; CUDA et qualité musicale restent à tester.",
+          "SCNet-large sépare localement deux ou quatre pistes. L’estimation MIDI est indépendante. CPU, Auto et NVIDIA CUDA compatible sont disponibles ; les résultats sont estimés et non des multipistes originaux.",
           "Importez WAV, MP3 ou FLAC, choisissez 2/4 pistes et périphérique, puis séparez. Suivez progression et temps. Écoutez avec lecteur, forme d’onde, zoom et navigation ; utilisez MIX. Vérifiez notes, tempo et tonalité via MIDI, piano roll et quantification ; batterie heuristique. Exportez WAV, MP3, FLAC ou MIDI. Historique et réglages locaux ; Analyzer mesure les performances graphiques. Eco réduit les animations ; réglez Liquid Glass et Particular.",
           "Exportez dans un nouveau dossier. Glissez l’audio dans la Playlist FL Studio et importez MIDI dans un canal/Piano Roll compatible. Vérifiez tempo, notes et niveaux. Ce n’est pas un VST3.",
           "Si CUDA échoue, essayez Auto ou CPU ; vérifiez pilotes, espace et cinq composants. Conservez originaux et exports. Résidus et notes erronées possibles. Consultez Analyzer. Délier ne supprime pas les fichiers."
         ]
       },
       "de": {
-        "install": "HERUNTERLADEN im HUB installiert die Anwendung und Komponenten aus Originalquellen.",
+        "install": "HERUNTERLADEN im HUB installiert die Anwendung und alle fünf Komponenten aus Originalquellen. Reparieren prüft die installierten Dateien.",
         "body": [
-          "SCNet-large trennt Audio lokal in zwei oder vier Stems. MIDI-Schätzung ist separat. Windows-CPU-Trennung geprüft; CUDA und musikalische Qualität müssen noch getestet werden.",
+          "SCNet-large trennt Audio lokal in zwei oder vier Stems. Die MIDI-Schätzung ist unabhängig. CPU, Auto und kompatibles NVIDIA CUDA werden unterstützt; die Ergebnisse sind Schätzungen, keine Originalmehrspuraufnahmen.",
           "WAV, MP3 oder FLAC importieren, 2/4 Stems und Gerät wählen, Trennung starten. Fortschritt und Zeit beobachten. Mit Player, Wellenform, Zoom und Suche vorhören; MIX nutzen. MIDI-Vorschau, Piano Roll und Quantisierung prüfen geschätzte Noten, Tempo und Tonart; Schlagzeug heuristisch. WAV, MP3, FLAC oder MIDI exportieren. Verlauf und Einstellungen lokal; Analyzer misst UI-Leistung. Eco reduziert Animationen; Liquid Glass und Particular anpassen.",
           "Stems in neuen Ordner exportieren. Audio in FL-Studio-Playlist ziehen und MIDI in kompatiblen Kanal/Piano Roll importieren. Tempo, Noten und Pegel prüfen. Kein VST3.",
           "Bei CUDA-Fehler Auto oder CPU versuchen; Treiber, Speicherplatz und fünf Komponenten prüfen. Originale und Exporte behalten. Übersprechen und falsche MIDI-Noten möglich. Analyzer bei UI-Problemen nutzen. Verknüpfung lösen löscht keine Dateien."
@@ -456,172 +419,6 @@
     }
   ],
   "releaseNotes": [
-    {
-      "id": "hub-090-test12",
-      "productId": "hub",
-      "version": "0.9.0",
-      "date": "2026-12-09",
-      "title": [
-        "Evolution · notification center",
-        "Evolution · centro notifiche",
-        "Evolution · centro de notificaciones",
-        "Evolution · centre de notifications",
-        "Evolution · Benachrichtigungszentrale"
-      ],
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Release history with localized notes for HUB, products and themes.",
-              "Storico aggiornamenti con note tradotte per HUB, prodotti e temi.",
-              "Historial de versiones con notas traducidas para HUB, productos y temas.",
-              "Historique des versions avec notes traduites pour le HUB, les produits et les thèmes.",
-              "Versionsverlauf mit übersetzten Hinweisen für HUB, Produkte und Themes."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Silent bell swing for newly detected unread notifications; no continuous animation.",
-              "Oscillazione silenziosa della campanella per nuove notifiche non lette; nessuna animazione continua.",
-              "Movimiento silencioso de la campana con nuevas notificaciones sin leer; sin animación continua.",
-              "Oscillation silencieuse de la cloche lors de nouvelles notifications non lues ; pas d’animation continue.",
-              "Lautloses Klingeln bei neuen ungelesenen Meldungen; keine Daueranimation."
-            ],
-            [
-              "Release notes can be corrected remotely without a HUB rebuild.",
-              "Le note di aggiornamento possono essere corrette da remoto senza ricompilare l’HUB.",
-              "Las notas se pueden corregir de forma remota sin recompilar el HUB.",
-              "Les notes peuvent être corrigées à distance sans recompiler le HUB.",
-              "Versionshinweise lassen sich online ohne neuen HUB-Build korrigieren."
-            ]
-          ]
-        }
-      ],
-      "build": "TEST 12",
-      "status": "preview"
-    },
-    {
-      "id": "hub-090-test11",
-      "productId": "hub",
-      "version": "0.9.0",
-      "date": "2026-12-09",
-      "title": [
-        "Evolution · modular artwork",
-        "Evolution · immagini modulari",
-        "Evolution · imágenes modulares",
-        "Evolution · images modulaires",
-        "Evolution · modulare Bilder"
-      ],
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Nine FL Studio themes use a common grid and independent remote artwork.",
-              "Nove temi FL Studio in una griglia comune con immagini remote indipendenti.",
-              "Nueve temas FL Studio en una cuadrícula común con imágenes remotas independientes.",
-              "Neuf thèmes FL Studio dans une grille commune avec images distantes indépendantes.",
-              "Neun FL-Studio-Themes im gemeinsamen Raster mit unabhängigen Online-Bildern."
-            ],
-            [
-              "Upload-only wallpaper publishing generates previews, checksums and catalog versions.",
-              "Il caricamento dei wallpaper genera anteprime, checksum e versioni del catalogo.",
-              "La carga de fondos genera vistas previas, sumas de comprobación y versiones del catálogo.",
-              "Le dépôt des fonds génère les aperçus, les sommes de contrôle et les versions du catalogue.",
-              "Das Hochladen erzeugt Vorschauen, Prüfsummen und Katalogversionen."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Verified image cache supports previously downloaded artwork offline.",
-              "Cache verificata delle immagini per usare offline gli artwork già scaricati.",
-              "La caché verificada permite usar imágenes ya descargadas sin conexión.",
-              "Le cache vérifié permet d’utiliser hors ligne les images téléchargées.",
-              "Der geprüfte Cache unterstützt bereits geladene Bilder offline."
-            ]
-          ]
-        }
-      ],
-      "build": "TEST 11",
-      "status": "preview"
-    },
-    {
-      "id": "hub-090-test10",
-      "productId": "hub",
-      "version": "0.9.0",
-      "date": "2026-12-09",
-      "title": [
-        "Evolution · modular product updates",
-        "Evolution · aggiornamenti modulari",
-        "Evolution · actualizaciones modulares",
-        "Evolution · mises à jour modulaires",
-        "Evolution · modulare Updates"
-      ],
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Independent product catalog, version comparison and update notifications.",
-              "Catalogo prodotti indipendente, confronto versioni e notifiche di aggiornamento.",
-              "Catálogo independiente, comparación de versiones y avisos de actualización.",
-              "Catalogue indépendant, comparaison des versions et notifications de mise à jour.",
-              "Unabhängiger Produktkatalog, Versionsvergleich und Update-Meldungen."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Verified package installation, component reuse and pause/resume/cancel in the modular installer.",
-              "Installazione verificata, riutilizzo componenti e pausa/ripresa/annullamento nell’installer modulare.",
-              "Instalación verificada, reutilización de componentes y pausa/reanudación/cancelación.",
-              "Installation vérifiée, réutilisation des composants et pause/reprise/annulation.",
-              "Geprüfte Installation, Wiederverwendung von Komponenten und Pause/Fortsetzen/Abbrechen."
-            ]
-          ]
-        }
-      ],
-      "build": "TEST 10",
-      "status": "preview"
-    },
-    {
-      "id": "vocal-scnet-0142",
-      "productId": "vocal-remover-x",
-      "version": "0.1.42",
-      "date": "2026-12-09",
-      "title": [
-        "SCNet-large · local separation",
-        "SCNet-large · separazione locale",
-        "SCNet-large · separación local",
-        "SCNet-large · séparation locale",
-        "SCNet-large · lokale Trennung"
-      ],
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Two or four stems with SCNet-large; local MIDI and WAV, MP3 and FLAC export.",
-              "Separazione a due o quattro stem con SCNet-large; MIDI locale ed esportazione WAV, MP3 e FLAC.",
-              "Dos o cuatro pistas con SCNet-large; MIDI local y exportación WAV, MP3 y FLAC.",
-              "Deux ou quatre pistes SCNet-large ; MIDI local et export WAV, MP3 et FLAC.",
-              "Zwei oder vier Stems mit SCNet-large; lokales MIDI und WAV-, MP3- und FLAC-Export."
-            ]
-          ]
-        }
-      ],
-      "build": "TEST 3.1",
-      "status": "preview"
-    },
     {
       "id": "themes-remote-1",
       "productId": "themes",
@@ -966,472 +763,127 @@
       "status": "preview"
     },
     {
-      "id": "modular-fx-shell-3-0-3",
-      "productId": "fx-shell",
-      "version": "3.0.3",
-      "date": "2026-12-09",
-      "title": [
-        "FX SHELL",
-        "FX SHELL",
-        "FX SHELL",
-        "FX SHELL",
-        "FX SHELL"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-meter-x-1-2-6",
-      "productId": "meter-x",
-      "version": "1.2.6",
-      "date": "2026-12-09",
-      "title": [
-        "METER X",
-        "METER X",
-        "METER X",
-        "METER X",
-        "METER X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-reverb-x-1-3",
-      "productId": "reverb-x",
-      "version": "1.3",
-      "date": "2026-12-09",
-      "title": [
-        "REVERB X",
-        "REVERB X",
-        "REVERB X",
-        "REVERB X",
-        "REVERB X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-delay-x-1-3",
-      "productId": "delay-x",
-      "version": "1.3",
-      "date": "2026-12-09",
-      "title": [
-        "DELAY X",
-        "DELAY X",
-        "DELAY X",
-        "DELAY X",
-        "DELAY X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-compressor-x-2-2",
-      "productId": "compressor-x",
-      "version": "2.2",
-      "date": "2026-12-09",
-      "title": [
-        "COMPRESSOR X",
-        "COMPRESSOR X",
-        "COMPRESSOR X",
-        "COMPRESSOR X",
-        "COMPRESSOR X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-eq-x-1-1-1",
-      "productId": "eq-x",
-      "version": "1.1.1",
-      "date": "2026-12-09",
-      "title": [
-        "EQ X",
-        "EQ X",
-        "EQ X",
-        "EQ X",
-        "EQ X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-drive-x-1-3-3",
-      "productId": "drive-x",
-      "version": "1.3.3",
-      "date": "2026-12-09",
-      "title": [
-        "DRIVE X",
-        "DRIVE X",
-        "DRIVE X",
-        "DRIVE X",
-        "DRIVE X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-stereo-x-1-2-0",
-      "productId": "stereo-x",
-      "version": "1.2.0",
-      "date": "2026-12-09",
-      "title": [
-        "STEREO X",
-        "STEREO X",
-        "STEREO X",
-        "STEREO X",
-        "STEREO X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-auto-master-x-1-4-0",
-      "productId": "auto-master-x",
-      "version": "1.4.0",
-      "date": "2026-12-09",
-      "title": [
-        "AUTO MASTER X",
-        "AUTO MASTER X",
-        "AUTO MASTER X",
-        "AUTO MASTER X",
-        "AUTO MASTER X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-transient-x-1-2-2",
-      "productId": "transient-x",
-      "version": "1.2.2",
-      "date": "2026-12-09",
-      "title": [
-        "TRANSIENT X",
-        "TRANSIENT X",
-        "TRANSIENT X",
-        "TRANSIENT X",
-        "TRANSIENT X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "modular-pitch-x-1-4-7",
-      "productId": "pitch-x",
-      "version": "1.4.7",
-      "date": "2026-12-09",
-      "title": [
-        "PITCH X",
-        "PITCH X",
-        "PITCH X",
-        "PITCH X",
-        "PITCH X"
-      ],
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Independent package installation and updates; audio processing unchanged.",
-              "Installazione e aggiornamenti indipendenti del pacchetto; elaborazione audio invariata.",
-              "Instalación y actualizaciones independientes; procesamiento de audio sin cambios.",
-              "Installation et mises à jour indépendantes ; traitement audio inchangé.",
-              "Unabhängige Installation und Updates; Audioverarbeitung unverändert."
-            ]
-          ]
-        }
-      ],
-      "status": "preview"
-    },
-    {
-      "id": "hub-090-test13",
+      "id": "hub-090-evolution",
       "productId": "hub",
       "version": "0.9.0",
-      "date": "2026-12-09",
-      "title": [
-        "Evolution · refinements",
-        "Evolution · rifiniture",
-        "Evolution · ajustes",
-        "Evolution · améliorations",
-        "Evolution · Feinschliff"
-      ],
-      "build": "TEST 13",
+      "date": "2026-12-11",
       "status": "preview",
+      "title": [
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update",
+        "Evolution Update"
+      ],
       "sections": [
         {
-          "kind": "improved",
+          "kind": "new",
           "lines": [
             [
-              "Notification cards use one compact action, with no duplicated release-note text.",
-              "Notifiche più compatte con un'unica azione e senza testi del changelog duplicati.",
-              "Notificaciones compactas con una acción y sin textos duplicados.",
-              "Notifications compactes avec une action, sans texte redondant.",
-              "Kompakte Meldungen mit einer Aktion ohne doppelte Versionshinweise."
+              "Independent product installation, repair and version management with verified packages.",
+              "Installazione, riparazione e gestione delle versioni dei prodotti con pacchetti indipendenti e verificati.",
+              "Instalación, reparación y gestión de versiones de productos con paquetes independientes y verificados.",
+              "Installation, réparation et gestion des versions avec des paquets indépendants et vérifiés.",
+              "Installation, Reparatur und Versionsverwaltung mit unabhängigen, geprüften Produktpaketen."
             ],
             [
-              "Silent reminders while unread notifications remain.",
-              "Promemoria silenzioso finché ci sono notifiche non lette.",
-              "Recordatorio silencioso de avisos sin leer.",
-              "Rappel silencieux des notifications non lues.",
-              "Lautlose Erinnerung bei ungelesenen Meldungen."
+              "Automatic installation of Vocal Remover X and its AI, MIDI and export components from original providers.",
+              "Installazione automatica di Vocal Remover X e dei componenti AI, MIDI ed esportazione dalle fonti originali.",
+              "Instalación automática de Vocal Remover X y sus componentes de IA, MIDI y exportación desde las fuentes originales.",
+              "Installation automatique de Vocal Remover X et des composants IA, MIDI et export depuis les sources originales.",
+              "Automatische Installation von Vocal Remover X und KI-, MIDI- und Exportkomponenten aus Originalquellen."
             ],
             [
-              "Removed duplicate artwork above the galleries and wallpaper save actions from the theme cards; two folder controls remain.",
-              "Eliminate le immagini duplicate sopra le griglie e il salvataggio wallpaper dalle schede dei temi; due comandi per la cartella.",
-              "Eliminadas imágenes duplicadas y guardado de fondos en tarjetas de temas; dos controles de carpeta.",
-              "Images dupliquées et enregistrement des fonds supprimés des cartes de thèmes ; deux commandes de dossier.",
-              "Doppelte Bilder und Hintergrund-Speicheraktionen in Theme-Karten entfernt; zwei Ordneraktionen."
-            ],
-            [
-              "Brief guides are accessible within the HUB; complete HTML manuals open the selected product chapter.",
-              "Guide brevi nell’HUB; il manuale HTML completo si apre direttamente alla sezione del prodotto.",
-              "Guías breves dentro de HUB; el manual HTML abre la sección del producto.",
-              "Guides courts dans le HUB ; le manuel HTML ouvre le chapitre du produit.",
-              "Kurzanleitungen im HUB; HTML-Handbuch öffnet das Produktkapitel."
+              "Product release notes, notification history and complete localized manuals accessible from the HUB.",
+              "Changelog dei prodotti, cronologia delle notifiche e manuali completi tradotti accessibili dall’HUB.",
+              "Notas de versión, historial de notificaciones y manuales completos traducidos accesibles desde el HUB.",
+              "Notes de version, historique des notifications et manuels complets traduits accessibles depuis le HUB.",
+              "Versionshinweise, Benachrichtigungsverlauf und vollständige lokalisierte Handbücher im HUB."
             ]
           ]
         },
         {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Plugin update check reports verified online status, installed versions and available updates; cached catalog is explicitly identified on failure.",
-              "Controllo aggiornamenti con esito online, versioni installate e aggiornamenti disponibili; in caso di errore viene indicato il catalogo locale.",
-              "Comprobación de actualizaciones con estado en línea, versiones instaladas y disponibles; caché indicada al fallar.",
-              "Vérification des mises à jour avec état en ligne, versions installées et disponibles ; cache indiqué en cas d'échec.",
-              "Update-Prüfung mit Online-Status, installierten und verfügbaren Versionen; Cache bei Fehler gekennzeichnet."
-            ],
-            [
-              "Recognizable legacy Neon Ghost files can be updated or removed with a backup; unverified files remain protected.",
-              "I file riconoscibili del vecchio Neon Ghost possono essere aggiornati o rimossi con backup; i file non verificati restano protetti.",
-              "Archivos reconocibles de Neon Ghost se pueden actualizar o quitar con copia; archivos no verificados protegidos.",
-              "Fichiers Neon Ghost anciens identifiés actualisables ou supprimables avec sauvegarde ; fichiers non vérifiés protégés.",
-              "Erkannte alte Neon-Ghost-Dateien mit Sicherung aktualisierbar oder entfernbar; ungeprüfte Dateien bleiben geschützt."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "hub-090-catalog",
-      "productId": "hub",
-      "version": "0.9.0",
-      "date": "2026-12-10",
-      "title": [
-        "Evolution · unified products",
-        "Evolution · prodotti integrati",
-        "Evolution · productos integrados",
-        "Evolution · produits intégrés",
-        "Evolution · integrierte Produkte"
-      ],
-      "sections": [
-        {
           "kind": "improved",
           "lines": [
             [
-              "Version management, package integrity and documentation include standalone products.",
-              "Gestione versioni, integrità pacchetti e documentazione includono i programmi standalone.",
-              "Versiones, integridad y documentación incluyen aplicaciones independientes.",
-              "Versions, intégrité et documentation incluent les applications autonomes.",
-              "Versionsverwaltung, Integrität und Dokumentation enthalten eigenständige Programme."
+              "Operation focus highlights the active product, identifies queued products and follows progress in the catalog and Windows taskbar.",
+              "Il prodotto attivo viene evidenziato; la coda e l’avanzamento sono visibili nel catalogo e nella barra delle applicazioni di Windows.",
+              "Se destaca el producto activo y se muestran la cola y el progreso en el catálogo y la barra de tareas de Windows.",
+              "Le produit actif est mis en évidence ; la file et la progression sont visibles dans le catalogue et la barre des tâches Windows.",
+              "Das aktive Produkt wird hervorgehoben; Warteschlange und Fortschritt erscheinen im Katalog und in der Windows-Taskleiste."
             ],
             [
-              "Product release notes generate notification entries.",
-              "Le novità dei prodotti generano notifiche nella campanellina.",
-              "Las novedades de productos generan notificaciones.",
-              "Les nouveautés des produits génèrent des notifications.",
-              "Produktneuigkeiten erzeugen Benachrichtigungen."
+              "Readable satin Liquid Glass panels, vector status and window icons, contextual notifications and a dynamic update header.",
+              "Pannelli Liquid Glass satinati più leggibili, icone vettoriali di stato e finestra, notifiche contestuali e intestazione dinamica dell’aggiornamento.",
+              "Paneles Liquid Glass satinados y legibles, iconos vectoriales de estado y ventana, avisos contextuales y cabecera dinámica.",
+              "Panneaux Liquid Glass satinés et lisibles, icônes vectorielles d’état et de fenêtre, notifications contextuelles et en-tête dynamique.",
+              "Lesbare satinierte Liquid-Glass-Flächen, vektorbasierte Status- und Fenstersymbole, kontextbezogene Meldungen und dynamischer Update-Kopf."
+            ],
+            [
+              "FL Studio themes use independently updated artwork with integrity checks and local caching.",
+              "I temi FL Studio utilizzano grafiche aggiornabili separatamente, con controllo di integrità e cache locale.",
+              "Los temas de FL Studio usan imágenes actualizables por separado, con verificación de integridad y caché local.",
+              "Les thèmes FL Studio utilisent des visuels actualisables séparément, avec contrôle d’intégrité et cache local.",
+              "FL-Studio-Themes verwenden separat aktualisierbare Grafiken mit Integritätsprüfung und lokalem Cache."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "Managed removal reports processed files and freed space, with bounded parallel verification to reduce unnecessary waiting.",
+              "La disinstallazione gestita mostra file elaborati e spazio liberato, con verifiche parallele limitate per ridurre le attese.",
+              "La desinstalación muestra archivos procesados y espacio liberado, con verificación paralela limitada para reducir esperas.",
+              "La désinstallation affiche les fichiers traités et l’espace libéré, avec vérification parallèle limitée pour réduire l’attente.",
+              "Die verwaltete Deinstallation zeigt bearbeitete Dateien und freigegebenen Speicher; begrenzte parallele Prüfungen verkürzen Wartezeiten."
+            ],
+            [
+              "Performance Analyzer provides automatic diagnostics, manual recording and ZIP export without changing installed plugins.",
+              "Performance Analyzer offre diagnostica automatica, registrazione manuale ed esportazione ZIP senza modificare i plugin installati.",
+              "Performance Analyzer ofrece diagnóstico automático, grabación manual y exportación ZIP sin modificar los plugins instalados.",
+              "Performance Analyzer propose diagnostic automatique, enregistrement manuel et export ZIP sans modifier les plug-ins installés.",
+              "Performance Analyzer bietet automatische Diagnose, manuelle Aufzeichnung und ZIP-Export ohne Änderungen an installierten Plug-ins."
             ]
           ]
         }
       ]
     },
     {
-      "id": "vocal-0142-delivery",
+      "id": "vocal-0142-features",
       "productId": "vocal-remover-x",
       "version": "0.1.42",
-      "date": "2026-12-10",
+      "date": "2026-12-09",
+      "status": "preview",
       "title": [
-        "VOCAL REMOVER X · installation",
-        "VOCAL REMOVER X · installazione",
-        "VOCAL REMOVER X · instalación",
-        "VOCAL REMOVER X · installation",
-        "VOCAL REMOVER X · Installation"
+        "VOCAL REMOVER X",
+        "VOCAL REMOVER X",
+        "VOCAL REMOVER X",
+        "VOCAL REMOVER X",
+        "VOCAL REMOVER X"
       ],
       "sections": [
         {
-          "kind": "improved",
+          "kind": "new",
           "lines": [
             [
-              "Automatic dependency installation from original sources with file verification and cancellation.",
-              "Installazione automatica dei componenti dalle fonti originali con verifica dei file e annullamento.",
-              "Instalación automática de componentes desde fuentes originales con verificación y cancelación.",
-              "Installation automatique des composants depuis les sources originales, avec vérification et annulation.",
-              "Automatische Komponenteninstallation aus Originalquellen mit Prüfung und Abbruch."
+              "Local SCNet-large separation into two or four stems; MIDI estimation and WAV, MP3 and FLAC export.",
+              "Separazione locale SCNet-large in due o quattro stem; stima MIDI ed esportazione WAV, MP3 e FLAC.",
+              "Separación local SCNet-large en dos o cuatro pistas; estimación MIDI y exportación WAV, MP3 y FLAC.",
+              "Séparation locale SCNet-large en deux ou quatre pistes ; estimation MIDI et export WAV, MP3 et FLAC.",
+              "Lokale SCNet-large-Trennung in zwei oder vier Stems; MIDI-Schätzung sowie WAV-, MP3- und FLAC-Export."
             ]
           ]
-        }
-      ]
-    },
-    {
-      "id": "hub-090-polish",
-      "productId": "hub",
-      "version": "0.9.0",
-      "date": "2026-12-10",
-      "title": [
-        "Evolution · interface and installation",
-        "Evolution · interfaccia e installazione",
-        "Evolution · interfaz e instalación",
-        "Evolution · interface et installation",
-        "Evolution · Oberfläche und Installation"
-      ],
-      "sections": [
+        },
         {
           "kind": "improved",
           "lines": [
             [
-              "Vector installation summaries, progress feedback in the HUB and Windows taskbar, and safe queue cancellation.",
-              "Riepiloghi vettoriali, avanzamento nell’HUB e nella barra di Windows, annullamento sicuro della coda.",
-              "Resúmenes vectoriales, progreso en el HUB y Windows, cancelación segura.",
-              "Résumés vectoriels, progression dans le HUB et Windows, annulation sûre.",
-              "Vektorübersichten, Fortschritt im HUB und Windows, sicheres Abbrechen."
-            ],
-            [
-              "Theme recovery with backup and shared navigation in Bonus & Extras.",
-              "Ripristino dei temi con backup e navigazione condivisa in Bonus & Extra.",
-              "Recuperación de temas con copia y navegación compartida.",
-              "Restauration des thèmes avec sauvegarde et navigation partagée.",
-              "Theme-Wiederherstellung mit Sicherung und gemeinsamer Navigation."
+              "Automatic component installation from original sources, with integrity verification and cancellation during supported stages.",
+              "Installazione automatica dei componenti dalle fonti originali, con verifica di integrità e annullamento nelle fasi supportate.",
+              "Instalación automática de componentes desde fuentes originales, con verificación de integridad y cancelación en las fases compatibles.",
+              "Installation automatique des composants depuis les sources originales, avec contrôle d’intégrité et annulation aux étapes compatibles.",
+              "Automatische Komponenteninstallation aus Originalquellen mit Integritätsprüfung und Abbruch in unterstützten Phasen."
             ]
           ]
         }

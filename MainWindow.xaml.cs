@@ -355,7 +355,7 @@ public partial class MainWindow : Window
  {
   using var trace=HubPerformanceTrace.Measure("catalog.refresh");
      if(refreshLabels){
-     RefreshEvolutionBell();SetNavIcon(PerformanceAnalyzerButton,lang=="it"?"ANALISI PRESTAZIONI":"PERFORMANCE ANALYZER","M2,15 H5 L8,6 L12,17 L15,9 H18 M2,2 V18 H19");PerformanceAnalyzerButton.ToolTip=lang=="it"?"Registra problemi ed esporta un report ZIP":"Record issues and export a ZIP report";
+     RefreshEvolutionBell();SetNavIcon(PerformanceAnalyzerButton,T2("PERFORMANCE ANALYZER","ANALISI PRESTAZIONI","ANÁLISIS DE RENDIMIENTO","ANALYSE DES PERFORMANCES","LEISTUNGSANALYSE"),"M2,15 H5 L8,6 L12,17 L15,9 H18 M2,2 V18 H19");PerformanceAnalyzerButton.ToolTip=T2("Record issues and export a ZIP report","Registra problemi ed esporta un report ZIP","Registra problemas y exporta un informe ZIP","Enregistrer les problèmes et exporter un rapport ZIP","Probleme aufzeichnen und ZIP-Bericht exportieren");
      SetNavIcon(SettingsButton,T("settings"),"M10,2 V5 M10,15 V18 M2,10 H5 M15,10 H18 M4,4 L6,6 M14,14 L16,16 M4,16 L6,14 M14,6 L16,4 M10,5 A5,5 0 1 1 9.99,5 Z M10,8 A2,2 0 1 1 9.99,8 Z"); SetNavIcon(GuideButton,T("guide"),"M2,3 H7 Q10,3 10,6 Q10,3 13,3 H18 V16 H13 Q10,16 10,18 Q10,16 7,16 H2 Z M10,6 V18");
      RefreshTrayPreferences();RefreshTest4Labels();ThemeHint.Text=T2("Theme","Tema grafico","Tema gráfico","Thème graphique","Design");SettingsHint.Text=T2("Language","Lingua","Idioma","Langue","Sprache");StartupMusicCheck.Content=T2("Play startup music · Wave Pt. II","Riproduci musica all’avvio · Wave Pt. II","Reproducir música al iniciar · Wave Pt. II","Musique au démarrage · Wave Pt. II","Startmusik abspielen · Wave Pt. II");
      SearchCaption.Text=T("searchProducts");FilterCaption.Text=T("filterProducts");

@@ -29,7 +29,7 @@ public partial class MainWindow
     {
         var all=evolutionFeed?.releaseNotes??new List<EvolutionReleaseNote>();
         string? scope=productId==null?null:ModularReleaseFor(productId)?.productId??productId;
-        return all.Where(n=>scope==null||n.productId==scope||n.productId==productId||(scope=="themes"&&evolutionFeed?.themes.Any(t=>t.id==n.productId)==true)).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.build!=null&&int.TryParse(n.build.Replace("TEST ",""),out var build)?build:0).ThenByDescending(n=>n.id,StringComparer.Ordinal);
+        return all.Where(n=>n.build==null&&!n.id.StartsWith("modular-",StringComparison.Ordinal)&&!n.id.StartsWith("hub-090-test",StringComparison.Ordinal)&&(HubBuildIdentity.IsTest||n.status=="released")).Where(n=>scope==null||n.productId==scope||n.productId==productId||(scope=="themes"&&evolutionFeed?.themes.Any(t=>t.id==n.productId)==true)).OrderByDescending(n=>n.date,StringComparer.Ordinal).ThenByDescending(n=>Version.Parse(n.version)).ThenByDescending(n=>n.build!=null&&int.TryParse(n.build.Replace("TEST ",""),out var build)?build:0).ThenByDescending(n=>n.id,StringComparer.Ordinal);
     }
     private string NoteProductName(string id)=>id=="hub"?"DJ RUSSO FX HUB":id=="themes"?T2("FL Studio themes","Temi FL Studio","Temas FL Studio","Thèmes FL Studio","FL-Studio-Themes"):id=="fx-shell"?"FX SHELL":plugins.FirstOrDefault(p=>p.id==id)?.name??evolutionFeed?.themes.FirstOrDefault(t=>t.id==id)?.name??id;
     private void RefreshProductReleaseNotes(string id)
