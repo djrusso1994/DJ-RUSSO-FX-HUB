@@ -1,0 +1,8 @@
+# DJ RUSSO FX shared interface and package information standard
+
+- All new UI strings, status labels, tooltips, notifications and operation counters are localized in EN / IT / ES / FR / DE.
+- Reuse the shared Neon Ghost / readable Liquid Glass controls and vector glyphs; WPF comboboxes and context menus share theme-aware surfaces, focus and selected states. Preserve existing behavior and keyboard access. Windows-native file pickers and OS tray menus may keep native styling.
+- Show a package's actual verified download size (KB / MB / GB) in the catalog, with installed-file size and unpacked payload size distinguished in details. FX SHELL is a single package. No invented values for planned products or unknown third-party downloads. For the bundled Vocal delivery the measured cold runtime transfer and installed size come from the actual CI installer; the application is already in the portable distribution. Match metadata to the pinned lock identity.
+- Operation timing: elapsed, phase ETA from measured throughput, product ETA from comparable successful local durations or an explicitly indicative reference for first-time Vocal installation. Queue ETA only when all remaining products have usable estimates. Unknown or stale phases display estimation status, not fabricated precision. Pauses stop clocks. Display real byte counters, preserve cancellation and integrity guarantees.
+- Do not use the single component percent as a whole-product ETA. The queue bar retains its existing product-count progress semantics. Meter X will adopt the same visual standard in a separate update.
+- Manual verification is still required on Windows at different DPIs and with all themes/languages.

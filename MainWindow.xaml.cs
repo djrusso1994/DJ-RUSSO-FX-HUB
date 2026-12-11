@@ -374,6 +374,7 @@ public partial class MainWindow : Window
      SearchAction(new[]{"Paste","Incolla","Pegar","Coller","Einfügen"},System.Windows.Input.ApplicationCommands.Paste);
      SearchAction(new[]{"Delete","Elimina","Eliminar","Supprimer","Löschen"},System.Windows.Input.ApplicationCommands.Delete);
      SearchAction(new[]{"Select all","Seleziona tutto","Seleccionar todo","Tout sélectionner","Alles auswählen"},System.Windows.Input.ApplicationCommands.SelectAll);
+     StyleNeonContextMenu(searchMenu);
      ProductSearch.ContextMenu=searchMenu;
      MinimizeWindowButton.ToolTip=new[]{"Minimize","Riduci a icona","Minimizar","Réduire","Minimieren"}[Index];
      MaximizeWindowButton.ToolTip=new[]{"Maximize / Restore","Ingrandisci / Ripristina","Maximizar / Restaurar","Agrandir / Restaurer","Maximieren / Wiederherstellen"}[Index];
@@ -1513,7 +1514,7 @@ public partial class MainWindow : Window
    await PluginDownload.DownloadAsync(package,dialog.FileName,progress,timeout.Token);
    lastDownloadedFolder=Path.GetDirectoryName(dialog.FileName);
    pluginDownloadCanStop=false;UpdatePluginDownloadStop();
-   PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteNeonProgress(PluginDownloadProgress);
+   PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";MarkTimingSuccess();await CompleteNeonProgress(PluginDownloadProgress);
    PluginDownloadProgress.Visibility=Visibility.Collapsed;
    NeonDialog.Show(this,new[]{"Download verified (SHA-256). No installed files changed.","Download verificato (SHA-256). Nessun file installato modificato.","Descarga verificada (SHA-256). No se modificaron archivos instalados.","Téléchargement vérifié (SHA-256). Aucun fichier installé modifié.","Download geprüft (SHA-256). Keine installierten Dateien geändert."}[Index]+"\n\n"+dialog.FileName,"DJ RUSSO FX HUB");
   }catch(OperationCanceledException) when(pluginDownloadUserStopped){

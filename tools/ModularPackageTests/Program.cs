@@ -9,11 +9,21 @@ if(args.Length==4&&args[0]=="--vocal-delivery"){
     string bundle=Path.GetFullPath(args[1]),script=File.ReadAllText(args[2]),settings=Path.GetFullPath(args[3]);
     var descriptor=File.ReadAllBytes(Path.Combine(bundle,"vocal-delivery.json"));
     var progress=new Progress<M.ProgressInfo>(q=>{if(q.phase=="commit"||q.phase=="repair-result"||q.bytes==q.total)Console.WriteLine(q.phase+" "+q.component+" "+q.bytes+"/"+q.total);});
+    var coldClock=System.Diagnostics.Stopwatch.StartNew();
     string folder=await M.InstallVocalDeliveryAsync(descriptor,null,bundle,settings,script,progress,CancellationToken.None);
+    coldClock.Stop();
     M.VerifyExecutable(folder,"vocal-remover-x","DJRussoVocalRemoverX.exe");
     var check=M.CheckInstalledIntegrity(folder,"vocal-remover-x",CancellationToken.None);
     if(check.invalid!=0||check.total<1000)throw new Exception("Vocal integrity check failed");
     Console.WriteLine("Installed Vocal runtime: "+check.valid+"/"+check.total);
+    var delivery=M.ParseVocalDelivery(descriptor);
+    var cache=Path.Combine(M.ProductRoot(settings,"vocal-remover-x"),"cache");
+    long cached=Directory.EnumerateFiles(cache,"*",SearchOption.AllDirectories).Where(p=>!p.EndsWith(".partial",StringComparison.OrdinalIgnoreCase)).Sum(p=>new FileInfo(p).Length);
+    // The portable includes the application and lock; only the runtime comes from the network.
+    long download=checked(cached-delivery.app.sizeBytes-delivery.@lock.sizeBytes);
+    long installed=M.MeasureManagedFiles(folder,"vocal-remover-x",CancellationToken.None)??throw new Exception("Missing measured installation");
+    if(download<=0||installed<=0)throw new Exception("Missing measured package sizes");
+    File.WriteAllText(Path.Combine(settings,"vocal-size-metadata.json"),JsonSerializer.Serialize(new{version=delivery.version,lockSha256=delivery.@lock.sha256,downloadBytes=download,installedBytes=installed,coldSeconds=coldClock.Elapsed.TotalSeconds}));
     var timestamp=File.GetLastWriteTimeUtc(Path.Combine(folder,"DJRussoVocalRemoverX.exe"));
     await M.InstallVocalDeliveryAsync(descriptor,null,bundle,settings,script,progress,CancellationToken.None);
     if(timestamp!=File.GetLastWriteTimeUtc(Path.Combine(folder,"DJRussoVocalRemoverX.exe")))throw new Exception("Healthy repair overwrote the application");

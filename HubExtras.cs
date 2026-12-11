@@ -183,7 +183,7 @@ public partial class MainWindow
           var menu=new ContextMenu();var custom=new MenuItem{Header=T2("Choose custom folder","Scegli cartella personalizzata","Elegir carpeta personalizada","Choisir un dossier personnalisé","Benutzerordner wählen")};
           custom.Click+=(_,_)=>chooseThemeFolder.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.Items.Add(custom);
           var reset=new MenuItem{Header=restoreThemeFolder.Content};reset.Click+=(_,_)=>restoreThemeFolder.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));menu.Items.Add(reset);
-          chooseThemeFolder.ContextMenu=menu;
+          StyleNeonContextMenu(menu);chooseThemeFolder.ContextMenu=menu;
         }
         var neonInstall=ExtraAction(T2("Install","Installa","Instalar","Installer","Installieren"),"M10,2 V13 M5,8 L10,13 L15,8 M3,13 V18 H17 V13",(_,_)=>{
             try{

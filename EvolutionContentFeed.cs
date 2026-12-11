@@ -101,7 +101,7 @@ public partial class MainWindow{
   if(!IsLoaded)return;
   if(ready){if(VocalUiManaged||VocalPreviewDetected)RefreshEvolutionWhenIdle();else if(selectedProductId==VocalPreview.ProductId)UpdateSelectedProductPanel();}
   RefreshEvolutionBell();
-  if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();}
+  if(!HubPerformanceTrace.Auto){await RefreshEvolutionFeedAsync();RefreshEvolutionBell();ShowEvolutionHint();ScheduleSizeMetadata();}
  }
  // Local UI refresh only; this does not schedule another network request.
  private DispatcherTimer? evolutionUiRefresh;

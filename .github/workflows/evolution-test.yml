@@ -96,6 +96,7 @@ jobs:
           $settings="$env:RUNNER_TEMP/vocal-delivery-validation"
           dotnet run --project tools/ModularPackageTests/ModularPackageTests.csproj -c Release -- --vocal-delivery vocal-delivery tools/VocalDelivery/prepare_client.py "$settings"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item "$settings/vocal-size-metadata.json" publish/vocal-size-metadata.json -Force
           $root="$settings/Products/vocal-remover-x/current"
           $env:ROOT=$root
           @'

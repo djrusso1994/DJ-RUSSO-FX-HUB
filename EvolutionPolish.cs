@@ -68,7 +68,7 @@ public partial class MainWindow{
         if(!active&&progressPanelActive)InvalidateInstalledSizes();
         progressPanelActive=active;
         GlobalOperationPanel.Visibility=active?Visibility.Visible:Visibility.Collapsed;
-        var product=OfficialProductName(selectedProductId);InlineProgressProduct.Text=product;
+        var product=OfficialProductName(ActiveTimingProduct??selectedProductId);InlineProgressProduct.Text=product;
         if(active&&lastGlobalProduct!=product){lastGlobalProduct=product;GlobalOperationIcon.Content=NeonDialog.CreateProductIcon(product,(Brush)FindResource("PanelBrush"),(Brush)FindResource("SecondaryBrush"));}
         double queueValue=EvolutionBulkProgress.Value;
         if(bulkBusy&&focusActive.Count>0&&focusBulkTotal>0&&!PluginDownloadProgress.IsIndeterminate)queueValue=Math.Clamp(queueValue+PluginDownloadProgress.Value/focusBulkTotal,0,100);
@@ -77,7 +77,7 @@ public partial class MainWindow{
         var detail=InlineProgressStatus.Text;
         ShellSectionStatus.Visibility=active?Visibility.Collapsed:Visibility.Visible;
         ShellSectionHint.Visibility=active?Visibility.Collapsed:Visibility.Visible;
-        var activeName=bulkBusy?ShellSectionStatus.Text:OfficialProductName(ActiveTimingProduct??selectedProductId)+" · "+FocusVerb(focusMode);
+        var activeName=bulkBusy?ShellSectionStatus.Text:OfficialProductName(ActiveTimingProduct??selectedProductId)+(string.IsNullOrEmpty(focusMode)?"":" · "+FocusVerb(focusMode));
         GlobalOperationStatus.Text=active?(detail.StartsWith(activeName,StringComparison.Ordinal)?detail:activeName+"\n"+detail):"";
         SyncOperationTiming(active);
         SyncOperationFocus();

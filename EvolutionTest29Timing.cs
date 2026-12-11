@@ -25,7 +25,7 @@ public partial class MainWindow{
         try{var saved=JsonSerializer.Deserialize<Dictionary<string,double>>(File.ReadAllText(TimingHistoryPath));if(saved!=null)foreach(var p in saved.Take(200))if(double.IsFinite(p.Value)&&p.Value>=1&&p.Value<=172800)timingHistory[p.Key]=p.Value;}catch{}
         timingTimer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromSeconds(1)};
         timingTimer.Tick+=(_,_)=>SyncOperationTiming(progressPanelActive);
-        Closed+=(_,_)=>timingTimer.Stop();
+        Closed+=(_,_)=>timingTimer?.Stop();
     }
     private string OperationTimingKey(string mode,string id){
         string version=id==VocalPreview.ProductId?(mode=="remove"?VocalUiVersion:AvailableVocalVersion):ModularReleaseFor(id)?.version??plugins.FirstOrDefault(p=>p.id==id)?.version??"unknown";
@@ -56,7 +56,8 @@ public partial class MainWindow{
         if(key!=phaseKey||p.bytes<phasePreviousBytes){phaseKey=key;phaseClock.Restart();phaseEstimate=phaseSpeed=null;}
         phasePreviousBytes=p.bytes;
         if(p.total<=0||p.bytes>=p.total){phaseEstimate=null;return;}
-        if(p.bytesPerSecond>0&&double.IsFinite(p.bytesPerSecond)&&p.bytes>0){
+        if(p.filesTotal>0&&p.filesDone>0&&p.filesDone<p.filesTotal&&p.elapsedSeconds>=1){SetPhaseEstimate(p.elapsedSeconds*(p.filesTotal-p.filesDone)/p.filesDone);}
+        else if(p.bytesPerSecond>0&&double.IsFinite(p.bytesPerSecond)&&p.bytes>0){
             phaseSpeed=phaseSpeed.HasValue?phaseSpeed.Value*.75+p.bytesPerSecond*.25:p.bytesPerSecond;
             SetPhaseEstimate((p.total-p.bytes)/Math.Max(1,phaseSpeed.Value));
         }
@@ -70,7 +71,7 @@ public partial class MainWindow{
         if(!double.IsFinite(seconds)||seconds<0||seconds>172800){phaseEstimate=null;return;}
         phaseEstimate=seconds;phaseEstimateAt=phaseClock.Elapsed.TotalSeconds;
     }
-    private string FormatDuration(double seconds)=>TimeSpan.FromSeconds(Math.Clamp(seconds,0,172800)).ToString(@"hh\:mm\:ss");
+    private string FormatDuration(double seconds){var t=TimeSpan.FromSeconds(Math.Clamp(seconds,0,172800));return $"{(int)t.TotalHours:00}:{t.Minutes:00}:{t.Seconds:00}";}
     private string EstimatingTime=>T2("Estimating…","Calcolo…","Calculando…","Estimation…","Berechnung…");
     private string FormatRemaining(double? seconds)=>seconds.HasValue? "~ "+FormatDuration(seconds.Value):EstimatingTime;
     private double? RemainingPhase(){
@@ -84,7 +85,10 @@ public partial class MainWindow{
         var phase=RemainingPhase();
         if(timingKey==null)return null;
         if(timingKey.StartsWith("download|",StringComparison.Ordinal))return phase;
-        if(!timingHistory.TryGetValue(timingKey,out double total))return null;
+        if(!timingHistory.TryGetValue(timingKey,out double total)){
+            if(timingKey.StartsWith("install|vocal-remover-x|",StringComparison.Ordinal)&&VocalReference() is { } reference)total=reference.coldSeconds;
+            else return null;
+        }
         double remaining=total-productClock.Elapsed.TotalSeconds;
         if(remaining<=0)return null;
         return Math.Max(remaining,phase??0);
@@ -93,14 +97,17 @@ public partial class MainWindow{
         var current=RemainingProduct();if(!current.HasValue)return null;
         double sum=current.Value;
         foreach(var key in timingQueue.Skip(timingQueueIndex+1)){
-            if(!timingHistory.TryGetValue(key,out double seconds))return null;
+            if(!timingHistory.TryGetValue(key,out double seconds)){
+                if(key.StartsWith("install|vocal-remover-x|",StringComparison.Ordinal)&&VocalReference() is { } reference)seconds=reference.coldSeconds;
+                else return null;
+            }
             sum+=seconds;
         }
         return sum<=172800?sum:null;
     }
     private void SyncOperationTiming(bool active){
         if(timingTimer==null)return;
-        if(!active){timingTimer.Stop();operationClock.Reset();productClock.Reset();ActiveTimingProduct=null;timingKey=null;phaseEstimate=null;timingQueue.Clear();GlobalOperationTiming.Text=GlobalQueueTiming.Text="";return;}
+        if(!active){timingTimer.Stop();if(!pluginDownloadInProgress){operationClock.Reset();productClock.Reset();ActiveTimingProduct=null;timingKey=null;phaseEstimate=null;timingQueue.Clear();timingPaused=false;}GlobalOperationTiming.Text=GlobalQueueTiming.Text="";return;}
         if(!operationClock.IsRunning&&!timingPaused)operationClock.Start();
         if(!productClock.IsRunning&&!timingPaused)productClock.Start();
         if(!timingTimer.IsEnabled)timingTimer.Start();
@@ -110,7 +117,9 @@ public partial class MainWindow{
         string left=T2("Product remaining","Rimanente prodotto","Restante producto","Restant produit","Produkt-Restzeit");
         string phase=T2("Phase remaining","Rimanente fase","Restante fase","Restant phase","Phasen-Restzeit");
         string pause=T2("Paused","In pausa","En pausa","En pause","Pausiert");
-        GlobalOperationTiming.Text=elapsed+" "+FormatDuration(productClock.Elapsed.TotalSeconds)+" · "+left+" "+(paused?pause:FormatRemaining(RemainingProduct()))+" · "+phase+" "+(paused?pause:FormatRemaining(RemainingPhase()));
+        bool referenceEstimate=timingKey!=null&&!timingHistory.ContainsKey(timingKey)&&timingKey.StartsWith("install|vocal-remover-x|",StringComparison.Ordinal)&&VocalReference()!=null;
+        string referenceLabel=referenceEstimate?" ("+T2("reference","indicativo","orientativo","indicatif","Richtwert")+")":"";
+        GlobalOperationTiming.Text=elapsed+" "+FormatDuration(productClock.Elapsed.TotalSeconds)+" · "+left+" "+(paused?pause:FormatRemaining(RemainingProduct())+referenceLabel)+" · "+phase+" "+(paused?pause:FormatRemaining(RemainingPhase()));
         GlobalQueueTiming.Text=T2("Queue elapsed","Tempo coda","Tiempo de cola","Temps de file","Warteschlangenzeit")+" "+FormatDuration(operationClock.Elapsed.TotalSeconds)+" · "+T2("Total remaining","Rimanente complessivo","Restante total","Restant total","Gesamtrestzeit")+" "+(paused?pause:FormatRemaining(RemainingQueue()));
     }
     private string TransferDetail(ModularPackageService.ProgressInfo p){
