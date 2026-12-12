@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 20,
+  "revision": 21,
   "themes": [
     {
       "id": "neon-ghost",
@@ -275,7 +275,7 @@
         "body": [
           "Standalone audio monitor using the selected Windows playback device (WASAPI). Choose Horizontal, Vertical, Studio, Compact or Mini in General; drag titles to reorder and double-click to focus.",
           "Graphics: four themes, adjustable particles and glass intensity, Eco/Balanced/Ultra. Analyzers: visible modules, grid, Peak Hold and Freeze. Right-click a title to freeze a single analyzer. Hover Spectrum for approximate frequency and dBFS. Resize Settings from its edges or corner. Particles respond to the audio and fade in silence.",
-          "Audio selects the playback device. Performance displays actual FPS and CPU; Smart Idle reduces refresh during silence. General supports snapshots, profile import/export and click-through. Ctrl+Alt+M restores mouse input. Performance also shows measured frame draw time and frames exceeding the target interval; export a text report for diagnosis. Hardware graphics uses Direct2D when available, otherwise GDI. Run Analyzer measures live FPS and CPU-side module and frame timings for ten seconds; export the report. 60 FPS is the target.",
+          "Audio selects the playback device. Performance displays actual FPS and CPU; Smart Idle reduces refresh during silence. General supports snapshots, profile import/export and click-through. Ctrl+Alt+M restores mouse input. Performance also shows measured frame draw time and frames exceeding the target interval; export a text report for diagnosis. Hardware graphics uses Direct2D when available, otherwise GDI. Run Analyzer measures live FPS and CPU-side module and frame timings for ten seconds; export the report. 60 FPS is the target. Settings use short spring, fade, tab, switch and hover animations. Native dropdowns fade where Windows supports it. Eco and Windows reduced motion disable motion.",
           "Space pauses capture, F freezes display, T toggles topmost, X exits. Loudness is RMS dBFS, not LUFS. If audio is unavailable, choose Windows default or another active device."
         ]
       },
@@ -284,7 +284,7 @@
         "body": [
           "Analizzatore standalone del dispositivo di uscita Windows selezionato (WASAPI). In Generali scegli Orizzontale, Verticale, Studio, Compact o Mini; trascina i titoli per riordinare e fai doppio clic per ingrandire.",
           "Grafica: quattro temi, Particular e Liquid Glass regolabili, Eco/Bilanciato/Ultra. Analizzatori: moduli visibili, griglia, Peak Hold e Freeze. Clic destro sul titolo per congelare un modulo. Passa sullo Spectrum per frequenza approssimativa e dBFS. Ridimensiona Impostazioni dai bordi o dall'angolo. I Particular seguono la musica e svaniscono in silenzio.",
-          "Audio permette di scegliere l’uscita. Prestazioni mostra FPS e CPU; Smart Idle riduce gli aggiornamenti in silenzio. Generali offre snapshot, importazione/esportazione profili e click-through. Ctrl+Alt+M ripristina il mouse. Prestazioni mostra anche il tempo di rendering misurato e i fotogrammi oltre l'intervallo obiettivo; esporta il report TXT per la diagnostica. Grafica hardware usa Direct2D se disponibile, altrimenti GDI. Avvia Analyzer misura per dieci secondi FPS e tempi CPU di rendering dei moduli; esporta il report. 60 FPS è l'obiettivo.",
+          "Audio permette di scegliere l’uscita. Prestazioni mostra FPS e CPU; Smart Idle riduce gli aggiornamenti in silenzio. Generali offre snapshot, importazione/esportazione profili e click-through. Ctrl+Alt+M ripristina il mouse. Prestazioni mostra anche il tempo di rendering misurato e i fotogrammi oltre l'intervallo obiettivo; esporta il report TXT per la diagnostica. Grafica hardware usa Direct2D se disponibile, altrimenti GDI. Avvia Analyzer misura per dieci secondi FPS e tempi CPU di rendering dei moduli; esporta il report. 60 FPS è l'obiettivo. Le impostazioni usano saltelli, dissolvenze e brevi animazioni di schede, switch e hover. I menu nativi sfumano in apertura se Windows lo consente. Eco e la disattivazione delle animazioni di Windows eliminano il movimento.",
           "Spazio sospende la cattura, F congela i grafici, T cambia primo piano, X esce. Loudness è RMS dBFS, non LUFS. Se l’audio non è disponibile scegli l’uscita predefinita o un altro dispositivo attivo."
         ]
       },
@@ -293,7 +293,7 @@
         "body": [
           "Monitor autónomo de la salida Windows seleccionada mediante WASAPI. En General elige Horizontal, Vertical, Studio, Compact o Mini; arrastra títulos para ordenar y haz doble clic para ampliar.",
           "Gráficos: cuatro temas, partículas y cristal ajustables, Eco/Equilibrado/Ultra. Analizadores: módulos, cuadrícula, Peak Hold y Freeze. Clic derecho en un título para congelar un módulo. El espectro muestra frecuencia aproximada y dBFS al pasar el ratón. Redimensiona Ajustes desde los bordes. Las partículas reaccionan a la música y desaparecen en silencio.",
-          "Audio selecciona la salida. Rendimiento muestra FPS y CPU; Smart Idle reduce el refresco en silencio. General permite capturas, importar/exportar perfiles y click-through. Ctrl+Alt+M restaura el ratón. Rendimiento muestra el tiempo de dibujo y los cuadros fuera del intervalo objetivo; exporta un informe TXT. Gráficos hardware usa Direct2D si está disponible, si no GDI. Analyzer mide durante diez segundos FPS y tiempos CPU de dibujo; exporta el informe.",
+          "Audio selecciona la salida. Rendimiento muestra FPS y CPU; Smart Idle reduce el refresco en silencio. General permite capturas, importar/exportar perfiles y click-through. Ctrl+Alt+M restaura el ratón. Rendimiento muestra el tiempo de dibujo y los cuadros fuera del intervalo objetivo; exporta un informe TXT. Gráficos hardware usa Direct2D si está disponible, si no GDI. Analyzer mide durante diez segundos FPS y tiempos CPU de dibujo; exporta el informe. Los ajustes tienen rebotes, fundidos y animaciones breves de pestañas e interruptores. Los menús nativos se funden si Windows lo admite. Eco y el movimiento reducido desactivan las animaciones.",
           "Espacio pausa captura, F congela gráficos, T cambia primer plano, X sale. Loudness mide RMS dBFS, no LUFS. Si no hay audio, selecciona la salida predeterminada u otra activa."
         ]
       },
@@ -302,7 +302,7 @@
         "body": [
           "Analyseur autonome de la sortie Windows choisie (WASAPI). Dans Général choisissez Horizontal, Vertical, Studio, Compact ou Mini ; glissez les titres pour trier, double-cliquez pour agrandir.",
           "Graphismes : quatre thèmes, particules et verre réglables, Eco/Équilibré/Ultra. Analyseurs : modules, grille, Peak Hold et Freeze. Clic droit sur un titre pour figer un module. Survolez le spectre pour la fréquence approximative et les dBFS. Redimensionnez les réglages par les bords. Les particules suivent la musique et s’effacent en silence.",
-          "Audio sélectionne la sortie. Performance affiche FPS et CPU ; Smart Idle réduit le rafraîchissement en silence. Général permet captures, import/export de profils et click-through. Ctrl+Alt+M rétablit la souris. Performance affiche le temps de rendu et les images hors budget ; exportez un rapport TXT. Graphismes matériels utilise Direct2D si disponible, sinon GDI. Analyzer mesure dix secondes les FPS et les temps CPU de rendu ; exportez le rapport.",
+          "Audio sélectionne la sortie. Performance affiche FPS et CPU ; Smart Idle réduit le rafraîchissement en silence. Général permet captures, import/export de profils et click-through. Ctrl+Alt+M rétablit la souris. Performance affiche le temps de rendu et les images hors budget ; exportez un rapport TXT. Graphismes matériels utilise Direct2D si disponible, sinon GDI. Analyzer mesure dix secondes les FPS et les temps CPU de rendu ; exportez le rapport. Les réglages utilisent rebonds, fondus et animations brèves des onglets et interrupteurs. Les menus natifs bénéficient d’un fondu si Windows le permet. Eco et la réduction des animations les désactivent.",
           "Espace suspend la capture, F fige les graphiques, T change le premier plan, X quitte. Loudness mesure RMS dBFS, pas LUFS. Si l’audio manque, choisissez la sortie par défaut ou une autre sortie active."
         ]
       },
@@ -311,7 +311,7 @@
         "body": [
           "Eigenständiger Monitor der gewählten Windows-Ausgabe (WASAPI). Unter Allgemein Horizontal, Vertikal, Studio, Compact oder Mini wählen; Titel ziehen zum Sortieren, doppelklicken zum Vergrößern.",
           "Grafik: vier Themen, einstellbare Partikel und Glasoptik, Eco/Ausgewogen/Ultra. Analysatoren: Module, Raster, Peak Hold und Freeze. Rechtsklick auf Titel friert ein Modul ein. Spektrum zeigt ungefähre Frequenz und dBFS beim Überfahren. Einstellungen an den Rändern skalieren. Partikel folgen der Musik und verblassen bei Stille.",
-          "Audio wählt die Ausgabe. Leistung zeigt FPS und CPU; Smart Idle reduziert Aktualisierung bei Stille. Allgemein bietet PNG, Profilimport/-export und Click-through. Ctrl+Alt+M stellt Mausbedienung wieder her. Leistung zeigt Renderzeit und Bilder über dem Zeitbudget; exportieren Sie einen TXT-Bericht. Hardwaregrafik nutzt Direct2D, falls verfügbar, sonst GDI. Analyzer misst zehn Sekunden FPS und CPU-Zeiten; exportieren Sie den Bericht.",
+          "Audio wählt die Ausgabe. Leistung zeigt FPS und CPU; Smart Idle reduziert Aktualisierung bei Stille. Allgemein bietet PNG, Profilimport/-export und Click-through. Ctrl+Alt+M stellt Mausbedienung wieder her. Leistung zeigt Renderzeit und Bilder über dem Zeitbudget; exportieren Sie einen TXT-Bericht. Hardwaregrafik nutzt Direct2D, falls verfügbar, sonst GDI. Analyzer misst zehn Sekunden FPS und CPU-Zeiten; exportieren Sie den Bericht. Einstellungen nutzen kurze Feder-, Einblend-, Registerkarten- und Schalteranimationen. Native Menüs blenden ein, sofern Windows dies unterstützt. Eco und reduzierte Bewegung deaktivieren Animationen.",
           "Leertaste pausiert Aufnahme, F friert Grafiken ein, T wechselt Vordergrund, X beendet. Loudness misst RMS dBFS, nicht LUFS. Bei fehlendem Audio Standardausgabe oder anderes aktives Gerät wählen."
         ]
       }
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.3",
-      "tag": "evolution-meter-x-2.0.3-test",
-      "manifestFile": "meter-x-2.0.3.manifest.json",
+      "version": "2.0.4",
+      "tag": "evolution-meter-x-2.0.4-test",
+      "manifestFile": "meter-x-2.0.4.manifest.json",
       "manifestSizeBytes": 902,
-      "manifestSha256": "0b39b36078ace059a8aa7f9ddb8a2393ab97a9ee9160816dce462ff80ade3cb9",
+      "manifestSha256": "cd2c325ccfc83468aa44d6d71670415fda87e3fbd468e6f9766769f3ad8d9822",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1317,6 +1317,60 @@
               "Interruptores con cursor sólido, iconos vectoriales, título de tema dinámico y botón redondeado.",
               "Interrupteurs à curseur plein, icônes vectorielles, titre du thème dynamique et bouton arrondi.",
               "Schalter mit gefülltem Regler, Vektorsymbole, dynamischer Thementitel und abgerundete Schaltfläche."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-motion-204",
+      "productId": "meter-x",
+      "version": "2.0.4",
+      "date": "2026-12-12",
+      "title": [
+        "Soft Motion Update",
+        "Aggiornamento Soft Motion",
+        "Actualización Soft Motion",
+        "Mise à jour Soft Motion",
+        "Soft-Motion-Update"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Soft spring and fade on settings opening; short fade on closing.",
+              "Saltello morbido e dissolvenza all'apertura delle impostazioni; breve dissolvenza alla chiusura.",
+              "Rebote suave y fundido al abrir los ajustes; fundido breve al cerrar.",
+              "Rebond doux et fondu à l'ouverture des réglages ; fondu bref à la fermeture.",
+              "Sanftes Federn und Einblenden der Einstellungen; kurzes Ausblenden beim Schließen."
+            ],
+            [
+              "Animated tab selection and content entrance, switch knobs and button hover.",
+              "Animazione della scheda selezionata e dei contenuti, cursori degli switch e hover dei pulsanti.",
+              "Selección de pestañas y entrada de contenido animadas, interruptores y puntero.",
+              "Sélection des onglets et entrée du contenu animées, interrupteurs et survol.",
+              "Animierte Registerkarten, Inhalte, Schalter und Hover."
+            ],
+            [
+              "Native dropdown fade on supported Windows systems, with arrow feedback.",
+              "Dissolvenza in apertura dei menu nativi dove supportata, con feedback della freccia.",
+              "Fundido de menús nativos si Windows lo admite, con indicación de flecha.",
+              "Fondu des menus natifs si Windows le permet, avec retour de la flèche.",
+              "Einblenden nativer Menüs, sofern Windows dies unterstützt, mit Pfeilfeedback."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "Animations run only during interaction; Eco and Windows reduced-motion settings disable them. Direct2D is retained.",
+              "Animazioni attive solo durante le interazioni; Eco e le preferenze Windows le disattivano. Direct2D mantenuto.",
+              "Animaciones solo durante la interacción; Eco y movimiento reducido las desactivan. Direct2D se mantiene.",
+              "Animations uniquement pendant les interactions ; Eco et la réduction des animations les désactivent. Direct2D conservé.",
+              "Animationen nur bei Interaktionen; Eco und reduzierte Bewegung deaktivieren sie. Direct2D bleibt erhalten."
             ]
           ]
         }
