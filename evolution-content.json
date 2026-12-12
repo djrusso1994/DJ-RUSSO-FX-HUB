@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 28,
+  "revision": 29,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.10",
-      "tag": "evolution-meter-x-2.0.10-test",
-      "manifestFile": "meter-x-2.0.10.manifest.json",
+      "version": "2.0.11",
+      "tag": "evolution-meter-x-2.0.11-test",
+      "manifestFile": "meter-x-2.0.11.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "cc1e75ddf6e1dd190c503dc6045d693341e067e0b2afa0b84796db0532d20ee8",
+      "manifestSha256": "56202c45b3e8ca8c002926fbfe4ba54de9f65c0c9ea814d6b4548b2b33d3eb4b",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1658,6 +1658,34 @@
               "Siete analizadores por defecto, tres grupos, cierre y reapertura animados. FX aleatorio con fundido y restauración confirmada. Rueda y redimensionado pendientes de prueba real.",
               "Sept analyseurs par défaut, trois groupes, fermeture et réouverture animées. FX aléatoire avec fondu et réinitialisation confirmée. Molette et redimensionnement à tester sur matériel réel.",
               "Sieben Standardanalysatoren, drei Gruppen, animiertes Schließen und Öffnen. Zufalls-FX mit Überblendung und bestätigtes Zurücksetzen. Mausrad und Größenänderung auf echter Hardware testen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-211",
+      "productId": "meter-x",
+      "version": "2.0.11",
+      "date": "2026-12-12",
+      "title": [
+        "Visual Evolution",
+        "Visual Evolution",
+        "Visual Evolution",
+        "Visual Evolution",
+        "Visual Evolution"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Centered settings tabs and analyzer selector, Info last, and 21 distinct analyzer icons. Shuffle changes Particular and reactive scenes with crossfade. Revised wheel routing and nonmodal resize; real hardware testing is still needed.",
+              "Schede e selettori centrati, Info per ultima e 21 icone distinte. Casuale FX cambia Particular e scene reattive con sfumatura. Rotellina e resize non modale rivisti, da verificare su hardware reale.",
+              "Pestañas y selectores centrados, Info al final y 21 iconos distintos. FX aleatorio cambia partículas y escenas con fundido. Rueda y redimensionado pendientes de prueba real.",
+              "Onglets et sélecteurs centrés, Info en dernier et 21 icônes distinctes. FX aléatoire change particules et scènes avec fondu. Molette et redimensionnement à tester sur matériel réel.",
+              "Zentrierte Registerkarten und Auswahl, Info zuletzt, 21 individuelle Symbole. Zufalls-FX wechselt Partikel und Szenen mit Überblendung. Mausrad und Größenänderung auf echter Hardware testen."
             ]
           ]
         }
