@@ -12,12 +12,24 @@ TAG='<link rel="icon" type="image/x-icon" href="'+DATA+'">'
 HEAD=re.compile(r"<head\b[^>]*>",re.I)
 ICON=re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*(?:"[^"]*\bicon\b[^"]*"|'[^']*\bicon\b[^']*'|icon\b))[^>]*>""",re.I)
 def normalize(html):
-    if not HEAD.search(html):
-        raise ValueError("Missing HTML head")
-    return HEAD.sub(lambda m:m.group()+TAG,ICON.sub("",html),count=1)
+    clean=ICON.sub("",html)
+    if HEAD.search(clean):
+        return HEAD.sub(lambda m:m.group()+TAG,clean,count=1)
+    # Insert into an existing implicit HTML5 head.
+    start=re.search(r"<html\b[^>]*>",clean,re.I)
+    if not start:
+        raise ValueError("Missing HTML root")
+    return clean[:start.end()]+TAG+clean[start.end():]
 def valid(html):
     links=ICON.findall(html)
-    if len(links)!=1 or not HEAD.search(html):
+    if len(links)!=1:
+        return False
+    # HTML5 permits an omitted head tag when metadata comes first.
+    # Require the icon in the metadata before visible content, not the body.
+    match=ICON.search(html)
+    visible=re.search(r"<(?:body|main|header|h[1-6]|section|div|p)\b",html,re.I)
+    end_head=re.search(r"</head\s*>",html,re.I)
+    if (visible and match.start()>visible.start()) or (end_head and match.start()>end_head.start()):
         return False
     return DATA in links[0] and links[0].count(DATA)==1
 def main():
@@ -43,4 +55,6 @@ def main():
     sample="<html><head><link rel='shortcut icon' href='old.ico'></head><body>Test</body></html>"
     fixed=normalize(sample)
     assert valid(fixed) and normalize(fixed)==fixed and "old.ico" not in fixed and "<body>Test</body>" in fixed
+    implicit=normalize('<!doctype html><html lang="en"><meta charset="utf-8"><title>Guide</title><h1>Guide</h1></html>')
+    assert valid(implicit) and normalize(implicit)==implicit
 if __name__=="__main__":main()
