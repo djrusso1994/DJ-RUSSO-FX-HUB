@@ -327,7 +327,7 @@ public partial class MainWindow{
    File.WriteAllText(Path.Combine(staging,files[0]),VariantThemeText(t),new UTF8Encoding(false));
    using(var output=File.Create(Path.Combine(staging,ThemeWallpaper(t))))WriteThemeArtwork(t,output,3840,2160,remoteWallpaper);
    using(var output=File.Create(Path.Combine(staging,ThemeThumbnail(t))))WriteThemeArtwork(t,output,352,198,remotePreview);
-   File.WriteAllText(Path.Combine(staging,ThemeHtml(t)),"<!doctype html><html><head><meta http-equiv='X-UA-Compatible' content='IE=edge'><style>html,body{height:100%;margin:0;background:#090c12}body{background:url('"+ThemeWallpaper(t)+"') center center / contain no-repeat}</style></head><body></body></html>",Encoding.UTF8);
+   File.WriteAllText(Path.Combine(staging,ThemeHtml(t)),"<!doctype html><html><head>"+HubHtmlBrand.Favicon+"<meta http-equiv='X-UA-Compatible' content='IE=edge'><style>html,body{height:100%;margin:0;background:#090c12}body{background:url('"+ThemeWallpaper(t)+"') center center / contain no-repeat}</style></head><body></body></html>",Encoding.UTF8);
    var hashes=files.ToDictionary(x=>x,x=>HashThemeFile(Path.Combine(staging,x)),StringComparer.Ordinal);
    if(exists&&!OwnedTheme(t,path)&&!recover)throw new IOException("Theme changed during update.");
    if(!exists&&File.Exists(dest))throw new IOException("Theme appeared during installation.");
