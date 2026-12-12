@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 23,
+  "revision": 24,
   "themes": [
     {
       "id": "neon-ghost",
@@ -276,7 +276,8 @@
           "Standalone audio monitor using the selected Windows playback device (WASAPI). Choose Horizontal, Vertical, Studio, Compact or Mini in General; drag titles to reorder and double-click to focus.",
           "Graphics: four themes, adjustable particles and glass intensity, Eco/Balanced/Ultra. Analyzers: visible modules, grid, Peak Hold and Freeze. Right-click a title to freeze a single analyzer. Hover Spectrum for approximate frequency and dBFS. Resize Settings from its edges or corner. Particles respond to the audio and fade in silence.",
           "Audio selects the playback device. Performance displays actual FPS and CPU; Smart Idle reduces refresh during silence. General supports snapshots, profile import/export and click-through. Ctrl+Alt+M restores mouse input. Performance also shows measured frame draw time and frames exceeding the target interval; export a text report for diagnosis. Hardware graphics uses Direct2D when available, otherwise GDI. Run Analyzer measures live FPS and CPU-side module and frame timings for ten seconds; export the report. 60 FPS is the target. Settings use short spring, fade, tab, switch and hover animations. Native dropdowns fade where Windows supports it. Eco and Windows reduced motion disable motion. Custom dropdowns show all options from the first row; scroll as needed. Space/F4 opens, arrows/Home/End navigate, Enter selects and Escape closes. All profiles default to 60 FPS; manual 30 FPS and Smart Idle remain optional. Controls use buffering and consistent vector icons. Graphics has selectable profile/theme cards, four sliders and a live preview. Analyzer cards have larger icons and descriptions. Language flags and per-monitor DPI handling improve readability. Music response adjusts bass onset particles. Click-through opacity is adjustable from 30% to 100%, default 85%; Ctrl+Alt+M restores input and full opacity. The layered overlay uses compatibility rendering.",
-          "Space pauses capture, F freezes display, T toggles topmost, X exits. Loudness is RMS dBFS, not LUFS. If audio is unavailable, choose Windows default or another active device."
+          "Space pauses capture, F freezes display, T toggles topmost, X exits. Loudness is RMS dBFS, not LUFS. If audio is unavailable, choose Windows default or another active device.",
+          "Independent bass, mids and highs controls from 0 to 100%; adaptive peak response and Drop Boost affect visuals only."
         ]
       },
       "it": {
@@ -285,7 +286,8 @@
           "Analizzatore standalone del dispositivo di uscita Windows selezionato (WASAPI). In Generali scegli Orizzontale, Verticale, Studio, Compact o Mini; trascina i titoli per riordinare e fai doppio clic per ingrandire.",
           "Grafica: quattro temi, Particular e Liquid Glass regolabili, Eco/Bilanciato/Ultra. Analizzatori: moduli visibili, griglia, Peak Hold e Freeze. Clic destro sul titolo per congelare un modulo. Passa sullo Spectrum per frequenza approssimativa e dBFS. Ridimensiona Impostazioni dai bordi o dall'angolo. I Particular seguono la musica e svaniscono in silenzio.",
           "Audio permette di scegliere l’uscita. Prestazioni mostra FPS e CPU; Smart Idle riduce gli aggiornamenti in silenzio. Generali offre snapshot, importazione/esportazione profili e click-through. Ctrl+Alt+M ripristina il mouse. Prestazioni mostra anche il tempo di rendering misurato e i fotogrammi oltre l'intervallo obiettivo; esporta il report TXT per la diagnostica. Grafica hardware usa Direct2D se disponibile, altrimenti GDI. Avvia Analyzer misura per dieci secondi FPS e tempi CPU di rendering dei moduli; esporta il report. 60 FPS è l'obiettivo. Le impostazioni usano saltelli, dissolvenze e brevi animazioni di schede, switch e hover. I menu nativi sfumano in apertura se Windows lo consente. Eco e la disattivazione delle animazioni di Windows eliminano il movimento. I menu personalizzati mostrano tutte le opzioni dalla prima voce; scorri se necessario. Spazio/F4 apre, frecce/Home/End navigano, Invio seleziona ed Esc chiude. Tutti i profili partono da 60 FPS; 30 FPS manuali e risparmio automatico restano facoltativi. Controlli con buffer e icone vettoriali coerenti. Grafica offre schede selezionabili per profili e temi, quattro slider e anteprima live. Gli analizzatori hanno icone grandi e descrizioni. Bandierine e gestione DPI per monitor migliorano la leggibilità. Reattività musicale regola gli impulsi dei bassi. Opacità click-through dal 30% al 100%, predefinita 85%; Ctrl+Alt+M ripristina comandi e opacità. La finestra trasparente usa il renderer di compatibilità.",
-          "Spazio sospende la cattura, F congela i grafici, T cambia primo piano, X esce. Loudness è RMS dBFS, non LUFS. Se l’audio non è disponibile scegli l’uscita predefinita o un altro dispositivo attivo."
+          "Spazio sospende la cattura, F congela i grafici, T cambia primo piano, X esce. Loudness è RMS dBFS, non LUFS. Se l’audio non è disponibile scegli l’uscita predefinita o un altro dispositivo attivo.",
+          "Controlli indipendenti bassi, medi e alti da 0 a 100%; risposta adattiva ai picchi e Drop Boost solo grafici."
         ]
       },
       "es": {
@@ -294,7 +296,8 @@
           "Monitor autónomo de la salida Windows seleccionada mediante WASAPI. En General elige Horizontal, Vertical, Studio, Compact o Mini; arrastra títulos para ordenar y haz doble clic para ampliar.",
           "Gráficos: cuatro temas, partículas y cristal ajustables, Eco/Equilibrado/Ultra. Analizadores: módulos, cuadrícula, Peak Hold y Freeze. Clic derecho en un título para congelar un módulo. El espectro muestra frecuencia aproximada y dBFS al pasar el ratón. Redimensiona Ajustes desde los bordes. Las partículas reaccionan a la música y desaparecen en silencio.",
           "Audio selecciona la salida. Rendimiento muestra FPS y CPU; Smart Idle reduce el refresco en silencio. General permite capturas, importar/exportar perfiles y click-through. Ctrl+Alt+M restaura el ratón. Rendimiento muestra el tiempo de dibujo y los cuadros fuera del intervalo objetivo; exporta un informe TXT. Gráficos hardware usa Direct2D si está disponible, si no GDI. Analyzer mide durante diez segundos FPS y tiempos CPU de dibujo; exporta el informe. Los ajustes tienen rebotes, fundidos y animaciones breves de pestañas e interruptores. Los menús nativos se funden si Windows lo admite. Eco y el movimiento reducido desactivan las animaciones. Los menús personalizados muestran todas las opciones desde la primera. Espacio/F4 abre, flechas/Inicio/Fin navegan, Intro selecciona y Esc cierra. Todos los perfiles tienen 60 FPS por defecto; 30 FPS y ahorro automático opcionales. Gráficos usa tarjetas de perfil y tema, cuatro controles y vista en directo. Analizadores con iconos grandes y descripciones. Banderas y DPI por monitor. Respuesta musical ajusta los pulsos de graves. Opacidad click-through del 30% al 100%, 85% por defecto; Ctrl+Alt+M restaura entrada y opacidad. La superposición usa el renderizador compatible.",
-          "Espacio pausa captura, F congela gráficos, T cambia primer plano, X sale. Loudness mide RMS dBFS, no LUFS. Si no hay audio, selecciona la salida predeterminada u otra activa."
+          "Espacio pausa captura, F congela gráficos, T cambia primer plano, X sale. Loudness mide RMS dBFS, no LUFS. Si no hay audio, selecciona la salida predeterminada u otra activa.",
+          "Controles independientes de graves, medios y agudos de 0 a 100%; respuesta adaptativa y Drop Boost solo visuales."
         ]
       },
       "fr": {
@@ -303,7 +306,8 @@
           "Analyseur autonome de la sortie Windows choisie (WASAPI). Dans Général choisissez Horizontal, Vertical, Studio, Compact ou Mini ; glissez les titres pour trier, double-cliquez pour agrandir.",
           "Graphismes : quatre thèmes, particules et verre réglables, Eco/Équilibré/Ultra. Analyseurs : modules, grille, Peak Hold et Freeze. Clic droit sur un titre pour figer un module. Survolez le spectre pour la fréquence approximative et les dBFS. Redimensionnez les réglages par les bords. Les particules suivent la musique et s’effacent en silence.",
           "Audio sélectionne la sortie. Performance affiche FPS et CPU ; Smart Idle réduit le rafraîchissement en silence. Général permet captures, import/export de profils et click-through. Ctrl+Alt+M rétablit la souris. Performance affiche le temps de rendu et les images hors budget ; exportez un rapport TXT. Graphismes matériels utilise Direct2D si disponible, sinon GDI. Analyzer mesure dix secondes les FPS et les temps CPU de rendu ; exportez le rapport. Les réglages utilisent rebonds, fondus et animations brèves des onglets et interrupteurs. Les menus natifs bénéficient d’un fondu si Windows le permet. Eco et la réduction des animations les désactivent. Les menus personnalisés affichent toutes les options dès la première. Espace/F4 ouvre, flèches/Début/Fin naviguent, Entrée sélectionne et Échap ferme. 60 FPS par défaut pour tous les profils ; 30 FPS et économie automatique facultatifs. Graphismes utilise des cartes de profil et de thème, quatre curseurs et un aperçu live. Analyseurs avec grandes icônes et descriptions. Drapeaux et DPI par écran. Réactivité musicale ajuste les impulsions des basses. Opacité click-through de 30 à 100 %, 85 % par défaut ; Ctrl+Alt+M restaure commandes et opacité. La superposition utilise le rendu compatible.",
-          "Espace suspend la capture, F fige les graphiques, T change le premier plan, X quitte. Loudness mesure RMS dBFS, pas LUFS. Si l’audio manque, choisissez la sortie par défaut ou une autre sortie active."
+          "Espace suspend la capture, F fige les graphiques, T change le premier plan, X quitte. Loudness mesure RMS dBFS, pas LUFS. Si l’audio manque, choisissez la sortie par défaut ou une autre sortie active.",
+          "Réglages indépendants des basses, médiums et aigus de 0 à 100 % ; réponse adaptative et Drop Boost uniquement visuels."
         ]
       },
       "de": {
@@ -312,7 +316,8 @@
           "Eigenständiger Monitor der gewählten Windows-Ausgabe (WASAPI). Unter Allgemein Horizontal, Vertikal, Studio, Compact oder Mini wählen; Titel ziehen zum Sortieren, doppelklicken zum Vergrößern.",
           "Grafik: vier Themen, einstellbare Partikel und Glasoptik, Eco/Ausgewogen/Ultra. Analysatoren: Module, Raster, Peak Hold und Freeze. Rechtsklick auf Titel friert ein Modul ein. Spektrum zeigt ungefähre Frequenz und dBFS beim Überfahren. Einstellungen an den Rändern skalieren. Partikel folgen der Musik und verblassen bei Stille.",
           "Audio wählt die Ausgabe. Leistung zeigt FPS und CPU; Smart Idle reduziert Aktualisierung bei Stille. Allgemein bietet PNG, Profilimport/-export und Click-through. Ctrl+Alt+M stellt Mausbedienung wieder her. Leistung zeigt Renderzeit und Bilder über dem Zeitbudget; exportieren Sie einen TXT-Bericht. Hardwaregrafik nutzt Direct2D, falls verfügbar, sonst GDI. Analyzer misst zehn Sekunden FPS und CPU-Zeiten; exportieren Sie den Bericht. Einstellungen nutzen kurze Feder-, Einblend-, Registerkarten- und Schalteranimationen. Native Menüs blenden ein, sofern Windows dies unterstützt. Eco und reduzierte Bewegung deaktivieren Animationen. Benutzerdefinierte Menüs zeigen alle Optionen ab der ersten. Leertaste/F4 öffnet, Pfeile/Pos1/Ende navigieren, Enter wählt, Esc schließt. 60 FPS standardmäßig in allen Profilen; 30 FPS und Smart Idle optional. Grafik nutzt Profil- und Themenkarten, vier Regler und Live-Vorschau. Analysatoren mit großen Symbolen und Beschreibungen. Flaggen und DPI pro Monitor. Musikreaktion regelt Bassimpulse. Click-through-Deckkraft von 30 bis 100 %, Standard 85 %; Strg+Alt+M stellt Eingabe und Deckkraft wieder her. Overlay nutzt Kompatibilitätsrenderer.",
-          "Leertaste pausiert Aufnahme, F friert Grafiken ein, T wechselt Vordergrund, X beendet. Loudness misst RMS dBFS, nicht LUFS. Bei fehlendem Audio Standardausgabe oder anderes aktives Gerät wählen."
+          "Leertaste pausiert Aufnahme, F friert Grafiken ein, T wechselt Vordergrund, X beendet. Loudness misst RMS dBFS, nicht LUFS. Bei fehlendem Audio Standardausgabe oder anderes aktives Gerät wählen.",
+          "Separate Bass-, Mitten- und Höhenregler von 0 bis 100 %; adaptive Spitzenreaktion und Drop Boost nur visuell."
         ]
       }
     }
@@ -336,11 +341,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.6",
-      "tag": "evolution-meter-x-2.0.6-test",
-      "manifestFile": "meter-x-2.0.6.manifest.json",
+      "version": "2.0.7",
+      "tag": "evolution-meter-x-2.0.7-test",
+      "manifestFile": "meter-x-2.0.7.manifest.json",
       "manifestSizeBytes": 902,
-      "manifestSha256": "62dd9e57840aefc025c8511b8ea2ec58c6566645fcddc07250886d71eb240399",
+      "manifestSha256": "abf82fa4366e6c0b110191f8bd8ef77f0356b4ede6887db475e920652d333d28",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1503,6 +1508,46 @@
               "Temporización precisa y reutilización de gradientes Direct2D; objetivo de 60 FPS por defecto.",
               "Cadencement précis et réutilisation des dégradés Direct2D ; objectif de 60 FPS par défaut.",
               "Präzise Bildtaktung und wiederverwendbare Direct2D-Verläufe; Standardziel 60 FPS."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-reactive-207",
+      "productId": "meter-x",
+      "version": "2.0.7",
+      "date": "2026-12-12",
+      "title": [
+        "Audio Reactive & UI Polish",
+        "Audio Reactive e grafica",
+        "Audio reactivo y gráficos",
+        "Réactivité audio et graphismes",
+        "Audioreaktivität und Grafik"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "Independent bass, mids and highs controls from 0 to 100%; adaptive peak response and Drop Boost affect visuals only.",
+              "Controlli indipendenti bassi, medi e alti da 0 a 100%; risposta adattiva ai picchi e Drop Boost solo grafici.",
+              "Controles independientes de graves, medios y agudos de 0 a 100%; respuesta adaptativa y Drop Boost solo visuales.",
+              "Réglages indépendants des basses, médiums et aigus de 0 à 100 % ; réponse adaptative et Drop Boost uniquement visuels.",
+              "Separate Bass-, Mitten- und Höhenregler von 0 bis 100 %; adaptive Spitzenreaktion und Drop Boost nur visuell."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Clearer tab icons, stronger settings contrast and DPI-based font sizing; 60 FPS target and existing audio engine retained.",
+              "Icone delle schede più leggibili, maggiore contrasto e font basati sui DPI; motore audio esistente e obiettivo 60 FPS mantenuti.",
+              "Iconos de pestañas más claros, mayor contraste y fuentes según DPI; motor de audio y objetivo de 60 FPS conservados.",
+              "Icônes plus lisibles, contraste accru et polices selon DPI ; moteur audio et objectif 60 FPS conservés.",
+              "Besser lesbare Registerkartensymbole, stärkerer Kontrast und DPI-basierte Schriftgröße; Audiomotor und 60-FPS-Ziel bleiben erhalten."
             ]
           ]
         }
