@@ -139,34 +139,35 @@ public partial class MainWindow
     private async Task CheckEvolutionPluginUpdatesAsync()
     {
         if(OperationBusy)return;
+        string requestedId=selectedProductId;
         pluginCheckBusy=true;PluginUpdatesButton.IsEnabled=false;
         PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;
-        InlineProgressStatus.Text=T2("Checking all products…","Controllo tutti i prodotti…","Comprobando productos…","Vérification des produits…","Alle Produkte prüfen…");
+        InlineProgressStatus.Text=T2("Checking selected product…","Controllo prodotto selezionato…","Comprobando producto…","Vérification du produit…","Produkt wird geprüft…");
         bool online=false;
         try{online=await RefreshEvolutionFeedAsync();}
         finally{pluginCheckBusy=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdateSelectedProductPanel();}
         if(!online&&!VocalUiManaged){
             NeonDialog.Show(this,T2("Online check failed. Cached catalog preserved; current availability could not be verified.","Controllo online non riuscito. Catalogo locale conservato; disponibilità attuale non verificata.","No se pudo verificar en línea. Se conserva el catálogo local.","Vérification en ligne impossible. Catalogue local conservé.","Online-Prüfung fehlgeschlagen. Lokaler Katalog bleibt erhalten."),"DJ RUSSO FX HUB",MessageBoxButton.OK,MessageBoxImage.Warning);return;
         }
-        var available=AllModularReleases(evolutionFeed).ToArray();
+        var available=AllModularReleases(evolutionFeed).Where(r=>r.productId==requestedId||r.effectIds?.Contains(requestedId)==true).ToArray();
         var updates=available.Where(r=>HasEvolutionUpdate(r.productId)).ToArray();
-        bool extraVocal=HasVocalDelivery&&!available.Any(r=>r.productId==VocalPreview.ProductId);
+        bool extraVocal=requestedId==VocalPreview.ProductId&&HasVocalDelivery&&!available.Any(r=>r.productId==VocalPreview.ProductId);
         int updateCount=updates.Length+(extraVocal&&HasEvolutionUpdate(VocalPreview.ProductId)?1:0);
         var installed=available.Count(r=>KnownInstalledVersion(r.productId)!=null)+(extraVocal&&VocalUiManaged?1:0);
         var body=new StackPanel();
-        var dialog=ExtrasWindow(T2("Plugin updates","Aggiornamenti plugin","Actualizaciones de plugins","Mises à jour des plugins","Plugin-Updates"),body);
+        var dialog=ExtrasWindow(T2("Product updates","Aggiornamenti prodotto","Actualizaciones del producto","Mises à jour du produit","Produkt-Updates")+" · "+OfficialProductName(requestedId),body);
         body.Children.Add(ExtraText(online?T2("Catalog checked successfully","Catalogo verificato","Catálogo verificado","Catalogue vérifié","Katalog geprüft"):T2("Offline — cached catalog; local repair available","Offline — catalogo in cache; riparazione locale disponibile","Sin conexión — catálogo en caché","Hors ligne — catalogue en cache","Offline — lokaler Katalog"),true));
         body.Children.Add(ExtraText(T2("Installed packages detected: ","Pacchetti installati rilevati: ","Paquetes instalados detectados: ","Paquets installés détectés : ","Installierte Pakete erkannt: ")+installed+" / "+(available.Length+(extraVocal?1:0))));
         body.Children.Add(ExtraText(updateCount==0?(installed==0?T2("No recognized installations in the online catalog.","Nessuna installazione riconosciuta nel catalogo online.","No hay instalaciones reconocidas.","Aucune installation reconnue.","Keine erkannten Installationen."):T2("All recognized installed packages are up to date.","Tutti i pacchetti installati riconosciuti sono aggiornati.","Todos los paquetes reconocidos están actualizados.","Tous les paquets reconnus sont à jour.","Alle erkannten Pakete sind aktuell.")):T2("Updates available: ","Aggiornamenti disponibili: ","Actualizaciones disponibles: ","Mises à jour disponibles : ","Updates verfügbar: ")+updateCount,true));
         foreach(var release in updates){
             var product=plugins.FirstOrDefault(p=>p.id==release.productId||release.effectIds?.Contains(p.id)==true);
             if(product==null)continue;
-            var card=new StackPanel();card.Children.Add(ExtraText(NoteProductName(release.productId)+" · v"+KnownInstalledVersion(release.productId)+" → v"+release.version,true));
+            var card=new StackPanel();card.Children.Add(ExtraText(NoteProductName(requestedId)+" · v"+KnownInstalledVersion(release.productId)+" → v"+release.version,true));
             if(ReleaseNotesFor(release.productId).Any())card.Children.Add(MakeReleaseNotesButton(release.productId,dialog));
             card.Children.Add(ExtraAction(T2("Open product","Apri prodotto","Abrir producto","Ouvrir le produit","Produkt öffnen"),"M5,3 L13,10 L5,17",(_,_)=>{dialog.Close();NavigateToCatalogProduct(product.id);}));
             body.Children.Add(ExtraCard(card));
         }
-        if(VocalUiManaged||extraVocal){
+        if(requestedId==VocalPreview.ProductId&&(VocalUiManaged||extraVocal)){
             var localCard=new StackPanel();
             localCard.Children.Add(ExtraText("VOCAL REMOVER X · v"+(VocalUiManaged?VocalUiVersion:AvailableVocalVersion)+(HasEvolutionUpdate(VocalPreview.ProductId)?" → v"+AvailableVocalVersion:""),true));
             localCard.Children.Add(ExtraText(VocalPreviewBadgeTip));

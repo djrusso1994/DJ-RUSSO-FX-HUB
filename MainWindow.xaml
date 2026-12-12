@@ -730,7 +730,7 @@
 </Border>
   </Grid>
   <Border Grid.Row="2" Background="{DynamicResource LogoPlateBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="12" Padding="17,16" Margin="0,5,0,0">
-   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Grid.Column="0" VerticalAlignment="Center">
      <StackPanel Orientation="Horizontal"><Path Data="M2,6 L10,2 L18,6 V15 L10,19 L2,15 Z M2,6 L10,10 L18,6 M10,10 V19" Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource SecondaryBrush}" StrokeThickness="1.5" StrokeLineJoin="Round" Margin="0,0,7,0" VerticalAlignment="Center"/><TextBlock x:Name="ShellSectionTitle" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource HeadingBrush}"/></StackPanel>
      <TextBlock x:Name="ShellSectionHint" FontSize="14" FontWeight="Normal" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" Margin="0,3,0,0"/>
@@ -743,9 +743,11 @@
      </StackPanel>
     </StackPanel>
     <Button Grid.Column="1" x:Name="ShellInstallButton" Click="InstallShell_Click" Style="{StaticResource NeonActionButton}" Background="#0D3729" BorderBrush="#24E977" MinWidth="145" Margin="8,0,12,0"/>
-    <Button Grid.Column="2" x:Name="ShellRemoveButton" Click="RemoveShell_Click" Style="{StaticResource NeonActionButton}" Background="#392044" BorderBrush="#E13AF5" MinWidth="145" Margin="0"/>
+    <Button Grid.Column="2" x:Name="ShellUpdateButton" Click="UpdateAll_Click" Style="{StaticResource NeonActionButton}" Background="#123B51" BorderBrush="#66E5FF" MinWidth="130" Margin="0,0,8,0" Visibility="Collapsed"/>
+    <Button Grid.Column="3" x:Name="ShellRepairButton" Click="RepairAll_Click" Style="{StaticResource NeonActionButton}" Background="#4D351D" BorderBrush="#FFC66D" MinWidth="130" Margin="0,0,8,0" Visibility="Collapsed"/>
+    <Button Grid.Column="4" x:Name="ShellRemoveButton" Click="RemoveShell_Click" Style="{StaticResource NeonActionButton}" Background="#392044" BorderBrush="#E13AF5" MinWidth="145" Margin="0"/>
     <Button Grid.Column="1" x:Name="GlobalSkipButton" Click="GlobalSkipButton_Click" Style="{StaticResource NeonStableActionButton}" Visibility="Collapsed" Height="44" VerticalAlignment="Center" MinWidth="145" Padding="12,7" FontSize="12" Background="#26394F" BorderBrush="#64B6D7" Foreground="#C5F4FF" Margin="8,0,8,0"/>
-    <Button Grid.Column="2" x:Name="GlobalCancelButton" Click="PluginDownloadStop_Click" Style="{StaticResource NeonStableActionButton}" Visibility="Collapsed" Height="44" VerticalAlignment="Center" Padding="12,7" FontSize="12" Background="#3A2942" BorderBrush="#C977A6" Foreground="#FFD2E7" MinWidth="145"/>
+    <Button Grid.Column="4" x:Name="GlobalCancelButton" Click="PluginDownloadStop_Click" Style="{StaticResource NeonStableActionButton}" Visibility="Collapsed" Height="44" VerticalAlignment="Center" Padding="12,7" FontSize="12" Background="#3A2942" BorderBrush="#C977A6" Foreground="#FFD2E7" MinWidth="145"/>
    </Grid>
   </Border>
  </Grid>

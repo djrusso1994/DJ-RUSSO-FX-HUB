@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 39
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 40
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -165,7 +165,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST39-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST40-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error
