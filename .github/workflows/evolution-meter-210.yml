@@ -1,0 +1,65 @@
+name: Evolution - independent METER X 2.0.10 test update
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['delivery/meter-x-2.0.10/DJ RUSSO METER X.exe']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: evolution-publish-products
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/develop/v0.8.50-content-manager'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: evolution-meter-x-2.0.10-test
+      PACKAGE_DIR: ${{ github.workspace }}/.meter-packages
+    steps:
+      - uses: actions/checkout@v5
+      - name: Package verified METER X binary
+        run: python tools/package-meter-210.py 'delivery/meter-x-2.0.10/DJ RUSSO METER X.exe' "$PACKAGE_DIR" "$TAG"
+      - name: Publish isolated test assets
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == env.TAG)' > "$RUNNER_TEMP/existing.json"
+          if ! test -s "$RUNNER_TEMP/existing.json"; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -F draft=true -F prerelease=true -f make_latest=false -f name="METER X 2.0.10 Neon Ghost Evolution" -f body="Seven default analyzers, animated panel close and reopen, shuffle Particular with crossfade, confirmed reset, redesigned analyzer selector, wheel and resize fixes. Test channel only." > "$RUNNER_TEMP/existing.json"
+          fi
+          jq -se 'length == 1 and .[0].prerelease == true' "$RUNNER_TEMP/existing.json" >/dev/null
+          id=$(jq -r '.id' "$RUNNER_TEMP/existing.json")
+          if jq -e '.draft == true' "$RUNNER_TEMP/existing.json" >/dev/null; then
+            gh release upload "$TAG" "$PACKAGE_DIR"/* --clobber
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" > "$RUNNER_TEMP/release.json"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          r=json.loads(Path(os.environ["RUNNER_TEMP"],"release.json").read_text())
+          assert r["tag_name"]==os.environ["TAG"] and r["prerelease"]
+          root=Path(os.environ["PACKAGE_DIR"]); assets={a["name"]:a for a in r["assets"]}
+          assert len(assets)==3 and set(assets)=={p.name for p in root.iterdir()}
+          for p in root.iterdir():
+              a=assets[p.name]
+              assert a["state"]=="uploaded" and a["size"]==p.stat().st_size
+              with p.open("rb") as f: assert a.get("digest")=="sha256:"+hashlib.file_digest(f,"sha256").hexdigest()
+          PY
+          if jq -e '.draft == true' "$RUNNER_TEMP/release.json" >/dev/null; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -F prerelease=true -f make_latest=false >/dev/null
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq '{draft,prerelease,tag_name}' | jq -e '.draft == false and .prerelease == true and .tag_name == env.TAG'
+      - name: Update remote test feed only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin develop/v0.8.50-content-manager
+          git reset --hard origin/develop/v0.8.50-content-manager
+          python tools/publish-meter-210-feed.py
+          git add evolution-content.json
+          if ! git diff --cached --quiet; then
+            git commit -m "METER X 2.0.10 verified independent test update"
+            git push origin HEAD:develop/v0.8.50-content-manager
+          fi
