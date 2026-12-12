@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 30,
+  "revision": 31,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.12",
-      "tag": "evolution-meter-x-2.0.12-test",
-      "manifestFile": "meter-x-2.0.12.manifest.json",
+      "version": "2.0.14",
+      "tag": "evolution-meter-x-2.0.14-test",
+      "manifestFile": "meter-x-2.0.14.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "208c96bbd634a4a50f34288d1620e227237b6ebd36481139471037edb6a0756d",
+      "manifestSha256": "f1c207209093653b99099dd8936dae408b75e1ece5594934ba126aaf960078d6",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1714,6 +1714,34 @@
               "Respuesta neón al pulsar y confirmaciones temporales de FX y restauración.",
               "Retour néon au clic et confirmations temporaires pour les FX et la réinitialisation.",
               "Neon-Klickfeedback und vorübergehende Bestätigung für FX und Zurücksetzen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-214",
+      "productId": "meter-x",
+      "version": "2.0.14",
+      "date": "2026-12-12",
+      "title": [
+        "Overlay performance",
+        "Prestazioni overlay",
+        "Rendimiento overlay",
+        "Performances overlay",
+        "Overlay-Leistung"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Clickable Settings and Close in overlay; adaptive rendering budget without changing saved preferences. OBS and YouTube testing pending.",
+              "Impostazioni e X cliccabili in overlay; rendering adattivo senza modificare le preferenze salvate. Test OBS e YouTube da eseguire.",
+              "Ajustes y cierre accesibles en overlay; renderizado adaptativo sin cambiar preferencias. Pruebas OBS y YouTube pendientes.",
+              "Paramètres et fermeture accessibles en overlay; rendu adaptatif sans modifier les préférences. Tests OBS et YouTube à effectuer.",
+              "Einstellungen und Schließen im Overlay anklickbar; adaptives Rendering ohne Änderung gespeicherter Einstellungen. OBS- und YouTube-Tests ausstehend."
             ]
           ]
         }
