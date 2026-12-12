@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 29,
+  "revision": 30,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.11",
-      "tag": "evolution-meter-x-2.0.11-test",
-      "manifestFile": "meter-x-2.0.11.manifest.json",
+      "version": "2.0.12",
+      "tag": "evolution-meter-x-2.0.12-test",
+      "manifestFile": "meter-x-2.0.12.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "56202c45b3e8ca8c002926fbfe4ba54de9f65c0c9ea814d6b4548b2b33d3eb4b",
+      "manifestSha256": "208c96bbd634a4a50f34288d1620e227237b6ebd36481139471037edb6a0756d",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1686,6 +1686,34 @@
               "Pestañas y selectores centrados, Info al final y 21 iconos distintos. FX aleatorio cambia partículas y escenas con fundido. Rueda y redimensionado pendientes de prueba real.",
               "Onglets et sélecteurs centrés, Info en dernier et 21 icônes distinctes. FX aléatoire change particules et scènes avec fondu. Molette et redimensionnement à tester sur matériel réel.",
               "Zentrierte Registerkarten und Auswahl, Info zuletzt, 21 individuelle Symbole. Zufalls-FX wechselt Partikel und Szenen mit Überblendung. Mausrad und Größenänderung auf echter Hardware testen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-212",
+      "productId": "meter-x",
+      "version": "2.0.12",
+      "date": "2026-12-12",
+      "title": [
+        "Action feedback",
+        "Feedback comandi",
+        "Respuesta de acciones",
+        "Retour des actions",
+        "Aktionsfeedback"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Neon click feedback and temporary confirmation labels for Shuffle FX and confirmed reset.",
+              "Feedback neon al click e conferme temporanee per FX casuale e ripristino confermato.",
+              "Respuesta neón al pulsar y confirmaciones temporales de FX y restauración.",
+              "Retour néon au clic et confirmations temporaires pour les FX et la réinitialisation.",
+              "Neon-Klickfeedback und vorübergehende Bestätigung für FX und Zurücksetzen."
             ]
           ]
         }
