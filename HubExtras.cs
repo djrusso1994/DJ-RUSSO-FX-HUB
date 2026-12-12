@@ -427,7 +427,7 @@ public partial class MainWindow
         }
     }
 
-    private static string BuildAdaptiveFlWallpaper()=>"<!doctype html><html><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090c12}body{background-image:url('"+NeonFlWallpaperFile+"');background-position:center center;background-repeat:no-repeat;background-size:contain}</style></head><body></body></html>";
+    private static string BuildAdaptiveFlWallpaper()=>"<!doctype html><html><head>"+HubHtmlBrand.Favicon+"<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090c12}body{background-image:url('"+NeonFlWallpaperFile+"');background-position:center center;background-repeat:no-repeat;background-size:contain}</style></head><body></body></html>";
     private static string BuildNeonTheme()
     {
         static int Bgr(string hex)

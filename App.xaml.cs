@@ -24,7 +24,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         if(HubBuildIdentity.IsTest&&e.Args.Length==1&&e.Args[0]=="--content-self-test"&&Environment.GetEnvironmentVariable("CI")=="true"){
-            try{DJRussoFXHub.MainWindow.VerifyContentRefreshFixture();Shutdown(0);}catch(Exception ex){Console.Error.WriteLine(ex);Shutdown(7);}return;
+            try{DJRussoFXHub.MainWindow.VerifyContentRefreshFixture();var favicon=DJRussoFXHub.HubHtmlBrand.Favicon;const string prefix="<link rel='icon' type='image/x-icon' href='data:image/x-icon;base64,";if(!favicon.StartsWith(prefix,System.StringComparison.Ordinal)||!favicon.EndsWith("'>",System.StringComparison.Ordinal))throw new System.InvalidOperationException("Invalid offline HTML favicon");var iconBytes=System.Convert.FromBase64String(favicon.Substring(prefix.Length,favicon.Length-prefix.Length-2));if(iconBytes.Length<6||iconBytes[0]!=0||iconBytes[1]!=0||iconBytes[2]!=1||iconBytes[3]!=0)throw new System.InvalidOperationException("Invalid ICO data");Shutdown(0);}catch(Exception ex){Console.Error.WriteLine(ex);Shutdown(7);}return;
         }
         if(HubBuildIdentity.IsTest&&e.Args.Length>0&&e.Args[0]!="--remix-preview"){Shutdown(8);return;}
         if((e.Args.Length==2||e.Args.Length==3)&&BulkVstWorker.IsVerb(e.Args[0]))Environment.Exit(BulkVstWorker.Run(e.Args[0],e.Args[1],e.Args.Length==3?e.Args[2]:null));
