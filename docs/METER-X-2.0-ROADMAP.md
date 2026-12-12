@@ -12,3 +12,6 @@
 - Remaining: animated reflow outside drag, adjustable modules in every layout, longer time-based history, multi-monitor per-display persistence, real usage benchmark.
 - Professional measurements as separately validated work: LUFS, True Peak, Dynamic Range, Mid/Side, FFT selection; do not mislabel RMS as LUFS.
 - Verify original artwork, no black settings or button flicker, manual, notification, package update and repair on real Windows machines. Stable release only after approval.
+
+## 2.0.1
+Audio-driven particles, resizable settings, profile/theme dropdown lifecycle fix, buffered sliders, adaptive type, live preview and embedded official favicon. Verify visually on user desktop; do not claim GPU renderer or actual desktop blur.
