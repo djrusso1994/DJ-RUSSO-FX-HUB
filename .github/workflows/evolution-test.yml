@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 38
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 39
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -89,7 +89,7 @@ jobs:
           if ($catalog.Count -ne 30 -or ($catalog | Where-Object status -eq 'Released').Count -ne 13 -or ($catalog | Where-Object status -eq 'ReleaseCandidate').Count -ne 1) { throw 'Catalog status/count mismatch' }
           if ((Get-Item publish/DJRussoFXHub.exe).VersionInfo.FileVersion -notlike '0.9.0*') { throw 'Wrong HUB version' }
           'Evolution v0.9.0 - unified product management, package verification, documentation, release notes, notifications and automatic Vocal component installation. Existing stable installations remain separate. The portable folder contains the Vocal application and runtime lock; original providers supply the runtime at installation.' | Set-Content publish/EVOLUTION-README.txt
-      - name: Verify dynamic content and notification identities
+      - name: Verify dynamic content, notification identities and text layout
         shell: pwsh
         run: |
           $p=Start-Process publish/DJRussoFXHub.exe -ArgumentList '--content-self-test' -WorkingDirectory (Resolve-Path publish).Path -PassThru
@@ -165,7 +165,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST37-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST39-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error

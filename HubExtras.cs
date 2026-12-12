@@ -117,7 +117,7 @@ public partial class MainWindow
         icon.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         panel.AppendChild(icon);
         var label=new FrameworkElementFactory(typeof(TextBlock));label.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding());
-        label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);panel.AppendChild(label);
+        label.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);label.SetValue(TextBlock.LineHeightProperty,double.NaN);label.SetValue(TextBlock.LineStackingStrategyProperty,LineStackingStrategy.MaxHeight);label.SetValue(TextBlock.PaddingProperty,new Thickness(0,1,0,2));label.SetValue(TextOptions.TextFormattingModeProperty,TextFormattingMode.Ideal);panel.AppendChild(label);
         b.ContentTemplate=new DataTemplate{VisualTree=panel};
     }
     private void InitializeSecurityActions()

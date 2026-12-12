@@ -122,7 +122,7 @@ public partial class MainWindow{
  private string LiveCatalogStatus()=>catalogOnline==true?T2("Catalog synchronized · automatic checks enabled","Catalogo sincronizzato · controlli automatici attivi","Catálogo sincronizado · controles automáticos activos","Catalogue synchronisé · contrôles automatiques actifs","Katalog synchronisiert · automatische Prüfungen aktiv"):catalogOnline==false?T2("Offline catalog · automatic retry enabled","Catalogo locale · nuovo tentativo automatico","Catálogo local · reintento automático","Catalogue local · nouvelle tentative automatique","Lokaler Katalog · automatische Wiederholung"):T2("Local catalog · automatic sync enabled","Catalogo locale · sincronizzazione automatica attiva","Catálogo local · sincronización automática activa","Catalogue local · synchronisation automatique active","Lokaler Katalog · automatische Synchronisierung aktiv");
  private async Task RefreshLiveNews(){
   if(liveNewsBusy||!IsLoaded)return;liveNewsBusy=true;
-  try{var feed=RefreshEvolutionFeedAsync();await Task.WhenAll(feed,RefreshRemixNewsAsync());if(!IsLoaded)return;catalogOnline=await feed;if(!OperationBusy)StatusText.Text=LiveCatalogStatus();RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true)BuildEvolutionPopup();ScheduleSizeMetadata();}
+  try{var feed=RefreshEvolutionFeedAsync();await Task.WhenAll(feed,RefreshRemixNewsAsync());if(!IsLoaded)return;catalogOnline=await feed;if(!OperationBusy)StatusText.Text=LiveCatalogStatus();RefreshEvolutionBell();if(evolutionPopup?.IsOpen==true){BuildEvolutionPopup();ScheduleNotificationTypography();}ScheduleSizeMetadata();}
   finally{liveNewsBusy=false;}
  }
  private Task<bool>? evolutionRefreshTask;
