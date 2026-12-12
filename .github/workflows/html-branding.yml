@@ -1,0 +1,14 @@
+name: Official HTML branding
+on:
+  push:
+    branches: [develop/v0.8.50-content-manager]
+    paths: ['**/*.html','**/*.htm','Assets/hub.ico','tools/check-html-brand.py','.github/workflows/html-branding.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/check-html-brand.py
