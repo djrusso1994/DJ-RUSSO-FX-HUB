@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 38,
+  "revision": 39,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "3.0.1",
-      "tag": "evolution-meter-x-3.0.1-test",
-      "manifestFile": "meter-x-3.0.1.manifest.json",
+      "version": "3.0.2",
+      "tag": "evolution-meter-x-3.0.2-test",
+      "manifestFile": "meter-x-3.0.2.manifest.json",
       "manifestSizeBytes": 902,
-      "manifestSha256": "7e9de6f96eaedc0af12d5890dd5b2af52d03a0155c59aa2b180c7869175c631d",
+      "manifestSha256": "baf7173e16019cf5e5e5cebd46d59b418a77e7f5a3b762e90b6fe580c42eaf87",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1998,6 +1998,58 @@
               "Vista previa opcional más pequeña, 16 barras a 10 FPS, sin partículas ni escenas reactivas. Objetivo de FPS principal sin cambios.",
               "Aperçu facultatif réduit, 16 barres à 10 FPS, sans particules ni scènes réactives. Cible FPS principale inchangée.",
               "Kleinere optionale Vorschau, 16 Balken bei 10 FPS, ohne Partikel und reaktive Szenen. Haupt-FPS-Ziel unverändert."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-evolution-302",
+      "productId": "meter-x",
+      "version": "3.0.2",
+      "date": "2026-12-13",
+      "title": [
+        "Theme gallery & settings",
+        "Galleria temi e impostazioni",
+        "Galería de temas y ajustes",
+        "Galerie de thèmes et réglages",
+        "Themengalerie und Einstellungen"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "30 themes in a single adaptive gallery, preserving previous theme IDs.",
+              "30 temi in una sola griglia adattiva, conservando gli identificativi dei temi precedenti.",
+              "30 temas en una galería adaptable, conservando los identificadores anteriores.",
+              "30 thèmes dans une galerie adaptative, identifiants précédents conservés.",
+              "30 Themen in einem adaptiven Raster, bisherige IDs bleiben erhalten."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Compact random theme switch, optional preview only in Effects, and close-button interaction feedback.",
+              "Tema casuale compatto, anteprima facoltativa solo in Effetti e feedback della X di chiusura.",
+              "Interruptor aleatorio compacto, vista previa opcional solo en Efectos y respuesta del botón de cierre.",
+              "Interrupteur aléatoire compact, aperçu facultatif uniquement dans Effets et retour du bouton de fermeture.",
+              "Kompakter Zufallsschalter, optionale Vorschau nur in Effekten und Schließen-Feedback."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "No continuous graphics preview in the theme gallery. Main analyzer FPS target unchanged; real hardware validation pending.",
+              "Nessuna anteprima continua nella galleria dei temi. Obiettivo FPS principale invariato; verifica su hardware reale ancora necessaria.",
+              "Sin vista previa continua en la galería. Objetivo FPS principal sin cambios; validación real pendiente.",
+              "Pas d’aperçu continu dans la galerie. Cible FPS principale inchangée ; validation réelle à faire.",
+              "Keine kontinuierliche Vorschau in der Themengalerie. Haupt-FPS-Ziel unverändert; Hardwaretest ausstehend."
             ]
           ]
         }
