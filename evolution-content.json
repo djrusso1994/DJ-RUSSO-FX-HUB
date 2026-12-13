@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 32,
+  "revision": 33,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.19",
-      "tag": "evolution-meter-x-2.0.19-test",
-      "manifestFile": "meter-x-2.0.19.manifest.json",
+      "version": "2.0.20",
+      "tag": "evolution-meter-x-2.0.20-test",
+      "manifestFile": "meter-x-2.0.20.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "98210cabe792484ef38227a3df055b2acb0f7144c4e4887c861e572a9335cd10",
+      "manifestSha256": "b90d6ab75b795518cbb7abd8b96f0ca1ae42c4f778c231e600e018dc33f8c7f4",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1770,6 +1770,34 @@
               "Seis nuevas escenas reactivas, detección del bombo, Beat Shake, efectos al 100% y Anti-Lag activado. Se conservan las preferencias. Pruebas OBS y YouTube pendientes.",
               "Six nouvelles scènes réactives, détection de grosse caisse, Beat Shake, effets à 100 % et Anti-Lag activé. Préférences conservées. Tests OBS et YouTube à effectuer.",
               "Sechs neue reaktive Szenen, Kick-Erkennung, Beat Shake, Effekte bei 100 % und Anti-Lag aktiviert. Einstellungen bleiben erhalten. OBS- und YouTube-Tests ausstehend."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-220",
+      "productId": "meter-x",
+      "version": "2.0.20",
+      "date": "2026-12-13",
+      "title": [
+        "Stability & Motion",
+        "Stabilità e movimento",
+        "Estabilidad y movimiento",
+        "Stabilité et mouvement",
+        "Stabilität und Bewegung"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Selected 30/60 FPS target is no longer lowered by Anti-Lag. Seven independent Motion FX, random startup, persistent freeze log (TXT) and improved settings spacing. Actual 60 FPS and OBS/YouTube smoothness still require testing.",
+              "L'Anti-Lag non abbassa più la frequenza selezionata 30/60 FPS. Sette Motion FX indipendenti, avvio casuale, log blocchi persistente (TXT) e spaziature migliorate. Fluidità reale a 60 FPS e con OBS/YouTube da verificare.",
+              "Anti-Lag mantiene el objetivo de 30/60 FPS. Siete Motion FX, inicio aleatorio, registro de bloqueos (TXT) y ajustes mejorados. Fluidez real pendiente de pruebas.",
+              "Anti-Lag conserve la cible 30/60 FPS. Sept Motion FX, démarrage aléatoire, journal de blocage (TXT) et réglages améliorés. Fluidité réelle à tester.",
+              "Anti-Lag behält das 30/60-FPS-Ziel bei. Sieben Motion FX, Zufallsstart, Hängerprotokoll (TXT) und verbesserte Einstellungen. Tatsächliche Flüssigkeit noch zu testen."
             ]
           ]
         }
