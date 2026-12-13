@@ -14,21 +14,38 @@ public partial class MainWindow{
     private bool polishReady,progressPanelActive;
     private string? lastGlobalCancelLabel,lastGlobalSkipLabel,lastGlobalProduct;
     private void LoadApprovedHeader(){
-        // Full image, no transparent-pixel cropping and no change to application .ico.
-        System.Windows.Media.Imaging.BitmapImage image;
-        try{
-            image=new System.Windows.Media.Imaging.BitmapImage();
-            image.BeginInit();
-            string external=System.IO.Path.Combine(AppContext.BaseDirectory,"Assets","hub-header-official.png");
-            image.UriSource=System.IO.File.Exists(external)?new Uri(external):new Uri("pack://application:,,,/Assets/hub-header-official.png");
-            image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            image.EndInit();image.Freeze();
-        }catch{return;}
-        // Keep the approved artwork; remove the dark peripheral plate through alpha,
-        // never recolor or crop the actual lettering and emblem.
-        try{OfficialHeaderBanner.Source=FeatherHeaderPlate(image);}catch{OfficialHeaderBanner.Source=image;}
-        OfficialHeaderBanner.Visibility=Visibility.Visible;
-        LegacyHeaderTitle.Visibility=Visibility.Collapsed;
+        // Prefer the approved transparent artwork. Keep the legacy banner as a safe fallback.
+        // Preserve the application icon, header proportions and all other window controls.
+        foreach (string asset in new[] { "hub-header-evolution.png", "hub-header-official.png" })
+        {
+            System.Windows.Media.Imaging.BitmapImage image;
+            try
+            {
+                image = new System.Windows.Media.Imaging.BitmapImage();
+                image.BeginInit();
+                string external = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", asset);
+                image.UriSource = System.IO.File.Exists(external) ? new Uri(external) : new Uri("pack://application:,,,/Assets/" + asset);
+                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+            }
+            catch { continue; }
+            if (asset == "hub-header-evolution.png")
+            {
+                // The PNG already contains its own alpha and transparent safety margins.
+                // Applying the old mask a second time would fade the monogram and glow.
+                OfficialHeaderBanner.OpacityMask = null;
+                OfficialHeaderBanner.Source = image;
+            }
+            else
+            {
+                try { OfficialHeaderBanner.Source = FeatherHeaderPlate(image); }
+                catch { OfficialHeaderBanner.Source = image; }
+            }
+            OfficialHeaderBanner.Visibility = Visibility.Visible;
+            LegacyHeaderTitle.Visibility = Visibility.Collapsed;
+            return;
+        }
     }
     private static System.Windows.Media.Imaging.BitmapSource FeatherHeaderPlate(System.Windows.Media.Imaging.BitmapSource source){
         var input=new System.Windows.Media.Imaging.FormatConvertedBitmap(source,PixelFormats.Bgra32,null,0);
