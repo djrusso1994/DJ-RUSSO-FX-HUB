@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 31,
+  "revision": 32,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.14",
-      "tag": "evolution-meter-x-2.0.14-test",
-      "manifestFile": "meter-x-2.0.14.manifest.json",
+      "version": "2.0.19",
+      "tag": "evolution-meter-x-2.0.19-test",
+      "manifestFile": "meter-x-2.0.19.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "f1c207209093653b99099dd8936dae408b75e1ece5594934ba126aaf960078d6",
+      "manifestSha256": "98210cabe792484ef38227a3df055b2acb0f7144c4e4887c861e572a9335cd10",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1742,6 +1742,34 @@
               "Ajustes y cierre accesibles en overlay; renderizado adaptativo sin cambiar preferencias. Pruebas OBS y YouTube pendientes.",
               "Paramètres et fermeture accessibles en overlay; rendu adaptatif sans modifier les préférences. Tests OBS et YouTube à effectuer.",
               "Einstellungen und Schließen im Overlay anklickbar; adaptives Rendering ohne Änderung gespeicherter Einstellungen. OBS- und YouTube-Tests ausstehend."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-219",
+      "productId": "meter-x",
+      "version": "2.0.19",
+      "date": "2026-12-13",
+      "title": [
+        "Anti-Lag and Beat Shake",
+        "Anti-Lag e Beat Shake",
+        "Anti-Lag y Beat Shake",
+        "Anti-Lag et Beat Shake",
+        "Anti-Lag und Beat Shake"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Six new reactive scenes, sample-clock kick detection, elastic Beat Shake, 100% effect defaults and Anti-Lag enabled by default. Existing preferences retained. OBS and YouTube testing pending.",
+              "Sei nuove scene reattive, rilevamento della cassa dai campioni, Beat Shake elastico, effetti al 100% e Anti-Lag attivo di default. Preferenze conservate. Test OBS e YouTube da eseguire.",
+              "Seis nuevas escenas reactivas, detección del bombo, Beat Shake, efectos al 100% y Anti-Lag activado. Se conservan las preferencias. Pruebas OBS y YouTube pendientes.",
+              "Six nouvelles scènes réactives, détection de grosse caisse, Beat Shake, effets à 100 % et Anti-Lag activé. Préférences conservées. Tests OBS et YouTube à effectuer.",
+              "Sechs neue reaktive Szenen, Kick-Erkennung, Beat Shake, Effekte bei 100 % und Anti-Lag aktiviert. Einstellungen bleiben erhalten. OBS- und YouTube-Tests ausstehend."
             ]
           ]
         }
