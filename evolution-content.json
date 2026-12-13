@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 34,
+  "revision": 35,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.21",
-      "tag": "evolution-meter-x-2.0.21-test",
-      "manifestFile": "meter-x-2.0.21.manifest.json",
+      "version": "2.0.22",
+      "tag": "evolution-meter-x-2.0.22-test",
+      "manifestFile": "meter-x-2.0.22.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "9636d595ae354dc46226c90836ec8ec9d6861bac034d0331961011aa73c0ee4e",
+      "manifestSha256": "48a24c133cdb0143aa1ff27f1288baed7e7b42dfd8b970849bccf8b6e3ecc94c",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1826,6 +1826,34 @@
               "Menos saltos de fotogramas, búferes reutilizados, ventanas FFT en caché, iconos de lectura y movimiento suave. Los 60 FPS reales aún deben probarse.",
               "Sauts d’images réduits, réutilisation des tampons, fenêtres FFT en cache, icônes de mesure et mouvement léger. Les 60 FPS réels restent à tester.",
               "Weniger Bildsprünge, wiederverwendete Puffer, FFT-Fenster-Cache, Messwertsymbole und leichte Bewegung. Reale 60 FPS noch zu prüfen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-222",
+      "productId": "meter-x",
+      "version": "2.0.22",
+      "date": "2026-12-13",
+      "title": [
+        "Settings & layout",
+        "Impostazioni e layout",
+        "Ajustes y diseño",
+        "Réglages et disposition",
+        "Einstellungen und Layout"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Separate effects labels and compact menus, improved analyzer spacing, distinct FX icons, resize buffer reuse and lower scene rendering cost under load. Visual approval and real 60 FPS still pending.",
+              "Etichette degli effetti separate, menu più compatti, spaziature degli analizzatori, icone FX distinte, riuso dei buffer e riduzione del costo delle scene sotto carico. Verifica visiva e 60 FPS reali ancora da confermare.",
+              "Etiquetas separadas, menús compactos, espaciado de analizadores, iconos FX distintos, reutilización de búferes y menor coste gráfico. Validación visual y 60 FPS pendientes.",
+              "Libellés séparés, menus compacts, espacement des analyseurs, icônes FX distinctes, réutilisation des tampons et coût graphique réduit. Validation visuelle et 60 FPS à confirmer.",
+              "Separate Beschriftungen, kompakte Menüs, Analyzer-Abstände, eigene FX-Symbole, Pufferwiederverwendung und geringere Grafiklast. Sichtprüfung und 60 FPS noch offen."
             ]
           ]
         }
