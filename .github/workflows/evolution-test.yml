@@ -1,4 +1,4 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 40
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 41
 on:
   push:
     branches: [develop/v0.8.50-content-manager]
@@ -74,6 +74,8 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "from PIL import Image; im=Image.open('Assets/hub-header-evolution.png'); assert im.mode=='RGBA' and im.size==(1920,654) and im.getchannel('A').getextrema()[0]==0, 'Invalid transparent header artwork'"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/PerformanceAnalyzer/fit-hub-icon.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -165,7 +167,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST40-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST41-EVOLUTION-PORTABLE
           path: publish/
           compression-level: 6
           if-no-files-found: error
