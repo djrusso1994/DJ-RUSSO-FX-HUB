@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 39,
+  "revision": 40,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "3.0.2",
-      "tag": "evolution-meter-x-3.0.2-test",
-      "manifestFile": "meter-x-3.0.2.manifest.json",
+      "version": "3.0.3",
+      "tag": "evolution-meter-x-3.0.3-test",
+      "manifestFile": "meter-x-3.0.3.manifest.json",
       "manifestSizeBytes": 902,
-      "manifestSha256": "baf7173e16019cf5e5e5cebd46d59b418a77e7f5a3b762e90b6fe580c42eaf87",
+      "manifestSha256": "a57c880a133c20bc26f6996355086135aa75fe46d9aa5877cfefcff8043b1bb3",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -2050,6 +2050,67 @@
               "Sin vista previa continua en la galería. Objetivo FPS principal sin cambios; validación real pendiente.",
               "Pas d’aperçu continu dans la galerie. Cible FPS principale inchangée ; validation réelle à faire.",
               "Keine kontinuierliche Vorschau in der Themengalerie. Haupt-FPS-Ziel unverändert; Hardwaretest ausstehend."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-evolution-303",
+      "productId": "meter-x",
+      "version": "3.0.3",
+      "date": "2026-12-13",
+      "title": [
+        "Settings polish",
+        "Rifinitura impostazioni",
+        "Ajustes refinados",
+        "Réglages affinés",
+        "Verfeinerte Einstellungen"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Improved spacing in the 30-theme gallery, clearer selected-theme marker and cleaner static color icons.",
+              "Spaziatura migliorata nella griglia dei 30 temi, selezione più evidente e icone colore statiche più pulite.",
+              "Mejor espaciado en la galería de 30 temas, selección más clara e iconos estáticos más limpios.",
+              "Espacement amélioré dans la galerie de 30 thèmes, sélection plus visible et icônes statiques plus nettes.",
+              "Verbesserte Abstände in der Galerie mit 30 Themen, deutlichere Auswahl und klarere statische Farbsymbole."
+            ],
+            [
+              "Compact preview and random-theme switches without double card rendering; preview separate from the animated panel.",
+              "Interruttori Anteprima e Casuale compatti senza doppio riquadro; anteprima separata dal pannello animato.",
+              "Interruptores compactos de vista previa y tema aleatorio sin doble marco; vista previa separada del panel animado.",
+              "Interrupteurs compacts sans double cadre ; aperçu séparé du panneau animé.",
+              "Kompakte Schalter ohne doppelten Rahmen; Vorschau getrennt vom animierten Bereich."
+            ],
+            [
+              "Minimize Meter X to the Windows taskbar and hide/reopen Settings without losing state.",
+              "Minimizza Meter X nella barra delle applicazioni e nascondi/riapri Impostazioni senza perdere lo stato.",
+              "Minimiza Meter X en la barra de tareas y oculta/reabre Ajustes sin perder el estado.",
+              "Réduisez Meter X dans la barre des tâches et masquez/rouvrez les paramètres sans perdre leur état.",
+              "Meter X in die Taskleiste minimieren und Einstellungen ohne Zustandsverlust aus- und wieder einblenden."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "Preview remains optional; real-hardware FPS validation pending.",
+              "Anteprima facoltativa; verifica FPS su hardware reale ancora necessaria.",
+              "Vista previa opcional; FPS pendientes de verificación en hardware real.",
+              "Aperçu facultatif ; validation FPS sur matériel réel à faire.",
+              "Optionale Vorschau; FPS-Test auf realer Hardware steht aus."
+            ],
+            [
+              "Analyzer rendering pauses while minimized; audio capture stays active.",
+              "Il rendering degli analizzatori si sospende quando minimizzato; la cattura audio rimane attiva.",
+              "La renderización se pausa al minimizar; la captura de audio sigue activa.",
+              "Le rendu est suspendu en mode réduit ; la capture audio reste active.",
+              "Das Rendering pausiert beim Minimieren; die Audioaufnahme bleibt aktiv."
             ]
           ]
         }
