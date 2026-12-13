@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 33,
+  "revision": 34,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.20",
-      "tag": "evolution-meter-x-2.0.20-test",
-      "manifestFile": "meter-x-2.0.20.manifest.json",
+      "version": "2.0.21",
+      "tag": "evolution-meter-x-2.0.21-test",
+      "manifestFile": "meter-x-2.0.21.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "b90d6ab75b795518cbb7abd8b96f0ca1ae42c4f778c231e600e018dc33f8c7f4",
+      "manifestSha256": "9636d595ae354dc46226c90836ec8ec9d6861bac034d0331961011aa73c0ee4e",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1798,6 +1798,34 @@
               "Anti-Lag mantiene el objetivo de 30/60 FPS. Siete Motion FX, inicio aleatorio, registro de bloqueos (TXT) y ajustes mejorados. Fluidez real pendiente de pruebas.",
               "Anti-Lag conserve la cible 30/60 FPS. Sept Motion FX, démarrage aléatoire, journal de blocage (TXT) et réglages améliorés. Fluidité réelle à tester.",
               "Anti-Lag behält das 30/60-FPS-Ziel bei. Sieben Motion FX, Zufallsstart, Hängerprotokoll (TXT) und verbesserte Einstellungen. Tatsächliche Flüssigkeit noch zu testen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-221",
+      "productId": "meter-x",
+      "version": "2.0.21",
+      "date": "2026-12-13",
+      "title": [
+        "Rendering & readouts",
+        "Rendering e valori",
+        "Renderizado y lecturas",
+        "Rendu et valeurs",
+        "Rendering und Messwerte"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Removed an avoidable frame skip, reused resize buffers, cached FFT windows, added vector metric icons and subtle graph motion. Real-world 60 FPS still needs testing.",
+              "Eliminato un salto di fotogramma evitabile, riutilizzati buffer durante il resize, memorizzate finestre FFT, aggiunte icone vettoriali ai valori e micro-movimento dei grafici. I 60 FPS effettivi restano da verificare.",
+              "Menos saltos de fotogramas, búferes reutilizados, ventanas FFT en caché, iconos de lectura y movimiento suave. Los 60 FPS reales aún deben probarse.",
+              "Sauts d’images réduits, réutilisation des tampons, fenêtres FFT en cache, icônes de mesure et mouvement léger. Les 60 FPS réels restent à tester.",
+              "Weniger Bildsprünge, wiederverwendete Puffer, FFT-Fenster-Cache, Messwertsymbole und leichte Bewegung. Reale 60 FPS noch zu prüfen."
             ]
           ]
         }
