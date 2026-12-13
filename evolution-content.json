@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 37,
+  "revision": 38,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "3.0.0",
-      "tag": "evolution-meter-x-3.0.0-test",
-      "manifestFile": "meter-x-3.0.0.manifest.json",
+      "version": "3.0.1",
+      "tag": "evolution-meter-x-3.0.1-test",
+      "manifestFile": "meter-x-3.0.1.manifest.json",
       "manifestSizeBytes": 902,
-      "manifestSha256": "682f0fb8163c849a9a98edb0e17614a34f4fc75bc40147593da98bd0b433c9a0",
+      "manifestSha256": "7e9de6f96eaedc0af12d5890dd5b2af52d03a0155c59aa2b180c7869175c631d",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1958,6 +1958,46 @@
               "Detalle decorativo adaptativo tras fotogramas lentos. 60 FPS reales y OBS/YouTube pendientes de validación.",
               "Détails adaptatifs après les images lentes. Les 60 FPS réels et OBS/YouTube restent à vérifier.",
               "Adaptive Details nach langsamen Bildern. Reale 60 FPS und OBS/YouTube müssen noch auf Hardware geprüft werden."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-evolution-301",
+      "productId": "meter-x",
+      "version": "3.0.1",
+      "date": "2026-12-13",
+      "title": [
+        "Graphics refinement",
+        "Rifinitura grafica",
+        "Refinamiento gráfico",
+        "Affinement graphique",
+        "Grafikoptimierung"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "More spacing, vector theme page icons and a compact random theme switch.",
+              "Più spaziatura, icone vettoriali nelle pagine dei temi e interruttore tema casuale compatto.",
+              "Más espacio, iconos vectoriales de temas e interruptor aleatorio compacto.",
+              "Espacement accru, icônes vectorielles des thèmes et interrupteur aléatoire compact.",
+              "Mehr Abstand, Vektorsymbole für Themenseiten und kompakter Zufallsschalter."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "Smaller optional live preview with 16 bars at a 10 FPS timer, without particle and reactive scene rendering. Main analyzer target unchanged.",
+              "Anteprima live più piccola e disattivabile, 16 barre con timer a 10 FPS, senza rendering di particelle e scene reattive. Obiettivo FPS principale invariato.",
+              "Vista previa opcional más pequeña, 16 barras a 10 FPS, sin partículas ni escenas reactivas. Objetivo de FPS principal sin cambios.",
+              "Aperçu facultatif réduit, 16 barres à 10 FPS, sans particules ni scènes réactives. Cible FPS principale inchangée.",
+              "Kleinere optionale Vorschau, 16 Balken bei 10 FPS, ohne Partikel und reaktive Szenen. Haupt-FPS-Ziel unverändert."
             ]
           ]
         }
