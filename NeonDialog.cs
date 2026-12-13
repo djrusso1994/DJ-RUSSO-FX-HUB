@@ -19,7 +19,7 @@ internal static class NeonDialog
         => Show(Application.Current?.MainWindow, message, caption, buttons, image);
 
     public static MessageBoxResult Show(Window? owner, string message, string caption = "",
-        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null, string[]? productNames = null, string[]? neutralStatuses = null, string[]? warningStatuses = null, string? productVersion = null)
+        MessageBoxButton buttons = MessageBoxButton.OK, MessageBoxImage image = MessageBoxImage.None, string? operation = null, string[]? successfulStatuses = null, string[]? productNames = null, string[]? neutralStatuses = null, string[]? warningStatuses = null, string? productVersion = null, Func<bool>? readyCheck = null)
     {
         owner=GlassModal.CurrentOwner(owner);
         Brush Resource(string name, Brush fallback)
@@ -300,8 +300,9 @@ internal static class NeonDialog
                 Add(italian ? "Sì" : "Yes", MessageBoxResult.Yes, primary: true);
                 break;
             case MessageBoxButton.OKCancel:
-                Add(italian ? "Annulla" : "Cancel", MessageBoxResult.Cancel, cancel: true);
-                Add("OK", MessageBoxResult.OK, primary: true);
+                Add(new[]{"Cancel","Annulla","Cancelar","Annuler","Abbrechen"}[lang], MessageBoxResult.Cancel, cancel: true);
+                if(readyCheck==null)Add("OK", MessageBoxResult.OK, primary: true);
+                else Add(new[]{"Check again","Verifica nuovamente","Comprobar de nuevo","Vérifier à nouveau","Erneut prüfen"}[lang], MessageBoxResult.OK, primary: true);
                 break;
             default:
                 Add(summary?new[]{"Close","Chiudi","Cerrar","Fermer","Schließen"}[lang]:"OK", MessageBoxResult.OK, primary: true, cancel: true);
@@ -315,7 +316,18 @@ internal static class NeonDialog
         outer.Child = root;
         if(System.Windows.Application.Current?.MainWindow is MainWindow sharedHub)dialog.Resources.MergedDictionaries.Add(sharedHub.Resources);
         dialog.Content = new System.Windows.Documents.AdornerDecorator{Child=outer};
-        GlassModal.ShowDialog(dialog);
+        System.Windows.Threading.DispatcherTimer? watch=null;
+        if(readyCheck!=null){
+            bool checking=false,closed=false;
+            watch=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
+            watch.Tick+=async (_,_)=>{
+                if(checking||closed)return;checking=true;
+                try{if(await System.Threading.Tasks.Task.Run(readyCheck)&&!closed){result=MessageBoxResult.OK;dialog.Close();}}catch{}finally{checking=false;}
+            };
+            dialog.Closed+=(_,_)=>{closed=true;watch.Stop();};
+            dialog.Loaded+=(_,_)=>watch.Start();
+        }
+        try{GlassModal.ShowDialog(dialog);}finally{watch?.Stop();}
         return result;
     }
 

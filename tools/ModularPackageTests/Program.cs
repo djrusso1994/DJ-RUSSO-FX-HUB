@@ -56,6 +56,9 @@ try
     byte[] Manifest(string version,params M.Component[] parts)=>JsonSerializer.SerializeToUtf8Bytes(new M.Manifest(1,"test",id,version,"win-x64","0.8.50",parts,parts.Sum(c=>c.archiveSizeBytes),parts.Sum(c=>c.uncompressedSizeBytes)));
     Task<string> Install(byte[] manifest,string version,IProgress<M.ProgressInfo>? progress=null)=>M.InstallAsync(manifest,id,version,"app.exe",new Version(0,8,55),settings,null,source,progress,CancellationToken.None);
 
+    Check(M.IsInsidePackage(Path.Combine(root,"app"),Path.Combine(root,"app","engine","worker.exe")),"nested worker belongs to package");
+    Check(!M.IsInsidePackage(Path.Combine(root,"app"),Path.Combine(root,"app-other","worker.exe")),"sibling is not part of package");
+    Check(M.RunningPrograms().Length==0,"empty package target list");
     var transfer=new M.TransferControl();
     using(var cancel=new CancellationTokenSource()){
         var attempt=await transfer.BeginAsync(cancel.Token);

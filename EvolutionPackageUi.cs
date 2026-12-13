@@ -61,15 +61,7 @@ public partial class MainWindow
     {
         if(OperationBusy||!HubBuildIdentity.IsTest)return;
         var folder=ManagedPackageFolder(release);
-        if(release.kind=="vst3"){
-            var daws=Process.GetProcessesByName("FL64");var daws32=Process.GetProcessesByName("FL");
-            try{if(daws.Length+daws32.Length>0){NeonDialog.Show(this,T2("Close FL Studio before installing or updating a VST3.","Chiudi FL Studio prima di installare o aggiornare un VST3.","Cierra FL Studio antes de instalar o actualizar un VST3.","Fermez FL Studio avant d’installer ou de mettre à jour un VST3.","FL Studio vor Installation oder Update schließen."),"Evolution");return;}}
-            finally{foreach(var p in daws)p.Dispose();foreach(var p in daws32)p.Dispose();}
-        }else{
-            var running=Process.GetProcessesByName(Path.GetFileNameWithoutExtension(release.executable));
-            try{if(running.Length>0){NeonDialog.Show(this,T2("Close the application first.","Chiudi prima il programma.","Cierra primero el programa.","Fermez d’abord l’application.","Zuerst die Anwendung schließen."),"Evolution");return;}}
-            finally{foreach(var p in running)p.Dispose();}
-        }
+        if(!WaitForPackageClosure(ProtectionTarget(release)))return;
         var previous=ManagedPackageReceipt(release);
         if(previous!=null&&Version.Parse(previous.version)>Version.Parse(release.version))return;
         if(NeonDialog.Show(this,T2("Install or update the verified package in the managed folder? Stable files are not changed.","Installare o aggiornare il pacchetto verificato nella cartella gestita? I file stabili non verranno modificati.","¿Instalar o actualizar el paquete verificado en la carpeta gestionada? No se cambian archivos estables.","Installer ou mettre à jour le paquet vérifié dans le dossier géré ? Les fichiers stables sont préservés.","Geprüftes Paket im verwalteten Ordner installieren oder aktualisieren? Stabile Dateien bleiben unverändert.")+"\n\n"+OfficialProductName(release.productId)+" · v"+release.version+"\n"+folder,OfficialProductName(release.productId),MessageBoxButton.YesNo,MessageBoxImage.Question,operation:"install",productVersion:release.version)!=MessageBoxResult.Yes)return;
@@ -106,7 +98,7 @@ public partial class MainWindow
             lastDownloadedFolder=installed;pluginDownloadCanStop=false;UpdatePluginDownloadStop();PluginDownloadProgress.Value=100;InlineProgressStatus.Text="100%";await CompleteSharedOperationAsync();
             NeonToast.Show(this,previous!=null&&previous.version!=release.version?T2("Update verified","Aggiornamento verificato","Actualización verificada","Mise à jour vérifiée","Update geprüft"):previous!=null?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft"):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"),product:OfficialProductName(release.productId)+" · v"+release.version,operation:previous!=null&&previous.version!=release.version?"update":"install");
         }catch(OperationCanceledException){NeonToast.Show(this,T2("Canceled; previous installation preserved.","Annullato; installazione precedente conservata.","Cancelado; instalación anterior conservada.","Annulé ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
-        catch(Exception ex){HubPerformanceTrace.Error("modular.install",ex);SharedOperationError();NeonDialog.Show(this,ex.Message,OfficialProductName(release.productId),MessageBoxButton.OK,MessageBoxImage.Warning);}
+        catch(Exception ex){HubPerformanceTrace.Error("modular.install",ex);SharedOperationError();NeonDialog.Show(this,ProtectionError(ex),OfficialProductName(release.productId),MessageBoxButton.OK,MessageBoxImage.Warning);}
         finally{
             pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;
             PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();
@@ -116,13 +108,13 @@ public partial class MainWindow
     private async void RemoveGenericPackage(ModularPackageService.Release r)
     {
         if(OperationBusy||ManagedPackageReceipt(r)==null)return;
-        if((r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))||(r.kind=="standalone"&&ProcessRunning(Path.GetFileNameWithoutExtension(r.executable)))){NeonDialog.Show(this,T2("Close the application first.","Chiudi prima il programma.","Cierra el programa.","Fermez le programme.","Programm zuerst schließen."),OfficialProductName(r.productId));return;}
+        if(!WaitForPackageClosure(ProtectionTarget(r)))return;
         if(NeonDialog.Show(this,T2("Remove verified package files and downloads? Personal and modified files are preserved.","Rimuovere i file verificati e i download? I file personali e modificati saranno conservati.","¿Eliminar archivos verificados y descargas?","Supprimer les fichiers vérifiés et téléchargements ?","Geprüfte Dateien und Downloads entfernen?"),OfficialProductName(r.productId),MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove",productVersion:ManagedPackageReceipt(r)?.version)!=MessageBoxResult.Yes)return;
         StartOperationFocus("remove",r.productId);using var removalCts=new CancellationTokenSource();pluginDownloadCancellation=removalCts;pluginDownloadUserStopped=false;
         pluginDownloadInProgress=true;pluginDownloadCanStop=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;InlineProgressStatus.Text=T2("Removing verified files…","Rimozione file verificati…","Eliminando archivos…","Suppression des fichiers…","Dateien werden entfernt…");UpdateSelectedProductPanel();
         try{var bytes=await RemoveManagedWithProgressAsync(r.productId,r.kind,removalCts);await CompleteSharedOperationAsync();NeonToast.Show(this,T2("Removed · freed ","Rimosso · liberati ","Eliminado · liberados ","Supprimé · libérés ","Entfernt · freigegeben ")+(bytes/1048576d).ToString("F1")+" MB",product:OfficialProductName(r.productId),operation:"remove");}
         catch(OperationCanceledException){NeonToast.Show(this,T2("Removal canceled before file changes.","Rimozione annullata prima delle modifiche.","Eliminación cancelada antes de cambios.","Suppression annulée avant modification.","Entfernung vor Änderungen abgebrochen."));}
-        catch(Exception ex){NeonDialog.Show(this,ex.Message,OfficialProductName(r.productId),MessageBoxButton.OK,MessageBoxImage.Warning);}
+        catch(Exception ex){NeonDialog.Show(this,ProtectionError(ex),OfficialProductName(r.productId),MessageBoxButton.OK,MessageBoxImage.Warning);}
         finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;UpdatePluginDownloadStop();Refresh();}
     }
     private async void LaunchGenericPackage(ModularPackageService.Release r)

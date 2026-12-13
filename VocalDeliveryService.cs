@@ -130,7 +130,7 @@ internal static partial class ModularPackageService
             PreserveUserFiles(current,stage,old,files,ct);
             var receipt=new Receipt(VocalId,d.version,VocalExe,files[VocalExe],new Dictionary<string,string>{{"delivery",Convert.ToHexString(SHA256.HashData(descriptor))},{"app",d.app.sha256},{"runtime",d.@lock.sha256}},files);
             File.WriteAllBytes(Path.Combine(stage,ReceiptName),JsonSerializer.SerializeToUtf8Bytes(receipt,Json));
-            ct.ThrowIfCancellationRequested();progress?.Report(new("commit","VOCAL REMOVER X",1,1,0));
+            ct.ThrowIfCancellationRequested();RequirePackageClosed(current,VocalExe,"standalone");ct.ThrowIfCancellationRequested();progress?.Report(new("commit","VOCAL REMOVER X",1,1,0));
             string? backup=null;
             if(Directory.Exists(current)){Directory.CreateDirectory(backups);backup=Path.Combine(backups,DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));Directory.Move(current,backup);}
             try{Directory.Move(stage,current);}catch{if(backup!=null&&!Directory.Exists(current))Directory.Move(backup,current);throw;}

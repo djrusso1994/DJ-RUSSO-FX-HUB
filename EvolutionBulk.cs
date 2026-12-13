@@ -55,9 +55,8 @@ public partial class MainWindow{
         var queue=BulkTargets(remove,mode).OrderBy(r=>FocusIds(r).Where(order.ContainsKey).Select(id=>order[id]).DefaultIfEmpty(int.MaxValue).Min()).ToArray();
         bool localVocal=!queue.Any(r=>r.productId==VocalPreview.ProductId)&&(remove?VocalUiManaged:HasVocalDelivery&&(mode=="update"?VocalUiManaged&&HasEvolutionUpdate(VocalPreview.ProductId):mode=="repair"?VocalUiManaged&&!HasEvolutionUpdate(VocalPreview.ProductId):!VocalUiManaged));
         int total=queue.Length+(localVocal?1:0);if(total==0)return;
-        if(queue.Any(r=>r.kind=="vst3")&&(ProcessRunning("FL64")||ProcessRunning("FL"))){
-            NeonDialog.Show(this,T2("Close FL Studio before modifying VST3s.","Chiudi FL Studio prima di modificare i VST3.","Cierra FL Studio antes de modificar VST3.","Fermez FL Studio avant de modifier les VST3.","FL Studio vor VST3-Änderungen schließen."),"Evolution");return;
-        }
+        var targets=queue.Select(ProtectionTarget).Concat(localVocal?new[]{VocalProtectionTarget()}:Array.Empty<ModularPackageService.RunningPackageTarget>()).ToArray();
+        if(!WaitForPackageClosure(targets))return;
         var displayNames=queue.Select(r=>OfficialProductName(r.productId)+" · v"+(remove?ManagedPackageReceipt(r)?.version??r.version:r.version)).Concat(localVocal?new[]{"VOCAL REMOVER X · v"+(remove?VocalUiVersion:AvailableVocalVersion)}:Array.Empty<string>()).ToArray();
         if(NeonDialog.Show(this,(remove?T2("Remove verified managed files and downloads? Stable products and personal files are preserved.","Eliminare i file verificati e i download dei prodotti gestiti? Prodotti stabili e file personali conservati.","¿Eliminar archivos verificados y descargas?","Supprimer les fichiers vérifiés et téléchargements ?","Geprüfte Dateien und Downloads entfernen?"):mode=="update"?T2("Update installed managed products?","Aggiornare i prodotti gestiti installati?","¿Actualizar productos instalados?","Mettre à jour les produits installés ?","Installierte Produkte aktualisieren?"):mode=="repair"?T2("Verify and repair installed current-version packages?","Verificare e riparare i pacchetti installati alla versione corrente?","¿Verificar y reparar paquetes instalados?","Vérifier et réparer les paquets installés ?","Installierte Pakete prüfen und reparieren?"):T2("Download and install available modular products? Existing stable files are preserved.","Scaricare e installare i prodotti modulari disponibili? I file stabili restano invariati.","¿Descargar e instalar productos modulares?","Télécharger et installer les produits modulaires ?","Verfügbare modulare Produkte herunterladen und installieren?"))+"\n\n"+T2("Packages: ","Pacchetti: ","Paquetes: ","Paquets : ","Pakete: ")+total,"DJ RUSSO FX HUB",MessageBoxButton.YesNo,remove?MessageBoxImage.Warning:MessageBoxImage.Question,operation:remove?"remove":mode,productNames:displayNames)!=MessageBoxResult.Yes)return;
         var outcomes=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);long removedBytes=0;int completed=0;string previous=selectedProductId;
@@ -93,8 +92,8 @@ public partial class MainWindow{
                     InlineProgressStatus.Text=phase+" · "+LocalizedComponent(q.component)+(q.total>0?" · "+PluginDownloadProgress.Value.ToString("F0")+"%":"")+TransferDetail(q)+VerificationDetails(q);
                 });
                 try{
-                    if(r.kind=="vst3"&&(ProcessRunning("FL64")||ProcessRunning("FL")))throw new IOException("FL Studio is running.");
-                    if(r.kind=="standalone"&&ProcessRunning(Path.GetFileNameWithoutExtension(r.executable)))throw new IOException("Application is running.");
+                    if(!WaitForPackageClosure(ProtectionTarget(r)))throw new OperationCanceledException();
+                    cts.Token.ThrowIfCancellationRequested();
                     if(remove){
                         var bytesRemoved=await RemoveManagedWithProgressAsync(r.productId,r.kind,cts);
                         removedBytes=checked(removedBytes+bytesRemoved);
@@ -108,7 +107,7 @@ public partial class MainWindow{
                         if(r.productId==VocalPreview.ProductId){VocalPreview.SaveLink(installed);vocalPreviewFolder=installed;await RefreshVocalUiStateAsync();}
                     }
                     pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();outcomes[r.productId]=success;
-                }catch(OperationCanceledException){outcomes[r.productId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.modular",ex);SharedOperationError();outcomes[r.productId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+ex.Message;}
+                }catch(OperationCanceledException){outcomes[r.productId]=bulkSkipRequested&&!queueCts.IsCancellationRequested?skipped:cancelled;if(queueCts.IsCancellationRequested)throw;}catch(Exception ex){HubPerformanceTrace.Error("bulk.modular",ex);SharedOperationError();outcomes[r.productId]=T2("Failed","Errore","Error","Échec","Fehler")+" — "+ProtectionError(ex);}
                 FinishBulkFocus(outcomes.TryGetValue(r.productId,out var outcome)&&outcome==success?"ok":outcome==skipped?"skip":"error");
                 completed++;EvolutionBulkProgress.Value=100d*completed/total;
             }
@@ -117,7 +116,8 @@ public partial class MainWindow{
                 ShellSectionStatus.Text=(completed+1)+"/"+total+" · VOCAL REMOVER X · "+FocusVerb(focusMode);InlineProgressStatus.Text=T2("Preparing…","Preparazione…","Preparando…","Préparation…","Vorbereitung…");
                 GlobalOperationProgress.ResetAppearance();PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.Value=0;PluginDownloadProgress.IsIndeterminate=true;pluginDownloadCanStop=true;modularTransfer=null;modularTransferPhase=false;UpdatePluginDownloadStop();
                 try{
-                    if(VocalProcessRunning())throw new IOException("Vocal Remover X is running.");
+                    if(!WaitForPackageClosure(VocalProtectionTarget()))throw new OperationCanceledException();
+                    cts.Token.ThrowIfCancellationRequested();
                     if(remove){
                         var bytesRemoved=await RemoveManagedWithProgressAsync(VocalPreview.ProductId,"standalone",cts);removedBytes=checked(removedBytes+bytesRemoved);
                         VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();

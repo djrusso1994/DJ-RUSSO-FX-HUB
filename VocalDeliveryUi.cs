@@ -48,6 +48,7 @@ public partial class MainWindow{
         if(VocalPreviewDetected){evolutionRead.Remove("vocal-repair@"+VocalUiVersion);SaveEvolutionRead();}
     }
     private string VocalInstallError(Exception ex){
+        if(ex is ModularPackageService.PackageInUseException)return ProtectionError(ex);
         string message=ex.ToString();
         string detail=message.Contains("TLS_CERTIFICATE",StringComparison.OrdinalIgnoreCase)||message.Contains("CERTIFICATE_VERIFY_FAILED",StringComparison.OrdinalIgnoreCase)
             ?T2("The download server certificate could not be verified. Secure retries failed. Check the Windows trust store or network proxy, then repair.","Impossibile verificare il certificato del server. I tentativi sicuri non sono riusciti. Verifica i certificati Windows o il proxy di rete, poi ripara.","No se pudo verificar el certificado del servidor. Fallaron los reintentos seguros. Comprueba los certificados de Windows o el proxy y repara.","Le certificat du serveur n’a pas pu être vérifié. Les tentatives sécurisées ont échoué. Vérifiez les certificats Windows ou le proxy, puis réparez.","Serverzertifikat konnte nicht geprüft werden. Sichere Wiederholungen fehlgeschlagen. Windows-Zertifikate oder Proxy prüfen, dann reparieren.")
@@ -60,7 +61,7 @@ public partial class MainWindow{
     }
     private async void RunVocalDelivery(){
         if(OperationBusy||!HasVocalDelivery)return;
-        if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X first.","Chiudi Vocal Remover X prima di continuare.","Cierra Vocal Remover X primero.","Fermez Vocal Remover X.","Vocal Remover X zuerst schließen."),"VOCAL REMOVER X");return;}
+        if(!WaitForPackageClosure(VocalProtectionTarget()))return;
         StartOperationFocus(VocalUiManaged?(HasEvolutionUpdate(VocalPreview.ProductId)?"update":"repair"):"install",VocalPreview.ProductId);
         pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
         using var cts=new CancellationTokenSource();pluginDownloadCancellation=cts;modularTransfer=null;modularTransferPhase=false;

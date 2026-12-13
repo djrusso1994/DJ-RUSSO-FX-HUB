@@ -148,7 +148,7 @@ public partial class MainWindow{
  {
   if(OperationBusy||!HubBuildIdentity.IsTest)return;
   if(!local&&HasVocalDelivery){RunVocalDelivery();return;}
-  if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X before installing or updating.","Chiudi Vocal Remover X prima di installare o aggiornare.","Cierra Vocal Remover X antes de instalar o actualizar.","Fermez Vocal Remover X avant l’installation.","Vocal Remover X vor der Installation schließen."),"VOCAL REMOVER X");return;}
+  if(!WaitForPackageClosure(VocalProtectionTarget()))return;
   var release=local?null:VocalOnlineRelease();bool repair=!local&&release==null&&VocalUiOwnerRepair;
   if(repair)local=true;
   if(!local&&release==null)return;
@@ -168,7 +168,7 @@ public partial class MainWindow{
     source=Path.GetDirectoryName(manifestPath)!;
     if(!repair&&VocalUiManaged&&System.Version.Parse(VocalUiVersion)>System.Version.Parse(VocalPreview.Version))throw new InvalidDataException("Local package is older than the installed version.");
    }else if(release==null)return;
-  }catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
+  }catch(Exception ex){NeonDialog.Show(this,ProtectionError(ex),"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);return;}
   StartOperationFocus(VocalUiManaged?(HasEvolutionUpdate(VocalPreview.ProductId)?"update":"repair"):"install",VocalPreview.ProductId);
   pluginDownloadInProgress=true;pluginDownloadCanStop=true;pluginDownloadUserStopped=false;
   using var cancellation=new System.Threading.CancellationTokenSource();pluginDownloadCancellation=cancellation;
@@ -217,19 +217,19 @@ public partial class MainWindow{
    InlineProgressStatus.Text="100%";pluginDownloadCanStop=false;UpdatePluginDownloadStop();await CompleteSharedOperationAsync();
    NeonToast.Show(this,repair&&repairedFiles==0?T2("No repair needed — all files verified","Nessuna riparazione necessaria — tutti i file verificati","No se necesita reparar — archivos verificados","Aucune réparation nécessaire — fichiers vérifiés","Keine Reparatur nötig — Dateien geprüft"):repair?T2("Repair verified","Riparazione verificata","Reparación verificada","Réparation vérifiée","Reparatur geprüft")+(repairedFiles>0?" · "+repairedFiles+" "+T2("files restored","file ripristinati","archivos restaurados","fichiers restaurés","Dateien wiederhergestellt"):""):T2("Installation verified","Installazione verificata","Instalación verificada","Installation vérifiée","Installation geprüft"),product:"VOCAL REMOVER X · v"+parsed.version,operation:repair?"repair":"install");
   }catch(OperationCanceledException){NeonToast.Show(this,T2("Operation canceled; previous installation preserved.","Operazione annullata; installazione precedente conservata.","Operación cancelada; instalación anterior conservada.","Opération annulée ; installation précédente conservée.","Abgebrochen; vorherige Installation bleibt erhalten."));}
-  catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);SharedOperationError();NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  catch(Exception ex){HubPerformanceTrace.Error("vocal.modular.install",ex);SharedOperationError();NeonDialog.Show(this,ProtectionError(ex),"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;modularTransfer=null;modularTransferPhase=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;UpdatePluginDownloadStop();Refresh();}
  }
  private async void RemoveVocalInstallation(){
   if(!VocalPreview.IsManagedFolder(vocalPreviewFolder)){UnlinkVocalPreview();return;}
-  if(VocalProcessRunning()){NeonDialog.Show(this,T2("Close Vocal Remover X first.","Chiudi prima Vocal Remover X.","Cierra Vocal Remover X.","Fermez Vocal Remover X.","Vocal Remover X zuerst schließen."),"VOCAL REMOVER X");return;}
+  if(!WaitForPackageClosure(VocalProtectionTarget()))return;
   if(OperationBusy)return;
   if(NeonDialog.Show(this,T2("Uninstall Vocal and remove verified program files, downloads and backups? Modified or personal files are preserved.","Disinstallare Vocal ed eliminare i file verificati del programma, i download e i backup? I file modificati o personali saranno conservati.","¿Desinstalar Vocal y eliminar archivos verificados, descargas y copias? Se conservan archivos personales.","Désinstaller Vocal et supprimer les fichiers vérifiés, téléchargements et sauvegardes ? Les fichiers personnels sont conservés.","Vocal deinstallieren und geprüfte Dateien, Downloads und Sicherungen entfernen? Persönliche Dateien bleiben erhalten."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Warning,operation:"remove",productVersion:VocalUiVersion)!=MessageBoxResult.Yes)return;
   StartOperationFocus("remove",VocalPreview.ProductId);using var removalCts=new System.Threading.CancellationTokenSource();pluginDownloadCancellation=removalCts;pluginDownloadUserStopped=false;
   pluginDownloadInProgress=true;pluginDownloadCanStop=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;InlineProgressStatus.Text=T2("Removing verified files…","Rimozione file verificati…","Eliminando archivos…","Suppression des fichiers…","Dateien werden entfernt…");UpdateSelectedProductPanel();
   try{long bytes=await RemoveManagedWithProgressAsync(VocalPreview.ProductId,"standalone",removalCts);VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();await CompleteSharedOperationAsync();NeonToast.Show(this,T2("Removed · ","Rimosso · ","Eliminado · ","Supprimé · ","Entfernt · ")+(bytes/1073741824d).ToString("F2")+" GB",product:"VOCAL REMOVER X",operation:"remove");}
   catch(OperationCanceledException){NeonToast.Show(this,T2("Removal canceled before file changes.","Rimozione annullata prima delle modifiche.","Eliminación cancelada antes de cambios.","Suppression annulée avant modification.","Entfernung vor Änderungen abgebrochen."));}
-  catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  catch(Exception ex){NeonDialog.Show(this,ProtectionError(ex),"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginDownloadInProgress=false;pluginDownloadCanStop=false;pluginDownloadUserStopped=false;pluginDownloadCancellation=null;PluginDownloadProgress.Visibility=Visibility.Collapsed;PluginDownloadProgress.IsIndeterminate=false;UpdatePluginDownloadStop();await RefreshVocalUiStateAsync();Refresh();}
  }
  private async void LinkVocalPreview(){
@@ -246,12 +246,12 @@ public partial class MainWindow{
  private async Task WithVocalVerification(string folder,Action action){
   if(OperationBusy)return;pluginCheckBusy=true;PluginDownloadProgress.ResetAppearance();PluginDownloadProgress.IsIndeterminate=true;PluginDownloadProgress.Visibility=Visibility.Visible;InlineProgressStatus.Text=T2("Verifying application…","Verifica applicazione…","Verificando aplicación…","Vérification…","Anwendung prüfen…");UpdateSelectedProductPanel();
   try{await Task.Run(()=>VocalPreview.Verify(folder));action();await RefreshVocalUiStateAsync();}
-  catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
+  catch(Exception ex){NeonDialog.Show(this,ProtectionError(ex),"VOCAL REMOVER X",MessageBoxButton.OK,MessageBoxImage.Warning);}
   finally{pluginCheckBusy=false;PluginDownloadProgress.IsIndeterminate=false;PluginDownloadProgress.Visibility=Visibility.Collapsed;Refresh();}
  }
  private async void UnlinkVocalPreview(){
   if(NeonDialog.Show(this,T2("Unlink only? No files will be deleted.","Scollegare soltanto? Nessun file verrà eliminato.","¿Desvincular sin borrar archivos?","Délier sans supprimer les fichiers ?","Nur Verknüpfung lösen? Keine Dateien werden gelöscht."),"VOCAL REMOVER X",MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;
-  try{VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();Refresh();}catch(Exception ex){NeonDialog.Show(this,ex.Message,"VOCAL REMOVER X");}
+  try{VocalPreview.SaveLink(null);vocalPreviewFolder=null;await RefreshVocalUiStateAsync();Refresh();}catch(Exception ex){NeonDialog.Show(this,ProtectionError(ex),"VOCAL REMOVER X");}
  }
  private void OpenVocalPreviewGuide()=>OpenProductManual(VocalPreview.ProductId,"VOCAL REMOVER X");
  private System.Windows.Controls.Primitives.Popup? evolutionPopup;

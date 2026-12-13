@@ -19,6 +19,62 @@ namespace DJRussoFXHub;
 // or remote executable commands in the extraction engine.
 internal static partial class ModularPackageService
 {
+
+    // Inspect only when an operation is requested or about to change installed files.
+    // Unknown/elevated hosts may hide their modules: known DAWs are conservatively blocked.
+    private static readonly HashSet<string> KnownAudioHosts=new(StringComparer.OrdinalIgnoreCase){
+        "FL","FL64","FL64_scaled","FL Studio","Ableton Live","Cubase","Nuendo","reaper","Studio One","Studio One 7","Studio One 6","Studio One 5","Bitwig Studio","BitwigStudio","BitwigPluginHost64","BitwigPluginHost32","ProTools","Cakewalk","SONAR","Reason","Digital Performer","Waveform","Tracktion","Vienna Ensemble Pro","VSTHost","SAVIHost","PluginDoctor","Cantabile","AudioPluginHost","ilbridge","ilbridge64"
+    };
+    internal record RunningPackageTarget(string folder,string executable,string kind);
+    internal sealed class PackageInUseException : IOException {
+        internal string[] Programs {get;}
+        internal PackageInUseException(string[] programs):base("Save open projects and close these programs before modifying the package: "+string.Join(", ",programs)){Programs=programs;}
+    }
+    internal static bool IsInsidePackage(string folder,string path){
+        if(string.IsNullOrWhiteSpace(folder)||string.IsNullOrWhiteSpace(path))return false;
+        try{
+            string root=Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder))+Path.DirectorySeparatorChar;
+            return Path.GetFullPath(path).StartsWith(root,OperatingSystem.IsWindows()?StringComparison.OrdinalIgnoreCase:StringComparison.Ordinal);
+        }catch{return false;}
+    }
+    private static bool IsAudioHost(string name)=>KnownAudioHosts.Contains(name)
+        ||name.StartsWith("Ableton Live ",StringComparison.OrdinalIgnoreCase)
+        ||name.StartsWith("Cubase",StringComparison.OrdinalIgnoreCase)
+        ||name.StartsWith("Nuendo",StringComparison.OrdinalIgnoreCase)
+        ||name.StartsWith("Studio One",StringComparison.OrdinalIgnoreCase)
+        ||name.StartsWith("BitwigPluginHost",StringComparison.OrdinalIgnoreCase);
+    internal static string[] RunningPrograms(params RunningPackageTarget[] targets){
+        if(targets.Length==0)return Array.Empty<string>();
+        var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool vst=targets.Any(t=>t.kind=="vst3");
+        var processes=Process.GetProcesses();
+        try{
+            foreach(var p in processes){
+                try{
+                    if(p.Id==Environment.ProcessId||p.HasExited)continue;
+                    string name=p.ProcessName;
+                    bool match=targets.Any(t=>t.kind!="vst3"&&Same(Path.GetFileNameWithoutExtension(t.executable),name))||(vst&&IsAudioHost(name));
+                    if(!match){
+                        try{string? image=p.MainModule?.FileName;match=image!=null&&targets.Any(t=>IsInsidePackage(t.folder,image));}catch{}
+                    }
+                    if(!match&&vst&&OperatingSystem.IsWindows()){
+                        try{
+                            foreach(ProcessModule module in p.Modules){
+                                if(targets.Any(t=>t.kind=="vst3"&&IsInsidePackage(t.folder,module.FileName))){match=true;break;}
+                            }
+                        }catch{}
+                    }
+                    if(match&&!p.HasExited)names.Add(name);
+                }catch{}
+            }
+        }finally{foreach(var p in processes)p.Dispose();}
+        return names.OrderBy(n=>n,StringComparer.OrdinalIgnoreCase).ToArray();
+    }
+    internal static void RequirePackageClosed(string folder,string executable,string kind){
+        var running=RunningPrograms(new RunningPackageTarget(folder,executable,kind));
+        if(running.Length>0)throw new PackageInUseException(running);
+    }
+
     internal record Release(string productId,string version,string tag,string manifestFile,long manifestSizeBytes,string manifestSha256,string executable,string kind="standalone",string[]? effectIds=null);
     internal record Asset(string fileName,long sizeBytes,string sha256);
     internal record Component(string id,string version,string format,long archiveSizeBytes,string archiveSha256,long uncompressedSizeBytes,int fileCount,Asset inventory,Asset[] parts);
@@ -401,6 +457,7 @@ internal static partial class ModularPackageService
         if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         if(damaged.Count==0){progress?.Report(new ProgressInfo("repair-result","",1,1,0,0,totalFiles,clock.Elapsed.TotalSeconds));return true;}
+        RequirePackageClosed(current,old.executable,release?.kind??"standalone");
         string backup=Path.Combine(backups,"repair-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
         SafeTree(backup);Directory.CreateDirectory(backup);
         var moved=new List<(string target,string saved,bool hadOriginal,bool installed)>();
@@ -467,6 +524,8 @@ internal static partial class ModularPackageService
             File.WriteAllBytes(Path.Combine(stage,ReceiptName),JsonSerializer.SerializeToUtf8Bytes(receipt,Json));
             if(control!=null)await control.WaitAsync(ct).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
+            RequirePackageClosed(current,executable,release?.kind??"standalone");
+            ct.ThrowIfCancellationRequested();
             progress?.Report(new ProgressInfo("commit","",1,1,0));
             if(Directory.Exists(current)){
                 Directory.CreateDirectory(backups);backup=Path.Combine(backups,DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
@@ -515,7 +574,7 @@ internal static partial class ModularPackageService
         }
         // No changes before this checkpoint. Once the installation is archived, complete this product
         // atomically from the UI's perspective; a queued cancellation stops before the next product.
-        ct.ThrowIfCancellationRequested();beginCommit?.Invoke();ct.ThrowIfCancellationRequested();
+        ct.ThrowIfCancellationRequested();RequirePackageClosed(current,currentReceipt.executable,kind);ct.ThrowIfCancellationRequested();beginCommit?.Invoke();ct.ThrowIfCancellationRequested();
         Directory.CreateDirectory(backups);
         string archived=Path.Combine(backups,"removed-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N"));
         SafeTree(current);SafeTree(archived);Directory.Move(current,archived);
@@ -575,7 +634,8 @@ internal static partial class ModularPackageService
     internal static void ArchiveInstallation(string settings,string productId,string kind="standalone")
     {
         var root=ProductRoot(settings,productId);var current=InstalledFolder(settings,productId,kind);
-        if(ReadReceipt(current,productId)==null)throw new IOException("No verified managed installation.");
+        var receipt=ReadReceipt(current,productId)??throw new IOException("No verified managed installation.");
+        RequirePackageClosed(current,receipt.executable,kind);
         var backups=Path.Combine(root,"backups");SafeTree(backups);Directory.CreateDirectory(backups);
         Directory.Move(current,Path.Combine(backups,"removed-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff")+"-"+Guid.NewGuid().ToString("N")));
     }
