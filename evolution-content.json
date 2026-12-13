@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 40,
+  "revision": 41,
   "themes": [
     {
       "id": "neon-ghost",
@@ -937,127 +937,16 @@
       ]
     },
     {
-      "id": "meter-x-liquid-glass-127",
+      "id": "meter-x-evolution-303",
       "productId": "meter-x",
-      "version": "1.2.7",
-      "date": "2026-12-11",
+      "version": "3.0.3",
+      "date": "2026-12-13",
       "title": [
-        "Liquid Glass visual update",
-        "Aggiornamento grafico Liquid Glass",
-        "Actualización visual Liquid Glass",
-        "Mise à jour visuelle Liquid Glass",
-        "Liquid-Glass-Designupdate"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Rounded satin-glass panels, subtle highlights and vector controls.",
-              "Pannelli in vetro satinato arrotondati, riflessi delicati e controlli vettoriali.",
-              "Paneles de vidrio satinado redondeados, reflejos suaves y controles vectoriales.",
-              "Panneaux en verre satiné arrondis, reflets subtils et commandes vectorielles.",
-              "Abgerundete Satin-Glass-Panels, dezente Glanzlichter und Vektorsteuerungen."
-            ]
-          ]
-        },
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Eco, Balanced and Ultra graphics profiles saved with existing preferences.",
-              "Profili grafici Eco, Bilanciato e Ultra salvati con le impostazioni esistenti.",
-              "Perfiles gráficos Eco, Equilibrado y Ultra guardados con los ajustes existentes.",
-              "Profils graphiques Eco, Équilibré et Ultra enregistrés avec les préférences existantes.",
-              "Grafikprofile Eco, Ausgewogen und Ultra werden mit den Einstellungen gespeichert."
-            ]
-          ]
-        },
-        {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Executable version metadata now matches the application version.",
-              "I metadati dell'eseguibile corrispondono alla versione dell'applicazione.",
-              "Los metadatos del ejecutable coinciden con la versión de la aplicación.",
-              "Les métadonnées de l'exécutable correspondent à la version de l'application.",
-              "Die EXE-Versionsmetadaten stimmen jetzt mit der Anwendungsversion überein."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-neon-ghost-128",
-      "productId": "meter-x",
-      "version": "1.2.8",
-      "date": "2026-12-11",
-      "title": [
-        "Neon Ghost redesign",
-        "Restyling Neon Ghost",
-        "Rediseño Neon Ghost",
-        "Refonte Neon Ghost",
-        "Neon Ghost Neugestaltung"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Rounded glass window and panels, scalable brand typography and dark custom settings.",
-              "Finestra e pannelli in vetro arrotondati, scritte scalabili e impostazioni scure personalizzate.",
-              "Ventana y paneles de vidrio redondeados, tipografía escalable y ajustes oscuros personalizados.",
-              "Fenêtre et panneaux arrondis, typographie vectorielle et paramètres sombres personnalisés.",
-              "Abgerundetes Glasfenster, skalierbare Schrift und dunkle Einstellungen."
-            ],
-            [
-              "Subtle animated particles in Balanced and Ultra; Eco stays lightweight.",
-              "Particelle animate discrete in Bilanciato e Ultra; Eco resta leggero.",
-              "Partículas animadas discretas en Equilibrado y Ultra; Eco sigue ligero.",
-              "Particules discrètes en Équilibré et Ultra ; Eco reste léger.",
-              "Dezente animierte Partikel in Ausgewogen und Ultra; Eco bleibt schlank."
-            ]
-          ]
-        },
-        {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Adaptive spectrum and correlation scales; improved peak/RMS layout.",
-              "Scale adattive di spettro e correlazione; disposizione Peak/RMS migliorata.",
-              "Escalas adaptables de espectro y correlación; diseño Peak/RMS mejorado.",
-              "Échelles adaptatives du spectre et de la corrélation ; disposition Peak/RMS améliorée.",
-              "Adaptive Spektrum- und Korrelationsskalen; verbessertes Peak/RMS-Layout."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Batched waveform and spectrogram drawing; audio capture and FFT unchanged.",
-              "Disegno ottimizzato di waveform e spettrogramma; acquisizione audio e FFT invariate.",
-              "Dibujo optimizado de forma de onda y espectrograma; captura de audio y FFT sin cambios.",
-              "Rendu optimisé de la forme d’onde et du spectrogramme ; capture audio et FFT inchangées.",
-              "Optimierte Wellenform- und Spektrogrammdarstellung; Audioaufnahme und FFT unverändert."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-neon-ghost-200",
-      "productId": "meter-x",
-      "version": "2.0.0",
-      "date": "2026-12-11",
-      "title": [
-        "Neon Ghost Evolution",
-        "Neon Ghost Evolution",
-        "Neon Ghost Evolution",
-        "Neon Ghost Evolution",
-        "Neon Ghost Evolution"
+        "Neon Ghost Evolution – cumulative update",
+        "Neon Ghost Evolution – aggiornamento cumulativo",
+        "Neon Ghost Evolution – actualización acumulativa",
+        "Neon Ghost Evolution – mise à jour cumulative",
+        "Neon Ghost Evolution – kumulatives Update"
       ],
       "status": "preview",
       "sections": [
@@ -1065,18 +954,25 @@
           "kind": "new",
           "lines": [
             [
-              "Redesigned analyzer panels with adjustable particles, glass styling and four color themes.",
-              "Pannelli degli analizzatori ridisegnati, Particular e Liquid Glass regolabili e quattro temi cromatici.",
-              "Paneles de análisis rediseñados, partículas y cristal ajustables y cuatro temas de color.",
-              "Panneaux redessinés, particules et verre réglables, quatre thèmes de couleurs.",
-              "Neu gestaltete Analysefelder, einstellbare Partikel und Glasoptik sowie vier Farbthemen."
+              "28 selectable analyzers, including live piano, spectrum, tempo, stereo and dynamics. LUFS, True Peak and key are preliminary estimates; MIDI is not included.",
+              "28 analizzatori selezionabili, inclusi piano live, spettro, tempo, stereo e dinamica. LUFS, True Peak e tonalità sono stime preliminari; MIDI non incluso.",
+              "28 analizadores seleccionables, incluidos piano en vivo, espectro, tempo, estéreo y dinámica. LUFS, True Peak y tonalidad son estimaciones preliminares; MIDI no incluido.",
+              "28 analyseurs sélectionnables, dont piano live, spectre, tempo, stéréo et dynamique. LUFS, True Peak et tonalité sont des estimations préliminaires ; MIDI non inclus.",
+              "28 wählbare Analyzer, darunter Live-Piano, Spektrum, Tempo, Stereo und Dynamik. LUFS, True Peak und Tonart sind vorläufige Schätzungen; kein MIDI."
             ],
             [
-              "Six settings sections, original logo and a five-language user guide.",
-              "Sei schede delle impostazioni, logo originale e guida in cinque lingue.",
-              "Seis secciones de ajustes, logotipo original y guía en cinco idiomas.",
-              "Six rubriques de réglages, logo original et guide en cinq langues.",
-              "Sechs Einstellungsbereiche, Originallogo und Handbuch in fünf Sprachen."
+              "30 themes in a single adaptive gallery, preserving previous theme IDs.",
+              "30 temi in una sola griglia adattiva, conservando gli identificativi dei temi precedenti.",
+              "30 temas en una galería adaptable, conservando los identificadores anteriores.",
+              "30 thèmes dans une galerie adaptative, identifiants précédents conservés.",
+              "30 Themen in einem adaptiven Raster, bisherige IDs bleiben erhalten."
+            ],
+            [
+              "180 Particular presets, 100 scenes and 12 Motion effects; optional random selection, intensity and reactive effects controls.",
+              "180 preset Particular, 100 scene e 12 effetti Motion; selezione casuale facoltativa, intensità e controlli degli effetti reattivi.",
+              "180 presets Particular, 100 escenas y 12 efectos Motion; selección aleatoria opcional, intensidad y controles reactivos.",
+              "180 presets Particular, 100 scènes et 12 effets Motion ; sélection aléatoire facultative, intensité et contrôles réactifs.",
+              "180 Particular-Presets, 100 Szenen und 12 Motion-Effekte; optionaler Zufall, Intensität und reaktive Effektregler."
             ],
             [
               "Horizontal, vertical and Studio layouts; double-click a title to focus an analyzer.",
@@ -1112,25 +1008,34 @@
               "Click-through con recuperación Ctrl+Alt+M e historial RMS en paneles grandes.",
               "Click-through avec retour Ctrl+Alt+M et historique RMS dans les grands panneaux.",
               "Click-through mit Ctrl+Alt+M und RMS-Verlauf in größeren Anzeigen."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Automatic idle refresh reduction and optional FPS display.",
-              "Riduzione automatica del refresh in inattività e visualizzazione opzionale degli FPS.",
-              "Reducción automática de actualización en reposo y visualización opcional de FPS.",
-              "Réduction automatique du rafraîchissement au repos et affichage facultatif des FPS.",
-              "Automatisch reduziertes Aktualisieren im Leerlauf und optionale FPS-Anzeige."
             ],
             [
-              "Optional CPU monitor and automatic reconnection when the default playback device changes.",
-              "Monitor CPU opzionale e riconnessione automatica quando cambia l'uscita predefinita.",
-              "Monitor CPU opcional y reconexión automática al cambiar la salida predeterminada.",
-              "Moniteur CPU facultatif et reconnexion automatique lors du changement de sortie par défaut.",
-              "Optionale CPU-Anzeige und automatische Wiederverbindung beim Wechsel der Standardausgabe."
+              "Independent bass, mids and highs controls from 0 to 100%; adaptive peak response and Drop Boost affect visuals only.",
+              "Controlli indipendenti bassi, medi e alti da 0 a 100%; risposta adattiva ai picchi e Drop Boost solo grafici.",
+              "Controles independientes de graves, medios y agudos de 0 a 100%; respuesta adaptativa y Drop Boost solo visuales.",
+              "Réglages indépendants des basses, médiums et aigus de 0 à 100 % ; réponse adaptative et Drop Boost uniquement visuels.",
+              "Separate Bass-, Mitten- und Höhenregler von 0 bis 100 %; adaptive Spitzenreaktion und Drop Boost nur visuell."
+            ],
+            [
+              "Click-through opacity adjustable from 30% to 100%, default 85%, with short fade and hotkey restoration. Layered overlay uses GDI compatibility rendering.",
+              "Opacità click-through regolabile dal 30% al 100%, predefinita 85%, con dissolvenza e ripristino tramite scorciatoia. La finestra trasparente usa GDI.",
+              "Opacidad click-through del 30% al 100%, 85% por defecto, con fundido y atajo de restauración. Superposición con GDI.",
+              "Opacité click-through de 30 à 100 %, 85 % par défaut, avec fondu et raccourci de restauration. Superposition avec GDI.",
+              "Click-through-Deckkraft von 30 bis 100 %, Standard 85 %, mit Einblenden und Tastenkürzel. Overlay nutzt GDI."
+            ],
+            [
+              "Ten-second live Analyzer reports FPS and CPU-side rendering times for individual analyzers; TXT export.",
+              "Analyzer live di dieci secondi con FPS e tempi CPU di rendering dei singoli analizzatori; esportazione TXT.",
+              "Analyzer de diez segundos con FPS y tiempos CPU de dibujo de cada analizador; exportación TXT.",
+              "Analyzer en direct de dix secondes avec FPS et temps CPU par analyseur ; export TXT.",
+              "Zehn Sekunden Live-Analyzer mit FPS und CPU-Zeiten je Analysator; TXT-Export."
+            ],
+            [
+              "Eco, Balanced and Ultra graphics profiles saved with existing preferences.",
+              "Profili grafici Eco, Bilanciato e Ultra salvati con le impostazioni esistenti.",
+              "Perfiles gráficos Eco, Equilibrado y Ultra guardados con los ajustes existentes.",
+              "Profils graphiques Eco, Équilibré et Ultra enregistrés avec les préférences existantes.",
+              "Grafikprofile Eco, Ausgewogen und Ultra werden mit den Einstellungen gespeichert."
             ]
           ]
         },
@@ -1138,33 +1043,19 @@
           "kind": "improved",
           "lines": [
             [
-              "Improved settings rendering and clearer peak level indications.",
-              "Rendering delle impostazioni migliorato e indicazioni dei livelli di picco più leggibili.",
-              "Renderizado de ajustes mejorado e indicaciones de pico más claras.",
-              "Rendu des réglages amélioré et indications de crête plus lisibles.",
-              "Verbesserte Einstellungsdarstellung und klarere Spitzenpegelanzeigen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-reactive-201",
-      "productId": "meter-x",
-      "version": "2.0.1",
-      "date": "2026-12-12",
-      "title": [
-        "Reactive interface",
-        "Interfaccia reattiva",
-        "Interfaz reactiva",
-        "Interface réactive",
-        "Reaktive Oberfläche"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
+              "Six settings sections, original logo and a five-language user guide.",
+              "Sei schede delle impostazioni, logo originale e guida in cinque lingue.",
+              "Seis secciones de ajustes, logotipo original y guía en cinco idiomas.",
+              "Six rubriques de réglages, logo original et guide en cinq langues.",
+              "Sechs Einstellungsbereiche, Originallogo und Handbuch in fünf Sprachen."
+            ],
+            [
+              "Rounded glass window and panels, scalable brand typography and dark custom settings.",
+              "Finestra e pannelli in vetro arrotondati, scritte scalabili e impostazioni scure personalizzate.",
+              "Ventana y paneles de vidrio redondeados, tipografía escalable y ajustes oscuros personalizados.",
+              "Fenêtre et panneaux arrondis, typographie vectorielle et paramètres sombres personnalisés.",
+              "Abgerundetes Glasfenster, skalierbare Schrift und dunkle Einstellungen."
+            ],
             [
               "Particles react to the music, with bass pulses, midrange motion and high-frequency highlights; they fade in silence.",
               "Particular reattivi alla musica: impulsi sui bassi, movimento sulle medie e scintillii sulle alte, con dissolvenza in silenzio.",
@@ -1173,245 +1064,12 @@
               "Partikel reagieren auf Musik: Bassimpulse, Mittenbewegung und Höhenakzente; sie verblassen bei Stille."
             ],
             [
-              "Resizable settings with larger text, complete tab names and live spectrum preview.",
-              "Impostazioni ridimensionabili, testi più grandi, schede più leggibili e anteprima dello spettro in tempo reale.",
-              "Ajustes redimensionables, texto mayor, pestañas más legibles y vista del espectro en tiempo real.",
-              "Réglages redimensionnables, texte plus grand, onglets lisibles et aperçu du spectre en direct.",
-              "Skalierbare Einstellungen, größere Schrift, besser lesbare Register und Live-Spektrum."
-            ],
-            [
-              "Official HUB icon in the offline HTML guide.",
-              "Icona ufficiale dell'HUB nella guida HTML offline.",
-              "Icono oficial del HUB en la guía HTML sin conexión.",
-              "Icône officielle du HUB dans le guide HTML hors ligne.",
-              "Offizielles HUB-Symbol im Offline-HTML-Handbuch."
-            ]
-          ]
-        },
-        {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Corrected profile and theme selection; reduced unnecessary refresh while adjusting sliders.",
-              "Corretta la selezione di profili e temi; ridotti gli aggiornamenti inutili durante la regolazione degli slider.",
-              "Selección de perfiles y temas corregida; menos refrescos al ajustar los controles.",
-              "Sélection des profils et thèmes corrigée ; moins de rafraîchissements pendant les réglages.",
-              "Profil- und Themenwahl korrigiert; weniger unnötige Aktualisierungen beim Einstellen."
-            ],
-            [
-              "Improved adaptive header typography and analyzer labels.",
-              "Scritte dell'intestazione adattive ed etichette degli analizzatori più leggibili.",
-              "Tipografía adaptable del encabezado y etiquetas de análisis más legibles.",
-              "Typographie adaptative de l’en-tête et libellés des analyseurs plus lisibles.",
-              "Adaptive Kopfzeilenschrift und besser lesbare Analysebeschriftungen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-render-202",
-      "productId": "meter-x",
-      "version": "2.0.2",
-      "date": "2026-12-12",
-      "title": [
-        "Rendering & settings",
-        "Rendering e impostazioni",
-        "Renderizado y ajustes",
-        "Rendu et réglages",
-        "Rendering und Einstellungen"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Reuses graphics buffers, static glass surfaces and fonts to reduce repeated drawing work.",
-              "Riutilizzo di buffer grafici, superfici glass statiche e font per ridurre il lavoro ripetuto.",
-              "Reutiliza búferes, superficies de cristal y fuentes para reducir el trabajo repetido.",
-              "Réutilisation des tampons, surfaces vitrées et polices pour réduire le travail répété.",
-              "Grafikpuffer, Glasflächen und Schriften werden wiederverwendet."
-            ],
-            [
-              "Lighter spectrum gradients and music-reactive particles; visualization pauses briefly during window dragging.",
-              "Gradienti dello spettro e Particular reattivi più leggeri; la visualizzazione si sospende brevemente durante il trascinamento.",
-              "Gradientes y partículas más ligeros; visualización en pausa al arrastrar.",
-              "Dégradés et particules allégés ; visualisation suspendue pendant le déplacement.",
-              "Leichtere Verläufe und Partikel; Anzeige pausiert kurz beim Verschieben."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Compact settings controls, consistent backgrounds and clearer switches.",
-              "Controlli delle impostazioni più compatti, sfondi uniformi e interruttori più leggibili.",
-              "Controles compactos, fondos uniformes e interruptores claros.",
-              "Commandes compactes, fonds uniformes et interrupteurs lisibles.",
-              "Kompakte Bedienelemente, einheitliche Hintergründe und lesbare Schalter."
-            ],
-            [
-              "Measured frame rendering time, FPS, CPU and local TXT performance report.",
-              "Tempo di rendering misurato, FPS, CPU e report prestazioni locale TXT.",
-              "Tiempo de renderizado, FPS, CPU e informe TXT local.",
-              "Temps de rendu, FPS, CPU et rapport TXT local.",
-              "Gemessene Renderzeit, FPS, CPU und lokaler TXT-Bericht."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-hardware-203",
-      "productId": "meter-x",
-      "version": "2.0.3",
-      "date": "2026-12-12",
-      "title": [
-        "Hardware graphics & Analyzer",
-        "Grafica hardware e Analyzer",
-        "Gráficos hardware y Analyzer",
-        "Graphismes matériels et Analyzer",
-        "Hardwaregrafik und Analyzer"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Direct2D hardware rendering for the main analyzer window, with automatic GDI fallback and a hardware graphics switch.",
-              "Rendering hardware Direct2D per la finestra principale, fallback GDI automatico e interruttore grafica hardware.",
-              "Renderizado Direct2D para la ventana principal con alternativa GDI e interruptor de gráficos hardware.",
-              "Rendu Direct2D pour la fenêtre principale avec repli GDI et option graphique matérielle.",
-              "Direct2D-Hardwaregrafik für das Hauptfenster mit GDI-Fallback und Grafikschalter."
-            ],
-            [
-              "60 FPS target for new configurations and high-resolution frame timing.",
-              "Obiettivo 60 FPS per le nuove configurazioni e misurazione precisa dei tempi dei fotogrammi.",
-              "Objetivo de 60 FPS para nuevas configuraciones y medición precisa de fotogramas.",
-              "Objectif 60 FPS pour les nouvelles configurations et mesure précise des images.",
-              "60-FPS-Ziel für neue Konfigurationen und präzise Zeitmessung."
-            ]
-          ]
-        },
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Ten-second live Analyzer reports FPS and CPU-side rendering times for individual analyzers; TXT export.",
-              "Analyzer live di dieci secondi con FPS e tempi CPU di rendering dei singoli analizzatori; esportazione TXT.",
-              "Analyzer de diez segundos con FPS y tiempos CPU de dibujo de cada analizador; exportación TXT.",
-              "Analyzer en direct de dix secondes avec FPS et temps CPU par analyseur ; export TXT.",
-              "Zehn Sekunden Live-Analyzer mit FPS und CPU-Zeiten je Analysator; TXT-Export."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Filled switch knobs, vector tab icons, dynamic theme title and rounded settings button.",
-              "Switch con cursore pieno, icone vettoriali nelle schede, titolo del tema dinamico e pulsante impostazioni arrotondato.",
-              "Interruptores con cursor sólido, iconos vectoriales, título de tema dinámico y botón redondeado.",
-              "Interrupteurs à curseur plein, icônes vectorielles, titre du thème dynamique et bouton arrondi.",
-              "Schalter mit gefülltem Regler, Vektorsymbole, dynamischer Thementitel und abgerundete Schaltfläche."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-motion-204",
-      "productId": "meter-x",
-      "version": "2.0.4",
-      "date": "2026-12-12",
-      "title": [
-        "Soft Motion Update",
-        "Aggiornamento Soft Motion",
-        "Actualización Soft Motion",
-        "Mise à jour Soft Motion",
-        "Soft-Motion-Update"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
               "Soft spring and fade on settings opening; short fade on closing.",
               "Saltello morbido e dissolvenza all'apertura delle impostazioni; breve dissolvenza alla chiusura.",
               "Rebote suave y fundido al abrir los ajustes; fundido breve al cerrar.",
               "Rebond doux et fondu à l'ouverture des réglages ; fondu bref à la fermeture.",
               "Sanftes Federn und Einblenden der Einstellungen; kurzes Ausblenden beim Schließen."
             ],
-            [
-              "Animated tab selection and content entrance, switch knobs and button hover.",
-              "Animazione della scheda selezionata e dei contenuti, cursori degli switch e hover dei pulsanti.",
-              "Selección de pestañas y entrada de contenido animadas, interruptores y puntero.",
-              "Sélection des onglets et entrée du contenu animées, interrupteurs et survol.",
-              "Animierte Registerkarten, Inhalte, Schalter und Hover."
-            ],
-            [
-              "Native dropdown fade on supported Windows systems, with arrow feedback.",
-              "Dissolvenza in apertura dei menu nativi dove supportata, con feedback della freccia.",
-              "Fundido de menús nativos si Windows lo admite, con indicación de flecha.",
-              "Fondu des menus natifs si Windows le permet, avec retour de la flèche.",
-              "Einblenden nativer Menüs, sofern Windows dies unterstützt, mit Pfeilfeedback."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Animations run only during interaction; Eco and Windows reduced-motion settings disable them. Direct2D is retained.",
-              "Animazioni attive solo durante le interazioni; Eco e le preferenze Windows le disattivano. Direct2D mantenuto.",
-              "Animaciones solo durante la interacción; Eco y movimiento reducido las desactivan. Direct2D se mantiene.",
-              "Animations uniquement pendant les interactions ; Eco et la réduction des animations les désactivent. Direct2D conservé.",
-              "Animationen nur bei Interaktionen; Eco und reduzierte Bewegung deaktivieren sie. Direct2D bleibt erhalten."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-vector-205",
-      "productId": "meter-x",
-      "version": "2.0.5",
-      "date": "2026-12-12",
-      "title": [
-        "Vector Controls Update",
-        "Aggiornamento controlli vettoriali",
-        "Actualización de controles vectoriales",
-        "Mise à jour des contrôles vectoriels",
-        "Vektorsteuerungs-Update"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "fixed",
-          "lines": [
-            [
-              "Buffered controls and stable animation rendering reduce selection and hover flicker.",
-              "Controlli con double buffering e rendering stabile delle animazioni per ridurre lo sfarfallio durante selezione e hover.",
-              "Controles con doble búfer y animaciones estables para reducir el parpadeo.",
-              "Double tampon et animations stables pour réduire le scintillement.",
-              "Doppelpuffer und stabile Animationen reduzieren Flackern."
-            ],
-            [
-              "All dropdown choices are reachable, including Horizontal and English.",
-              "Tutte le voci dei menu sono raggiungibili, compresi Orizzontale ed English.",
-              "Todas las opciones son accesibles, incluidas Horizontal e Inglés.",
-              "Toutes les options sont accessibles, dont Horizontal et Anglais.",
-              "Alle Menüoptionen sind erreichbar, einschließlich Horizontal und Englisch."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
             [
               "Custom rounded dropdowns with selection checkmarks, theme previews, adaptive positioning and scrolling.",
               "Menu arrotondati personalizzati con spunte, anteprime dei temi, posizionamento adattivo e scorrimento.",
@@ -1420,658 +1078,33 @@
               "Abgerundete Menüs mit Häkchen, Vorschauen, adaptiver Position und Scrollen."
             ],
             [
-              "Unified vector icons, refined sliders and music-reactive graphics preview.",
-              "Icone vettoriali coerenti, slider rifiniti e anteprima grafica reattiva alla musica.",
-              "Iconos vectoriales coherentes, deslizadores y vista gráfica reactiva.",
-              "Icônes vectorielles cohérentes, curseurs affinés et aperçu réactif.",
-              "Einheitliche Vektorsymbole, verbesserte Regler und reaktive Vorschau."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "60 FPS default for all profiles; existing settings migrated once. Manual 30 FPS and Smart Idle are optional.",
-              "60 FPS predefiniti per tutti i profili; migrazione unica delle impostazioni. 30 FPS manuali e risparmio automatico facoltativi.",
-              "60 FPS por defecto en todos los perfiles; migración única. 30 FPS y ahorro opcionales.",
-              "60 FPS par défaut pour tous les profils ; migration unique. 30 FPS et économie facultatifs.",
-              "60 FPS standardmäßig in allen Profilen; einmalige Migration. 30 FPS und Smart Idle optional."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-responsive-206",
-      "productId": "meter-x",
-      "version": "2.0.6",
-      "date": "2026-12-12",
-      "title": [
-        "Responsive Graphics",
-        "Grafica adattiva",
-        "Gráficos adaptativos",
-        "Graphismes adaptatifs",
-        "Adaptive Grafik"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Profile and theme cards, larger analyzer icons with descriptions, language flags and centered Info layout.",
-              "Schede profili e temi, icone grandi degli analizzatori con descrizioni, bandierine e Info centrata.",
-              "Tarjetas de perfil y tema, iconos grandes con descripciones, banderas e información centrada.",
-              "Cartes de profil et de thème, grandes icônes avec descriptions, drapeaux et informations centrées.",
-              "Profil- und Themenkarten, große Analysatorsymbole mit Beschreibungen, Flaggen und zentrierte Info."
-            ],
-            [
-              "Neon brightness and music-response sliders with live preview and bass-onset particle pulses.",
-              "Slider luminosità neon e reattività musicale con anteprima live e impulsi dei Particular sui bassi.",
-              "Controles de brillo neón y respuesta musical con vista en directo y pulsos de graves.",
-              "Curseurs de luminosité néon et réactivité musicale avec aperçu live et impulsions des basses.",
-              "Regler für Neon-Helligkeit und Musikreaktion mit Live-Vorschau und Bassimpulsen."
-            ],
-            [
-              "Click-through opacity adjustable from 30% to 100%, default 85%, with short fade and hotkey restoration. Layered overlay uses GDI compatibility rendering.",
-              "Opacità click-through regolabile dal 30% al 100%, predefinita 85%, con dissolvenza e ripristino tramite scorciatoia. La finestra trasparente usa GDI.",
-              "Opacidad click-through del 30% al 100%, 85% por defecto, con fundido y atajo de restauración. Superposición con GDI.",
-              "Opacité click-through de 30 à 100 %, 85 % par défaut, avec fondu et raccourci de restauration. Superposition avec GDI.",
-              "Click-through-Deckkraft von 30 bis 100 %, Standard 85 %, mit Einblenden und Tastenkürzel. Overlay nutzt GDI."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
               "Per-monitor DPI handling, scalable controls and saved settings window position.",
               "Gestione DPI per monitor, controlli scalabili e posizione delle impostazioni salvata.",
               "DPI por monitor, controles escalables y posición guardada.",
               "DPI par écran, contrôles adaptatifs et position enregistrée.",
               "DPI pro Monitor, skalierbare Steuerelemente und gespeicherte Fensterposition."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "High-resolution frame scheduling and reusable Direct2D gradient brushes; 60 FPS remains the default target.",
-              "Temporizzazione precisa dei fotogrammi e riutilizzo dei gradienti Direct2D; 60 FPS resta l'obiettivo predefinito.",
-              "Temporización precisa y reutilización de gradientes Direct2D; objetivo de 60 FPS por defecto.",
-              "Cadencement précis et réutilisation des dégradés Direct2D ; objectif de 60 FPS par défaut.",
-              "Präzise Bildtaktung und wiederverwendbare Direct2D-Verläufe; Standardziel 60 FPS."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-reactive-207",
-      "productId": "meter-x",
-      "version": "2.0.7",
-      "date": "2026-12-12",
-      "title": [
-        "Audio Reactive & UI Polish",
-        "Audio Reactive e grafica",
-        "Audio reactivo y gráficos",
-        "Réactivité audio et graphismes",
-        "Audioreaktivität und Grafik"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "Independent bass, mids and highs controls from 0 to 100%; adaptive peak response and Drop Boost affect visuals only.",
-              "Controlli indipendenti bassi, medi e alti da 0 a 100%; risposta adattiva ai picchi e Drop Boost solo grafici.",
-              "Controles independientes de graves, medios y agudos de 0 a 100%; respuesta adaptativa y Drop Boost solo visuales.",
-              "Réglages indépendants des basses, médiums et aigus de 0 à 100 % ; réponse adaptative et Drop Boost uniquement visuels.",
-              "Separate Bass-, Mitten- und Höhenregler von 0 bis 100 %; adaptive Spitzenreaktion und Drop Boost nur visuell."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Clearer tab icons, stronger settings contrast and DPI-based font sizing; 60 FPS target and existing audio engine retained.",
-              "Icone delle schede più leggibili, maggiore contrasto e font basati sui DPI; motore audio esistente e obiettivo 60 FPS mantenuti.",
-              "Iconos de pestañas más claros, mayor contraste y fuentes según DPI; motor de audio y objetivo de 60 FPS conservados.",
-              "Icônes plus lisibles, contraste accru et polices selon DPI ; moteur audio et objectif 60 FPS conservés.",
-              "Besser lesbare Registerkartensymbole, stärkerer Kontrast und DPI-basierte Schriftgröße; Audiomotor und 60-FPS-Ziel bleiben erhalten."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-particular-208",
-      "productId": "meter-x",
-      "version": "2.0.8",
-      "date": "2026-12-12",
-      "title": [
-        "Particular FX",
-        "Particular FX",
-        "Particular FX",
-        "Particular FX",
-        "Particular FX"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "100 Particular presets in 10 families; random startup without immediate repeats, manual selection saved. Kick transient pulses and adjustable visual stop collapse.",
-              "100 preset Particular in 10 famiglie; avvio casuale senza ripetizioni immediate, scelta manuale salvata. Impulsi di cassa e collasso visivo allo stop regolabile.",
-              "100 presets Particular en 10 familias; inicio aleatorio sin repetición inmediata y selección manual guardada. Pulsos de bombo y colapso visual ajustable.",
-              "100 préréglages Particular en 10 familles ; démarrage aléatoire sans répétition immédiate et choix manuel mémorisé. Impulsions de grosse caisse et repli visuel réglable.",
-              "100 Particular-Presets in 10 Familien; Zufallsstart ohne direkte Wiederholung und gespeicherte manuelle Wahl. Kickimpulse und einstellbarer visueller Rückzug."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Live rendering during window move and resize; larger vector controls and clipped theme previews. Fresh preferences default to Ultra and full intensity; existing settings retained.",
-              "Rendering attivo durante spostamento e resize; controlli vettoriali ingranditi e anteprime dei temi contenute. Nuove preferenze: Ultra e intensità al 100%; quelle esistenti sono mantenute.",
-              "Renderizado activo al mover y redimensionar; controles vectoriales mayores y vistas previas contenidas. Ajustes nuevos Ultra e intensidad completa; se conservan los anteriores.",
-              "Rendu actif pendant déplacement et redimensionnement ; contrôles vectoriels agrandis et aperçus contenus. Nouveaux réglages Ultra et intensité maximale ; anciens réglages conservés.",
-              "Aktives Rendering beim Verschieben und Skalieren; größere Vektorsteuerungen und begrenzte Themenvorschauen. Neue Einstellungen Ultra und volle Intensität; bestehende bleiben erhalten."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-209",
-      "productId": "meter-x",
-      "version": "2.0.9",
-      "date": "2026-12-12",
-      "title": [
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "21 selectable analyzers, including 88-key live piano, spectrum, tempo, stereo and dynamics. LUFS, True Peak and key are preliminary estimates; MIDI is not included.",
-              "21 analizzatori selezionabili, incluso piano live a 88 tasti, spettro, tempo, stereo e dinamica. LUFS, True Peak e tonalità sono stime preliminari; MIDI non incluso.",
-              "21 analizadores, piano de 88 teclas, espectro, tempo, estéreo y dinámica. LUFS, True Peak y tonalidad son estimaciones preliminares; sin MIDI.",
-              "21 analyseurs, piano live 88 touches, spectre, tempo, stéréo et dynamique. LUFS, True Peak et tonalité : estimations préliminaires ; sans MIDI.",
-              "21 Analysatoren mit Live-Piano (88 Tasten), Spektrum, Tempo, Stereo und Dynamik. LUFS, True Peak und Tonart sind vorläufige Schätzungen; ohne MIDI."
             ],
-            [
-              "18 reactive effects, 50 paired scenes, random or saved selection; softness, intensity, speed and sensitivity controls. All FX fade with audio stop.",
-              "18 effetti reattivi, 50 scene a coppie, scelta casuale o memorizzata; sfumatura, intensità, velocità e sensibilità. Dissolvenza degli FX allo stop audio.",
-              "18 efectos reactivos, 50 escenas dobles, selección aleatoria o guardada; suavidad, intensidad, velocidad y sensibilidad. Fundido al parar el audio.",
-              "18 effets réactifs, 50 scènes doubles, choix aléatoire ou mémorisé ; douceur, intensité, vitesse et sensibilité. Fondu à l'arrêt audio.",
-              "18 reaktive Effekte, 50 Zweier-Szenen, Zufallswahl oder gespeichert; Weichheit, Intensität, Geschwindigkeit und Empfindlichkeit. Ausblenden beim Audiostopp."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
             [
               "F11 fullscreen, Esc restores the window. Live panel reorder, wheel handling, seven settings tabs, improved layout and theme previews. Performance with all analyzers requires hardware testing.",
               "F11 schermo intero, Esc ripristina la finestra. Riordino live, correzione rotellina, sette schede, spaziature e anteprime temi migliorate. Prestazioni con tutti gli analizzatori da verificare sul PC.",
               "F11 pantalla completa, Esc restaura. Reordenación en vivo, rueda corregida, siete pestañas y mejores vistas de temas. Rendimiento pendiente de prueba en hardware.",
               "F11 plein écran, Échap restaure. Réorganisation live, molette corrigée, sept onglets et aperçus améliorés. Performances à vérifier sur matériel réel.",
               "F11 Vollbild, Esc zurück. Live-Sortierung, Mausradkorrektur, sieben Registerkarten und bessere Themenvorschauen. Leistung auf realer Hardware prüfen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-210",
-      "productId": "meter-x",
-      "version": "2.0.10",
-      "date": "2026-12-12",
-      "title": [
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Seven default analyzers, three selector groups, animated close/reopen and panel reflow. Particular shuffle with crossfade and confirmed reset. Wheel and resize fixes require real hardware testing.",
-              "Primi sette analizzatori predefiniti, selettore a tre gruppi, chiusura e riapertura animate e riassestamento dei pannelli. Shuffle Particular con sfumatura e ripristino con conferma. Rotellina e resize da verificare su hardware reale.",
-              "Siete analizadores por defecto, tres grupos, cierre y reapertura animados. FX aleatorio con fundido y restauración confirmada. Rueda y redimensionado pendientes de prueba real.",
-              "Sept analyseurs par défaut, trois groupes, fermeture et réouverture animées. FX aléatoire avec fondu et réinitialisation confirmée. Molette et redimensionnement à tester sur matériel réel.",
-              "Sieben Standardanalysatoren, drei Gruppen, animiertes Schließen und Öffnen. Zufalls-FX mit Überblendung und bestätigtes Zurücksetzen. Mausrad und Größenänderung auf echter Hardware testen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-211",
-      "productId": "meter-x",
-      "version": "2.0.11",
-      "date": "2026-12-12",
-      "title": [
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution",
-        "Visual Evolution"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
+            ],
             [
               "Centered settings tabs and analyzer selector, Info last, and 21 distinct analyzer icons. Shuffle changes Particular and reactive scenes with crossfade. Revised wheel routing and nonmodal resize; real hardware testing is still needed.",
               "Schede e selettori centrati, Info per ultima e 21 icone distinte. Casuale FX cambia Particular e scene reattive con sfumatura. Rotellina e resize non modale rivisti, da verificare su hardware reale.",
               "Pestañas y selectores centrados, Info al final y 21 iconos distintos. FX aleatorio cambia partículas y escenas con fundido. Rueda y redimensionado pendientes de prueba real.",
               "Onglets et sélecteurs centrés, Info en dernier et 21 icônes distinctes. FX aléatoire change particules et scènes avec fondu. Molette et redimensionnement à tester sur matériel réel.",
               "Zentrierte Registerkarten und Auswahl, Info zuletzt, 21 individuelle Symbole. Zufalls-FX wechselt Partikel und Szenen mit Überblendung. Mausrad und Größenänderung auf echter Hardware testen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-212",
-      "productId": "meter-x",
-      "version": "2.0.12",
-      "date": "2026-12-12",
-      "title": [
-        "Action feedback",
-        "Feedback comandi",
-        "Respuesta de acciones",
-        "Retour des actions",
-        "Aktionsfeedback"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
+            ],
             [
               "Neon click feedback and temporary confirmation labels for Shuffle FX and confirmed reset.",
               "Feedback neon al click e conferme temporanee per FX casuale e ripristino confermato.",
               "Respuesta neón al pulsar y confirmaciones temporales de FX y restauración.",
               "Retour néon au clic et confirmations temporaires pour les FX et la réinitialisation.",
               "Neon-Klickfeedback und vorübergehende Bestätigung für FX und Zurücksetzen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-214",
-      "productId": "meter-x",
-      "version": "2.0.14",
-      "date": "2026-12-12",
-      "title": [
-        "Overlay performance",
-        "Prestazioni overlay",
-        "Rendimiento overlay",
-        "Performances overlay",
-        "Overlay-Leistung"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Clickable Settings and Close in overlay; adaptive rendering budget without changing saved preferences. OBS and YouTube testing pending.",
-              "Impostazioni e X cliccabili in overlay; rendering adattivo senza modificare le preferenze salvate. Test OBS e YouTube da eseguire.",
-              "Ajustes y cierre accesibles en overlay; renderizado adaptativo sin cambiar preferencias. Pruebas OBS y YouTube pendientes.",
-              "Paramètres et fermeture accessibles en overlay; rendu adaptatif sans modifier les préférences. Tests OBS et YouTube à effectuer.",
-              "Einstellungen und Schließen im Overlay anklickbar; adaptives Rendering ohne Änderung gespeicherter Einstellungen. OBS- und YouTube-Tests ausstehend."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-219",
-      "productId": "meter-x",
-      "version": "2.0.19",
-      "date": "2026-12-13",
-      "title": [
-        "Anti-Lag and Beat Shake",
-        "Anti-Lag e Beat Shake",
-        "Anti-Lag y Beat Shake",
-        "Anti-Lag et Beat Shake",
-        "Anti-Lag und Beat Shake"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Six new reactive scenes, sample-clock kick detection, elastic Beat Shake, 100% effect defaults and Anti-Lag enabled by default. Existing preferences retained. OBS and YouTube testing pending.",
-              "Sei nuove scene reattive, rilevamento della cassa dai campioni, Beat Shake elastico, effetti al 100% e Anti-Lag attivo di default. Preferenze conservate. Test OBS e YouTube da eseguire.",
-              "Seis nuevas escenas reactivas, detección del bombo, Beat Shake, efectos al 100% y Anti-Lag activado. Se conservan las preferencias. Pruebas OBS y YouTube pendientes.",
-              "Six nouvelles scènes réactives, détection de grosse caisse, Beat Shake, effets à 100 % et Anti-Lag activé. Préférences conservées. Tests OBS et YouTube à effectuer.",
-              "Sechs neue reaktive Szenen, Kick-Erkennung, Beat Shake, Effekte bei 100 % und Anti-Lag aktiviert. Einstellungen bleiben erhalten. OBS- und YouTube-Tests ausstehend."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-220",
-      "productId": "meter-x",
-      "version": "2.0.20",
-      "date": "2026-12-13",
-      "title": [
-        "Stability & Motion",
-        "Stabilità e movimento",
-        "Estabilidad y movimiento",
-        "Stabilité et mouvement",
-        "Stabilität und Bewegung"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Selected 30/60 FPS target is no longer lowered by Anti-Lag. Seven independent Motion FX, random startup, persistent freeze log (TXT) and improved settings spacing. Actual 60 FPS and OBS/YouTube smoothness still require testing.",
-              "L'Anti-Lag non abbassa più la frequenza selezionata 30/60 FPS. Sette Motion FX indipendenti, avvio casuale, log blocchi persistente (TXT) e spaziature migliorate. Fluidità reale a 60 FPS e con OBS/YouTube da verificare.",
-              "Anti-Lag mantiene el objetivo de 30/60 FPS. Siete Motion FX, inicio aleatorio, registro de bloqueos (TXT) y ajustes mejorados. Fluidez real pendiente de pruebas.",
-              "Anti-Lag conserve la cible 30/60 FPS. Sept Motion FX, démarrage aléatoire, journal de blocage (TXT) et réglages améliorés. Fluidité réelle à tester.",
-              "Anti-Lag behält das 30/60-FPS-Ziel bei. Sieben Motion FX, Zufallsstart, Hängerprotokoll (TXT) und verbesserte Einstellungen. Tatsächliche Flüssigkeit noch zu testen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-221",
-      "productId": "meter-x",
-      "version": "2.0.21",
-      "date": "2026-12-13",
-      "title": [
-        "Rendering & readouts",
-        "Rendering e valori",
-        "Renderizado y lecturas",
-        "Rendu et valeurs",
-        "Rendering und Messwerte"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Removed an avoidable frame skip, reused resize buffers, cached FFT windows, added vector metric icons and subtle graph motion. Real-world 60 FPS still needs testing.",
-              "Eliminato un salto di fotogramma evitabile, riutilizzati buffer durante il resize, memorizzate finestre FFT, aggiunte icone vettoriali ai valori e micro-movimento dei grafici. I 60 FPS effettivi restano da verificare.",
-              "Menos saltos de fotogramas, búferes reutilizados, ventanas FFT en caché, iconos de lectura y movimiento suave. Los 60 FPS reales aún deben probarse.",
-              "Sauts d’images réduits, réutilisation des tampons, fenêtres FFT en cache, icônes de mesure et mouvement léger. Les 60 FPS réels restent à tester.",
-              "Weniger Bildsprünge, wiederverwendete Puffer, FFT-Fenster-Cache, Messwertsymbole und leichte Bewegung. Reale 60 FPS noch zu prüfen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-222",
-      "productId": "meter-x",
-      "version": "2.0.22",
-      "date": "2026-12-13",
-      "title": [
-        "Settings & layout",
-        "Impostazioni e layout",
-        "Ajustes y diseño",
-        "Réglages et disposition",
-        "Einstellungen und Layout"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Separate effects labels and compact menus, improved analyzer spacing, distinct FX icons, resize buffer reuse and lower scene rendering cost under load. Visual approval and real 60 FPS still pending.",
-              "Etichette degli effetti separate, menu più compatti, spaziature degli analizzatori, icone FX distinte, riuso dei buffer e riduzione del costo delle scene sotto carico. Verifica visiva e 60 FPS reali ancora da confermare.",
-              "Etiquetas separadas, menús compactos, espaciado de analizadores, iconos FX distintos, reutilización de búferes y menor coste gráfico. Validación visual y 60 FPS pendientes.",
-              "Libellés séparés, menus compacts, espacement des analyseurs, icônes FX distinctes, réutilisation des tampons et coût graphique réduit. Validation visuelle et 60 FPS à confirmer.",
-              "Separate Beschriftungen, kompakte Menüs, Analyzer-Abstände, eigene FX-Symbole, Pufferwiederverwendung und geringere Grafiklast. Sichtprüfung und 60 FPS noch offen."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-visual-evolution-223",
-      "productId": "meter-x",
-      "version": "2.0.23",
-      "date": "2026-12-13",
-      "title": [
-        "Analyzer & visual expansion",
-        "Espansione analizzatori e grafica",
-        "Expansión visual y analizadores",
-        "Extension visuelle et analyseurs",
-        "Analyzer- und Grafikerweiterung"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "28 analyzers, 12 themes, 180 Particular presets, 100 scenes and 12 Motion modes. Optional random theme.",
-              "28 analizzatori, 12 temi, 180 preset Particular, 100 scene e 12 Motion. Tema casuale facoltativo.",
-              "28 analizadores, 12 temas, 180 presets Particular, 100 escenas y 12 modos Motion. Tema aleatorio opcional.",
-              "28 analyseurs, 12 thèmes, 180 presets Particular, 100 scènes et 12 modes Motion. Thème aléatoire facultatif.",
-              "28 Analyzer, 12 Themes, 180 Particular-Presets, 100 Szenen und 12 Motion-Modi. Zufallsthema optional."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Four analyzer pages with vector icons, fixed header typography, preview padding and centered footer effects in free space.",
-              "Quattro pagine con icone vettoriali, titolo allineato, margini anteprima ed effetti centrali nello spazio libero della barra inferiore.",
-              "Cuatro páginas con iconos vectoriales, título alineado, márgenes de vista previa y efectos centrados en el espacio libre inferior.",
-              "Quatre pages avec icônes vectorielles, titre aligné, marges de prévisualisation et effets centrés dans l’espace libre inférieur.",
-              "Vier Seiten mit Vektorsymbolen, fester Titelausrichtung, Vorschauabständen und Effekten im freien Bereich der Fußleiste."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "OBS-aware Anti-Lag, cached FFT roots and reduced decorative detail under rendering pressure. Actual 60 FPS and OBS recording remain to be tested on hardware.",
-              "Anti-Lag con rilevamento OBS, FFT ottimizzata e dettaglio decorativo adattivo. I 60 FPS reali e la registrazione OBS restano da verificare su hardware.",
-              "Anti-Lag con detección OBS, FFT optimizada y detalle decorativo adaptativo. 60 FPS reales y grabación OBS pendientes de prueba.",
-              "Anti-Lag détecte OBS, FFT optimisée et détail décoratif adaptatif. Les 60 FPS réels et l’enregistrement OBS restent à vérifier.",
-              "Anti-Lag mit OBS-Erkennung, optimierte FFT und adaptive Dekoration. Reale 60 FPS und OBS-Aufnahme müssen auf Hardware geprüft werden."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-evolution-300",
-      "productId": "meter-x",
-      "version": "3.0.0",
-      "date": "2026-12-13",
-      "title": [
-        "Evolution 3.0",
-        "Evolution 3.0",
-        "Evolution 3.0",
-        "Evolution 3.0",
-        "Evolution 3.0"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "24 color themes, arranged in two pages; preserves existing theme IDs.",
-              "24 temi cromatici in due pagine; mantiene gli identificativi dei temi esistenti.",
-              "24 temas en dos páginas; conserva los identificadores existentes.",
-              "24 thèmes sur deux pages ; identifiants existants conservés.",
-              "24 Farbthemen auf zwei Seiten; bestehende IDs bleiben erhalten."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Compact settings header, larger preview and coordinated theme refresh including the Settings button.",
-              "Intestazione impostazioni compatta, anteprima più grande e aggiornamento coordinato del tema anche sul pulsante Impostazioni.",
-              "Cabecera compacta, vista previa ampliada y actualización del tema en el botón Ajustes.",
-              "En-tête compact, aperçu agrandi et rafraîchissement du thème du bouton Paramètres.",
-              "Kompakte Kopfzeile, größere Vorschau und aktualisierte Themenfarben der Einstellungsschaltfläche."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Adaptive decorative detail after slow frames. Real 60 FPS and OBS/YouTube smoothness still require hardware validation.",
-              "Dettagli decorativi adattivi dopo i fotogrammi lenti. I 60 FPS reali e la fluidità con OBS/YouTube richiedono ancora verifiche su hardware.",
-              "Detalle decorativo adaptativo tras fotogramas lentos. 60 FPS reales y OBS/YouTube pendientes de validación.",
-              "Détails adaptatifs après les images lentes. Les 60 FPS réels et OBS/YouTube restent à vérifier.",
-              "Adaptive Details nach langsamen Bildern. Reale 60 FPS und OBS/YouTube müssen noch auf Hardware geprüft werden."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-evolution-301",
-      "productId": "meter-x",
-      "version": "3.0.1",
-      "date": "2026-12-13",
-      "title": [
-        "Graphics refinement",
-        "Rifinitura grafica",
-        "Refinamiento gráfico",
-        "Affinement graphique",
-        "Grafikoptimierung"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "More spacing, vector theme page icons and a compact random theme switch.",
-              "Più spaziatura, icone vettoriali nelle pagine dei temi e interruttore tema casuale compatto.",
-              "Más espacio, iconos vectoriales de temas e interruptor aleatorio compacto.",
-              "Espacement accru, icônes vectorielles des thèmes et interrupteur aléatoire compact.",
-              "Mehr Abstand, Vektorsymbole für Themenseiten und kompakter Zufallsschalter."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "Smaller optional live preview with 16 bars at a 10 FPS timer, without particle and reactive scene rendering. Main analyzer target unchanged.",
-              "Anteprima live più piccola e disattivabile, 16 barre con timer a 10 FPS, senza rendering di particelle e scene reattive. Obiettivo FPS principale invariato.",
-              "Vista previa opcional más pequeña, 16 barras a 10 FPS, sin partículas ni escenas reactivas. Objetivo de FPS principal sin cambios.",
-              "Aperçu facultatif réduit, 16 barres à 10 FPS, sans particules ni scènes réactives. Cible FPS principale inchangée.",
-              "Kleinere optionale Vorschau, 16 Balken bei 10 FPS, ohne Partikel und reaktive Szenen. Haupt-FPS-Ziel unverändert."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-evolution-302",
-      "productId": "meter-x",
-      "version": "3.0.2",
-      "date": "2026-12-13",
-      "title": [
-        "Theme gallery & settings",
-        "Galleria temi e impostazioni",
-        "Galería de temas y ajustes",
-        "Galerie de thèmes et réglages",
-        "Themengalerie und Einstellungen"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "new",
-          "lines": [
-            [
-              "30 themes in a single adaptive gallery, preserving previous theme IDs.",
-              "30 temi in una sola griglia adattiva, conservando gli identificativi dei temi precedenti.",
-              "30 temas en una galería adaptable, conservando los identificadores anteriores.",
-              "30 thèmes dans une galerie adaptative, identifiants précédents conservés.",
-              "30 Themen in einem adaptiven Raster, bisherige IDs bleiben erhalten."
-            ]
-          ]
-        },
-        {
-          "kind": "improved",
-          "lines": [
-            [
-              "Compact random theme switch, optional preview only in Effects, and close-button interaction feedback.",
-              "Tema casuale compatto, anteprima facoltativa solo in Effetti e feedback della X di chiusura.",
-              "Interruptor aleatorio compacto, vista previa opcional solo en Efectos y respuesta del botón de cierre.",
-              "Interrupteur aléatoire compact, aperçu facultatif uniquement dans Effets et retour du bouton de fermeture.",
-              "Kompakter Zufallsschalter, optionale Vorschau nur in Effekten und Schließen-Feedback."
-            ]
-          ]
-        },
-        {
-          "kind": "performance",
-          "lines": [
-            [
-              "No continuous graphics preview in the theme gallery. Main analyzer FPS target unchanged; real hardware validation pending.",
-              "Nessuna anteprima continua nella galleria dei temi. Obiettivo FPS principale invariato; verifica su hardware reale ancora necessaria.",
-              "Sin vista previa continua en la galería. Objetivo FPS principal sin cambios; validación real pendiente.",
-              "Pas d’aperçu continu dans la galerie. Cible FPS principale inchangée ; validation réelle à faire.",
-              "Keine kontinuierliche Vorschau in der Themengalerie. Haupt-FPS-Ziel unverändert; Hardwaretest ausstehend."
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "id": "meter-x-evolution-303",
-      "productId": "meter-x",
-      "version": "3.0.3",
-      "date": "2026-12-13",
-      "title": [
-        "Settings polish",
-        "Rifinitura impostazioni",
-        "Ajustes refinados",
-        "Réglages affinés",
-        "Verfeinerte Einstellungen"
-      ],
-      "status": "preview",
-      "sections": [
-        {
-          "kind": "improved",
-          "lines": [
+            ],
             [
               "Improved spacing in the 30-theme gallery, clearer selected-theme marker and cleaner static color icons.",
               "Spaziatura migliorata nella griglia dei 30 temi, selezione più evidente e icone colore statiche più pulite.",
@@ -2096,14 +1129,117 @@
           ]
         },
         {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Executable version metadata now matches the application version.",
+              "I metadati dell'eseguibile corrispondono alla versione dell'applicazione.",
+              "Los metadatos del ejecutable coinciden con la versión de la aplicación.",
+              "Les métadonnées de l'exécutable correspondent à la version de l'application.",
+              "Die EXE-Versionsmetadaten stimmen jetzt mit der Anwendungsversion überein."
+            ],
+            [
+              "Adaptive spectrum and correlation scales; improved peak/RMS layout.",
+              "Scale adattive di spettro e correlazione; disposizione Peak/RMS migliorata.",
+              "Escalas adaptables de espectro y correlación; diseño Peak/RMS mejorado.",
+              "Échelles adaptatives du spectre et de la corrélation ; disposition Peak/RMS améliorée.",
+              "Adaptive Spektrum- und Korrelationsskalen; verbessertes Peak/RMS-Layout."
+            ],
+            [
+              "Corrected profile and theme selection; reduced unnecessary refresh while adjusting sliders.",
+              "Corretta la selezione di profili e temi; ridotti gli aggiornamenti inutili durante la regolazione degli slider.",
+              "Selección de perfiles y temas corregida; menos refrescos al ajustar los controles.",
+              "Sélection des profils et thèmes corrigée ; moins de rafraîchissements pendant les réglages.",
+              "Profil- und Themenwahl korrigiert; weniger unnötige Aktualisierungen beim Einstellen."
+            ],
+            [
+              "Buffered controls and stable animation rendering reduce selection and hover flicker.",
+              "Controlli con double buffering e rendering stabile delle animazioni per ridurre lo sfarfallio durante selezione e hover.",
+              "Controles con doble búfer y animaciones estables para reducir el parpadeo.",
+              "Double tampon et animations stables pour réduire le scintillement.",
+              "Doppelpuffer und stabile Animationen reduzieren Flackern."
+            ],
+            [
+              "All dropdown choices are reachable, including Horizontal and English.",
+              "Tutte le voci dei menu sono raggiungibili, compresi Orizzontale ed English.",
+              "Todas las opciones son accesibles, incluidas Horizontal e Inglés.",
+              "Toutes les options sont accessibles, dont Horizontal et Anglais.",
+              "Alle Menüoptionen sind erreichbar, einschließlich Horizontal und Englisch."
+            ]
+          ]
+        },
+        {
           "kind": "performance",
           "lines": [
             [
-              "Preview remains optional; real-hardware FPS validation pending.",
-              "Anteprima facoltativa; verifica FPS su hardware reale ancora necessaria.",
-              "Vista previa opcional; FPS pendientes de verificación en hardware real.",
-              "Aperçu facultatif ; validation FPS sur matériel réel à faire.",
-              "Optionale Vorschau; FPS-Test auf realer Hardware steht aus."
+              "Automatic idle refresh reduction and optional FPS display.",
+              "Riduzione automatica del refresh in inattività e visualizzazione opzionale degli FPS.",
+              "Reducción automática de actualización en reposo y visualización opcional de FPS.",
+              "Réduction automatique du rafraîchissement au repos et affichage facultatif des FPS.",
+              "Automatisch reduziertes Aktualisieren im Leerlauf und optionale FPS-Anzeige."
+            ],
+            [
+              "Optional CPU monitor and automatic reconnection when the default playback device changes.",
+              "Monitor CPU opzionale e riconnessione automatica quando cambia l'uscita predefinita.",
+              "Monitor CPU opcional y reconexión automática al cambiar la salida predeterminada.",
+              "Moniteur CPU facultatif et reconnexion automatique lors du changement de sortie par défaut.",
+              "Optionale CPU-Anzeige und automatische Wiederverbindung beim Wechsel der Standardausgabe."
+            ],
+            [
+              "Reuses graphics buffers, static glass surfaces and fonts to reduce repeated drawing work.",
+              "Riutilizzo di buffer grafici, superfici glass statiche e font per ridurre il lavoro ripetuto.",
+              "Reutiliza búferes, superficies de cristal y fuentes para reducir el trabajo repetido.",
+              "Réutilisation des tampons, surfaces vitrées et polices pour réduire le travail répété.",
+              "Grafikpuffer, Glasflächen und Schriften werden wiederverwendet."
+            ],
+            [
+              "Direct2D hardware rendering for the main analyzer window, with automatic GDI fallback and a hardware graphics switch.",
+              "Rendering hardware Direct2D per la finestra principale, fallback GDI automatico e interruttore grafica hardware.",
+              "Renderizado Direct2D para la ventana principal con alternativa GDI e interruptor de gráficos hardware.",
+              "Rendu Direct2D pour la fenêtre principale avec repli GDI et option graphique matérielle.",
+              "Direct2D-Hardwaregrafik für das Hauptfenster mit GDI-Fallback und Grafikschalter."
+            ],
+            [
+              "Animations run only during interaction; Eco and Windows reduced-motion settings disable them. Direct2D is retained.",
+              "Animazioni attive solo durante le interazioni; Eco e le preferenze Windows le disattivano. Direct2D mantenuto.",
+              "Animaciones solo durante la interacción; Eco y movimiento reducido las desactivan. Direct2D se mantiene.",
+              "Animations uniquement pendant les interactions ; Eco et la réduction des animations les désactivent. Direct2D conservé.",
+              "Animationen nur bei Interaktionen; Eco und reduzierte Bewegung deaktivieren sie. Direct2D bleibt erhalten."
+            ],
+            [
+              "60 FPS default for all profiles; existing settings migrated once. Manual 30 FPS and Smart Idle are optional.",
+              "60 FPS predefiniti per tutti i profili; migrazione unica delle impostazioni. 30 FPS manuali e risparmio automatico facoltativi.",
+              "60 FPS por defecto en todos los perfiles; migración única. 30 FPS y ahorro opcionales.",
+              "60 FPS par défaut pour tous les profils ; migration unique. 30 FPS et économie facultatifs.",
+              "60 FPS standardmäßig in allen Profilen; einmalige Migration. 30 FPS und Smart Idle optional."
+            ],
+            [
+              "Selected 30/60 FPS target is no longer lowered by Anti-Lag. Seven independent Motion FX, random startup, persistent freeze log (TXT) and improved settings spacing. Actual 60 FPS and OBS/YouTube smoothness still require testing.",
+              "L'Anti-Lag non abbassa più la frequenza selezionata 30/60 FPS. Sette Motion FX indipendenti, avvio casuale, log blocchi persistente (TXT) e spaziature migliorate. Fluidità reale a 60 FPS e con OBS/YouTube da verificare.",
+              "Anti-Lag mantiene el objetivo de 30/60 FPS. Siete Motion FX, inicio aleatorio, registro de bloqueos (TXT) y ajustes mejorados. Fluidez real pendiente de pruebas.",
+              "Anti-Lag conserve la cible 30/60 FPS. Sept Motion FX, démarrage aléatoire, journal de blocage (TXT) et réglages améliorés. Fluidité réelle à tester.",
+              "Anti-Lag behält das 30/60-FPS-Ziel bei. Sieben Motion FX, Zufallsstart, Hängerprotokoll (TXT) und verbesserte Einstellungen. Tatsächliche Flüssigkeit noch zu testen."
+            ],
+            [
+              "Removed an avoidable frame skip, reused resize buffers, cached FFT windows, added vector metric icons and subtle graph motion. Real-world 60 FPS still needs testing.",
+              "Eliminato un salto di fotogramma evitabile, riutilizzati buffer durante il resize, memorizzate finestre FFT, aggiunte icone vettoriali ai valori e micro-movimento dei grafici. I 60 FPS effettivi restano da verificare.",
+              "Menos saltos de fotogramas, búferes reutilizados, ventanas FFT en caché, iconos de lectura y movimiento suave. Los 60 FPS reales aún deben probarse.",
+              "Sauts d’images réduits, réutilisation des tampons, fenêtres FFT en cache, icônes de mesure et mouvement léger. Les 60 FPS réels restent à tester.",
+              "Weniger Bildsprünge, wiederverwendete Puffer, FFT-Fenster-Cache, Messwertsymbole und leichte Bewegung. Reale 60 FPS noch zu prüfen."
+            ],
+            [
+              "OBS-aware Anti-Lag, cached FFT roots and reduced decorative detail under rendering pressure. Actual 60 FPS and OBS recording remain to be tested on hardware.",
+              "Anti-Lag con rilevamento OBS, FFT ottimizzata e dettaglio decorativo adattivo. I 60 FPS reali e la registrazione OBS restano da verificare su hardware.",
+              "Anti-Lag con detección OBS, FFT optimizada y detalle decorativo adaptativo. 60 FPS reales y grabación OBS pendientes de prueba.",
+              "Anti-Lag détecte OBS, FFT optimisée et détail décoratif adaptatif. Les 60 FPS réels et l’enregistrement OBS restent à vérifier.",
+              "Anti-Lag mit OBS-Erkennung, optimierte FFT und adaptive Dekoration. Reale 60 FPS und OBS-Aufnahme müssen auf Hardware geprüft werden."
+            ],
+            [
+              "No continuous graphics preview in the theme gallery. Main analyzer FPS target unchanged; real hardware validation pending.",
+              "Nessuna anteprima continua nella galleria dei temi. Obiettivo FPS principale invariato; verifica su hardware reale ancora necessaria.",
+              "Sin vista previa continua en la galería. Objetivo FPS principal sin cambios; validación real pendiente.",
+              "Pas d’aperçu continu dans la galerie. Cible FPS principale inchangée ; validation réelle à faire.",
+              "Keine kontinuierliche Vorschau in der Themengalerie. Haupt-FPS-Ziel unverändert; Hardwaretest ausstehend."
             ],
             [
               "Analyzer rendering pauses while minimized; audio capture stays active.",
