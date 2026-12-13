@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="Assets/hub.png" alt="DJ RUSSO FX HUB logo" width="140" />
-
-# DJ RUSSO FX HUB
+<img src="Assets/hub-header-evolution.png" alt="DJ RUSSO FX HUB" width="860" />
 ### NEON GHOST · WINTER UPDATE
 
 <img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />
