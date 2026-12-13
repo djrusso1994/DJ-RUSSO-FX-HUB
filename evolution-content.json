@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 35,
+  "revision": 36,
   "themes": [
     {
       "id": "neon-ghost",
@@ -336,11 +336,11 @@
     },
     {
       "productId": "meter-x",
-      "version": "2.0.22",
-      "tag": "evolution-meter-x-2.0.22-test",
-      "manifestFile": "meter-x-2.0.22.manifest.json",
+      "version": "2.0.23",
+      "tag": "evolution-meter-x-2.0.23-test",
+      "manifestFile": "meter-x-2.0.23.manifest.json",
       "manifestSizeBytes": 906,
-      "manifestSha256": "48a24c133cdb0143aa1ff27f1288baed7e7b42dfd8b970849bccf8b6e3ecc94c",
+      "manifestSha256": "37c491310870d368198d8372425bc018cab3a5bf41ba1876b3af4c1058540e59",
       "executable": "DJ RUSSO METER X.exe",
       "kind": "standalone",
       "effectIds": [
@@ -1854,6 +1854,58 @@
               "Etiquetas separadas, menús compactos, espaciado de analizadores, iconos FX distintos, reutilización de búferes y menor coste gráfico. Validación visual y 60 FPS pendientes.",
               "Libellés séparés, menus compacts, espacement des analyseurs, icônes FX distinctes, réutilisation des tampons et coût graphique réduit. Validation visuelle et 60 FPS à confirmer.",
               "Separate Beschriftungen, kompakte Menüs, Analyzer-Abstände, eigene FX-Symbole, Pufferwiederverwendung und geringere Grafiklast. Sichtprüfung und 60 FPS noch offen."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meter-x-visual-evolution-223",
+      "productId": "meter-x",
+      "version": "2.0.23",
+      "date": "2026-12-13",
+      "title": [
+        "Analyzer & visual expansion",
+        "Espansione analizzatori e grafica",
+        "Expansión visual y analizadores",
+        "Extension visuelle et analyseurs",
+        "Analyzer- und Grafikerweiterung"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "new",
+          "lines": [
+            [
+              "28 analyzers, 12 themes, 180 Particular presets, 100 scenes and 12 Motion modes. Optional random theme.",
+              "28 analizzatori, 12 temi, 180 preset Particular, 100 scene e 12 Motion. Tema casuale facoltativo.",
+              "28 analizadores, 12 temas, 180 presets Particular, 100 escenas y 12 modos Motion. Tema aleatorio opcional.",
+              "28 analyseurs, 12 thèmes, 180 presets Particular, 100 scènes et 12 modes Motion. Thème aléatoire facultatif.",
+              "28 Analyzer, 12 Themes, 180 Particular-Presets, 100 Szenen und 12 Motion-Modi. Zufallsthema optional."
+            ]
+          ]
+        },
+        {
+          "kind": "improved",
+          "lines": [
+            [
+              "Four analyzer pages with vector icons, fixed header typography, preview padding and centered footer effects in free space.",
+              "Quattro pagine con icone vettoriali, titolo allineato, margini anteprima ed effetti centrali nello spazio libero della barra inferiore.",
+              "Cuatro páginas con iconos vectoriales, título alineado, márgenes de vista previa y efectos centrados en el espacio libre inferior.",
+              "Quatre pages avec icônes vectorielles, titre aligné, marges de prévisualisation et effets centrés dans l’espace libre inférieur.",
+              "Vier Seiten mit Vektorsymbolen, fester Titelausrichtung, Vorschauabständen und Effekten im freien Bereich der Fußleiste."
+            ]
+          ]
+        },
+        {
+          "kind": "performance",
+          "lines": [
+            [
+              "OBS-aware Anti-Lag, cached FFT roots and reduced decorative detail under rendering pressure. Actual 60 FPS and OBS recording remain to be tested on hardware.",
+              "Anti-Lag con rilevamento OBS, FFT ottimizzata e dettaglio decorativo adattivo. I 60 FPS reali e la registrazione OBS restano da verificare su hardware.",
+              "Anti-Lag con detección OBS, FFT optimizada y detalle decorativo adaptativo. 60 FPS reales y grabación OBS pendientes de prueba.",
+              "Anti-Lag détecte OBS, FFT optimisée et détail décoratif adaptatif. Les 60 FPS réels et l’enregistrement OBS restent à vérifier.",
+              "Anti-Lag mit OBS-Erkennung, optimierte FFT und adaptive Dekoration. Reale 60 FPS und OBS-Aufnahme müssen auf Hardware geprüft werden."
             ]
           ]
         }
