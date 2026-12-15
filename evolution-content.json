@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 41,
+  "revision": 42,
   "themes": [
     {
       "id": "neon-ghost",
@@ -462,6 +462,19 @@
       "kind": "vst3",
       "effectIds": [
         "pitch-x"
+      ]
+    },
+    {
+      "productId": "synth-x",
+      "version": "3.0.1",
+      "tag": "evolution-synth-x-3.0.1-test",
+      "manifestFile": "synth-x-3.0.1.manifest.json",
+      "manifestSizeBytes": 907,
+      "manifestSha256": "e9b66966362b9d8bbbf867e2f854a5162b63f3f7bb69a8b696bee79eead781f4",
+      "executable": "DJ RUSSO SYNTH X.vst3",
+      "kind": "vst3",
+      "effectIds": [
+        "synth-x"
       ]
     }
   ],
@@ -1247,6 +1260,34 @@
               "La renderización se pausa al minimizar; la captura de audio sigue activa.",
               "Le rendu est suspendu en mode réduit ; la capture audio reste active.",
               "Das Rendering pausiert beim Minimieren; die Audioaufnahme bleibt aktiv."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-x-301-ui",
+      "productId": "synth-x",
+      "version": "3.0.1",
+      "date": "2026-12-15",
+      "title": [
+        "Knobs and ARP refinement",
+        "Manopole e ARP",
+        "Mandos y ARP",
+        "Potentiometres et ARP",
+        "Regler und ARP"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Rotary controls fit their bounds; held notes and ARP indicators are visually separate.",
+              "Manopole entro i margini; note tenute e indicatori ARP separati.",
+              "Mandos dentro de los margenes; notas pulsadas e indicadores ARP separados.",
+              "Potentiometres dans les limites; notes tenues et indicateurs ARP separes.",
+              "Regler innerhalb der Grenzen; gehaltene Noten und ARP-Anzeigen getrennt."
             ]
           ]
         }
