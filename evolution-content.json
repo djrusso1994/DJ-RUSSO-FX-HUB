@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 45,
+  "revision": 46,
   "themes": [
     {
       "id": "neon-ghost",
@@ -513,11 +513,11 @@
     },
     {
       "productId": "synth-x",
-      "version": "4.0.1",
-      "tag": "evolution-synth-x-4.0.1-test",
-      "manifestFile": "synth-x-4.0.1.manifest.json",
-      "manifestSizeBytes": 937,
-      "manifestSha256": "41ced579ea1d2793e4bbe8a4cf991b3680c79d0efe0a68e881d5e568a216573a",
+      "version": "4.0.2",
+      "tag": "evolution-synth-x-4.0.2-test",
+      "manifestFile": "synth-x-4.0.2.manifest.json",
+      "manifestSizeBytes": 939,
+      "manifestSha256": "23416faf457ad2e9629edd9ae62ed995b209230d8f32abc96dc60952b9c0a86b",
       "executable": "DJ RUSSO SYNTH X.vst3",
       "kind": "vst3",
       "effectIds": [
@@ -1379,6 +1379,34 @@
         "XP separados",
         "XP séparés",
         "Separate XP"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Download XP via HUB or LIB.",
+              "Scarica gli XP da HUB o LIB.",
+              "Descarga XP desde HUB o LIB.",
+              "Télécharger les XP via HUB ou LIB.",
+              "XP über HUB oder LIB laden."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-x-402-test",
+      "productId": "synth-x",
+      "version": "4.0.2",
+      "date": "2026-12-16",
+      "title": [
+        "Evolution Reference",
+        "Evolution Reference",
+        "Evolution Reference",
+        "Evolution Reference",
+        "Evolution Reference"
       ],
       "status": "preview",
       "sections": [
