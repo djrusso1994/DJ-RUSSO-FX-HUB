@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 42,
+  "revision": 43,
   "themes": [
     {
       "id": "neon-ghost",
@@ -466,11 +466,11 @@
     },
     {
       "productId": "synth-x",
-      "version": "3.0.1",
-      "tag": "evolution-synth-x-3.0.1-test",
-      "manifestFile": "synth-x-3.0.1.manifest.json",
+      "version": "3.0.2",
+      "tag": "evolution-synth-x-3.0.2-test",
+      "manifestFile": "synth-x-3.0.2.manifest.json",
       "manifestSizeBytes": 907,
-      "manifestSha256": "e9b66966362b9d8bbbf867e2f854a5162b63f3f7bb69a8b696bee79eead781f4",
+      "manifestSha256": "967c212c3a0d6434cc597e7d8e3d5c68d4fb1fcb2337f991fab00aafd74ef203",
       "executable": "DJ RUSSO SYNTH X.vst3",
       "kind": "vst3",
       "effectIds": [
@@ -1288,6 +1288,34 @@
               "Mandos dentro de los margenes; notas pulsadas e indicadores ARP separados.",
               "Potentiometres dans les limites; notes tenues et indicateurs ARP separes.",
               "Regler innerhalb der Grenzen; gehaltene Noten und ARP-Anzeigen getrennt."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-x-302-preview",
+      "productId": "synth-x",
+      "version": "3.0.2",
+      "date": "2026-12-16",
+      "title": [
+        "Synth X preview",
+        "Anteprima Synth X",
+        "Vista previa Synth X",
+        "Aperçu Synth X",
+        "Synth X Vorschau"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Updated engine, browser and keyboard. Existing XP catalog.",
+              "Motore, browser e tastiera aggiornati. Catalogo XP invariato.",
+              "Motor, navegador y teclado actualizados. Mismo catálogo XP.",
+              "Moteur, navigateur et clavier mis à jour. Catalogue XP inchangé.",
+              "Engine, Browser und Tastatur aktualisiert. XP-Katalog unverändert."
             ]
           ]
         }
