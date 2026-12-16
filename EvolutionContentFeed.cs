@@ -243,9 +243,12 @@ public partial class MainWindow{
   labels.Children.Add(new TextBlock{Text=T2("New content available","Nuovi contenuti disponibili","Nuevo contenido disponible","Nouveaux contenus disponibles","Neue Inhalte verfügbar"),Foreground=(Brush)FindResource("SecondaryBrush"),FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,FontSize=14});
   labels.Children.Add(new TextBlock{Text=count+" · "+T2("Unread notifications","Notifiche da leggere","Notificaciones sin leer","Notifications non lues","Ungelesene Meldungen"),Foreground=(Brush)FindResource("FgBrush"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,4,0,0),FontSize=13});
   labels.Children.Add(new TextBlock{Text=T2("Open the bell to see what’s new.","Apri la campanella per scoprire le novità.","Abre la campana para ver las novedades.","Ouvrez la cloche pour voir les nouveautés.","Glocke öffnen, um Neuigkeiten zu sehen."),Foreground=(Brush)FindResource("InfoBrush"),TextWrapping=TextWrapping.Wrap,FontSize=12,Margin=new Thickness(0,3,0,0)});
+  var close=new Button{Width=24,Height=24,Padding=new Thickness(3),VerticalAlignment=VerticalAlignment.Top,Background=Brushes.Transparent,BorderThickness=new Thickness(0),Cursor=System.Windows.Input.Cursors.Hand,ToolTip=T2("Close","Chiudi","Cerrar","Fermer","Schließen"),Content=GlassModal.VectorGlyph("M5,5 L19,19 M19,5 L5,19",(Brush)FindResource("FgBrush"),14)};
+  close.Click+=(_,_)=>CloseEvolutionHint();
+  DockPanel.SetDock(close,Dock.Right);body.Children.Add(close);
   body.Children.Add(labels);
   var frame=new Border{Child=body,Padding=new Thickness(11),Background=GlassModal.ReadableSurface(this),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(12)};
-  evolutionHint=new Popup{PlacementTarget=EvolutionBell,Placement=PlacementMode.Bottom,HorizontalOffset=40-body.Width-22,StaysOpen=true,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?PopupAnimation.None:PopupAnimation.Fade,IsHitTestVisible=false,Child=frame};
+  evolutionHint=new Popup{PlacementTarget=EvolutionBell,Placement=PlacementMode.Bottom,HorizontalOffset=40-body.Width-22,StaysOpen=true,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?PopupAnimation.None:PopupAnimation.Fade,IsHitTestVisible=true,Child=frame};
   evolutionHint.IsOpen=true;evolutionHintTimer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(5)};evolutionHintTimer.Tick+=(_,_)=>CloseEvolutionHint();evolutionHintTimer.Start();
   Closed+=(_,_)=>CloseEvolutionHint();
  }
