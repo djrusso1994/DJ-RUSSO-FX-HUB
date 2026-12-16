@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -78,7 +79,7 @@ public partial class MainWindow {
   var active=Path.Combine(XpRoot,"Expansions");var dir=Path.Combine(active,x.id);
   var archive=Path.Combine(XpRoot,"RemovedExpansions");var downloads=Path.Combine(XpRoot,"Downloads");
   if(XpReparse(active)||XpReparse(dir)||XpReparse(archive)||XpReparse(downloads))throw new IOException("XP path is a reparse point");
-  foreach(var ext in new[]{".hubpack",".partial"})if(XpReparse(XpPath(x,ext)))throw new IOException("XP download path is a reparse point");
+  if(x.sizeBytes>0)foreach(var ext in new[]{".hubpack",".partial"})if(XpReparse(XpPath(x,ext)))throw new IOException("XP download path is a reparse point");
   if(Directory.Exists(dir)){
    var marker=Path.Combine(dir,".sx-installed.json");
    if(!File.Exists(marker)||XpReparse(marker))throw new IOException("XP ownership not verified");
@@ -87,7 +88,7 @@ public partial class MainWindow {
    Directory.CreateDirectory(archive);
    Directory.Move(dir,Path.Combine(archive,x.id+"-"+Guid.NewGuid().ToString("N")));
   }
-  foreach(var ext in new[]{".hubpack",".partial"}){var f=XpPath(x,ext);if(File.Exists(f))File.Delete(f);}
+  if(x.sizeBytes>0)foreach(var ext in new[]{".hubpack",".partial"}){var f=XpPath(x,ext);if(File.Exists(f))File.Delete(f);}
  }
  private async Task<System.Windows.Media.Imaging.BitmapImage?> XpCover(XpEntry x,CancellationToken stop){
   if(x.coverUrl==null||x.coverSha256==null||x.coverSizeBytes<=0||x.coverSizeBytes>8*1024*1024||
@@ -115,6 +116,50 @@ public partial class MainWindow {
   var status=ExtraText(T2("Loading…","Caricamento…","Cargando…","Chargement…","Laden…"));body.Children.Add(status);
   var bar=new NeonProgressBar{Height=7,Minimum=0,Maximum=100,Margin=new Thickness(0,0,0,10),Visibility=Visibility.Collapsed};body.Children.Add(bar);
   var list=new UI.StackPanel{Margin=new Thickness(0,8,0,0)};body.Children.Add(list);
+  var localHeading=ExtraText(T2("Installed local expansions","Espansioni locali installate","Expansiones locales instaladas","Extensions locales installées","Lokal installierte Erweiterungen"),true);body.Children.Add(localHeading);
+  var localList=new UI.StackPanel();body.Children.Add(localList);
+  var remoteIds=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+  var remoteRefresh=new System.Collections.Generic.List<Action>();
+  string localStamp="";
+  void RefreshLocal(){
+   try{
+    foreach(var refresh in remoteRefresh)refresh();
+    var active=Path.Combine(XpRoot,"Expansions");
+    var locals=new System.Collections.Generic.List<(XpEntry entry,string dir)>();
+    if(Directory.Exists(active)&&!XpReparse(XpRoot)&&!XpReparse(active)){
+     foreach(var dir in Directory.EnumerateDirectories(active)){
+      var id=Path.GetFileName(dir);var marker=Path.Combine(dir,".sx-installed.json");
+      if(remoteIds.Contains(id)||!Regex.IsMatch(id,@"\Asynth-x-xp-[a-z0-9-]+\z")||XpReparse(dir)||!File.Exists(marker)||XpReparse(marker)||new FileInfo(marker).Length>4096)continue;
+      try{
+       using var receipt=JsonDocument.Parse(File.ReadAllBytes(marker));
+       if(receipt.RootElement.GetProperty("id").GetString()!=id||!Version.TryParse(receipt.RootElement.GetProperty("version").GetString(),out var version))continue;
+       var name=id=="synth-x-xp-factory"?"Factory Library":id=="synth-x-xp-artist-series"?"DJ RUSSO Artist Series XP":id=="synth-x-xp-reference"?"Evolution Reference Library":id.Substring(11).Replace('-',' ');
+       int count=Directory.GetFiles(dir,"*.synthx",SearchOption.TopDirectoryOnly).Length;
+       locals.Add((new XpEntry(id,name,version.ToString(),"",0,"",new string('0',64),count),dir));
+      }catch(Exception){}
+     }
+    }
+    var stamp=string.Join("|",locals.Select(q=>q.entry.id+":"+q.entry.version+":"+q.entry.presetCount));
+    if(stamp==localStamp)return;localStamp=stamp;localList.Children.Clear();localHeading.Visibility=locals.Count>0?Visibility.Visible:Visibility.Collapsed;
+    foreach(var pair in locals){
+     var x=pair.entry;
+     var row=new UI.DockPanel{Margin=new Thickness(10)};
+     localList.Children.Add(new UI.Border{Child=row,Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8),Margin=new Thickness(0,4,0,4)});
+     var remove=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Remove","Rimuovi","Eliminar","Retirer","Entfernen")};
+     UI.DockPanel.SetDock(remove,UI.Dock.Right);row.Children.Add(remove);
+     var coverPath=Path.Combine(pair.dir,"cover.png");
+     if(File.Exists(coverPath)&&!XpReparse(coverPath))try{
+      var art=new System.Windows.Media.Imaging.BitmapImage();art.BeginInit();art.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;art.DecodePixelWidth=256;art.UriSource=new Uri(coverPath);art.EndInit();art.Freeze();
+      var image=new UI.Image{Source=art,Width=76,Height=76,Margin=new Thickness(0,0,12,0),Stretch=Stretch.Uniform};UI.DockPanel.SetDock(image,UI.Dock.Left);row.Children.Add(image);
+     }catch(Exception){}
+     row.Children.Add(new UI.TextBlock{Text=x.name+"\n"+x.presetCount+" preset",Foreground=(Brush)FindResource("FgBrush"),FontSize=14});
+     remove.Click+=(_,_)=>{if(NeonDialog.Show(win,T2("Archive this installed XP? Close the DAW first. Shared samples and personal presets are preserved.","Archiviare questo XP? Chiudi prima la DAW. Campioni condivisi e preset personali restano intatti.","¿Archivar XP? Cierra la DAW primero.","Archiver cette XP ? Fermez la STAN.","XP archivieren? DAW vorher schließen."),x.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{XpRemove(x);RefreshLocal();}catch(Exception ex){status.Text=ex.Message;}};
+    }
+   }catch(Exception ex){status.Text=ex.Message;}
+  }
+  localStamp="!";RefreshLocal();
+  var xpTimer=new System.Windows.Threading.DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
+  xpTimer.Tick+=(_,_)=>RefreshLocal();xpTimer.Start();win.Closed+=(_,_)=>xpTimer.Stop();
   using var cancel=new CancellationTokenSource();var token=cancel.Token;
   win.Closing+=(_,_)=>cancel.Cancel();
   win.Loaded+=async (_,_)=>{
@@ -127,7 +172,7 @@ public partial class MainWindow {
      if(item.TryGetProperty("downloadAvailable",out var available)&&available.ValueKind==JsonValueKind.False)continue;
      var x=item.Deserialize<XpEntry>()??throw new InvalidDataException("XP");
      if(!Regex.IsMatch(x.id,@"\Asynth-x-xp-[a-z0-9-]+\z")||!Regex.IsMatch(x.sha256,@"\A[0-9a-f]{64}\z")||!Regex.IsMatch(x.version,@"\A\d{1,6}\.\d{1,6}\.\d{1,6}\z")||!Regex.IsMatch(x.url,@"\Ahttps://github\.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/[\w.-]+/[\w.-]+\.sxpack\z")||x.sizeBytes<=0||x.sizeBytes>3670016000L)throw new InvalidDataException("XP metadata");
-     status.Text="";
+     status.Text="";remoteIds.Add(x.id);
      var row=new UI.DockPanel{Margin=new Thickness(10)};list.Children.Add(new UI.Border{Child=row,Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8),Margin=new Thickness(0,4,0,4)});
      var button=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush")};LiquidHover.SetEnabled(button,true);
      var actions=new UI.StackPanel{Orientation=UI.Orientation.Vertical,Margin=new Thickness(10,0,0,0)};
@@ -138,14 +183,14 @@ public partial class MainWindow {
      UI.DockPanel.SetDock(image,UI.Dock.Left);row.Children.Add(image);
      async Task FillCover(){var cover=await XpCover(x,token);if(cover!=null&&!token.IsCancellationRequested){image.Source=cover;image.Visibility=Visibility.Visible;}}
      _=FillCover();
-     row.Children.Add(new UI.TextBlock{Text=x.name+"\n"+x.presetCount+" preset   ·   "+(x.sizeBytes/1000000d).ToString("0.#")+" MB",Foreground=(Brush)FindResource("FgBrush"),FontSize=14});
+     var details=new UI.TextBlock{Foreground=(Brush)FindResource("FgBrush"),FontSize=14};row.Children.Add(details);
      void RefreshXp(){
       bool current=XpCurrent(x),queued=File.Exists(XpPath(x,".hubpack"));
-      bool previous=File.Exists(Path.Combine(XpRoot,"Expansions",x.id,".sx-installed.json"));
+      var installedDir=Path.Combine(XpRoot,"Expansions",x.id);bool previous=File.Exists(Path.Combine(installedDir,".sx-installed.json"));int count=x.presetCount;if(previous&&!XpReparse(installedDir))try{count=Directory.GetFiles(installedDir,"*.synthx",SearchOption.TopDirectoryOnly).Length;}catch(IOException){}details.Text=x.name+"\n"+count+" preset   ·   "+(x.sizeBytes/1000000d).ToString("0.#")+" MB";
       button.IsEnabled=!current&&!queued;remove.IsEnabled=previous||queued||File.Exists(XpPath(x,".partial"));
       button.Content=current?T2("Installed","Installato","Instalado","Installé","Installiert"):queued?T2("Ready","Pronto","Listo","Prêt","Bereit"):previous?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):T2("Install","Installa","Instalar","Installer","Installieren");
      }
-     RefreshXp();
+     remoteRefresh.Add(RefreshXp);RefreshXp();
      remove.Click+=(_,_)=>{if(NeonDialog.Show(win,T2("Remove this XP from the active library? Close the DAW first. Installed files are archived for recovery; pending downloads are deleted.","Rimuovere questo XP dalla libreria attiva? Chiudi prima la DAW. I file installati vengono archiviati per il recupero; i download in attesa vengono eliminati.","¿Retirar este XP? Cierra la DAW primero. Se archivan los archivos instalados; se eliminan las descargas pendientes.","Retirer cette XP ? Fermez la STAN. Les fichiers installés sont archivés et les téléchargements en attente supprimés.","XP entfernen? DAW vorher schließen. Installierte Dateien werden archiviert, wartende Downloads gelöscht."),x.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{XpRemove(x);RefreshXp();}catch(Exception ex){status.Text=ex.Message;}};
      button.Click+=async (_,_)=>{
       list.IsEnabled=false;bar.Visibility=Visibility.Visible;bar.Value=0;status.Text=x.name;
@@ -155,6 +200,7 @@ public partial class MainWindow {
       }catch(OperationCanceledException){}catch(Exception ex){status.Text=ex.Message;}finally{list.IsEnabled=true;bar.Visibility=Visibility.Collapsed;}
      };
     }
+    RefreshLocal();
    }catch(OperationCanceledException){}catch(Exception ex){status.Text=ex.Message;}
   };
   GlassModal.ShowDialog(win);
