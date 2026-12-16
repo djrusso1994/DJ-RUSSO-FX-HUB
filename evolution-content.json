@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 43,
+  "revision": 44,
   "themes": [
     {
       "id": "neon-ghost",
@@ -466,11 +466,11 @@
     },
     {
       "productId": "synth-x",
-      "version": "3.0.2",
-      "tag": "evolution-synth-x-3.0.2-test",
-      "manifestFile": "synth-x-3.0.2.manifest.json",
-      "manifestSizeBytes": 907,
-      "manifestSha256": "967c212c3a0d6434cc597e7d8e3d5c68d4fb1fcb2337f991fab00aafd74ef203",
+      "version": "4.0.1",
+      "tag": "evolution-synth-x-4.0.1-test",
+      "manifestFile": "synth-x-4.0.1.manifest.json",
+      "manifestSizeBytes": 937,
+      "manifestSha256": "41ced579ea1d2793e4bbe8a4cf991b3680c79d0efe0a68e881d5e568a216573a",
       "executable": "DJ RUSSO SYNTH X.vst3",
       "kind": "vst3",
       "effectIds": [
@@ -1316,6 +1316,34 @@
               "Motor, navegador y teclado actualizados. Mismo catálogo XP.",
               "Moteur, navigateur et clavier mis à jour. Catalogue XP inchangé.",
               "Engine, Browser und Tastatur aktualisiert. XP-Katalog unverändert."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-x-401-test",
+      "productId": "synth-x",
+      "version": "4.0.1",
+      "date": "2026-12-16",
+      "title": [
+        "Separate XP",
+        "XP separati",
+        "XP separados",
+        "XP séparés",
+        "Separate XP"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Download XP via HUB or LIB.",
+              "Scarica gli XP da HUB o LIB.",
+              "Descarga XP desde HUB o LIB.",
+              "Télécharger les XP via HUB ou LIB.",
+              "XP über HUB oder LIB laden."
             ]
           ]
         }
