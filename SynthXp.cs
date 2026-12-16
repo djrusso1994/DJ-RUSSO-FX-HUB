@@ -116,6 +116,15 @@ public partial class MainWindow {
   var status=ExtraText(T2("Loading…","Caricamento…","Cargando…","Chargement…","Laden…"));body.Children.Add(status);
   var bar=new NeonProgressBar{Height=7,Minimum=0,Maximum=100,Margin=new Thickness(0,0,0,10),Visibility=Visibility.Collapsed};body.Children.Add(bar);
   var list=new UI.StackPanel{Margin=new Thickness(0,8,0,0)};body.Children.Add(list);
+  var skinHeading=ExtraText(T2("Synth X skins","Skin Synth X","Temas Synth X","Thèmes Synth X","Synth X Skins"),true);body.Children.Add(skinHeading);
+  var skinHint=ExtraText(T2("Save a skin, then drag it into Synth X or open System > Themes > Import skin.","Salva una skin, poi trascinala in Synth X oppure usa Sistema > Temi > Importa skin.","Guarda un tema e impórtalo en Synth X.","Enregistrez puis importez le thème dans Synth X.","Skin speichern und in Synth X importieren."));body.Children.Add(skinHint);
+  foreach(var skin in new[]{(id:"cobalt-glass",name:"Cobalt Glass",accent:"ff57b8ff",background:"ff101c30",header:"ff263f60",panel:"ff243b56",lower:"ff112238"),(id:"champagne-metal",name:"Champagne Metal",accent:"fff3bf72",background:"ff24201a",header:"ff494038",panel:"ff4b4134",lower:"ff29241e")}){
+   var row=new UI.DockPanel{Margin=new Thickness(10,4,10,4)};
+   var save=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Save skin","Salva skin","Guardar tema","Enregistrer","Speichern")};UI.DockPanel.SetDock(save,UI.Dock.Right);row.Children.Add(save);
+   var swatch=new UI.Border{Width=46,Height=32,CornerRadius=new CornerRadius(8),Background=new SolidColorBrush(Color.FromArgb(255,0,0,0)),Margin=new Thickness(0,0,12,0)};swatch.Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+skin.accent));UI.DockPanel.SetDock(swatch,UI.Dock.Left);row.Children.Add(swatch);
+   row.Children.Add(new UI.TextBlock{Text=skin.name,VerticalAlignment=VerticalAlignment.Center,Foreground=(Brush)FindResource("FgBrush"),FontSize=14});body.Children.Add(row);
+   save.Click+=(_,_)=>{var dlg=new Microsoft.Win32.SaveFileDialog{FileName=skin.id+".sxskin",Filter="Synth X skin (*.sxskin)|*.sxskin",AddExtension=true,DefaultExt=".sxskin"};if(dlg.ShowDialog(win)==true)try{File.WriteAllText(dlg.FileName,JsonSerializer.Serialize(new{format="SYNTH-X-SKIN/1",id=skin.id,name=skin.name,accent=skin.accent,background=skin.background,header=skin.header,panel=skin.panel,panelLower=skin.lower}));status.Text=T2("Skin saved","Skin salvata","Tema guardado","Thème enregistré","Skin gespeichert");}catch(Exception ex){status.Text=ex.Message;}};
+  }
   var localHeading=ExtraText(T2("Installed local expansions","Espansioni locali installate","Expansiones locales instaladas","Extensions locales installées","Lokal installierte Erweiterungen"),true);body.Children.Add(localHeading);
   var localList=new UI.StackPanel();body.Children.Add(localList);
   var remoteIds=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);

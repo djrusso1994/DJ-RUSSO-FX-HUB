@@ -1,4 +1,4 @@
-name: HUB Test 47 reference UI validation
+name: HUB Test 48 reference UI validation
 on:
   push:
     branches: ['test/evolution-45-synth-reference']
@@ -34,13 +34,13 @@ jobs:
             $p = $catalog.packages[0]
             if ($p.id -ne 'synth-x-xp-reference' -or $p.minimumPluginVersion -ne '4.0.2' -or $p.presetCount -ne 10 -or $p.fileName -ne 'reference.sxpack' -or $p.sizeBytes -ne 6667034 -or $p.sha256 -ne '5547701f605c1dead87acd174eed89ebe4991dd049188a93586fc1016fd8372f' -or $p.url -ne 'https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/evolution-synth-x-4.0.2-test/reference.sxpack') { throw 'Unapproved reference pack' }
           }
-      - name: Publish portable Test 47
+      - name: Publish portable Test 48
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dotnet publish DJRussoFXHub.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -o portable47
+          dotnet publish DJRussoFXHub.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -o portable48
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path portable47/* -DestinationPath DJ_RUSSO_FX_HUB_Test47_Portable.zip
-          gh release create hub-test-47-portable DJ_RUSSO_FX_HUB_Test47_Portable.zip --target "$env:GITHUB_SHA" --prerelease --latest=false --title "HUB Test 47 Portable" --notes "Test only: Installed local XP management and synchronization with Synth X 4.0.3."
+          Compress-Archive -Path portable48/* -DestinationPath DJ_RUSSO_FX_HUB_Test48_Portable.zip
+          gh release create hub-test-48-portable DJ_RUSSO_FX_HUB_Test48_Portable.zip --target "$env:GITHUB_SHA" --prerelease --latest=false --title "HUB Test 48 Portable" --notes "Test only: Synth X local XP management and downloadable standalone skin files."
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
