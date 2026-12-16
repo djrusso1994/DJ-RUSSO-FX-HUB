@@ -1846,6 +1846,7 @@ public partial class MainWindow : Window
   Refresh();
  }
  private void SelectedProductLaunch_Click(object sender,RoutedEventArgs e){
+  if(selectedProductId=="synth-x"&&HubBuildIdentity.IsTest){ShowSynthXp();return;}
   if(selectedProductId=="vocal-remover-x"&&HubBuildIdentity.IsTest){LaunchVocalPreview();return;}
   if(GenericRelease(selectedProductId) is {kind:"standalone"} modular&&ManagedPackageReceipt(modular)!=null){LaunchGenericPackage(modular);return;}
   if(selectedProductId=="meter-x")MeterLaunch_Click(sender,e);

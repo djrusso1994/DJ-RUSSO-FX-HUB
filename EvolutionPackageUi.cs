@@ -50,6 +50,12 @@ public partial class MainWindow
         MeterPanelLaunchButton.Visibility=r.kind=="standalone"?Visibility.Visible:Visibility.Collapsed;
         MeterPanelLaunchButton.IsEnabled=has&&!OperationBusy;
         MeterPanelLaunchButton.Content=T2("LAUNCH","AVVIA","INICIAR","LANCER","STARTEN");ApplyExtraActionIcon(MeterPanelLaunchButton,"M5,3 L17,10 L5,17 Z");
+        if(r.productId=="synth-x"&&HubBuildIdentity.IsTest){
+            MeterPanelLaunchButton.Visibility=Visibility.Visible;
+            MeterPanelLaunchButton.IsEnabled=!OperationBusy;
+            MeterPanelLaunchButton.Content="XP";
+            ApplyExtraActionIcon(MeterPanelLaunchButton,"M3,5 H17 V17 H3 Z M3,9 H17 M10,5 V17");
+        }
         MeterPanelState.Text=has?T2("Managed installation","Installazione gestita","Instalación gestionada","Installation gérée","Verwaltete Installation"):
             legacyPresent?T2("Existing stable installation preserved","Installazione stabile esistente preservata","Instalación estable existente conservada","Installation stable existante préservée","Vorhandene stabile Installation bleibt erhalten"):
             T2("Not installed","Non installato","No instalado","Non installé","Nicht installiert");
