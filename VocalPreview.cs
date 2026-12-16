@@ -328,7 +328,25 @@ public partial class MainWindow{
   root.Children.Add(scroll);
   var frame=new System.Windows.Controls.Border{Background=GlassModal.ReadableSurface(this),BorderBrush=(System.Windows.Media.Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1.5),CornerRadius=new CornerRadius(10),Child=root};
   if(evolutionPopup?.IsOpen==true){evolutionPopup.Child=frame;return;}
-  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=40-root.Width,StaysOpen=false,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?System.Windows.Controls.Primitives.PopupAnimation.None:System.Windows.Controls.Primitives.PopupAnimation.Fade,Child=frame};
+  evolutionPopup=new System.Windows.Controls.Primitives.Popup{PlacementTarget=EvolutionBell,Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,HorizontalOffset=40-root.Width,StaysOpen=true,AllowsTransparency=true,PopupAnimation=GraphicsProfile==0?System.Windows.Controls.Primitives.PopupAnimation.None:System.Windows.Controls.Primitives.PopupAnimation.Fade,Child=frame};
+  // Do not let mouse capture dismiss the popup before the bell's Click can toggle it.
+  var openedPopup=evolutionPopup;
+  System.Windows.Input.MouseButtonEventHandler outsideClick=(_,args)=>{
+   if(!EvolutionBell.IsMouseOver&&openedPopup.Child?.IsMouseOver!=true)openedPopup.IsOpen=false;
+  };
+  System.Windows.Input.KeyEventHandler escape=(_,args)=>{
+   if(args.Key==System.Windows.Input.Key.Escape){openedPopup.IsOpen=false;args.Handled=true;}
+  };
+  EventHandler deactivate=(_,_)=>openedPopup.IsOpen=false;
+  AddHandler(System.Windows.Input.Mouse.PreviewMouseDownEvent,outsideClick,true);
+  AddHandler(System.Windows.Input.Keyboard.PreviewKeyDownEvent,escape,true);
+  frame.PreviewKeyDown+=escape;
+  Deactivated+=deactivate;
+  openedPopup.Closed+=(_,_)=>{
+   RemoveHandler(System.Windows.Input.Mouse.PreviewMouseDownEvent,outsideClick);
+   RemoveHandler(System.Windows.Input.Keyboard.PreviewKeyDownEvent,escape);
+   Deactivated-=deactivate;
+  };
   evolutionPopup.Closed+=(_,_)=>{EvolutionBell.Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(32,40,67));EvolutionBell.BorderBrush=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(77,100,136));EvolutionBell.Effect=null;};
   EvolutionBell.Background=(System.Windows.Media.Brush)FindResource("CardFillBrush");EvolutionBell.BorderBrush=(System.Windows.Media.Brush)FindResource("NeonCyanBrush");
   if(GraphicsProfile!=0)EvolutionBell.Effect=new System.Windows.Media.Effects.DropShadowEffect{Color=System.Windows.Media.Color.FromRgb(90,230,255),BlurRadius=12,ShadowDepth=0,Opacity=.65};
