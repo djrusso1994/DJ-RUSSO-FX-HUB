@@ -453,7 +453,7 @@ public partial class MainWindow : Window
              BadgeBrush=conflict||updateAvailable?System.Windows.Media.Brushes.Orange:installed?System.Windows.Media.Brushes.LimeGreen:planned?System.Windows.Media.Brushes.MediumPurple:System.Windows.Media.Brushes.IndianRed,
              BadgeTip=updateAvailable?EvolutionUpdateLabel+" · "+EvolutionVersionLabel(fx):fx.id=="vocal-remover-x"?VocalPreviewBadgeTip:managed?T2("Managed installation","Installazione gestita","Instalación gestionada","Installation gérée","Verwaltete Installation"):conflict?ConflictLabel:external?ExternalLabel:installed?(new[]{"Installed and verified","Installato e verificato","Instalado y verificado","Installé et vérifié","Installiert und geprüft"}[Index]):
                  (planned?(new[]{"Not released yet","Non ancora rilasciato","Aún no publicado","Pas encore publié","Noch nicht veröffentlicht"}[Index]):(new[]{"Not installed","Non installato","No instalado","Non installé","Nicht installiert"}[Index])),
-             FallbackName=logo==null?fx.name:"",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=!HubBuildIdentity.IsTest && fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,planned||fx.logo!=null),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=fx.category=="Instrument"?T2("Instrument","Strumento","Instrumento","Instrument","Instrument"):fx.category=="Restoration"?T2("Restoration","Restauro audio","Restauración","Restauration","Audiorestaurierung"):T(category),
+             FallbackName=logo==null?fx.name:"",MeterVisibility=fx.id=="meter-x"?Visibility.Visible:Visibility.Collapsed,MeterReady=fx.id=="meter-x" && File.Exists(MeterExePath),MeterInstallReady=!HubBuildIdentity.IsTest && fx.id=="meter-x" && !File.Exists(MeterExePath) && File.Exists(BundledMeterPath),MeterImportLabel=MeterInstallLabels[Index],MeterLaunchLabel=MeterLaunchLabels[Index],MeterRemoveLabel=MeterRemoveLabels[Index],Logo=CardLogo(fx.id,logo,fx.id=="synth-x"||planned||fx.logo!=null),LogoHeight=planned?103:77,LogoMaxWidth=planned?165:150,Category=fx.category=="Instrument"?T2("Instrument","Strumento","Instrumento","Instrument","Instrument"):fx.category=="Restoration"?T2("Restoration","Restauro audio","Restauración","Restauration","Audiorestaurierung"):T(category),
              Footer=updateAvailable?EvolutionUpdateLabel+"\n"+EvolutionVersionLabel(fx):fx.id=="meter-x"? (CatalogVersion(fx)+" • " + (installed?MeterText("installed"):MeterText("missing"))) : planned?T("planned"):(conflict?ConflictLabel.ToUpperInvariant():external?ExternalLabel.ToUpperInvariant():installed?new[]{"INSTALLED","INSTALLATO","INSTALADO","INSTALLÉ","INSTALLIERT"}[Index]:new[]{"NOT INSTALLED","NON INSTALLATO","NO INSTALADO","NON INSTALLÉ","NICHT INSTALLIERT"}[Index])+"\n"+CatalogVersion(fx)
          });
      }
@@ -1128,6 +1128,21 @@ public partial class MainWindow : Window
     });
     integrityReport+="\n"+string.Join("\n",standaloneIntegrity);
    }
+  if(GenericRelease("synth-x") is { } sx){
+    var fullPath=Path.Combine(ManagedPackageFolder(sx),sx.executable);
+    installedReport+="\nSYNTH X · VST3 · "+fullPath;
+    if(File.Exists(fullPath)&&!GenericDetected("synth-x"))integrityReport+="\nSYNTH X · "+Readable(T("diagPackageInvalid"));
+    foreach(var item in new[]{("synth-x-xp-factory","Factory Library"),("synth-x-xp-artist-series","DJ RUSSO Artist Series XP")}){
+      var marker=Path.Combine(XpRoot,"Expansions",item.Item1,".sx-installed.json");
+      var state="diagMeterMissing";
+      if(File.Exists(marker)){
+        try{using var doc=System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(marker));
+          state=doc.RootElement.GetProperty("id").GetString()==item.Item1&&Version.TryParse(doc.RootElement.GetProperty("version").GetString(),out _)?"diagMeterFound":"diagPackageInvalid";
+        }catch{state="diagPackageInvalid";}
+      }
+      installedReport+="\nSYNTH X · "+item.Item2+" · "+Readable(T(state));
+    }
+  }
   var report=$"{T("diagVstFolder")}: {Readable(vstStatus)}\n{vst}\n\n{installedHeading}\nFX SHELL {VersionDisplay("fx-shell")}: {Readable(localizedShellState)}\n{installedReport}\n{CatalogStandaloneReport(Readable)}\n\n{packageGroup}\n{packageHeading}: {Readable(packageStatus)}\n{integrityReport}\n\n{T("diagFlLocations")}: {Readable(flStatus)}\n\n{detectionHeading}: {detectionList}\n\n{T("diagReadOnly")}";
   return (report,caption:"DJ RUSSO • "+T("diagTitle"),
    good:new[]{"diagVstFound","diagMeterFound","diagShellManaged","diagShellExternal","diagPackageValid","diagFlFound"}.Select(k=>Readable(T(k))).ToArray(),
@@ -1366,7 +1381,7 @@ public partial class MainWindow : Window
   System.Windows.Automation.AutomationProperties.SetName(ProductGuideButton,manualTip);
   ProductGuideButton.Visibility=fx.status=="Planned"?Visibility.Collapsed:Visibility.Visible;
   var productAsset=Asset(fx.id switch{"sidechain-x"=>"sidechain","reverse-fx"=>theme=="light"?"reverse_light":"reverse","stutter-fx"=>"stutter","reverb-x"=>"logo-reverb-x","delay-x"=>"logo-delay-x","compressor-x"=>"logo-compressor-x",_=>fx.id});
-  var comingSoon=!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient && !pitchTool;
+  var comingSoon=fx.id!="synth-x"&&!meter && !shell && !reverb && !delay && !compressor && !equalizer && !drive && !stereo && !autoMaster && !transient && !pitchTool;
   PluginDownloadButton.Visibility=comingSoon?Visibility.Collapsed:Visibility.Visible;
   PluginDownloadButton.IsEnabled=!pluginDownloadInProgress && !hubUpdateInProgress;
   UpdatePluginDownloadStop();
@@ -1374,7 +1389,7 @@ public partial class MainWindow : Window
   PluginDownloadButton.ToolTip=new[]{"Download verified file only; does not install or overwrite.","Scarica il file verificato, senza installare o sovrascrivere.","Descarga el archivo verificado sin instalar ni sobrescribir.","Télécharge le fichier vérifié sans installer ni écraser.","Geprüfte Datei herunterladen, ohne Installation oder Überschreiben."}[Index];
   // Use the same cached transparent-pixel crop already used in the catalog.
   // This keeps the artwork itself legible, not merely its oversized PNG canvas.
-  ProductPanelLogo.Source=comingSoon?CardLogo(fx.id,productAsset,true):productAsset;
+  ProductPanelLogo.Source=(comingSoon||fx.id=="synth-x")?CardLogo(fx.id,productAsset,true):productAsset;
   ProductPanelLogo.Height=comingSoon?216:132;
   ProductPanelLogo.Visibility=productAsset==null?Visibility.Collapsed:Visibility.Visible;
   ProductPanelLogo.Width=comingSoon?240:double.NaN;

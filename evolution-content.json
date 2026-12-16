@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "channel": "test",
-  "revision": 43,
+  "revision": 45,
   "themes": [
     {
       "id": "neon-ghost",
@@ -315,6 +315,53 @@
           "Leertaste pausiert Aufnahme, F friert Grafiken ein, T wechselt Vordergrund, X beendet. Loudness misst RMS dBFS, nicht LUFS. Bei fehlendem Audio Standardausgabe oder anderes aktives Gerät wählen."
         ]
       }
+    },
+    "synth-x": {
+      "it": {
+        "install": "Salva il progetto e chiudi FL Studio. Nella scheda SYNTH X scegli Installa o Aggiorna. In FL Studio apri Gestisci plugin, controlla il percorso di scansione indicato dall’HUB e cerca i nuovi plugin. Aggiungi SYNTH X come strumento nel rack dei canali.",
+        "body": [
+          "SYNTH X è uno strumento VST3 per Windows a 64 bit. Il plugin e le espansioni XP si aggiornano separatamente. Installa tutto e Rimuovi tutto gestiscono il plugin e lasciano le librerie XP sul disco.",
+          "LIB apre la libreria. Filtra per tipo o carattere e seleziona un preset. ROU mostra il percorso del segnale, LAY i generatori e i filtri. In MOD regoli LFO e inviluppi, in ARP il pattern e in SYS le impostazioni.",
+          "Nell’HUB apri SYNTH X e premi XP. Scarica una libreria alla volta, poi apri la finestra del VST in FL Studio per completare l’installazione. In alternativa scarica da LIB. Per confrontare due bassi, ripeti lo stesso pattern MIDI e pareggia il volume di uscita prima di cambiare preset.",
+          "Se il VST manca, usa Rileva plugin e Diagnostica. Se l’integrità non è valida, chiudi FL Studio e scegli Ripara. Se manca un XP, aspetta la fine del download e riapri la finestra del plugin. Evita di avviare lo stesso download da due finestre."
+        ]
+      },
+      "en": {
+        "install": "Save your project and close FL Studio. Install or update SYNTH X from its HUB card. In FL Studio check the scan path shown in the HUB in Manage plugins, find new plugins and add SYNTH X as an instrument.",
+        "body": [
+          "SYNTH X is a Windows x64 VST3 instrument. XP libraries update separately. Install all and Remove all manage the instrument and leave XP libraries on disk.",
+          "Filter presets in LIB. ROU displays signal routing and LAY controls generators and filters. MOD edits LFOs and envelopes, ARP edits patterns and SYS contains settings.",
+          "Open XP on the SYNTH X card and download one library at a time. Open the plugin window in FL Studio to install it. Alternatively, download directly in LIB. Compare bass presets with the same MIDI pattern at matched output levels.",
+          "Use plugin detection and diagnostics if the instrument is missing. Close FL Studio and use Repair if verification fails. For missing content, wait for the XP download to finish and reopen the instrument window."
+        ]
+      },
+      "es": {
+        "install": "Guarda el proyecto y cierra FL Studio. Instala o actualiza SYNTH X desde el HUB. En Gestionar plugins comprueba la ruta indicada, busca plugins y añade el instrumento.",
+        "body": [
+          "Instrumento VST3 para Windows x64. Las XP se actualizan por separado. Instalar todo y Eliminar todo conservan las bibliotecas XP.",
+          "LIB filtra presets. ROU muestra la señal y LAY permite editar generadores y filtros. MOD controla LFO y envolventes, ARP el patrón y SYS los ajustes.",
+          "En SYNTH X abre XP y descarga una biblioteca a la vez. Abre la ventana del instrumento en FL Studio para instalarla o descarga desde LIB. Compara los bajos con el mismo patrón MIDI y al mismo volumen.",
+          "Usa la detección y el diagnóstico. Si falla la integridad, cierra FL Studio y pulsa Reparar. Si falta una XP, espera a que termine la descarga y vuelve a abrir el instrumento."
+        ]
+      },
+      "fr": {
+        "install": "Enregistrez le projet et fermez FL Studio. Installez ou actualisez SYNTH X dans le HUB. Vérifiez le chemin indiqué dans le gestionnaire de plugins, lancez la recherche et ajoutez l’instrument.",
+        "body": [
+          "Instrument VST3 pour Windows x64. Les XP se mettent à jour séparément. L’installation et la suppression groupées préservent les bibliothèques XP.",
+          "LIB filtre les sons. ROU affiche le routage et LAY les générateurs et filtres. MOD règle les LFO et enveloppes, ARP le motif et SYS les préférences.",
+          "Dans SYNTH X, ouvrez XP et téléchargez une bibliothèque à la fois. Ouvrez la fenêtre de l’instrument dans FL Studio pour l’installer ou téléchargez depuis LIB. Comparez les basses avec le même motif MIDI à volume égal.",
+          "Lancez la détection et le diagnostic. En cas d’erreur d’intégrité, fermez FL Studio et choisissez Réparer. Si une XP manque, attendez la fin du téléchargement et rouvrez l’instrument."
+        ]
+      },
+      "de": {
+        "install": "Projekt speichern und FL Studio schließen. SYNTH X im HUB installieren oder aktualisieren. Im Plugin-Manager den angezeigten Suchpfad prüfen, nach Plugins suchen und das Instrument hinzufügen.",
+        "body": [
+          "VST3-Instrument für Windows x64. XP werden separat aktualisiert. Alle installieren und Alle entfernen lassen die XP-Bibliotheken auf der Festplatte.",
+          "LIB filtert Presets. ROU zeigt den Signalweg, LAY die Generatoren und Filter. MOD steuert LFOs und Hüllkurven, ARP das Muster und SYS die Einstellungen.",
+          "Unter SYNTH X auf XP klicken und jeweils eine Bibliothek laden. Zur Installation das Instrumentenfenster in FL Studio öffnen oder direkt über LIB laden. Bässe mit demselben MIDI-Muster bei gleicher Lautstärke vergleichen.",
+          "Erkennung und Diagnose ausführen. Bei fehlerhafter Integrität FL Studio schließen und Reparieren wählen. Fehlt eine XP, nach dem Download das Instrumentenfenster erneut öffnen."
+        ]
+      }
     }
   },
   "releases": [],
@@ -466,11 +513,11 @@
     },
     {
       "productId": "synth-x",
-      "version": "3.0.2",
-      "tag": "evolution-synth-x-3.0.2-test",
-      "manifestFile": "synth-x-3.0.2.manifest.json",
-      "manifestSizeBytes": 907,
-      "manifestSha256": "967c212c3a0d6434cc597e7d8e3d5c68d4fb1fcb2337f991fab00aafd74ef203",
+      "version": "4.0.1",
+      "tag": "evolution-synth-x-4.0.1-test",
+      "manifestFile": "synth-x-4.0.1.manifest.json",
+      "manifestSizeBytes": 937,
+      "manifestSha256": "41ced579ea1d2793e4bbe8a4cf991b3680c79d0efe0a68e881d5e568a216573a",
       "executable": "DJ RUSSO SYNTH X.vst3",
       "kind": "vst3",
       "effectIds": [
@@ -1316,6 +1363,34 @@
               "Motor, navegador y teclado actualizados. Mismo catálogo XP.",
               "Moteur, navigateur et clavier mis à jour. Catalogue XP inchangé.",
               "Engine, Browser und Tastatur aktualisiert. XP-Katalog unverändert."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synth-x-401-test",
+      "productId": "synth-x",
+      "version": "4.0.1",
+      "date": "2026-12-16",
+      "title": [
+        "Separate XP",
+        "XP separati",
+        "XP separados",
+        "XP séparés",
+        "Separate XP"
+      ],
+      "status": "preview",
+      "sections": [
+        {
+          "kind": "fixed",
+          "lines": [
+            [
+              "Download XP via HUB or LIB.",
+              "Scarica gli XP da HUB o LIB.",
+              "Descarga XP desde HUB o LIB.",
+              "Télécharger les XP via HUB ou LIB.",
+              "XP über HUB oder LIB laden."
             ]
           ]
         }

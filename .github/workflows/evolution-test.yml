@@ -1,7 +1,7 @@
-name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 43
+name: DJ RUSSO FX HUB - Evolution 0.9.0 TEST 44
 on:
   push:
-    branches: [test/evolution-43-synth-xp]
+    branches: [test/evolution-44-synth-catalog]
     paths: ['**/*.cs','**/*.xaml','**/*.csproj','tools/VocalDelivery/**','tools/PerformanceAnalyzer/**','plugins.json','Assets/**','.github/workflows/evolution-test.yml']
   workflow_dispatch:
 permissions:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    if: github.ref == 'refs/heads/test/evolution-43-synth-xp'
+    if: github.ref == 'refs/heads/test/evolution-44-synth-catalog'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
@@ -22,6 +22,30 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - name: Verify Synth X catalog, logo, guides and hosted VST
+        shell: python
+        run: |
+          import json, pathlib, hashlib, subprocess, zipfile, io
+          read=lambda f: json.loads(pathlib.Path(f).read_text(encoding="utf-8-sig"))
+          feed=read("evolution-content.json")
+          assert any(x['id']=='synth-x' and x['kind']=='vst3' for x in read("plugins.json"))
+          assert pathlib.Path("Assets/synth-x.png").read_bytes().startswith(b"\x89PNG")
+          guides=feed["manuals"]["synth-x"]
+          assert set(guides)==set("en it fr de es".split()) and all(len(m["body"])==4 and "LIB" in m["body"][2] for m in guides.values())
+          r,=[x for x in feed["productReleases"] if x["productId"]=="synth-x"]
+          def fetch(f,size,digest):
+              data=subprocess.check_output(["curl","-fsSL","--retry","4","https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/"+r["tag"]+"/"+f])
+              assert len(data)==size and hashlib.sha256(data).hexdigest()==digest
+              return data
+          m=json.loads(fetch(r["manifestFile"],r["manifestSizeBytes"],r["manifestSha256"]))
+          assert m["version"]==r["version"] and m["channel"]=="test"
+          c,=m["components"]
+          def asset(d): return fetch(d["fileName"],d["sizeBytes"],d["sha256"])
+          inv,=json.loads(asset(c["inventory"]))
+          with zipfile.ZipFile(io.BytesIO(asset(c["parts"][0]))) as z:
+              assert z.namelist()==[r["executable"]]==[inv["path"]]
+              assert hashlib.sha256(z.read(inv["path"])).hexdigest()==inv["sha256"]
+          print("Verified SYNTH X",r["version"],"with five manuals and separate XP")
       - uses: actions/download-artifact@v8.0.2
         with:
           github-token: ${{ github.token }}
@@ -167,7 +191,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST43-EVOLUTION-PORTABLE
+          name: DJ-RUSSO-FX-HUB-v0.9.0-TEST44-EVOLUTION-PORTABLE
           path: publish/
           retention-days: 7
           compression-level: 6

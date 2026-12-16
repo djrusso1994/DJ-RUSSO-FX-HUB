@@ -54,6 +54,7 @@ public partial class MainWindow
             MeterPanelLaunchButton.Visibility=Visibility.Visible;
             MeterPanelLaunchButton.IsEnabled=!OperationBusy;
             MeterPanelLaunchButton.Content="XP";
+            ProductPanelDescription.Text=RemoteManual("synth-x")?.body[0]??"SYNTH X · VST3 · XP";
             ApplyExtraActionIcon(MeterPanelLaunchButton,"M3,5 H17 V17 H3 Z M3,9 H17 M10,5 V17");
         }
         MeterPanelState.Text=has?T2("Managed installation","Installazione gestita","Instalación gestionada","Installation gérée","Verwaltete Installation"):
