@@ -284,7 +284,7 @@ public partial class MainWindow
             (Title:T2("Wallpaper Collection","Collezione wallpaper","Colección de fondos","Collection de fonds","Wallpaper-Sammlung"),Description:T2("Official 4K artwork","Sfondo ufficiale 4K","Fondo oficial 4K","Fond officiel 4K","Offizielles 4K-Motiv"),Icon:"M2,3 H18 V17 H2 Z M3,15 L8,9 L11,12 L14,7 L17,12 M5,6 H7",Ready:true),
             (Title:"Sample Packs",Description:T2("Original drums, loops and effects","Batterie, loop ed effetti originali","Baterías, loops y efectos originales","Batteries, boucles et effets originaux","Eigene Drums, Loops und Effekte"),Icon:"M1,10 H3 M5,6 V14 M8,2 V18 M11,5 V15 M14,3 V17 M17,7 V13 M19,10 H20",Ready:HasRemoteExtras("sample")),
             (Title:"FL Studio Templates",Description:T2("Production project templates","Progetti di produzione","Proyectos de producción","Projets de production","Produktionsvorlagen"),Icon:"M3,2 H13 L17,6 V18 H3 Z M13,2 V6 H17 M6,9 H14 M6,12 H14 M6,15 H11",Ready:HasRemoteExtras("template")),
-            (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:HasRemoteExtras("preset")),
+            (Title:"Preset Expansion",Description:T2("Additional presets for our plugins","Preset aggiuntivi per i nostri plugin","Presets adicionales para nuestros plugins","Presets supplémentaires pour nos plugins","Weitere Presets für unsere Plugins"),Icon:"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",Ready:HubBuildIdentity.IsTest||HasRemoteExtras("preset")),
             (Title:"Official Remix Packs",Description:T2("Official DJ RUSSO remix stems and MIDI","Remix pack ufficiali DJ RUSSO, stems e MIDI","Packs oficiales DJ RUSSO, stems y MIDI","Packs remix officiels DJ RUSSO, stems et MIDI","Offizielle DJ RUSSO Remix-Packs, Stems und MIDI"),Icon:"M10,1 A9,9 0 1 1 9.99,1 Z M10,7 A3,3 0 1 1 9.99,7 Z M5,5 L7,7 M13,13 L15,15",Ready:true)
         };
         var detailTitle=ExtraText("",true);
@@ -294,7 +294,7 @@ public partial class MainWindow
         detail.Children.Add(detailContent);
         var themeFrame=ExtraCard(themeCard);var wallpaperFrame=ExtraCard(wallpaperCard);
         var remixFrame=BuildOfficialRemixCatalog(dialog,extrasTargetCategory==5?extrasTargetId:null);
-        var sampleFrame=BuildRemoteExtras("sample",dialog,extrasTargetId);var templateFrame=BuildRemoteExtras("template",dialog,extrasTargetId);var presetFrame=BuildRemoteExtras("preset",dialog,extrasTargetId);
+        var sampleFrame=BuildRemoteExtras("sample",dialog,extrasTargetId);var templateFrame=BuildRemoteExtras("template",dialog,extrasTargetId);FrameworkElement presetFrame=BuildRemoteExtras("preset",dialog,extrasTargetId);
         if(preview!=null&&!HubBuildIdentity.IsTest)
         {
             foreach(var panel in new[]{themeCard,wallpaperCard}){
@@ -302,6 +302,7 @@ public partial class MainWindow
                     Child=new Image{Source=preview,Height=155,Stretch=Stretch.Uniform}});
             }
         }
+        if(HubBuildIdentity.IsTest){var xpPanel=new StackPanel();xpPanel.Children.Add(ExtraAction("Synth X · XP","M3,4 H17 V16 H3 Z M6,7 H14 M6,10 H14 M6,13 H11",(_,_)=>{dialog.Close();Dispatcher.BeginInvoke(new Action(ShowSynthXp));}));xpPanel.Children.Add(presetFrame);presetFrame=new Border{Child=xpPanel};}
         var buttons=new List<Button>();
         var statusText=ExtraText("");body.Children.Add(statusText);
         var upcoming=ExtraText(T2("This category is being prepared. No package is available yet.","Questa categoria è in preparazione. Nessun pacchetto è ancora disponibile.","Esta categoría está en preparación. Aún no hay paquetes.","Cette catégorie est en préparation. Aucun pack disponible.","Diese Kategorie ist in Vorbereitung. Noch kein Paket verfügbar."));

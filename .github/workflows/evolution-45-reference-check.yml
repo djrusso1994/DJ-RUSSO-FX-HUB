@@ -1,0 +1,32 @@
+name: HUB Test 45 reference UI validation
+on:
+  push:
+    branches: ['test/evolution-45-synth-reference']
+    paths: ['**/*.cs', '**/*.xaml', '**/*.csproj', 'content/synth-x/**', '.github/workflows/evolution-45-reference-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile WPF HUB test candidate
+        shell: pwsh
+        run: |
+          dotnet build DJRussoFXHub.csproj -c Release -p:EnableWindowsTargeting=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Modular package regression checks
+        shell: pwsh
+        run: |
+          dotnet run --project tools/ModularPackageTests/ModularPackageTests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Catalog isolation
+        shell: pwsh
+        run: |
+          $catalog = Get-Content content/synth-x/reference-v402.json -Raw | ConvertFrom-Json
+          if ($catalog.productId -ne 'synth-x' -or $catalog.schemaVersion -ne 1 -or $catalog.packages.Count -ne 0) { throw 'Reference catalog must stay empty until the candidate passes listening and release gates' }

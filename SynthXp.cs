@@ -15,7 +15,7 @@ using Brushes=System.Windows.Media.Brushes;
 using UI=System.Windows.Controls;
 namespace DJRussoFXHub;
 public partial class MainWindow {
- private sealed record XpEntry(string id,string name,string version,string fileName,long sizeBytes,string url,string sha256,int presetCount);
+ private sealed record XpEntry(string id,string name,string version,string fileName,long sizeBytes,string url,string sha256,int presetCount,string? coverUrl=null,string? coverSha256=null,long coverSizeBytes=0);
  private static readonly string XpRoot=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"DJ RUSSO","Synth X");
  private static readonly HttpClient XpHttp=new(){Timeout=TimeSpan.FromMinutes(60)};
  private static string XpPath(XpEntry x,string ext)=>Path.Combine(XpRoot,"Downloads",x.id+"-"+x.version+"-"+x.sha256+ext);
@@ -69,6 +69,45 @@ public partial class MainWindow {
    progress.Report(100);
   }
  }
+ private static bool XpReparse(string path)=>(File.Exists(path)||Directory.Exists(path))&&(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0;
+ private static void XpRemove(XpEntry x){
+  // Move installed packs out of the scan root, preserving unknown contents and shared samples.
+  Directory.CreateDirectory(XpRoot);
+  if(XpReparse(XpRoot))throw new IOException("XP root is a reparse point");
+  using var guard=new FileStream(Path.Combine(XpRoot,"xp-install.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
+  var active=Path.Combine(XpRoot,"Expansions");var dir=Path.Combine(active,x.id);
+  var archive=Path.Combine(XpRoot,"RemovedExpansions");var downloads=Path.Combine(XpRoot,"Downloads");
+  if(XpReparse(active)||XpReparse(dir)||XpReparse(archive)||XpReparse(downloads))throw new IOException("XP path is a reparse point");
+  foreach(var ext in new[]{".hubpack",".partial"})if(XpReparse(XpPath(x,ext)))throw new IOException("XP download path is a reparse point");
+  if(Directory.Exists(dir)){
+   var marker=Path.Combine(dir,".sx-installed.json");
+   if(!File.Exists(marker)||XpReparse(marker))throw new IOException("XP ownership not verified");
+   using var doc=JsonDocument.Parse(File.ReadAllBytes(marker));
+   if(doc.RootElement.GetProperty("id").GetString()!=x.id)throw new IOException("XP ownership not verified");
+   Directory.CreateDirectory(archive);
+   Directory.Move(dir,Path.Combine(archive,x.id+"-"+Guid.NewGuid().ToString("N")));
+  }
+  foreach(var ext in new[]{".hubpack",".partial"}){var f=XpPath(x,ext);if(File.Exists(f))File.Delete(f);}
+ }
+ private async Task<System.Windows.Media.Imaging.BitmapImage?> XpCover(XpEntry x,CancellationToken stop){
+  if(x.coverUrl==null||x.coverSha256==null||x.coverSizeBytes<=0||x.coverSizeBytes>8*1024*1024||
+     !Regex.IsMatch(x.coverSha256,@"\A[0-9a-f]{64}\z")||
+     !Regex.IsMatch(x.coverUrl,@"\Ahttps://github\.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/[\w.-]+/[\w.-]+\.png\z"))return null;
+  try{
+   using var response=await XpHttp.GetAsync(x.coverUrl,HttpCompletionOption.ResponseHeadersRead,stop);
+   response.EnsureSuccessStatusCode();
+   await using var input=await response.Content.ReadAsStreamAsync(stop);
+   using var buffer=new MemoryStream();var chunk=new byte[32768];
+   while(true){int n=await input.ReadAsync(chunk.AsMemory(),stop);if(n==0)break;if(buffer.Length+n>x.coverSizeBytes)return null;buffer.Write(chunk,0,n);}
+   var data=buffer.ToArray();
+   if(data.LongLength!=x.coverSizeBytes||data.Length<24||Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant()!=x.coverSha256)return null;
+   if(data[0]!=137||data[1]!=80||data[2]!=78||data[3]!=71)return null;
+   int w=System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(16,4)),h=System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(20,4));
+   if(w<1||h<1||w>8192||h>8192)return null;
+   using var stream=new MemoryStream(data);var image=new System.Windows.Media.Imaging.BitmapImage();
+   image.BeginInit();image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;image.DecodePixelWidth=Math.Min(256,w);image.StreamSource=stream;image.EndInit();image.Freeze();return image;
+  }catch(OperationCanceledException){return null;}catch(Exception){return null;}
+ }
  private void ShowSynthXp(){
   var body=new UI.StackPanel();
   var win=ExtrasWindow("Synth X · XP",body,true);
@@ -91,15 +130,23 @@ public partial class MainWindow {
      status.Text="";
      var row=new UI.DockPanel{Margin=new Thickness(10)};list.Children.Add(new UI.Border{Child=row,Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8),Margin=new Thickness(0,4,0,4)});
      var button=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Foreground=(Brush)FindResource("FgBrush"),Background=(Brush)FindResource("CardFillBrush"),BorderBrush=(Brush)FindResource("AccentBrush")};LiquidHover.SetEnabled(button,true);
-     UI.DockPanel.SetDock(button,UI.Dock.Right);row.Children.Add(button);
+     var actions=new UI.StackPanel{Orientation=UI.Orientation.Vertical,Margin=new Thickness(10,0,0,0)};
+     UI.DockPanel.SetDock(actions,UI.Dock.Right);row.Children.Add(actions);actions.Children.Add(button);
+     var remove=new UI.Button{Height=30,Margin=new Thickness(0,5,0,0),Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Remove","Rimuovi","Eliminar","Retirer","Entfernen")};
+     ApplyExtraActionIcon(remove,"M3,5 H17 M7,5 V3 H13 V5 M5,5 L6,18 H14 L15,5 M8,8 V15 M12,8 V15");actions.Children.Add(remove);
+     var image=new UI.Image{Width=76,Height=76,Margin=new Thickness(0,0,12,0),Stretch=Stretch.Uniform,Visibility=Visibility.Collapsed};
+     UI.DockPanel.SetDock(image,UI.Dock.Left);row.Children.Add(image);
+     async Task FillCover(){var cover=await XpCover(x,token);if(cover!=null&&!token.IsCancellationRequested){image.Source=cover;image.Visibility=Visibility.Visible;}}
+     _=FillCover();
      row.Children.Add(new UI.TextBlock{Text=x.name+"\n"+x.presetCount+" preset   ·   "+(x.sizeBytes/1000000d).ToString("0.#")+" MB",Foreground=(Brush)FindResource("FgBrush"),FontSize=14});
      void RefreshXp(){
       bool current=XpCurrent(x),queued=File.Exists(XpPath(x,".hubpack"));
       bool previous=File.Exists(Path.Combine(XpRoot,"Expansions",x.id,".sx-installed.json"));
-      button.IsEnabled=!current&&!queued;
+      button.IsEnabled=!current&&!queued;remove.IsEnabled=previous||queued||File.Exists(XpPath(x,".partial"));
       button.Content=current?T2("Installed","Installato","Instalado","Installé","Installiert"):queued?T2("Ready","Pronto","Listo","Prêt","Bereit"):previous?T2("Update","Aggiorna","Actualizar","Mettre à jour","Aktualisieren"):T2("Install","Installa","Instalar","Installer","Installieren");
      }
      RefreshXp();
+     remove.Click+=(_,_)=>{if(NeonDialog.Show(win,T2("Remove this XP from the active library? Close the DAW first. Installed files are archived for recovery; pending downloads are deleted.","Rimuovere questo XP dalla libreria attiva? Chiudi prima la DAW. I file installati vengono archiviati per il recupero; i download in attesa vengono eliminati.","¿Retirar este XP? Cierra la DAW primero. Se archivan los archivos instalados; se eliminan las descargas pendientes.","Retirer cette XP ? Fermez la STAN. Les fichiers installés sont archivés et les téléchargements en attente supprimés.","XP entfernen? DAW vorher schließen. Installierte Dateien werden archiviert, wartende Downloads gelöscht."),x.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{XpRemove(x);RefreshXp();}catch(Exception ex){status.Text=ex.Message;}};
      button.Click+=async (_,_)=>{
       list.IsEnabled=false;bar.Visibility=Visibility.Visible;bar.Value=0;status.Text=x.name;
       try{
