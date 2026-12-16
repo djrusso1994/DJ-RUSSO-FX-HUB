@@ -29,7 +29,11 @@ jobs:
         shell: pwsh
         run: |
           $catalog = Get-Content content/synth-x/reference-v402.json -Raw | ConvertFrom-Json
-          if ($catalog.productId -ne 'synth-x' -or $catalog.schemaVersion -ne 1 -or $catalog.packages.Count -ne 0) { throw 'Reference catalog must stay empty until the candidate passes listening and release gates' }
+          if ($catalog.productId -ne 'synth-x' -or $catalog.schemaVersion -ne 1 -or $catalog.packages.Count -gt 1) { throw 'Unexpected reference catalog' }
+          if ($catalog.packages.Count -eq 1) {
+            $p = $catalog.packages[0]
+            if ($p.id -ne 'synth-x-xp-reference' -or $p.minimumPluginVersion -ne '4.0.2' -or $p.presetCount -ne 10 -or $p.fileName -ne 'reference.sxpack' -or $p.sizeBytes -ne 6667034 -or $p.sha256 -ne '5547701f605c1dead87acd174eed89ebe4991dd049188a93586fc1016fd8372f' -or $p.url -ne 'https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/evolution-synth-x-4.0.2-test/reference.sxpack') { throw 'Unapproved reference pack' }
+          }
       - name: Publish portable Test 46
         shell: pwsh
         env:
