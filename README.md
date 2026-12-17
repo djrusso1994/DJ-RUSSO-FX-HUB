@@ -323,6 +323,10 @@ Keep real-time protection and SmartScreen enabled. Do not add broad exclusions o
 
 If Microsoft Edge blocks the download or asks you to report the file to Microsoft, open the Downloads panel (Ctrl+J) and read the exact warning. A reputation warning is different from a malware detection. If the browser offers **Report this file as safe**, use it only if you have reason to believe the detection is incorrect. You can also submit a suspected false positive through [Microsoft's file submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission). Do not bypass a malware detection; wait for review. If the problem persists, open a project issue with the release version, browser and exact warning (remove personal information).
 
+### Can I use another browser?
+
+If the problem is specific to Microsoft Edge, try downloading from the official GitHub Releases page using Google Chrome or Mozilla Firefox. Verify the downloaded file and scan it before running it. Windows SmartScreen may still display a reputation warning when launching the installer. Do not use another browser to circumvent a malware detection or a managed security policy.
+
 ### Do I need to disable my antivirus?
 
 No. Keep Windows security protections enabled.
@@ -335,6 +339,10 @@ Scarica HUB esclusivamente dalle [release ufficiali](https://github.com/djrusso1
 **Perché non riesco a scaricare HUB?**
 
 Se Microsoft Edge blocca il download o chiede di inviare una segnalazione a Microsoft, apri Download (Ctrl+J) e leggi l'avviso esatto. Un avviso di reputazione è diverso da un rilevamento malware. Se compare **Segnala questo file come sicuro**, usa questa opzione soltanto se hai motivo di ritenere il rilevamento errato. Puoi anche segnalare un possibile falso positivo tramite il [portale Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission). Non aggirare un rilevamento malware: attendi la verifica. Se il problema persiste, apri una Issue indicando versione, browser e messaggio esatto, senza dati personali.
+
+**Posso utilizzare un altro browser?**
+
+Se il problema riguarda soltanto Microsoft Edge, prova a scaricare HUB dalle release ufficiali di GitHub utilizzando Google Chrome o Mozilla Firefox. Verifica e analizza il file prima di avviarlo. Windows SmartScreen potrebbe comunque mostrare un avviso di reputazione durante l'installazione. Non utilizzare un altro browser per aggirare un rilevamento malware o restrizioni di sicurezza aziendali.
 
 **Devo disattivare l'antivirus?** No, mantieni attive le protezioni.
 
