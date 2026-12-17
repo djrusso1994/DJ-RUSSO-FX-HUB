@@ -1,8 +1,5 @@
 name: HUB Test 49 reference UI validation
 on:
-  push:
-    branches: ['test/evolution-45-synth-reference']
-    paths: ['**/*.cs', '**/*.xaml', '**/*.csproj', 'content/synth-x/**', '.github/workflows/evolution-45-reference-check.yml']
   workflow_dispatch:
 permissions:
   contents: write
