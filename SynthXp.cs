@@ -109,24 +109,56 @@ public partial class MainWindow {
    image.BeginInit();image.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;image.DecodePixelWidth=Math.Min(256,w);image.StreamSource=stream;image.EndInit();image.Freeze();return image;
   }catch(OperationCanceledException){return null;}catch(Exception){return null;}
  }
- private void ShowSynthXp(){
+ private System.Windows.Media.Imaging.BitmapImage? SynthArt(string name){
+  try{var bmp=new System.Windows.Media.Imaging.BitmapImage();bmp.BeginInit();bmp.UriSource=new Uri("pack://application:,,,/Assets/"+name,UriKind.Absolute);bmp.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;bmp.DecodePixelWidth=512;bmp.EndInit();bmp.Freeze();return bmp;}catch{return null;}
+ }
+ private ImageSource SkinPreview(string accent,string background,string header,string panel,string lower){
+  Brush B(string hex)=>new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+hex));
+  var a=B(accent);var bg=B(background);var head=B(header);var fill=B(panel);var lo=B(lower);var frame=new Pen(a,.7);var dg=new DrawingGroup();
+  using(var d=dg.Open()){
+   d.DrawRoundedRectangle(bg,frame,new Rect(0,0,320,225),6,6);
+   d.DrawRoundedRectangle(head,null,new Rect(6,5,308,22),3,3);
+   for(int i=0;i<6;i++)d.DrawRoundedRectangle(i==0?a:lo,null,new Rect(126+i*25,10,22,12),2,2);
+   d.DrawRoundedRectangle(fill,frame,new Rect(6,33,66,158),4,4);
+   d.DrawRoundedRectangle(fill,frame,new Rect(76,33,162,158),4,4);
+   d.DrawRoundedRectangle(fill,frame,new Rect(242,33,72,158),4,4);
+   for(int i=0;i<5;i++){d.DrawRoundedRectangle(lo,null,new Rect(12,40+i*24,53,19),2,2);d.DrawRectangle(a,null,new Rect(15,46+i*24,4,8));}
+   for(int i=0;i<10;i++){d.DrawRoundedRectangle(i==2?head:lo,null,new Rect(82,40+i*14,150,12),2,2);d.DrawRectangle(a,null,new Rect(86,45+i*14,35+(i%4)*19,2));}
+   for(int i=0;i<6;i++){double x=260+(i%2)*34,y=54+(i/2)*45;d.DrawEllipse(lo,frame,new Point(x,y),12,12);d.DrawLine(new Pen(a,2),new Point(x,y),new Point(x+4,y-8));}
+   d.DrawRectangle(a,null,new Rect(8,195,304,3));for(int i=0;i<28;i++)d.DrawRectangle(new SolidColorBrush(Color.FromRgb(213,225,235)),new Pen(lo,.55),new Rect(8+i*10.85,200,10.85,20));
+   for(int i=0;i<27;i++)if(i%7!=2&&i%7!=6)d.DrawRectangle(lo,null,new Rect(15+i*10.85,200,6,12));
+  }
+  dg.Freeze();return new DrawingImage(dg);
+ }
+ private void ShowSynthXp()=>ShowSynthXp(false);
+ private void ShowSynthXp(bool startSkins){
   var body=new UI.StackPanel();
-  var win=ExtrasWindow("Synth X · XP",body,true);
+  var win=ExtrasWindow("Synth X · "+T2("Library","Libreria","Biblioteca","Bibliothèque","Bibliothek"),body,true);
   win.Width=760;win.MaxHeight=GlassModal.AvailableWorkArea(this).Height;
+  var ribbon=new UI.StackPanel{Margin=new Thickness(0,0,0,10)};
+  var logo=SynthArt("synth-x.png");if(logo!=null)ribbon.Children.Add(new UI.Image{Source=logo,Height=88,Stretch=Stretch.Uniform,HorizontalAlignment=HorizontalAlignment.Center});body.Children.Add(ribbon);
+  var tabs=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,0,0,8)};body.Children.Add(tabs);
+  var xpTab=ExtraAction(T2("Preset Expansion","Espansioni preset","Expansiones","Extensions","Erweiterungen"),"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",(_,_)=>{});tabs.Children.Add(xpTab);
+  var skinTab=ExtraAction(T2("Skins & Themes","Skin e temi","Temas y skins","Thèmes et skins","Skins und Themes"),"M2,6 L10,2 L18,6 L10,10 Z M2,10 L10,14 L18,10 M2,14 L10,18 L18,14",(_,_)=>{});tabs.Children.Add(skinTab);
   var status=ExtraText(T2("Loading…","Caricamento…","Cargando…","Chargement…","Laden…"));body.Children.Add(status);
-  var bar=new NeonProgressBar{Height=7,Minimum=0,Maximum=100,Margin=new Thickness(0,0,0,10),Visibility=Visibility.Collapsed};body.Children.Add(bar);
-  var list=new UI.StackPanel{Margin=new Thickness(0,8,0,0)};body.Children.Add(list);
-  var skinHeading=ExtraText(T2("Synth X skins","Skin Synth X","Temas Synth X","Thèmes Synth X","Synth X Skins"),true);body.Children.Add(skinHeading);
-  var skinHint=ExtraText(T2("Save a skin, then drag it into Synth X or open System > Themes > Import skin.","Salva una skin, poi trascinala in Synth X oppure usa Sistema > Temi > Importa skin.","Guarda un tema e impórtalo en Synth X.","Enregistrez puis importez le thème dans Synth X.","Skin speichern und in Synth X importieren."));body.Children.Add(skinHint);
+  var xpPanel=new UI.StackPanel();var skinPanel=new UI.StackPanel();body.Children.Add(xpPanel);body.Children.Add(skinPanel);
+  void SelectTab(bool skins){xpPanel.Visibility=skins?Visibility.Collapsed:Visibility.Visible;skinPanel.Visibility=skins?Visibility.Visible:Visibility.Collapsed;xpTab.BorderBrush=(Brush)FindResource(skins?"CardStrokeBrush":"SecondaryBrush");skinTab.BorderBrush=(Brush)FindResource(skins?"SecondaryBrush":"CardStrokeBrush");}
+  xpTab.Click+=(_,_)=>SelectTab(false);skinTab.Click+=(_,_)=>SelectTab(true);SelectTab(startSkins);
+  var bar=new NeonProgressBar{Height=7,Minimum=0,Maximum=100,Margin=new Thickness(0,0,0,10),Visibility=Visibility.Collapsed};xpPanel.Children.Add(bar);
+  var list=new UI.StackPanel{Margin=new Thickness(0,8,0,0)};xpPanel.Children.Add(list);
+  var skinHeading=ExtraText(T2("Synth X skins","Skin Synth X","Temas Synth X","Thèmes Synth X","Synth X Skins"),true);skinPanel.Children.Add(skinHeading);
+  var skinHint=ExtraText(T2("Save a skin, then drag it into Synth X or open System > Themes > Import skin.","Salva una skin, poi trascinala in Synth X oppure usa Sistema > Temi > Importa skin.","Guarda un tema e impórtalo en Synth X.","Enregistrez puis importez le thème dans Synth X.","Skin speichern und in Synth X importieren."));skinPanel.Children.Add(skinHint);
   foreach(var skin in new[]{(id:"cobalt-glass",name:"Cobalt Glass",accent:"ff57b8ff",background:"ff101c30",header:"ff263f60",panel:"ff243b56",lower:"ff112238"),(id:"champagne-metal",name:"Champagne Metal",accent:"fff3bf72",background:"ff24201a",header:"ff494038",panel:"ff4b4134",lower:"ff29241e")}){
-   var row=new UI.DockPanel{Margin=new Thickness(10,4,10,4)};
-   var save=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Save skin","Salva skin","Guardar tema","Enregistrer","Speichern")};UI.DockPanel.SetDock(save,UI.Dock.Right);row.Children.Add(save);
-   var swatch=new UI.Border{Width=46,Height=32,CornerRadius=new CornerRadius(8),Background=new SolidColorBrush(Color.FromArgb(255,0,0,0)),Margin=new Thickness(0,0,12,0)};swatch.Background=new SolidColorBrush((Color)ColorConverter.ConvertFromString("#"+skin.accent));UI.DockPanel.SetDock(swatch,UI.Dock.Left);row.Children.Add(swatch);
-   row.Children.Add(new UI.TextBlock{Text=skin.name,VerticalAlignment=VerticalAlignment.Center,Foreground=(Brush)FindResource("FgBrush"),FontSize=14});body.Children.Add(row);
+   var skinCard=new UI.StackPanel();
+   skinCard.Children.Add(new UI.Image{Source=SkinPreview(skin.accent,skin.background,skin.header,skin.panel,skin.lower),Height=205,Stretch=Stretch.Uniform,Margin=new Thickness(0,4,0,9)});
+   skinCard.Children.Add(ExtraText(skin.name,true));
+   skinCard.Children.Add(ExtraText(T2("Colour preview","Anteprima colori","Vista previa de colores","Aperçu des couleurs","Farbvorschau")));
+   var save=ExtraAction(T2("Save skin","Salva skin","Guardar tema","Enregistrer","Speichern"),"M10,2 V13 M5,8 L10,13 L15,8 M3,15 V18 H17 V15",(_,_)=>{});
+   skinCard.Children.Add(save);skinPanel.Children.Add(ExtraCard(skinCard));
    save.Click+=(_,_)=>{var dlg=new Microsoft.Win32.SaveFileDialog{FileName=skin.id+".sxskin",Filter="Synth X skin (*.sxskin)|*.sxskin",AddExtension=true,DefaultExt=".sxskin"};if(dlg.ShowDialog(win)==true)try{File.WriteAllText(dlg.FileName,JsonSerializer.Serialize(new{format="SYNTH-X-SKIN/1",id=skin.id,name=skin.name,accent=skin.accent,background=skin.background,header=skin.header,panel=skin.panel,panelLower=skin.lower}));status.Text=T2("Skin saved","Skin salvata","Tema guardado","Thème enregistré","Skin gespeichert");}catch(Exception ex){status.Text=ex.Message;}};
   }
-  var localHeading=ExtraText(T2("Installed local expansions","Espansioni locali installate","Expansiones locales instaladas","Extensions locales installées","Lokal installierte Erweiterungen"),true);body.Children.Add(localHeading);
-  var localList=new UI.StackPanel();body.Children.Add(localList);
+  var localHeading=ExtraText(T2("Installed local expansions","Espansioni locali installate","Expansiones locales instaladas","Extensions locales installées","Lokal installierte Erweiterungen"),true);xpPanel.Children.Add(localHeading);
+  var localList=new UI.StackPanel();xpPanel.Children.Add(localList);
   var remoteIds=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
   var remoteRefresh=new System.Collections.Generic.List<Action>();
   string localStamp="";
@@ -157,9 +189,10 @@ public partial class MainWindow {
      var remove=new UI.Button{Width=172,Height=38,Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Remove","Rimuovi","Eliminar","Retirer","Entfernen")};
      UI.DockPanel.SetDock(remove,UI.Dock.Right);row.Children.Add(remove);
      var coverPath=Path.Combine(pair.dir,"cover.png");
+     var fallback=new UI.Image{Source=x.id=="synth-x-xp-reference"?(SynthArt("reference-cover.png")??SynthArt("synth-x.png")):SynthArt("synth-x.png"),Width=110,Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,12,0)};UI.DockPanel.SetDock(fallback,UI.Dock.Left);row.Children.Add(fallback);
      if(File.Exists(coverPath)&&!XpReparse(coverPath))try{
       var art=new System.Windows.Media.Imaging.BitmapImage();art.BeginInit();art.CacheOption=System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;art.DecodePixelWidth=256;art.UriSource=new Uri(coverPath);art.EndInit();art.Freeze();
-      var image=new UI.Image{Source=art,Width=76,Height=76,Margin=new Thickness(0,0,12,0),Stretch=Stretch.Uniform};UI.DockPanel.SetDock(image,UI.Dock.Left);row.Children.Add(image);
+      fallback.Source=art;
      }catch(Exception){}
      row.Children.Add(new UI.TextBlock{Text=x.name+"\n"+x.presetCount+" preset",Foreground=(Brush)FindResource("FgBrush"),FontSize=14});
      remove.Click+=(_,_)=>{if(NeonDialog.Show(win,T2("Archive this installed XP? Close the DAW first. Shared samples and personal presets are preserved.","Archiviare questo XP? Chiudi prima la DAW. Campioni condivisi e preset personali restano intatti.","¿Archivar XP? Cierra la DAW primero.","Archiver cette XP ? Fermez la STAN.","XP archivieren? DAW vorher schließen."),x.name,MessageBoxButton.YesNo,MessageBoxImage.Question)!=MessageBoxResult.Yes)return;try{XpRemove(x);RefreshLocal();}catch(Exception ex){status.Text=ex.Message;}};
@@ -188,7 +221,7 @@ public partial class MainWindow {
      UI.DockPanel.SetDock(actions,UI.Dock.Right);row.Children.Add(actions);actions.Children.Add(button);
      var remove=new UI.Button{Height=30,Margin=new Thickness(0,5,0,0),Style=(Style)FindResource("NeonStableActionButton"),Content=T2("Remove","Rimuovi","Eliminar","Retirer","Entfernen")};
      ApplyExtraActionIcon(remove,"M3,5 H17 M7,5 V3 H13 V5 M5,5 L6,18 H14 L15,5 M8,8 V15 M12,8 V15");actions.Children.Add(remove);
-     var image=new UI.Image{Width=76,Height=76,Margin=new Thickness(0,0,12,0),Stretch=Stretch.Uniform,Visibility=Visibility.Collapsed};
+     var image=new UI.Image{Width=132,Height=132,Margin=new Thickness(0,0,12,0),Stretch=Stretch.Uniform,Source=SynthArt("reference-cover.png")??SynthArt("synth-x.png")};
      UI.DockPanel.SetDock(image,UI.Dock.Left);row.Children.Add(image);
      async Task FillCover(){var cover=await XpCover(x,token);if(cover!=null&&!token.IsCancellationRequested){image.Source=cover;image.Visibility=Visibility.Visible;}}
      _=FillCover();

@@ -1,4 +1,4 @@
-name: HUB Test 48 reference UI validation
+name: HUB Test 49 reference UI validation
 on:
   push:
     branches: ['test/evolution-45-synth-reference']
@@ -15,6 +15,16 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '8.0.x'
+      - name: Restore approved reference cover
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download synth-x-xp-factory-v1.0.0 --repo "$env:GITHUB_REPOSITORY" --pattern "cover-0074b8ee399ee73185e89b88.png" --dir Assets
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $art = "Assets/cover-0074b8ee399ee73185e89b88.png"
+          if ((Get-FileHash $art -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0074b8ee399ee73185e89b88dd7371e692a4fc208dce73c0dbe993d451273e1f') { throw 'Reference cover integrity' }
+          Move-Item $art Assets/reference-cover.png -Force
       - name: Compile WPF HUB test candidate
         shell: pwsh
         run: |
@@ -34,13 +44,13 @@ jobs:
             $p = $catalog.packages[0]
             if ($p.id -ne 'synth-x-xp-reference' -or $p.minimumPluginVersion -ne '4.0.2' -or $p.presetCount -ne 10 -or $p.fileName -ne 'reference.sxpack' -or $p.sizeBytes -ne 6667034 -or $p.sha256 -ne '5547701f605c1dead87acd174eed89ebe4991dd049188a93586fc1016fd8372f' -or $p.url -ne 'https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/evolution-synth-x-4.0.2-test/reference.sxpack') { throw 'Unapproved reference pack' }
           }
-      - name: Publish portable Test 48
+      - name: Publish portable Test 49
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          dotnet publish DJRussoFXHub.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -o portable48
+          dotnet publish DJRussoFXHub.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -o portable49
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Compress-Archive -Path portable48/* -DestinationPath DJ_RUSSO_FX_HUB_Test48_Portable.zip
-          gh release create hub-test-48-portable DJ_RUSSO_FX_HUB_Test48_Portable.zip --target "$env:GITHUB_SHA" --prerelease --latest=false --title "HUB Test 48 Portable" --notes "Test only: Synth X local XP management and downloadable standalone skin files."
+          Compress-Archive -Path portable49/* -DestinationPath DJ_RUSSO_FX_HUB_Test49_Portable.zip
+          gh release create hub-test-49-portable DJ_RUSSO_FX_HUB_Test49_Portable.zip --target "$env:GITHUB_SHA" --prerelease --latest=false --title "HUB Test 49 Portable" --notes "Test only: Refined extras catalog, original verified cover, separate skin and XP views."
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

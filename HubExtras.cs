@@ -267,8 +267,8 @@ public partial class MainWindow
 
     private void PopulateExtrasCatalog(Window dialog,StackPanel body,StackPanel themeCard,StackPanel wallpaperCard)
     {
-        body.Children.Add(ExtraText(T2("Explore the DJ RUSSO collection","Esplora la collezione DJ RUSSO","Explora la colección DJ RUSSO","Explorez la collection DJ RUSSO","Entdecke die DJ RUSSO-Kollektion"),true));
-        body.Children.Add(ExtraText(T2("Themes, wallpapers and original production resources.","Temi, sfondi e risorse originali per la produzione musicale.","Temas, fondos y recursos originales de producción.","Thèmes, fonds et ressources originales de production.","Themes, Hintergründe und eigene Produktionsressourcen.")));
+        
+        
         var searchLabel=ExtraText(T2("Search categories","Cerca categorie","Buscar categorías","Rechercher des catégories","Kategorien suchen"));
         body.Children.Add(searchLabel);
         var search=new TextBox{MinHeight=34,Margin=new Thickness(0,0,0,12),Padding=new Thickness(9,5,9,5),
@@ -302,7 +302,16 @@ public partial class MainWindow
                     Child=new Image{Source=preview,Height=155,Stretch=Stretch.Uniform}});
             }
         }
-        if(HubBuildIdentity.IsTest){var xpPanel=new StackPanel();xpPanel.Children.Add(ExtraAction("Synth X · XP","M3,4 H17 V16 H3 Z M6,7 H14 M6,10 H14 M6,13 H11",(_,_)=>{dialog.Close();Dispatcher.BeginInvoke(new Action(ShowSynthXp));}));xpPanel.Children.Add(presetFrame);presetFrame=new Border{Child=xpPanel};}
+        if(HubBuildIdentity.IsTest){
+            StackPanel SynthCard(bool skins){
+                var content=new StackPanel();
+                var art=SynthArt("synth-x.png");if(art!=null)content.Children.Add(new Image{Source=art,Height=110,Stretch=Stretch.Uniform,Margin=new Thickness(0,0,0,8)});
+                content.Children.Add(ExtraText(skins?T2("SYNTH X · Skins","SYNTH X · Skin","SYNTH X · Temas","SYNTH X · Thèmes","SYNTH X · Skins"):"SYNTH X · Evolution",true));
+                content.Children.Add(ExtraText(skins?T2("Custom interface themes","Temi personalizzati dell'interfaccia","Temas de interfaz","Thèmes d'interface","Oberflächen-Themes"):T2("Official expansion library","Libreria espansioni ufficiali","Biblioteca de expansiones","Bibliothèque d'extensions","Offizielle Erweiterungen")));
+                content.Children.Add(ExtraAction(T2("Explore","Esplora","Explorar","Explorer","Entdecken"),"M4,10 H16 M12,6 L16,10 L12,14",(_,_)=>{dialog.Close();Dispatcher.BeginInvoke(new Action(()=>ShowSynthXp(skins)));}));return content;
+            }
+            var xpPanel=new StackPanel();xpPanel.Children.Add(ExtraCard(SynthCard(false)));xpPanel.Children.Add(presetFrame);presetFrame=new Border{Child=xpPanel};themeCard.Children.Insert(0,ExtraCard(SynthCard(true)));
+        }
         var buttons=new List<Button>();
         var statusText=ExtraText("");body.Children.Add(statusText);
         var upcoming=ExtraText(T2("This category is being prepared. No package is available yet.","Questa categoria è in preparazione. Nessun pacchetto è ancora disponibile.","Esta categoría está en preparación. Aún no hay paquetes.","Cette catégorie est en préparation. Aucun pack disponible.","Diese Kategorie ist in Vorbereitung. Noch kein Paket verfügbar."));
@@ -323,18 +332,18 @@ public partial class MainWindow
             }
             for(int j=0;j<buttons.Count;j++){
                 buttons[j].BorderBrush=(Brush)FindResource(j==selected?"SecondaryBrush":"CardStrokeBrush");
-                buttons[j].BorderThickness=new Thickness(1.5);
+                buttons[j].BorderThickness=new Thickness(1);
             }
         }
         for(int i=0;i<categories.Length;i++){
             int index=i;var item=categories[i];
-            var button=new Button{Style=(Style)FindResource("NeonStableActionButton"),MinHeight=156,
+            var button=new Button{Style=(Style)FindResource("NeonStableActionButton"),MinHeight=128,
                 Margin=new Thickness(0,0,8,8),Padding=new Thickness(10),HorizontalContentAlignment=HorizontalAlignment.Stretch,
                 VerticalContentAlignment=VerticalAlignment.Stretch,Cursor=System.Windows.Input.Cursors.Hand,
                 Background=(Brush)FindResource("CardFillBrush"),Foreground=(Brush)FindResource("FgBrush"),BorderBrush=(Brush)FindResource("CardStrokeBrush"),BorderThickness=new Thickness(1.5)};
             var panel=new StackPanel();
             var icon=new System.Windows.Shapes.Path{Data=Geometry.Parse(item.Icon),Stroke=(Brush)FindResource("SecondaryBrush"),StrokeThickness=1.6,
-                StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Stretch=Stretch.Uniform,Width=32,Height=32,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,8)};
+                StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,Stretch=Stretch.Uniform,Width=30,Height=30,HorizontalAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,0,0,8)};
             panel.Children.Add(icon);
             var title=ExtraText(item.Title,true);title.FontSize=16;panel.Children.Add(title);
             panel.Children.Add(ExtraText(item.Description));
