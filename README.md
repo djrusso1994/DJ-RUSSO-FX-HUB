@@ -19,7 +19,7 @@
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
-[Download](#download-and-install) · [Windows installation help](#windows-installation-help--smartscreen--microsoft-defender) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [Support](#release-history-and-support)
+[Download](#download-and-install) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [Support](#release-history-and-support)
 
 </div>
 
@@ -39,43 +39,6 @@
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
-
-## Windows installation help — SmartScreen & Microsoft Defender
-
-Download only from the [official GitHub Releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). A SmartScreen reputation warning can occur with new or unsigned applications; it is not proof of malware or proof of safety.
-
-### SmartScreen: “Windows protected your PC”
-
-1. Confirm the download came from the official release and scan the installer with Microsoft Defender.
-2. Compare its SHA-256 with the official checksum, if published for that exact file.
-3. If the warning is only about reputation, and you have independently verified and trust the file, select **More info → Run anyway**, if available.
-4. Follow the installer instructions. If the file is a portable ZIP, extract it before launching the EXE.
-
-### Microsoft Defender: blocked or quarantined file
-
-Open **Windows Security → Virus & threat protection → Protection history**. Check the detection name and affected file. If malware is detected, do not run or restore the file. Update Defender, rescan, and report a suspected false positive through [Microsoft's file submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission) and the [project issue tracker](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues). Wait for the detection to be resolved before installing.
-
-Keep real-time protection and SmartScreen enabled. Do not add broad exclusions or bypass organization-managed security policies. A checksum confirms integrity, not safety.
-
-<details>
-<summary><b>Italiano — Guida all'installazione e agli avvisi di Windows</b></summary>
-
-Scarica HUB esclusivamente dalle [release ufficiali](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). Un avviso di reputazione SmartScreen può comparire per applicazioni nuove o non firmate: non dimostra né la presenza né l'assenza di malware.
-
-**SmartScreen — Windows ha protetto il PC**
-
-1. Verifica la provenienza del download e analizza il file con Microsoft Defender.
-2. Confronta il codice SHA-256 con quello ufficiale, se pubblicato per il file esatto.
-3. Se si tratta soltanto di un avviso di reputazione e hai verificato il file e ritieni attendibile la fonte, seleziona **Ulteriori informazioni → Esegui comunque**, se disponibile.
-4. Segui la procedura di installazione. Per la versione portable, estrai lo ZIP prima di avviare l'EXE.
-
-**Microsoft Defender — File bloccato o in quarantena**
-
-Apri **Sicurezza di Windows → Protezione da virus e minacce → Cronologia della protezione**. Controlla il nome del rilevamento e il file interessato. Se viene rilevato malware, non eseguire né ripristinare il file. Aggiorna Defender, ripeti l'analisi e segnala un eventuale falso positivo a [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission) e nelle [Issues del progetto](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues). Attendi la risoluzione del rilevamento prima di installare.
-
-Non disattivare SmartScreen o la protezione in tempo reale, non aggiungere esclusioni generiche e non aggirare le restrizioni aziendali. Il controllo SHA-256 verifica l'integrità, non la sicurezza.
-
-</details>
 
 ## Winter Update highlights
 
@@ -338,6 +301,57 @@ The Winter Update remains the stable public release while development and valida
 - SHA-256 verifies file integrity, not malware safety. VirusTotal hash lookup does not automatically upload files. Optional manual uploads share the selected file with that service; review its privacy terms.
 - The YouTube preview uses WebView2 in a dedicated process; availability depends on the installed runtime and YouTube. Keep Windows and WebView2 up to date.
 - Performance reports are local until you choose to export or share them.
+
+## FAQ — Frequently Asked Questions / Domande frequenti
+
+Download only from the [official GitHub Releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). A SmartScreen reputation warning can occur with new or unsigned applications; it is not proof of malware or proof of safety.
+
+### Why does SmartScreen say “Windows protected your PC”?
+
+1. Confirm the download came from the official release and scan the installer with Microsoft Defender.
+2. Compare its SHA-256 with the official checksum, if published for that exact file.
+3. If the warning is only about reputation, and you have independently verified and trust the file, select **More info → Run anyway**, if available.
+4. Follow the installer instructions. If the file is a portable ZIP, extract it before launching the EXE.
+
+### What if Microsoft Defender blocks or quarantines a file?
+
+Open **Windows Security → Virus & threat protection → Protection history**. Check the detection name and affected file. If malware is detected, do not run or restore the file. Update Defender, rescan, and report a suspected false positive through [Microsoft's file submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission) and the [project issue tracker](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues). Wait for the detection to be resolved before installing.
+
+Keep real-time protection and SmartScreen enabled. Do not add broad exclusions or bypass organization-managed security policies. A checksum confirms integrity, not safety.
+
+### Why can't I download the installer?
+
+If Microsoft Edge blocks the download or asks you to report the file to Microsoft, open the Downloads panel (Ctrl+J) and read the exact warning. A reputation warning is different from a malware detection. If the browser offers **Report this file as safe**, use it only if you have reason to believe the detection is incorrect. You can also submit a suspected false positive through [Microsoft's file submission portal](https://www.microsoft.com/en-us/wdsi/filesubmission). Do not bypass a malware detection; wait for review. If the problem persists, open a project issue with the release version, browser and exact warning (remove personal information).
+
+### Do I need to disable my antivirus?
+
+No. Keep Windows security protections enabled.
+
+<details>
+<summary><b>Italiano — Guida all'installazione e agli avvisi di Windows</b></summary>
+
+Scarica HUB esclusivamente dalle [release ufficiali](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). Un avviso di reputazione SmartScreen può comparire per applicazioni nuove o non firmate: non dimostra né la presenza né l'assenza di malware.
+
+**Perché non riesco a scaricare HUB?**
+
+Se Microsoft Edge blocca il download o chiede di inviare una segnalazione a Microsoft, apri Download (Ctrl+J) e leggi l'avviso esatto. Un avviso di reputazione è diverso da un rilevamento malware. Se compare **Segnala questo file come sicuro**, usa questa opzione soltanto se hai motivo di ritenere il rilevamento errato. Puoi anche segnalare un possibile falso positivo tramite il [portale Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission). Non aggirare un rilevamento malware: attendi la verifica. Se il problema persiste, apri una Issue indicando versione, browser e messaggio esatto, senza dati personali.
+
+**Devo disattivare l'antivirus?** No, mantieni attive le protezioni.
+
+**SmartScreen — Windows ha protetto il PC**
+
+1. Verifica la provenienza del download e analizza il file con Microsoft Defender.
+2. Confronta il codice SHA-256 con quello ufficiale, se pubblicato per il file esatto.
+3. Se si tratta soltanto di un avviso di reputazione e hai verificato il file e ritieni attendibile la fonte, seleziona **Ulteriori informazioni → Esegui comunque**, se disponibile.
+4. Segui la procedura di installazione. Per la versione portable, estrai lo ZIP prima di avviare l'EXE.
+
+**Microsoft Defender — File bloccato o in quarantena**
+
+Apri **Sicurezza di Windows → Protezione da virus e minacce → Cronologia della protezione**. Controlla il nome del rilevamento e il file interessato. Se viene rilevato malware, non eseguire né ripristinare il file. Aggiorna Defender, ripeti l'analisi e segnala un eventuale falso positivo a [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission) e nelle [Issues del progetto](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues). Attendi la risoluzione del rilevamento prima di installare.
+
+Non disattivare SmartScreen o la protezione in tempo reale, non aggiungere esclusioni generiche e non aggirare le restrizioni aziendali. Il controllo SHA-256 verifica l'integrità, non la sicurezza.
+
+</details>
 
 ## Release history and support
 
