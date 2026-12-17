@@ -134,29 +134,19 @@ public partial class MainWindow {
  private void ShowSynthXp(bool startSkins){
   var body=new UI.StackPanel();
   var win=ExtrasWindow("Synth X · "+T2("Library","Libreria","Biblioteca","Bibliothèque","Bibliothek"),body,true);
-  win.Width=760;win.MaxHeight=GlassModal.AvailableWorkArea(this).Height;
+  win.Width=Math.Min(980,GlassModal.AvailableWorkArea(this).Width-24);win.MaxHeight=GlassModal.AvailableWorkArea(this).Height;
   var ribbon=new UI.StackPanel{Margin=new Thickness(0,0,0,10)};
-  var logo=SynthArt("synth-x.png");if(logo!=null)ribbon.Children.Add(new UI.Image{Source=logo,Height=88,Stretch=Stretch.Uniform,HorizontalAlignment=HorizontalAlignment.Center});body.Children.Add(ribbon);
+  var logo=SynthArt("synth-x.png");if(logo!=null)ribbon.Children.Add(new UI.Image{Source=logo,Height=58,Stretch=Stretch.Uniform,HorizontalAlignment=HorizontalAlignment.Center});body.Children.Add(ribbon);
   var tabs=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Margin=new Thickness(0,0,0,8)};body.Children.Add(tabs);
   var xpTab=ExtraAction(T2("Preset Expansion","Espansioni preset","Expansiones","Extensions","Erweiterungen"),"M4,2 V18 M10,2 V18 M16,2 V18 M1,6 H7 M7,13 H13 M13,8 H19",(_,_)=>{});tabs.Children.Add(xpTab);
-  var skinTab=ExtraAction(T2("Skins & Themes","Skin e temi","Temas y skins","Thèmes et skins","Skins und Themes"),"M2,6 L10,2 L18,6 L10,10 Z M2,10 L10,14 L18,10 M2,14 L10,18 L18,14",(_,_)=>{});tabs.Children.Add(skinTab);
+  var skinTab=ExtraAction(T2("Skins & Themes","Skin e temi","Temas y skins","Thèmes et skins","Skins und Themes"),"M2,6 L10,2 L18,6 L10,10 Z M2,10 L10,14 L18,10 M2,14 L10,18 L18,14",(_,_)=>{});tabs.Children.Add(skinTab);skinTab.IsEnabled=HubBuildIdentity.IsTest;
   var status=ExtraText(T2("Loading…","Caricamento…","Cargando…","Chargement…","Laden…"));body.Children.Add(status);
   var xpPanel=new UI.StackPanel();var skinPanel=new UI.StackPanel();body.Children.Add(xpPanel);body.Children.Add(skinPanel);
-  void SelectTab(bool skins){xpPanel.Visibility=skins?Visibility.Collapsed:Visibility.Visible;skinPanel.Visibility=skins?Visibility.Visible:Visibility.Collapsed;xpTab.BorderBrush=(Brush)FindResource(skins?"CardStrokeBrush":"SecondaryBrush");skinTab.BorderBrush=(Brush)FindResource(skins?"SecondaryBrush":"CardStrokeBrush");}
-  xpTab.Click+=(_,_)=>SelectTab(false);skinTab.Click+=(_,_)=>SelectTab(true);SelectTab(startSkins);
+  void SelectTab(bool skins){status.Visibility=skins?Visibility.Collapsed:Visibility.Visible;xpPanel.Visibility=skins?Visibility.Collapsed:Visibility.Visible;skinPanel.Visibility=skins?Visibility.Visible:Visibility.Collapsed;xpTab.BorderBrush=(Brush)FindResource(skins?"CardStrokeBrush":"SecondaryBrush");skinTab.BorderBrush=(Brush)FindResource(skins?"SecondaryBrush":"CardStrokeBrush");}
+  xpTab.Click+=(_,_)=>SelectTab(false);skinTab.Click+=(_,_)=>SelectTab(true);SelectTab(startSkins&&HubBuildIdentity.IsTest);
   var bar=new NeonProgressBar{Height=7,Minimum=0,Maximum=100,Margin=new Thickness(0,0,0,10),Visibility=Visibility.Collapsed};xpPanel.Children.Add(bar);
   var list=new UI.StackPanel{Margin=new Thickness(0,8,0,0)};xpPanel.Children.Add(list);
-  var skinHeading=ExtraText(T2("Synth X skins","Skin Synth X","Temas Synth X","Thèmes Synth X","Synth X Skins"),true);skinPanel.Children.Add(skinHeading);
-  var skinHint=ExtraText(T2("Save a skin, then drag it into Synth X or open System > Themes > Import skin.","Salva una skin, poi trascinala in Synth X oppure usa Sistema > Temi > Importa skin.","Guarda un tema e impórtalo en Synth X.","Enregistrez puis importez le thème dans Synth X.","Skin speichern und in Synth X importieren."));skinPanel.Children.Add(skinHint);
-  foreach(var skin in new[]{(id:"cobalt-glass",name:"Cobalt Glass",accent:"ff57b8ff",background:"ff101c30",header:"ff263f60",panel:"ff243b56",lower:"ff112238"),(id:"champagne-metal",name:"Champagne Metal",accent:"fff3bf72",background:"ff24201a",header:"ff494038",panel:"ff4b4134",lower:"ff29241e")}){
-   var skinCard=new UI.StackPanel();
-   skinCard.Children.Add(new UI.Image{Source=SkinPreview(skin.accent,skin.background,skin.header,skin.panel,skin.lower),Height=205,Stretch=Stretch.Uniform,Margin=new Thickness(0,4,0,9)});
-   skinCard.Children.Add(ExtraText(skin.name,true));
-   skinCard.Children.Add(ExtraText(T2("Colour preview","Anteprima colori","Vista previa de colores","Aperçu des couleurs","Farbvorschau")));
-   var save=ExtraAction(T2("Save skin","Salva skin","Guardar tema","Enregistrer","Speichern"),"M10,2 V13 M5,8 L10,13 L15,8 M3,15 V18 H17 V15",(_,_)=>{});
-   skinCard.Children.Add(save);skinPanel.Children.Add(ExtraCard(skinCard));
-   save.Click+=(_,_)=>{var dlg=new Microsoft.Win32.SaveFileDialog{FileName=skin.id+".sxskin",Filter="Synth X skin (*.sxskin)|*.sxskin",AddExtension=true,DefaultExt=".sxskin"};if(dlg.ShowDialog(win)==true)try{File.WriteAllText(dlg.FileName,JsonSerializer.Serialize(new{format="SYNTH-X-SKIN/1",id=skin.id,name=skin.name,accent=skin.accent,background=skin.background,header=skin.header,panel=skin.panel,panelLower=skin.lower}));status.Text=T2("Skin saved","Skin salvata","Tema guardado","Thème enregistré","Skin gespeichert");}catch(Exception ex){status.Text=ex.Message;}};
-  }
+  BuildSynthSkinGallery(skinPanel,win);
   var localHeading=ExtraText(T2("Installed local expansions","Espansioni locali installate","Expansiones locales instaladas","Extensions locales installées","Lokal installierte Erweiterungen"),true);xpPanel.Children.Add(localHeading);
   var localList=new UI.StackPanel();xpPanel.Children.Add(localList);
   var remoteIds=new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -248,3 +238,4 @@ public partial class MainWindow {
   GlassModal.ShowDialog(win);
  }
 }
+

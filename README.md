@@ -4,7 +4,7 @@
 
 # DJ RUSSO FX HUB
 
-> **Evolution Update · v0.8.50 TEST 1** — **New architecture. New possibilities.** Public stable downloads remain v0.8.49 Winter Update. This test integrates Vocal Remover X RC (v0.1.41 / TEST 2.37) by linking an existing installation. No public release or online AI installer yet. [Open the implementation checklist](docs/IMPLEMENTATION-BACKLOG.md).
+> **Evolution Update · v0.9.6 TEST 50** — Portable developer preview: compact Synth X skin gallery, 12 importable palette skins, install/update/archive and drag/export. Public stable downloads below are unchanged. Windows validation pending; no public promotion.
 ### NEON GHOST · WINTER UPDATE
 
 <img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />
@@ -320,3 +320,4 @@ The Winter Update remains the stable public release while development and valida
 **Created by DJ RUSSO** · [Official downloads](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases)
 
 </div>
+

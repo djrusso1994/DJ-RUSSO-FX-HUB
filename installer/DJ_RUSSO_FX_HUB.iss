@@ -1,6 +1,6 @@
 #define MyAppName "DJ RUSSO FX HUB"
 #ifndef MyAppVersion
-  #define MyAppVersion "0.8.49"
+  #define MyAppVersion "0.9.6"
 #endif
 #define MyAppExeName "DJRussoFXHub.exe"
 
@@ -71,3 +71,4 @@ begin
       Log('Could not write FX HUB language install identity.');
   end;
 end;
+

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "channel": "test",
+  "skins": [
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-cobalt-glass",
+      "name": "Cobalt Glass",
+      "version": "1.0.0",
+      "accent": "ff57b8ff",
+      "background": "ff101c30",
+      "header": "ff263f60",
+      "panel": "ff243b56",
+      "panelLower": "ff112238"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-champagne-metal",
+      "name": "Champagne Metal",
+      "version": "1.0.0",
+      "accent": "fff3bf72",
+      "background": "ff24201a",
+      "header": "ff494038",
+      "panel": "ff4b4134",
+      "panelLower": "ff29241e"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-obsidian",
+      "name": "Obsidian",
+      "version": "1.0.0",
+      "accent": "ffe0e5ef",
+      "background": "ff101115",
+      "header": "ff30333c",
+      "panel": "ff24262b",
+      "panelLower": "ff18191e"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-arctic",
+      "name": "Arctic Frost",
+      "version": "1.0.0",
+      "accent": "ff85e5ff",
+      "background": "ff16293b",
+      "header": "ff35556b",
+      "panel": "ff30465c",
+      "panelLower": "ff192b3f"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-amethyst",
+      "name": "Amethyst",
+      "version": "1.0.0",
+      "accent": "ffd6a0ff",
+      "background": "ff20162f",
+      "header": "ff45345d",
+      "panel": "ff392849",
+      "panelLower": "ff271c35"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-emerald",
+      "name": "Emerald Circuit",
+      "version": "1.0.0",
+      "accent": "ff71f5ab",
+      "background": "ff101f1c",
+      "header": "ff274c40",
+      "panel": "ff244037",
+      "panelLower": "ff132a24"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-crimson",
+      "name": "Crimson Alloy",
+      "version": "1.0.0",
+      "accent": "ffff8585",
+      "background": "ff241519",
+      "header": "ff593038",
+      "panel": "ff49272e",
+      "panelLower": "ff301a21"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-copper",
+      "name": "Copper Analog",
+      "version": "1.0.0",
+      "accent": "ffffb07a",
+      "background": "ff291d19",
+      "header": "ff53382e",
+      "panel": "ff493128",
+      "panelLower": "ff33241f"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-midnight",
+      "name": "Midnight Aurora",
+      "version": "1.0.0",
+      "accent": "ff8ea5ff",
+      "background": "ff111428",
+      "header": "ff292f50",
+      "panel": "ff252b42",
+      "panelLower": "ff171c33"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-petrol",
+      "name": "Petrol Wave",
+      "version": "1.0.0",
+      "accent": "ff67e9df",
+      "background": "ff14292c",
+      "header": "ff2b5056",
+      "panel": "ff26434b",
+      "panelLower": "ff172f34"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-rose",
+      "name": "Rose Quartz",
+      "version": "1.0.0",
+      "accent": "ffffb9d6",
+      "background": "ff2c1d2b",
+      "header": "ff563746",
+      "panel": "ff4b303e",
+      "panelLower": "ff322231"
+    },
+    {
+      "format": "SYNTH-X-SKIN/1",
+      "id": "hub-test-silver",
+      "name": "Titanium Silver",
+      "version": "1.0.0",
+      "accent": "ffd5e0e8",
+      "background": "ff20272d",
+      "header": "ff424f58",
+      "panel": "ff35424d",
+      "panelLower": "ff25303a"
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+v0.9.6 - Evolution Update TEST 50 (17 December 2026; portable release candidate, Windows validation pending)
+- Synth X skin gallery: compact responsive cards, twelve compatible SYNTH-X-SKIN/1 palettes, direct installation, update, recoverable removal, portable export and file drag-and-drop.
+- Independent bounded Test skin catalog with validated offline fallback. Test-prefixed skin IDs protect existing official skins; the current VST uses a shared per-user skin directory.
+- Existing XP management and audio binaries unchanged. Current VST skin schema changes colours, not control shapes or layout. No stable publication or automated build.
+
 v0.8.49 - Winter Update (5 December 2026)
 - PITCH X v1.4.7: vocal pitch correction, Auto Correct, Graph Editor, formants, harmonies and 100 presets. Available as an individual VST3 and through the HUB.
 - Neon Ghost Winter Update: retained seasonal animation, lightweight vector glow, adaptive rendering, optimized mouse and popup responsiveness, and the original graphics controls.
@@ -224,3 +229,4 @@ Historical development notes (consolidated from legacy TXT files)
 - FIX3: isolated startup issues by reverting custom ComboBox templates and temporarily using lightweight social PNG icons.
 - Chip player: expanded from 24 to 40 original procedural compositions, with pre-rendered 16 kHz mono PCM WAV and editable MIDI; eight musical families.
 - Earlier manual METER X import instructions and old guide files are superseded by the current bundled installer and README.
+
