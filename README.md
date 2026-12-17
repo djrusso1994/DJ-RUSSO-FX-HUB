@@ -304,6 +304,9 @@ The Winter Update remains the stable public release while development and valida
 
 ## FAQ — Frequently Asked Questions / Domande frequenti
 
+<details>
+<summary><b>English — Installation help &amp; Windows security warnings</b></summary>
+
 Download only from the [official GitHub Releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). A SmartScreen reputation warning can occur with new or unsigned applications; it is not proof of malware or proof of safety.
 
 ### Why does SmartScreen say “Windows protected your PC”?
@@ -330,6 +333,8 @@ If the problem is specific to Microsoft Edge, try downloading from the official 
 ### Do I need to disable my antivirus?
 
 No. Keep Windows security protections enabled.
+
+</details>
 
 <details>
 <summary><b>Italiano — Guida all'installazione e agli avvisi di Windows</b></summary>
