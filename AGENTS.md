@@ -33,3 +33,7 @@ Before publishing any official HUB release, remove or disable all developer-only
 
 ## Mandatory shared HUB page/dialog style
 Every new HUB page, overlay and dialog must reuse the existing Liquid Glass/Neon Ghost theme, shared blur and custom close X (no native title bar), HubUiFont, styled action buttons, vector icons, standard NeonProgressBar, animations, focus and hover behavior, and existing localized resources. Applies to XP management and Bonus & Extras. Use the existing components rather than creating one-off visual styles. Verify scrolling, keyboard input, all themes and languages and disabled/installed/update states before release.
+
+## Evolution launch coordination
+
+Owner decision (2026-12-17): release VOCAL REMOVER X together with the official FX HUB Evolution launch, not earlier. The owner considers the outstanding issues resolved; retain evidence of licensing and validation in the release checklist. Until launch, keep Vocal Remover X and Synth X development packages non-public (draft/private), and do not expose them through public prereleases or public download catalogs. Synth X publication requires its own approval. Do not publish automatically.
