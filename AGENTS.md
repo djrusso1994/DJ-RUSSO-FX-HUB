@@ -11,3 +11,7 @@ Apply this checklist to every HUB release. Do not publish a stable release until
 7. Before publishing, verify that README, both canonical SVGs, both versioned copies, project/installer versions and package catalog agree. After publishing, check the latest GitHub Release tag and installer asset and reopen the README and SVGs on main. If an image still looks stale, verify its exact versioned URL and refresh the browser.
 
 Documentation-only corrections should not require a new software release. Keep all existing official download links and original artwork unless an update is needed.
+
+## Permanent FAQ maintenance
+
+Keep a bilingual English/Italian FAQ near the end of README.md, with separate collapsed language sections. At every release and after actionable user reports, review installation, download, update, host compatibility, security, performance and recovery problems; add or revise clear version-appropriate troubleshooting steps in both languages. Preserve existing useful answers, distinguish confirmed fixes from possible troubleshooting, avoid disabling security protections or deleting user data, and provide a support escalation path. Apply this documentation convention to other DJ RUSSO FX product READMEs when working on them. Documentation-only updates do not require a build or release.
