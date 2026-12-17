@@ -19,7 +19,7 @@
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
-[Download](#download-and-install) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [Support](#release-history-and-support)
+[Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [Support](#release-history-and-support)
 
 </div>
 
@@ -39,6 +39,17 @@
 2. Launch FX HUB. Close your DAW before installing or removing VST effects.
 3. Select a tool or use **Install all**. Approve administrator access when requested.
 4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
+
+## Video Tutorials
+
+Watch the official DJ RUSSO video tutorials. Click a thumbnail to open the video on YouTube.
+
+Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il video su YouTube.
+
+| Tutorial 1 | Tutorial 2 |
+|:---:|:---:|
+| [![DJ RUSSO tutorial 1](https://i.ytimg.com/vi/hhr3f9pGwT4/hqdefault.jpg)](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [![DJ RUSSO tutorial 2](https://i.ytimg.com/vi/VcFQUN89XXs/hqdefault.jpg)](https://www.youtube.com/watch?v=VcFQUN89XXs) |
+| [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) |
 
 ## Winter Update highlights
 
