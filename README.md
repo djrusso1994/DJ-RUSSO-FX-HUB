@@ -305,7 +305,7 @@ The Winter Update remains the stable public release while development and valida
 ## FAQ — Frequently Asked Questions / Domande frequenti
 
 <details>
-<summary><b>English — Installation help &amp; Windows security warnings</b></summary>
+<summary><b>English — Help &amp; troubleshooting</b></summary>
 
 Download only from the [official GitHub Releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). A SmartScreen reputation warning can occur with new or unsigned applications; it is not proof of malware or proof of safety.
 
@@ -334,10 +334,50 @@ If the problem is specific to Microsoft Edge, try downloading from the official 
 
 No. Keep Windows security protections enabled.
 
+### The download stops or the ZIP will not open
+
+Check available disk space and your connection. Download a fresh copy from the official release; do not run a partial file. Extract the entire portable ZIP to a writable local folder before launching.
+
+### Installation fails or access is denied
+
+Save your projects and close your DAW and affected tools. Approve the legitimate installer’s Windows elevation prompt if required. On managed PCs contact your administrator. Check the HUB installation report before retrying.
+
+### FL Studio cannot find a plugin
+
+Open Options → Manage plugins, check the standard VST3 folder (C:\Program Files\Common Files\VST3), then run Find installed plugins. Check HUB diagnostics. METER X is standalone, not a VST3. FX SHELL is a shared module; do not duplicate it.
+
+### An update does not appear
+
+Check your installed version against the latest official stable release. Restart HUB and check connectivity. Test builds may not appear in the stable channel. Do not install an older version over a newer one without a backup.
+
+### A package is missing or damaged
+
+Use the HUB package integrity check and inspect its report. Download the official package again if necessary. Back up personal presets and projects before reinstalling; do not delete shared content folders.
+
+### The interface is slow or animations stutter
+
+Try Balanced or Eco in performance settings, reduce particles and seasonal effects, and use the Performance Analyzer if available. Update graphics drivers and check CPU/GPU usage. Export a diagnostic report if the issue persists.
+
+### GitHub or online content is unavailable
+
+Check whether the official release page opens in your browser and whether GitHub reports an outage at https://www.githubstatus.com/. Retry later if the service is unavailable. Do not disable your firewall or security software.
+
+### How do I remove or reinstall a plugin?
+
+Close the DAW, back up projects and presets, and use the relevant HUB removal or installation control. FX SHELL contains three effects in one module; removal affects all three. Rescan the DAW afterward.
+
+### HUB will not start
+
+Confirm you are using a compatible Windows x64 system. For a portable build, extract the complete archive to a local folder. Restart Windows if necessary and note any error message. Do not delete settings or install random DLLs.
+
+### How do I report a problem?
+
+Open an [issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) with HUB version, Windows version, affected tool, steps to reproduce, exact error and relevant screenshots or diagnostic logs. Remove personal data and credentials before sharing.
+
 </details>
 
 <details>
-<summary><b>Italiano — Guida all'installazione e agli avvisi di Windows</b></summary>
+<summary><b>Italiano — Guida e risoluzione dei problemi</b></summary>
 
 Scarica HUB esclusivamente dalle [release ufficiali](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). Un avviso di reputazione SmartScreen può comparire per applicazioni nuove o non firmate: non dimostra né la presenza né l'assenza di malware.
 
@@ -363,6 +403,46 @@ Se il problema riguarda soltanto Microsoft Edge, prova a scaricare HUB dalle rel
 Apri **Sicurezza di Windows → Protezione da virus e minacce → Cronologia della protezione**. Controlla il nome del rilevamento e il file interessato. Se viene rilevato malware, non eseguire né ripristinare il file. Aggiorna Defender, ripeti l'analisi e segnala un eventuale falso positivo a [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission) e nelle [Issues del progetto](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues). Attendi la risoluzione del rilevamento prima di installare.
 
 Non disattivare SmartScreen o la protezione in tempo reale, non aggiungere esclusioni generiche e non aggirare le restrizioni aziendali. Il controllo SHA-256 verifica l'integrità, non la sicurezza.
+
+**Il download si interrompe o lo ZIP non si apre**
+
+Controlla spazio libero e connessione. Scarica nuovamente dalle release ufficiali; non avviare file incompleti. Estrai tutto lo ZIP portable in una cartella locale scrivibile.
+
+**Installazione non riuscita o accesso negato**
+
+Salva i progetti e chiudi la DAW e i programmi interessati. Conferma la richiesta di elevazione del programma ufficiale se necessaria. Su PC aziendali contatta l'amministratore. Controlla il rapporto di installazione prima di riprovare.
+
+**FL Studio non rileva un plugin**
+
+Apri Options → Manage plugins, controlla la cartella VST3 standard (C:\Program Files\Common Files\VST3), quindi avvia Find installed plugins. Controlla la diagnostica HUB. METER X è standalone, non VST3. FX SHELL è un modulo condiviso: non duplicarlo.
+
+**Non compare un aggiornamento**
+
+Confronta la versione installata con l'ultima release stabile ufficiale. Riavvia HUB e controlla la connessione. Le versioni Test potrebbero non comparire nel canale stabile. Non installare una versione precedente sopra una più recente senza backup.
+
+**Pacchetto mancante o danneggiato**
+
+Usa il controllo integrità pacchetti di HUB e consulta il rapporto. Se necessario scarica nuovamente il pacchetto ufficiale. Salva preset personali e progetti prima di reinstallare; non cancellare cartelle di contenuti condivisi.
+
+**Interfaccia lenta o animazioni a scatti**
+
+Prova Bilanciato o Eco nelle impostazioni prestazioni, riduci particelle ed effetti stagionali e usa l'analizzatore prestazioni se disponibile. Aggiorna i driver grafici e controlla CPU/GPU. Esporta un rapporto diagnostico se il problema persiste.
+
+**GitHub o contenuti online non disponibili**
+
+Controlla se la pagina ufficiale delle release si apre nel browser e verifica eventuali disservizi su https://www.githubstatus.com/. Riprova più tardi se il servizio non è disponibile. Non disattivare firewall o antivirus.
+
+**Come rimuovo o reinstallo un plugin?**
+
+Chiudi la DAW, salva progetti e preset e usa il relativo comando di rimozione o installazione in HUB. FX SHELL contiene tre effetti in un modulo: la rimozione interessa tutti e tre. Esegui poi una nuova scansione nella DAW.
+
+**HUB non si avvia**
+
+Verifica di usare Windows x64 compatibile. Per una build portable estrai l'intero archivio in una cartella locale. Se necessario riavvia Windows e annota eventuali errori. Non cancellare le impostazioni e non installare DLL da fonti casuali.
+
+**Come segnalo un problema?**
+
+Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicando versione HUB, Windows, strumento interessato, passaggi per riprodurre il problema, errore esatto e screenshot o log diagnostici pertinenti. Rimuovi dati personali e credenziali prima di condividerli.
 
 </details>
 
