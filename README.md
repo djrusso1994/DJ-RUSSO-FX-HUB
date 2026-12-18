@@ -19,7 +19,7 @@
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
-[Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [Support](#release-history-and-support)
+[Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support)
 
 </div>
 
@@ -457,6 +457,29 @@ Verifica di usare Windows x64 compatibile. Per una build portable estrai l'inter
 Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicando versione HUB, Windows, strumento interessato, passaggi per riprodurre il problema, errore esatto e screenshot o log diagnostici pertinenti. Rimuovi dati personali e credenziali prima di condividerli.
 
 </details>
+
+## System Requirements / Requisiti di sistema
+
+The following configurations are indicative planning recommendations for FX HUB v0.8.49, not certified minimums or benchmark guarantees. / Le configurazioni seguenti sono indicative, non requisiti certificati né garanzie di prestazioni.
+
+| Component / Componente | Minimum / Minimi (Eco) | Recommended / Consigliati (Balanced) | Maximum experience / Massimi (Ultra) |
+|---|---|---|---|
+| OS / Sistema operativo | Windows 11 x64 | Windows 11 x64 | Windows 11 x64 |
+| CPU | 4 cores / core | 6 cores / core | 8+ cores / core |
+| RAM | 8 GB | 16 GB | 32 GB or more / o più |
+| GPU | Integrated / Integrata | Modern integrated or dedicated / Integrata moderna o dedicata | Dedicated recommended / Dedicata consigliata |
+| Free storage / Spazio libero | 2 GB | 10 GB SSD | 50+ GB NVMe SSD |
+| Display / Schermo | 1280 × 720 | 1920 × 1080 | 2560 × 1440 / 4K |
+| Graphics profile / Profilo grafico | Eco | Balanced / Bilanciato | Ultra Liquid Glass |
+
+- **Runtime:** .NET 8 Desktop Runtime if required by the distribution; WebView2 for online previews. Internet access for downloads, updates and online services.
+- **Audio tools:** compatible 64-bit VST3 host for plugins; METER X runs standalone. CPU and RAM needs depend on project complexity, plugin instances, sample rate and audio buffer. A dedicated GPU is not a general requirement for audio DSP.
+- **Future tools:** SYNTH X and VOCAL REMOVER X are not yet publicly available in this release. Their final requirements will be documented after validation; sample libraries and separation models may require additional storage and memory.
+- **Italiano:** .NET 8 Desktop Runtime se richiesto dalla distribuzione, WebView2 per le anteprime online e connessione Internet per download, aggiornamenti e servizi online. Per i plugin serve una DAW VST3 a 64 bit; METER X è standalone. Il carico audio dipende dal progetto, dalle istanze, dalla frequenza di campionamento e dal buffer. Una GPU dedicata non è generalmente necessaria per il DSP audio. I requisiti definitivi di SYNTH X e VOCAL REMOVER X saranno pubblicati dopo la validazione.
+- Storage figures are suggested free space for HUB and content, excluding Windows and DAW installation; actual downloads may need more. / Lo spazio indicato esclude Windows e DAW e può aumentare con i contenuti scaricati.
+- Ultra is a suggested high-end configuration, not a hardware ceiling or a guaranteed frame rate. / Ultra è una configurazione di fascia alta, non un limite hardware né una garanzia di FPS.
+
+[Official Windows 11 requirements / Requisiti ufficiali Windows 11](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements).
 
 ## Release history and support
 
