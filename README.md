@@ -487,6 +487,18 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 ---
 
+## DJ RUSSO FX HUB — EVOLUTION · Coming Soon
+
+> **The next evolution is in development.**
+>
+> I'm currently working on DJ RUSSO FX HUB EVOLUTION, with new audio plugins, major updates to existing tools, improved performance and new features. Development and testing take time, and I want to deliver a stable, high-quality experience. Please be patient and stay tuned for upcoming announcements. Thank you for your continued support!
+>
+> **La prossima evoluzione è in sviluppo.**
+>
+> Sto lavorando a DJ RUSSO FX HUB EVOLUTION, con nuovi plugin audio, importanti aggiornamenti degli strumenti esistenti, prestazioni migliorate e nuove funzionalità. Lo sviluppo e i test richiedono tempo: voglio offrirvi un'esperienza stabile e di qualità. Vi chiedo ancora un po' di pazienza. Restate sintonizzati per le prossime novità e grazie per il vostro continuo supporto!
+
+---
+
 <div align="center">
 
 ❄ **Happy holidays from DJ RUSSO** ❄
