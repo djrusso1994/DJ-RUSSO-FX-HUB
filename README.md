@@ -503,6 +503,6 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 ❄ **Happy holidays from DJ RUSSO** ❄
 
-**Created by DJ RUSSO** · [Official downloads](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases)
+**Creato con amore da DJ RUSSO 💜** · [Official downloads](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases)
 
 </div>
