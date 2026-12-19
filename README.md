@@ -1,6 +1,7 @@
 <div align="center">
 
 <img src="Assets/hub-header-evolution.png" alt="DJ RUSSO FX HUB" width="860" />
+
 ### NEON GHOST · WINTER UPDATE
 
 <img src="docs/banners/winter-v0.8.49.svg" alt="Winter Update v0.8.49 — Neon Ghost Christmas edition" width="960" />
@@ -21,7 +22,11 @@
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
-[Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) · [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) · [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support)
+**QUICK NAVIGATION**
+
+| 🚀 Get started | 🎛 Explore the suite | 🛟 Help & updates |
+|:---|:---|:---|
+| [Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) | [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) | [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support) |
 
 </div>
 
@@ -35,14 +40,22 @@
 
 ## Download and install
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**QUICK START** · Official Windows x64 setup
+
 [**Download FX HUB v0.8.49 — Windows x64 installer**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/download/v0.8.49/DJ_RUSSO_FX_HUB_Setup_v0.8.49.exe) · [Latest stable release](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest)
 
-1. Download and run the official Setup EXE. Choose English, Italian, Spanish, French or German.
-2. Launch FX HUB. Close your DAW before installing or removing VST effects.
-3. Select a tool or use **Install all**. Approve administrator access when requested.
-4. Rescan your VST3 plugins in your DAW. Launch METER X directly from the HUB.
+1. **Run Setup.** Download and run the official EXE, then choose English, Italian, Spanish, French or German.
+2. **Open FX HUB.** Close your DAW before installing or removing VST effects.
+3. **Choose your tools.** Install a single tool or use **Install all**. Approve administrator access when requested.
+4. **Open your tools.** Rescan VST3 plugins in your DAW. Start METER X directly from the HUB.
 
 ## Video Tutorials
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**WATCH & LEARN** · Setup, Remix Packs and FX SHELL in FL Studio
 
 Watch the official DJ RUSSO video tutorials. Click a thumbnail to open the video on YouTube.
 
@@ -55,6 +68,10 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 | [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) | [Watch / Guarda](https://www.youtube.com/watch?v=tDeBfcc8I7E) |
 
 ## Winter Update highlights
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**WINTER EDITION** · What changed in v0.8.49
 
 > **Released 5 December 2026.** The Winter Update combines the new PITCH X plugin, a dedicated performance analyzer, calendar-based seasonal visuals and a creative resource library with the existing DJ RUSSO suite.
 
@@ -73,6 +90,10 @@ The HUB automatically follows the local calendar, including Christmas, New Year,
 The rendering engine reuses drawing resources, retains snow sprites, uses lighter vector halos on large surfaces, adapts effect cadence and reduces redundant theme/background work. Popup rendering, rapid mouse movement and catalog interactions were refined on the developer's Windows systems. Graphics quality remains configurable rather than guaranteeing identical performance on every PC.
 
 ## Audio tools & individual downloads
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**TOOL CATALOG** · Included packages and manual downloads
 
 All eleven packages below are included in FX HUB v0.8.49. Download individual Windows x64 binaries if you prefer manual installation.
 
@@ -100,8 +121,12 @@ FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are 
 
 ## FX HUB interface — previous v0.8.48 captures
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**INTERFACE TOUR** · Actual captures from the previous release
+
 <details>
-<summary>Explore the Neon Ghost interface — 10 real v0.8.48 screenshots</summary>
+<summary><b>Open the interface tour</b> · 10 real v0.8.48 screenshots</summary>
 
 ### Dashboard
 
@@ -142,6 +167,10 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 </details>
 
 ## FX HUB plugin gallery
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**PLUGIN SHOWCASE** · Open a screenshot for a closer look
 
 <p align="center">
   <a href="screenshots/suite-showcase-v0.8.49-12slides.gif"><img src="screenshots/suite-showcase-v0.8.49-12slides.gif" alt="DJ RUSSO FX suite — twelve real interface slides including PITCH X" width="960" /></a>
@@ -213,12 +242,16 @@ Actual PITCH X v1.4.7 screenshots captured by the developer in FL Studio. Click 
 
 ## Official Remix Packs & Bonus Content
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**CREATOR EXTRAS** · Remix materials, FL Studio theme and original wallpaper
+
 [**Browse the official Remix Pack catalog**](https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS)
 
 Create your own versions of DJ RUSSO tracks with official stems and MIDI resources. The catalog displays cover thumbnails, pack details and direct track selection. Listen before downloading: the original track opens in a movable, resizable YouTube mini player, isolated from the main HUB process. Video availability is subject to YouTube's embedding rules.
 
 <details>
-<summary><b>Explore all nine original tracks</b></summary>
+<summary><b>Open the official track list</b> · Nine tracks with YouTube links</summary>
 
 | Official track | Original on YouTube |
 |---|---|
@@ -246,15 +279,19 @@ Install the original **DJ RUSSO Neon Ghost** FL Studio theme from Bonus & Extras
 
 ## Performance Analyzer & Auto Optimizer
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**PERFORMANCE LAB** · Measure, compare and tune locally
+
 Available from the HUB's performance settings and diagnostics, the standalone Analyzer measures performance locally rather than sending your reports to a server.
 
 | Mode | Purpose |
 |---|---|
-| Automatic analysis | 41 diagnostic phases covering startup, themes, graphics profiles, sliders, effects, rapid synthetic mouse input, UI activity and simulated installation |
-| Manual recording | Reproduce real mouse movement, popup lag or installation/removal for up to 10 minutes |
-| Graphics optimization | Compare measured candidate configurations, retain the current configuration when no sufficient improvement is found, or save a validated recommendation |
-| Restore graphics | Restore the saved pre-optimization graphics preferences |
-| Export | Save a local ZIP report with measurements, diagnostic traces and a graphics recommendation |
+| **Automatic analysis** | 41 diagnostic phases covering startup, themes, graphics profiles, sliders, effects, rapid synthetic mouse input, UI activity and simulated installation |
+| **Manual recording** | Reproduce real mouse movement, popup lag or installation/removal for up to 10 minutes |
+| **Graphics optimization** | Compare measured candidate configurations, retain the current configuration when no sufficient improvement is found, or save a validated recommendation |
+| **Restore graphics** | Restore the saved pre-optimization graphics preferences |
+| **Export** | Save a local ZIP report with measurements, diagnostic traces and a graphics recommendation |
 
 Automatic analysis temporarily locks HUB input, mutes audio and restarts the HUB for comparable scenarios. The Analyzer remains a separate application. Real mouse input can be captured in manual mode.
 
@@ -264,13 +301,17 @@ Measurements include CPU, GPU engine utilization (when available), process memor
 
 | Profile | Intended use |
 |---|---|
-| Eco | Lower graphical overhead for older or resource-constrained systems |
-| Balanced | Everyday use with a balance of appearance and responsiveness |
-| Ultra Liquid Glass | Full Neon Ghost visual experience with adjustable effects |
+| **Eco** | Lower graphical overhead for older or resource-constrained systems |
+| **Balanced** | Everyday use with a balance of appearance and responsiveness |
+| **Ultra Liquid Glass** | Full Neon Ghost visual experience with adjustable effects |
 
 Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern**. Personalize Liquid Glass, particles and seasonal intensity; inspect system performance meters and use the optional local optimizer when needed.
 
 ## Main features
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**HUB WORKFLOW** · Installation, updates, documentation and more
 
 ### Installation, updates & version management
 
@@ -309,6 +350,10 @@ The Winter Update remains the stable public release while development and valida
 
 ## Compatibility and security
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**BEFORE YOU INSTALL** · Host compatibility, integrity and online features
+
 - Windows x64. FL Studio is the primary tested host; other VST3 hosts are not fully validated.
 - Close your DAW before plugin installation/removal and back up your projects.
 - HUB updates require user confirmation and verified integrity metadata; when unavailable, the official release opens in your browser. Automatic VST3 updates are not enabled.
@@ -318,8 +363,12 @@ The Winter Update remains the stable public release while development and valida
 
 ## FAQ — Frequently Asked Questions / Domande frequenti
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**HELP DESK / ASSISTENZA** · Choose English or Italiano below
+
 <details>
-<summary><b>English — Help &amp; troubleshooting</b></summary>
+<summary><b>EN · English</b> — Help &amp; troubleshooting</summary>
 
 Download only from the [official GitHub Releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). A SmartScreen reputation warning can occur with new or unsigned applications; it is not proof of malware or proof of safety.
 
@@ -391,7 +440,7 @@ Open an [issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) with HUB 
 </details>
 
 <details>
-<summary><b>Italiano — Guida e risoluzione dei problemi</b></summary>
+<summary><b>IT · Italiano</b> — Guida e risoluzione dei problemi</summary>
 
 Scarica HUB esclusivamente dalle [release ufficiali](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest). Un avviso di reputazione SmartScreen può comparire per applicazioni nuove o non firmate: non dimostra né la presenza né l'assenza di malware.
 
@@ -462,6 +511,10 @@ Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicand
 
 ## System Requirements / Requisiti di sistema
 
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**PC GUIDE / GUIDA PC** · Compare Eco, Balanced and Ultra
+
 The following configurations are indicative planning recommendations for FX HUB v0.8.49, not certified minimums or benchmark guarantees. / Le configurazioni seguenti sono indicative, non requisiti certificati né garanzie di prestazioni.
 
 | Component / Componente | Minimum / Minimi (Eco) | Recommended / Consigliati (Balanced) | Maximum experience / Massimi (Ultra) |
@@ -485,11 +538,21 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 ## Release history and support
 
-[**Latest release**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [Full changelog](CHANGELOG.txt) · [All releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases) · [Report an issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**PROJECT LINKS** · Releases, changes and issue reporting
+
+| Get the HUB | Follow the project |
+|:---|:---|
+| [**Latest release**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [All releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases) | [Full changelog](CHANGELOG.txt) · [Report an issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) |
 
 ---
 
 ## DJ RUSSO FX HUB — EVOLUTION · Coming Soon
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+
+**IN DEVELOPMENT / IN SVILUPPO** · A look at what comes after Winter
 
 > **The next evolution is in development.**
 >
