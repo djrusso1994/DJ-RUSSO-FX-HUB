@@ -7,7 +7,9 @@
 
 **Install, manage, update and explore DJ RUSSO audio tools in one place.**
 
-*Happy holidays and happy music making!*
+<!-- README-HOLIDAY-2026:START -->
+<img src="docs/banners/readme-holiday-2026.gif" alt="Happy Holidays from DJ RUSSO — falling snow and four wrapped gifts" width="880" />
+<!-- README-HOLIDAY-2026:END -->
 
 [![Download FX HUB v0.8.49](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
