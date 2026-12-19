@@ -40,7 +40,7 @@
 
 ## Download and install
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **QUICK START** · Official Windows x64 setup
 
@@ -53,7 +53,7 @@
 
 ## Video Tutorials
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **WATCH & LEARN** · Setup, Remix Packs and FX SHELL in FL Studio
 
@@ -69,7 +69,7 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 
 ## Winter Update highlights
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **WINTER EDITION** · What changed in v0.8.49
 
@@ -91,7 +91,7 @@ The rendering engine reuses drawing resources, retains snow sprites, uses lighte
 
 ## Audio tools & individual downloads
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **TOOL CATALOG** · Included packages and manual downloads
 
@@ -121,7 +121,7 @@ FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are 
 
 ## FX HUB interface — previous v0.8.48 captures
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **INTERFACE TOUR** · Actual captures from the previous release
 
@@ -168,7 +168,7 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 
 ## FX HUB plugin gallery
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **PLUGIN SHOWCASE** · Open a screenshot for a closer look
 
@@ -242,7 +242,7 @@ Actual PITCH X v1.4.7 screenshots captured by the developer in FL Studio. Click 
 
 ## Official Remix Packs & Bonus Content
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **CREATOR EXTRAS** · Remix materials, FL Studio theme and original wallpaper
 
@@ -279,7 +279,7 @@ Install the original **DJ RUSSO Neon Ghost** FL Studio theme from Bonus & Extras
 
 ## Performance Analyzer & Auto Optimizer
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **PERFORMANCE LAB** · Measure, compare and tune locally
 
@@ -309,7 +309,7 @@ Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern
 
 ## Main features
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **HUB WORKFLOW** · Installation, updates, documentation and more
 
@@ -350,7 +350,7 @@ The Winter Update remains the stable public release while development and valida
 
 ## Compatibility and security
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **BEFORE YOU INSTALL** · Host compatibility, integrity and online features
 
@@ -363,7 +363,7 @@ The Winter Update remains the stable public release while development and valida
 
 ## FAQ — Frequently Asked Questions / Domande frequenti
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **HELP DESK / ASSISTENZA** · Choose English or Italiano below
 
@@ -511,7 +511,7 @@ Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicand
 
 ## System Requirements / Requisiti di sistema
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **PC GUIDE / GUIDA PC** · Compare Eco, Balanced and Ultra
 
@@ -538,7 +538,7 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 ## Release history and support
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **PROJECT LINKS** · Releases, changes and issue reporting
 
@@ -550,7 +550,7 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 ## DJ RUSSO FX HUB — EVOLUTION · Coming Soon
 
-<p align="center"><img src="docs/banners/neon-ghost-readme-divider.svg" width="960" alt="" /></p>
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
 
 **IN DEVELOPMENT / IN SVILUPPO** · A look at what comes after Winter
 
