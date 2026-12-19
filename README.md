@@ -46,11 +46,11 @@ Watch the official DJ RUSSO video tutorials. Click a thumbnail to open the video
 
 Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il video su YouTube.
 
-| How to Install DJ RUSSO FX HUB — Winter Update v0.8.49 | How to Download Official DJ RUSSO Remix Packs |
-|:---:|:---:|
-| [![FX HUB installation and Winter Update showcase](https://i.ytimg.com/vi/hhr3f9pGwT4/hqdefault.jpg)](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [![Official Remix Packs download tutorial](https://i.ytimg.com/vi/VcFQUN89XXs/hqdefault.jpg)](https://www.youtube.com/watch?v=VcFQUN89XXs) |
-| Installation guide &amp; full showcase · 6:39 | Official Remix Packs download guide · 2:22 |
-| [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) |
+| How to Install DJ RUSSO FX HUB — Winter Update v0.8.49 | How to Download Official DJ RUSSO Remix Packs | FL Studio – 3 FREE FX Plugins \| DJ RUSSO FX SHELL |
+|:---:|:---:|:---:|
+| [![FX HUB installation and Winter Update showcase](https://i.ytimg.com/vi/hhr3f9pGwT4/hqdefault.jpg)](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [![Official Remix Packs download tutorial](https://i.ytimg.com/vi/VcFQUN89XXs/hqdefault.jpg)](https://www.youtube.com/watch?v=VcFQUN89XXs) | [![DJ RUSSO FX SHELL tutorial in FL Studio](https://i.ytimg.com/vi/tDeBfcc8I7E/hqdefault.jpg)](https://www.youtube.com/watch?v=tDeBfcc8I7E) |
+| Installation guide &amp; full showcase · 6:39 | Official Remix Packs download guide · 2:22 | Reverse, Stutter &amp; Sidechain in FL Studio |
+| [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) | [Watch / Guarda](https://www.youtube.com/watch?v=tDeBfcc8I7E) |
 
 ## Winter Update highlights
 
