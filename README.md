@@ -238,7 +238,7 @@ Create your own versions of DJ RUSSO tracks with official stems and MIDI resourc
 
 ### FL Studio theme & wallpaper
 
-<p align="center"><a href="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg"><img src="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg" width="760" alt="Original DJ RUSSO Neon Ghost 4K wallpaper" /></a></p>
+<p align="center"><a href="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg"><img src="Assets/DJ_RUSSO_Neon_Ghost_4K_Proposta.jpg" width="560" alt="Original DJ RUSSO Neon Ghost 4K wallpaper" /></a></p>
 
 Install the original **DJ RUSSO Neon Ghost** FL Studio theme from Bonus & Extras, choose the FL Studio Themes folder and preserve existing theme files. Save the original 3840 × 2160 wallpaper separately. Select the theme from FL Studio's own settings after installation.
 
