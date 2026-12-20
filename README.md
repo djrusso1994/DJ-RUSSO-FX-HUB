@@ -444,6 +444,11 @@ Check whether the official release page opens in your browser and whether GitHub
 
 Close the DAW, back up projects and presets, and use the relevant HUB removal or installation control. FX SHELL contains three effects in one module; removal affects all three. Rescan the DAW afterward.
 
+### Which Microsoft runtime do I need?
+
+- If Windows reports a missing .NET runtime when opening the HUB, download **.NET Desktop Runtime 8.0 for Windows x64** from [Microsoft’s .NET 8 download page](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Choose **Desktop Runtime**, not the SDK.
+- If online previews report that WebView2 is missing, download the **Evergreen Runtime** from [Microsoft’s WebView2 download page](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download). For the standalone installer, choose **x64**.
+
 ### HUB will not start
 
 Confirm you are using a compatible Windows x64 system. For a portable build, extract the complete archive to a local folder. Restart Windows if necessary and note any error message. Do not delete settings or install random DLLs.
@@ -513,6 +518,11 @@ Controlla se la pagina ufficiale delle release si apre nel browser e verifica ev
 **Come rimuovo o reinstallo un plugin?**
 
 Chiudi la DAW, salva progetti e preset e usa il relativo comando di rimozione o installazione in HUB. FX SHELL contiene tre effetti in un modulo: la rimozione interessa tutti e tre. Esegui poi una nuova scansione nella DAW.
+
+**Quale componente Microsoft devo installare?**
+
+- Se Windows segnala che manca .NET all’avvio dell’HUB, scarica **.NET Desktop Runtime 8.0 per Windows x64** dalla [pagina ufficiale Microsoft](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). Scegli **Desktop Runtime**, non l’SDK.
+- Se le anteprime online segnalano che manca WebView2, scarica **Evergreen Runtime** dalla [pagina ufficiale Microsoft WebView2](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download). Se scegli l’installer standalone, usa **x64**.
 
 **HUB non si avvia**
 
