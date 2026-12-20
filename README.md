@@ -184,68 +184,76 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 
 <p align="center"><em>Audio tools showcase · Twelve real interface slides · PITCH X v1.4.7 joins the original eleven-slide suite presentation (earlier HUB capture from v0.8.43)</em></p>
 
+<table>
+<tr>
+  <td align="center" valign="top"><strong>SIDECHAIN X · FX SHELL v3.0.3</strong><br /><a href="screenshots/sidechain-x.png"><img src="screenshots/sidechain-x.png" width="380" alt="SIDECHAIN X · FX SHELL v3.0.3" /></a></td>
+  <td align="center" valign="top"><strong>REVERSE FX · FX SHELL v3.0.3</strong><br /><a href="screenshots/reverse-fx.png"><img src="screenshots/reverse-fx.png" width="380" alt="REVERSE FX · FX SHELL v3.0.3" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>STUTTER FX · FX SHELL v3.0.3</strong><br /><a href="screenshots/stutter-fx.png"><img src="screenshots/stutter-fx.png" width="380" alt="STUTTER FX · FX SHELL v3.0.3" /></a></td>
+  <td align="center" valign="top"><strong>REVERB X v1.3</strong><br /><a href="screenshots/reverb-x.png"><img src="screenshots/reverb-x.png" width="380" alt="REVERB X v1.3" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>DELAY X v1.3</strong><br /><a href="screenshots/delay-x.png"><img src="screenshots/delay-x.png" width="380" alt="DELAY X v1.3" /></a></td>
+  <td align="center" valign="top"><strong>COMPRESSOR X v2.2</strong><br /><a href="screenshots/compressor-x.png"><img src="screenshots/compressor-x.png" width="380" alt="COMPRESSOR X v2.2" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>EQ X v1.1.1</strong><br /><a href="screenshots/eq-x.png"><img src="screenshots/eq-x.png" width="380" alt="EQ X v1.1.1" /></a></td>
+  <td align="center" valign="top"><strong>STEREO X v1.2.0</strong><br /><a href="screenshots/stereo-x-phase-monitor.png"><img src="screenshots/stereo-x-phase-monitor.png" width="380" alt="STEREO X v1.2.0" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>AUTO MASTER X v1.4.0</strong><br /><a href="screenshots/auto-master-x-main.png"><img src="screenshots/auto-master-x-main.png" width="380" alt="AUTO MASTER X v1.4.0" /></a></td>
+  <td align="center" valign="top"><strong>TRANSIENT X v1.2.2</strong><br /><a href="screenshots/transient-x-main.png"><img src="screenshots/transient-x-main.png" width="380" alt="TRANSIENT X v1.2.2" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>PITCH X v1.4.7</strong><br /><a href="screenshots/pitch-x-main.png"><img src="screenshots/pitch-x-main.png" width="380" alt="PITCH X v1.4.7" /></a></td>
+  <td align="center" valign="top"><strong>METER X · standalone (earlier interface)</strong><br /><a href="screenshots/03-meter-x.png"><img src="screenshots/03-meter-x.png" width="380" alt="METER X · standalone (earlier interface)" /></a></td>
+</tr>
+</table>
 
-| SIDECHAIN X · FX SHELL v3.0.3 | REVERSE FX · FX SHELL v3.0.3 |
-|:---:|:---:|
-| [![Sidechain X](screenshots/sidechain-x.png)](screenshots/sidechain-x.png) | [![Reverse FX](screenshots/reverse-fx.png)](screenshots/reverse-fx.png) |
-| [**Watch SIDECHAIN X v2.2.0 tutorial**](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s) |  |
-| **STUTTER FX · FX SHELL v3.0.3** | **REVERB X v1.3** |
-| [![Stutter FX](screenshots/stutter-fx.png)](screenshots/stutter-fx.png) | [![Reverb X](screenshots/reverb-x.png)](screenshots/reverb-x.png) |
-| **DELAY X v1.3** | **COMPRESSOR X v2.2** |
-| [![Delay X](screenshots/delay-x.png)](screenshots/delay-x.png) | [![Compressor X](screenshots/compressor-x.png)](screenshots/compressor-x.png) |
-| **EQ X v1.1.1** | **METER X · standalone** |
-| [![EQ X](screenshots/eq-x.png)](screenshots/eq-x.png) | [![METER X — earlier interface capture](screenshots/03-meter-x.png)](screenshots/03-meter-x.png) |
+[**Watch SIDECHAIN X v2.2.0 tutorial**](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s) · [**Download PITCH X v1.4.7**](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/3d44e2bbc21ac25c79565c78bdf01447906209cb/Payload/DJ%20RUSSO%20PITCH%20X.vst3)
 
-METER X is a portable standalone application; Sidechain X, Reverse FX and Stutter FX share one FX SHELL VST3 module.
+METER X is a portable standalone application. Sidechain X, Reverse FX and Stutter FX share one FX SHELL VST3 module.
 
-### STEREO X v1.2.0 — Professional Edition
+<details>
+<summary><b>More real interface screenshots</b> · analysis, settings, presets and editing</summary>
 
-| Phase monitor and live spectrum | Vectorscope and stereo analysis |
-|:---:|:---:|
-| [![STEREO X — phase monitor and spectrum](screenshots/stereo-x-phase-monitor.png)](screenshots/stereo-x-phase-monitor.png) | [![STEREO X — vectorscope and stereo analysis](screenshots/stereo-x-vectorscope.png)](screenshots/stereo-x-vectorscope.png) |
+<table>
+<tr>
+  <td align="center" valign="top"><strong>STEREO X · phase monitor and spectrum</strong><br /><a href="screenshots/stereo-x-phase-monitor.png"><img src="screenshots/stereo-x-phase-monitor.png" width="380" alt="STEREO X · phase monitor and spectrum" /></a></td>
+  <td align="center" valign="top"><strong>STEREO X · vectorscope</strong><br /><a href="screenshots/stereo-x-vectorscope.png"><img src="screenshots/stereo-x-vectorscope.png" width="380" alt="STEREO X · vectorscope" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>AUTO MASTER X · intelligent analysis</strong><br /><a href="screenshots/auto-master-x-analysis.png"><img src="screenshots/auto-master-x-analysis.png" width="380" alt="AUTO MASTER X · intelligent analysis" /></a></td>
+  <td align="center" valign="top"><strong>AUTO MASTER X · Live Glass settings</strong><br /><a href="screenshots/auto-master-x-settings.png"><img src="screenshots/auto-master-x-settings.png" width="380" alt="AUTO MASTER X · Live Glass settings" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>AUTO MASTER X · reference mastering</strong><br /><a href="screenshots/auto-master-x-reference.png"><img src="screenshots/auto-master-x-reference.png" width="380" alt="AUTO MASTER X · reference mastering" /></a></td>
+  <td align="center" valign="top"><strong>TRANSIENT X · presets</strong><br /><a href="screenshots/transient-x-presets.png"><img src="screenshots/transient-x-presets.png" width="380" alt="TRANSIENT X · presets" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>TRANSIENT X · settings</strong><br /><a href="screenshots/transient-x-settings.png"><img src="screenshots/transient-x-settings.png" width="380" alt="TRANSIENT X · settings" /></a></td>
+  <td align="center" valign="top"><strong>PITCH X · real-time vocal analysis</strong><br /><a href="screenshots/pitch-x-analysis.png"><img src="screenshots/pitch-x-analysis.png" width="380" alt="PITCH X · real-time vocal analysis" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>PITCH X · before / after correction</strong><br /><a href="screenshots/pitch-x-comparison.png"><img src="screenshots/pitch-x-comparison.png" width="380" alt="PITCH X · before / after correction" /></a></td>
+  <td align="center" valign="top"><strong>PITCH X · Graph Editor</strong><br /><a href="screenshots/pitch-x-graph.png"><img src="screenshots/pitch-x-graph.png" width="380" alt="PITCH X · Graph Editor" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>PITCH X · experimental formant controls</strong><br /><a href="screenshots/pitch-x-formant.png"><img src="screenshots/pitch-x-formant.png" width="380" alt="PITCH X · experimental formant controls" /></a></td>
+  <td align="center" valign="top"><strong>PITCH X · 100 factory presets</strong><br /><a href="screenshots/pitch-x-presets.png"><img src="screenshots/pitch-x-presets.png" width="380" alt="PITCH X · 100 factory presets" /></a></td>
+</tr>
+<tr>
+  <td align="center" valign="top"><strong>PITCH X · Neon Ghost settings</strong><br /><a href="screenshots/pitch-x-settings.png"><img src="screenshots/pitch-x-settings.png" width="380" alt="PITCH X · Neon Ghost settings" /></a></td>
+  <td align="center" valign="top"></td>
+</tr>
+</table>
 
-Real FL Studio interface captures supplied by the developer. Click either screenshot to enlarge.
+**AUTO MASTER X:** three analysis modes, seven-band adaptive EQ, reference matching, level-matched A/B, 48 presets and six plugin interface languages. [Open animated showcase](screenshots/auto-master-x-showcase.gif).
 
-### AUTO MASTER X v1.4.0 — Intelligent Mastering Engine 2.0
+**PITCH X:** automatic pitch correction, manual Graph Editor, formants, harmonies and 100 presets.
 
-Automatic mastering with three analysis modes, seven-band adaptive EQ, reference matching, level-matched A/B, 48 presets and six plugin interface languages.
-
-| Mastering complete | Intelligent analysis |
-|:---:|:---:|
-| [![Main interface](screenshots/auto-master-x-main.png)](screenshots/auto-master-x-main.png) | [![Analysis](screenshots/auto-master-x-analysis.png)](screenshots/auto-master-x-analysis.png) |
-| **Live Glass settings** | **Reference Mastering** |
-| [![Settings](screenshots/auto-master-x-settings.png)](screenshots/auto-master-x-settings.png) | [![Reference](screenshots/auto-master-x-reference.png)](screenshots/auto-master-x-reference.png) |
-
-[View animated AUTO MASTER X showcase](screenshots/auto-master-x-showcase.gif).
-
-### TRANSIENT X v1.2.2 — Advanced Multiband Transient Shaper
-
-<p align="center"><img src="screenshots/transient-x-main.png" width="960" alt="TRANSIENT X real main interface" /></p>
-
-| Presets | Settings |
-|---|---|
-| [![Presets](screenshots/transient-x-presets.png)](screenshots/transient-x-presets.png) | [![Settings](screenshots/transient-x-settings.png)](screenshots/transient-x-settings.png) |
-
-
-### PITCH X v1.4.7 — Vocal Pitch Correction
-
-<p align="center"><img src="Assets/pitch-x.png" width="220" alt="PITCH X official logo" /></p>
-
-Automatic pitch correction, manual Graph Editor, formants, harmonies and 100 presets. Included in FX HUB and available as a verified individual VST3.
-
-[**Download PITCH X v1.4.7**](https://raw.githubusercontent.com/djrusso1994/DJ-RUSSO-FX-HUB/3d44e2bbc21ac25c79565c78bdf01447906209cb/Payload/DJ%20RUSSO%20PITCH%20X.vst3)
-
-<p align="center"><a href="screenshots/pitch-x-main.png"><img src="screenshots/pitch-x-main.png" width="960" alt="PITCH X v1.4.7 — automatic vocal correction applied in FL Studio" /></a></p>
-
-| Real-time vocal analysis | Before / after correction |
-|:---:|:---:|
-| [![Vocal analysis](screenshots/pitch-x-analysis.png)](screenshots/pitch-x-analysis.png) | [![Correction results](screenshots/pitch-x-comparison.png)](screenshots/pitch-x-comparison.png) |
-| **Graph Editor — manual pitch editing** | **Formant — experimental spectral envelope** |
-| [![Graph Editor](screenshots/pitch-x-graph.png)](screenshots/pitch-x-graph.png) | [![Formant controls](screenshots/pitch-x-formant.png)](screenshots/pitch-x-formant.png) |
-| **100 factory presets** | **Neon Ghost settings** |
-| [![Preset browser](screenshots/pitch-x-presets.png)](screenshots/pitch-x-presets.png) | [![Settings](screenshots/pitch-x-settings.png)](screenshots/pitch-x-settings.png) |
-
-Actual PITCH X v1.4.7 screenshots captured by the developer in FL Studio. Click any image to enlarge it.
+</details>
 
 ## Official Remix Packs & Bonus Content
 
