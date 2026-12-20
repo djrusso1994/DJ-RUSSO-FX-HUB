@@ -67,6 +67,13 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 | Installation guide &amp; full showcase · 6:39 | Official Remix Packs download guide · 2:22 | Reverse, Stutter &amp; Sidechain in FL Studio |
 | [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) | [Watch / Guarda](https://www.youtube.com/watch?v=tDeBfcc8I7E) |
 
+
+### SIDECHAIN X v2.2.0 · Plugin walkthrough
+
+[![Watch the official DJ RUSSO SIDECHAIN X v2.2.0 tutorial](https://i.ytimg.com/vi/2MpI_sxo1Zo/hqdefault.jpg)](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s)
+
+[**Watch on YouTube / Guarda su YouTube**](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s)
+
 ## Winter Update highlights
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -182,6 +189,7 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
 | SIDECHAIN X · FX SHELL v3.0.3 | REVERSE FX · FX SHELL v3.0.3 |
 |:---:|:---:|
 | [![Sidechain X](screenshots/sidechain-x.png)](screenshots/sidechain-x.png) | [![Reverse FX](screenshots/reverse-fx.png)](screenshots/reverse-fx.png) |
+| [**Watch SIDECHAIN X v2.2.0 tutorial**](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s) |  |
 | **STUTTER FX · FX SHELL v3.0.3** | **REVERB X v1.3** |
 | [![Stutter FX](screenshots/stutter-fx.png)](screenshots/stutter-fx.png) | [![Reverb X](screenshots/reverb-x.png)](screenshots/reverb-x.png) |
 | **DELAY X v1.3** | **COMPRESSOR X v2.2** |
