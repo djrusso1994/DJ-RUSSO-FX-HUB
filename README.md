@@ -14,9 +14,9 @@
 
 [![Download FX HUB v0.8.49](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
 
-![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.49](docs/badges/v0.8.49/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) ![HUB Visits: 98](https://img.shields.io/badge/HUB%20Visits-98-39D8ED)
+![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.49](docs/badges/v0.8.49/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) ![HUB Visits](https://hits.sh/github.com/djrusso1994/DJ-RUSSO-FX-HUB/hub-visits-2026-12-20.svg?view=total&style=flat&label=HUB%20Visits&extraCount=98&color=39D8ED)
 
-<sub>Source: GitHub Traffic → Overview, 14-day snapshot as of 20 Dec 2026.</sub>
+<sub>Starting count: 98 homepage views from GitHub Traffic as of 20 Dec 2026. New hits are estimated from badge loads.</sub>
 
 **v0.8.49 · Winter Update · 13 audio tools in 11 packages**
 
