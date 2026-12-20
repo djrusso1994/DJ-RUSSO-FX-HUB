@@ -22,7 +22,7 @@
 
 ![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.49](docs/badges/v0.8.49/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) ![HUB Visits](https://hits.sh/github.com/djrusso1994/DJ-RUSSO-FX-HUB/hub-visits-2026-12-20.svg?view=total&style=flat&label=HUB%20Visits&extraCount=98&color=39D8ED)
 
-**v0.8.49 · Winter Update · 13 audio tools in 11 packages**
+**v0.8.49 · Winter Update · 13 audio tools**
 
 ![Suite progress: 13 of 15 tools — 86.7%](docs/badges/v0.8.49/suite-progress.svg)
 
@@ -79,21 +79,21 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 
 **WINTER EDITION** · What changed in v0.8.49
 
-> **Released 5 December 2026.** The Winter Update combines the new PITCH X plugin, a dedicated performance analyzer, calendar-based seasonal visuals and a creative resource library with the existing DJ RUSSO suite.
+> **Released 5 December 2026.** Try PITCH X for vocal correction, tune the HUB with the Performance Analyzer, and explore the official Remix Packs and Neon Ghost extras.
 
 | ❄ Winter visuals | 🎛 Audio production |
 |---|---|
 | Calendar-driven snow and seasonal effects, themed cursors and adjustable intensity | PITCH X v1.4.7, 100 factory presets and automatic/manual vocal correction |
 | **Performance** | **Creative extras** |
-| Optimized Liquid Glass, vector glow, adaptive animation and diagnostics | Nine official Remix Packs, floating YouTube previews, FL Studio theme and original 4K wallpaper |
+| Smoother Liquid Glass animations and tools to check performance | Nine official Remix Packs, floating YouTube previews, FL Studio theme and original 4K wallpaper |
 | **Package management** | **Documentation** |
-| Single elevated VST batch worker, individual progress and cancellable downloads | Integrated product guides, Version Manager, backup shortcuts and five interface languages |
+| Install multiple tools at once, see progress for each one and cancel downloads | Integrated product guides, Version Manager, backup shortcuts and five interface languages |
 
 ### Neon Ghost · seasonal experience
 
-The HUB automatically follows the local calendar, including Christmas, New Year, Valentine's Day, Easter, summer and Halloween. Seasonal overlays and cursors complement the original Neon Ghost design. Seasonal effect intensity is adjustable in Settings; internal developer previews are not exposed in the public build.
+The HUB automatically follows the local calendar, including Christmas, New Year, Valentine's Day, Easter, summer and Halloween. You can adjust the intensity of seasonal effects in Settings.
 
-The rendering engine reuses drawing resources, retains snow sprites, uses lighter vector halos on large surfaces, adapts effect cadence and reduces redundant theme/background work. Popup rendering, rapid mouse movement and catalog interactions were refined on the developer's Windows systems. Graphics quality remains configurable rather than guaranteeing identical performance on every PC.
+If animations feel heavy on your PC, try the Balanced or Eco graphics profile.
 
 ## Audio tools & individual downloads
 
@@ -119,7 +119,7 @@ All eleven packages below are included in FX HUB v0.8.49. Download individual Wi
 
 **Manual installation:** close your DAW, back up any existing plugin, then copy the downloaded `.vst3` file to `C:\Program Files\Common Files\VST3` (administrator permission may be required). Rescan your plugins in your DAW. METER X is a standalone Windows executable and does not belong in the VST3 folder.
 
-FX SHELL is one shared VST3 module; do not split or duplicate it. Downloads are raw binaries pinned to verified commits, not setup installers.
+Sidechain X, Reverse FX and Stutter FX install together as one VST3. The downloads in the table are individual tool files, not HUB installers.
 
 **Coming soon:** SYNTH X and VOCAL REMOVER X.
 
@@ -182,7 +182,7 @@ All HUB screenshots above were captured from the actual v0.8.48 Windows interfac
   <a href="screenshots/suite-showcase-v0.8.49-12slides.gif"><img src="screenshots/suite-showcase-v0.8.49-12slides.gif" alt="DJ RUSSO FX suite — twelve real interface slides including PITCH X" width="960" /></a>
 </p>
 
-<p align="center"><em>Audio tools showcase · Twelve real interface slides · PITCH X v1.4.7 joins the original eleven-slide suite presentation (earlier HUB capture from v0.8.43)</em></p>
+<p align="center"><em>Real screenshots of the audio tools, including PITCH X. The HUB dashboard shown is from an earlier release.</em></p>
 
 <table>
 <tr>
@@ -263,7 +263,7 @@ METER X is a portable standalone application. Sidechain X, Reverse FX and Stutte
 
 [**Browse the official Remix Pack catalog**](https://github.com/djrusso1994/DJ-RUSSO-REMIX-PACKS)
 
-Create your own versions of DJ RUSSO tracks with official stems and MIDI resources. The catalog displays cover thumbnails, pack details and direct track selection. Listen before downloading: the original track opens in a movable, resizable YouTube mini player, isolated from the main HUB process. Video availability is subject to YouTube's embedding rules.
+Create your own versions of DJ RUSSO tracks with official stems and MIDI resources. Browse the packs and preview the original track in the YouTube mini player before downloading. Some previews may be unavailable on YouTube.
 
 <details>
 <summary><b>Open the official track list</b> · Nine tracks with YouTube links</summary>
@@ -282,9 +282,9 @@ Create your own versions of DJ RUSSO tracks with official stems and MIDI resourc
 
 </details>
 
-**Download workflow:** verified ZIP files, waveform-style progress, transferred size, download speed, estimated remaining time, cancellation, extraction and folder access.
+**Downloads:** track progress, cancel a transfer or open the folder after extraction.
 
-**Submit your remix:** the HUB prepares an email with the selected track in the subject and fields for your artist name, remix title, private listening/download link and social links. Read the license included with each pack before publishing or distributing your remix; submission is not automatic permission for commercial use.
+**Submit your remix:** the HUB prepares an email for the selected track. Add your artist name and a private listening link before sending. Read the license included with each pack before publishing or distributing your remix; submission is not automatic permission for commercial use.
 
 ### FL Studio theme & wallpaper
 
@@ -302,15 +302,15 @@ Available from the HUB's performance settings and diagnostics, the standalone An
 
 | Mode | Purpose |
 |---|---|
-| **Automatic analysis** | 41 diagnostic phases covering startup, themes, graphics profiles, sliders, effects, rapid synthetic mouse input, UI activity and simulated installation |
-| **Manual recording** | Reproduce real mouse movement, popup lag or installation/removal for up to 10 minutes |
-| **Graphics optimization** | Compare measured candidate configurations, retain the current configuration when no sufficient improvement is found, or save a validated recommendation |
+| **Automatic analysis** | Check startup, graphics settings, animations and responsiveness |
+| **Manual recording** | Record up to 10 minutes while reproducing a slowdown or installation issue |
+| **Graphics optimization** | Compare graphics settings and save a recommendation if performance improves |
 | **Restore graphics** | Restore the saved pre-optimization graphics preferences |
-| **Export** | Save a local ZIP report with measurements, diagnostic traces and a graphics recommendation |
+| **Export** | Save a local ZIP report to review or share |
 
-Automatic analysis temporarily locks HUB input, mutes audio and restarts the HUB for comparable scenarios. The Analyzer remains a separate application. Real mouse input can be captured in manual mode.
+Automatic analysis temporarily pauses HUB controls and audio, then restarts the app.
 
-Measurements include CPU, GPU engine utilization (when available), process memory, WPF callback intervals, dispatcher latency and input-to-render callback timing. These measurements are not direct monitor-presented FPS. Automatic installation tests simulate workload; they do not prove every real installation case.
+The report shows CPU, GPU (when available), memory and responsiveness. It does not measure the frame rate displayed on your monitor.
 
 ### Graphics and personalization
 
@@ -332,7 +332,7 @@ Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern
 
 - Browse, search and filter the full catalog, with installed, missing and conflict indicators.
 - Install or remove packages individually or in a batch. Shared FX SHELL installs all three included effects through one VST3 module.
-- Bulk VST operations use one elevated worker with per-package progress. Download individual packages without installing the complete suite; stop an active transfer and clean up its temporary file.
+- See progress for each package. You can also download tools individually and cancel active transfers.
 - Detect VSTs, verify package integrity, inspect installation reports and open the standard VST3 folder.
 - Check for official HUB updates through GitHub Releases. Version Manager displays installed HUB and bundled tool versions, opens the release archive and provides backup shortcuts. Automatic historical VST replacement and automatic VST updates are not enabled.
 
@@ -340,7 +340,7 @@ Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern
 
 - Integrated Documentation Center and interactive guide, with product controls, practical workflows and installation instructions; FX SHELL documentation covers Sidechain X, Reverse FX and Stutter FX.
 - Five HUB languages: English (default on fresh installs), Italian, Spanish, French and German.
-- Consistent Neon Ghost vector icons, localized controls, redesigned dialogs and section-based settings and guide navigation.
+- Neon Ghost styling throughout the HUB, with translated controls and guides.
 - Notification-area controls, optional original startup music **Wave Pt. II**, and the Neon Chip Player.
 
 ### Social & creator support
@@ -359,7 +359,7 @@ The project includes voluntary creator support via [Patreon](https://www.patreon
 | Professional expansion | LIMITER X, DE-ESSER X, CLIPPER X, MULTIBAND X, MODULATION X |
 | Independent content delivery | Content Manager for FL Studio themes, wallpapers, manuals, Remix Packs, presets and verified individual plugin updates |
 
-The Winter Update remains the stable public release while development and validation continue on a separate branch. Independent content and plugin updates require a future compatible HUB client; they are not yet enabled as a general feature in v0.8.49. All future tools are planned, not available for download.
+Winter Update is the current public release. The roadmap lists planned tools and updates, not downloads available today.
 
 [Read the complete development roadmap](docs/DEVELOPMENT-ROADMAP.md).
 
@@ -373,7 +373,7 @@ The Winter Update remains the stable public release while development and valida
 - Close your DAW before plugin installation/removal and back up your projects.
 - HUB updates require user confirmation and verified integrity metadata; when unavailable, the official release opens in your browser. Automatic VST3 updates are not enabled.
 - SHA-256 verifies file integrity, not malware safety. VirusTotal hash lookup does not automatically upload files. Optional manual uploads share the selected file with that service; review its privacy terms.
-- The YouTube preview uses WebView2 in a dedicated process; availability depends on the installed runtime and YouTube. Keep Windows and WebView2 up to date.
+- Online previews need WebView2 and depend on video availability on YouTube.
 - Performance reports are local until you choose to export or share them.
 
 ## FAQ — Frequently Asked Questions / Domande frequenti
@@ -530,7 +530,7 @@ Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicand
 
 **PC GUIDE / GUIDA PC** · Compare Eco, Balanced and Ultra
 
-The following configurations are indicative planning recommendations for FX HUB v0.8.49, not certified minimums or benchmark guarantees. / Le configurazioni seguenti sono indicative, non requisiti certificati né garanzie di prestazioni.
+Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per FX HUB v0.8.49, a titolo indicativo.
 
 | Component / Componente | Minimum / Minimi (Eco) | Recommended / Consigliati (Balanced) | Maximum experience / Massimi (Ultra) |
 |---|---|---|---|
@@ -543,9 +543,9 @@ The following configurations are indicative planning recommendations for FX HUB 
 | Graphics profile / Profilo grafico | Eco | Balanced / Bilanciato | Ultra Liquid Glass |
 
 - **Runtime:** .NET 8 Desktop Runtime if required by the distribution; WebView2 for online previews. Internet access for downloads, updates and online services.
-- **Audio tools:** compatible 64-bit VST3 host for plugins; METER X runs standalone. CPU and RAM needs depend on project complexity, plugin instances, sample rate and audio buffer. A dedicated GPU is not a general requirement for audio DSP.
+- **Audio tools:** compatible 64-bit VST3 host for plugins; METER X runs standalone. CPU and RAM needs depend on your project. A dedicated GPU is not required for audio processing.
 - **Future tools:** SYNTH X and VOCAL REMOVER X are not yet publicly available in this release. Their final requirements will be documented after validation; sample libraries and separation models may require additional storage and memory.
-- **Italiano:** .NET 8 Desktop Runtime se richiesto dalla distribuzione, WebView2 per le anteprime online e connessione Internet per download, aggiornamenti e servizi online. Per i plugin serve una DAW VST3 a 64 bit; METER X è standalone. Il carico audio dipende dal progetto, dalle istanze, dalla frequenza di campionamento e dal buffer. Una GPU dedicata non è generalmente necessaria per il DSP audio. I requisiti definitivi di SYNTH X e VOCAL REMOVER X saranno pubblicati dopo la validazione.
+- **Italiano:** .NET 8 Desktop Runtime se richiesto dalla distribuzione, WebView2 per le anteprime online e connessione Internet per download, aggiornamenti e servizi online. Per i plugin serve una DAW VST3 a 64 bit; METER X è standalone. Il carico audio dipende dal progetto. Per l’elaborazione audio non serve una GPU dedicata.
 - Storage figures are suggested free space for HUB and content, excluding Windows and DAW installation; actual downloads may need more. / Lo spazio indicato esclude Windows e DAW e può aumentare con i contenuti scaricati.
 - Ultra is a suggested high-end configuration, not a hardware ceiling or a guaranteed frame rate. / Ultra è una configurazione di fascia alta, non un limite hardware né una garanzia di FPS.
 
@@ -569,13 +569,11 @@ The following configurations are indicative planning recommendations for FX HUB 
 
 **IN DEVELOPMENT / IN SVILUPPO** · A look at what comes after Winter
 
-> **The next evolution is in development.**
+> DJ RUSSO FX HUB EVOLUTION is in testing, with new plugins, updates to existing tools and better performance as goals. Thank you for your support!
 >
-> I'm currently working on DJ RUSSO FX HUB EVOLUTION, with new audio plugins, major updates to existing tools, improved performance and new features. Development and testing take time, and I want to deliver a stable, high-quality experience. Please be patient and stay tuned for upcoming announcements. Thank you for your continued support!
+> **Italiano**
 >
-> **La prossima evoluzione è in sviluppo.**
->
-> Sto lavorando a DJ RUSSO FX HUB EVOLUTION, con nuovi plugin audio, importanti aggiornamenti degli strumenti esistenti, prestazioni migliorate e nuove funzionalità. Lo sviluppo e i test richiedono tempo: voglio offrirvi un'esperienza stabile e di qualità. Vi chiedo ancora un po' di pazienza. Restate sintonizzati per le prossime novità e grazie per il vostro continuo supporto!
+> DJ RUSSO FX HUB EVOLUTION è in fase di test. Sto lavorando a nuovi plugin, agli aggiornamenti degli strumenti esistenti e alle prestazioni. Grazie per il supporto!
 
 ---
 
