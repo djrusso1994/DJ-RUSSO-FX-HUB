@@ -12,7 +12,13 @@
 <img src="docs/banners/readme-holiday-2026.gif" alt="Happy Holidays from DJ RUSSO — falling snow and four wrapped gifts" width="880" />
 <!-- README-HOLIDAY-2026:END -->
 
-[![Download FX HUB v0.8.49](https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [**Release notes**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49) · [**Report an issue**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues)
+<p align="center">
+  <a href="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/tag/v0.8.49"><strong>Release notes</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-FX%20HUB%20v0.8.49-39D8ED?style=for-the-badge" alt="Download FX HUB v0.8.49" align="absmiddle" /></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues"><strong>Report an issue</strong></a>
+</p>
 
 ![Windows](https://img.shields.io/badge/Windows-x64-39D8ED) ![Framework](https://img.shields.io/badge/.NET-8-9B5DE5) [![HUB v0.8.49](docs/badges/v0.8.49/release-badge.svg)](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) ![HUB Visits](https://hits.sh/github.com/djrusso1994/DJ-RUSSO-FX-HUB/hub-visits-2026-12-20.svg?view=total&style=flat&label=HUB%20Visits&extraCount=98&color=39D8ED)
 
