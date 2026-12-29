@@ -28,11 +28,18 @@
 
 **12 VST effects + METER X standalone · SYNTH X and VOCAL REMOVER X coming soon**
 
-**QUICK NAVIGATION**
+<a name="hub-contents"></a>
 
-| 🚀 Get started | 🎛 Explore the suite | 🛟 Help & updates |
-|:---|:---|:---|
-| [Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) | [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) | [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support) · [Terms & Privacy](#terms--conditions--termini-e-condizioni) |
+**TABLE OF CONTENTS / INDICE**
+
+| Section / Sezione | Jump to / Vai a |
+|:---|:---|
+| **🚀 Get started / Inizia** | [Download & install](#hub-section-1) · [Video tutorials](#hub-section-2) · [Winter Update](#hub-section-3) · [Release history & support](#hub-section-13) |
+| **🎛 Explore / Esplora** | [Audio tools & downloads](#hub-section-4) · [HUB interface](#hub-section-5) · [Plugin gallery](#hub-section-6) · [Main features](#hub-section-9) |
+| **✨ Extras / Contenuti** | [Remix Packs & extras](#hub-section-7) · [Performance & optimization](#hub-section-8) · [Evolution roadmap](#hub-section-14) |
+| **🛡 Help & legal / Assistenza e legale** | [Compatibility & security](#hub-section-10) · [FAQ](#hub-section-11) · [System requirements](#hub-section-12) · [Terms & privacy](#hub-section-15) |
+
+[Full terms / Termini completi](TERMS.md) · [Privacy & data use / Privacy e dati](PRIVACY.md)
 
 </div>
 
@@ -43,6 +50,8 @@
 <p align="center"><em>FX HUB v0.8.48 · Neon Ghost · Real Windows interface captures · Live Glass, diagnostics, installation and interactive guide</em></p>
 
 ---
+
+<a name="hub-section-1"></a>
 
 ## Download and install
 
@@ -56,6 +65,8 @@
 2. **Open FX HUB.** Close your DAW before installing or removing VST effects.
 3. **Choose your tools.** Install a single tool or use **Install all**. Approve administrator access when requested.
 4. **Open your tools.** Rescan VST3 plugins in your DAW. Start METER X directly from the HUB.
+
+<a name="hub-section-2"></a>
 
 ## Video Tutorials
 
@@ -72,6 +83,8 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 | [![FX HUB installation and Winter Update showcase](https://i.ytimg.com/vi/hhr3f9pGwT4/hqdefault.jpg)](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [![Official Remix Packs download tutorial](https://i.ytimg.com/vi/VcFQUN89XXs/hqdefault.jpg)](https://www.youtube.com/watch?v=VcFQUN89XXs) | [![DJ RUSSO FX SHELL tutorial in FL Studio](https://i.ytimg.com/vi/tDeBfcc8I7E/hqdefault.jpg)](https://www.youtube.com/watch?v=tDeBfcc8I7E) | [![DJ RUSSO SIDECHAIN X v2.2.0 tutorial](https://i.ytimg.com/vi/2MpI_sxo1Zo/hqdefault.jpg)](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s) |
 | Installation guide &amp; full showcase | Official Remix Packs download guide | Reverse, Stutter &amp; Sidechain in FL Studio | Free VST3 · Sidechain walkthrough |
 | [Watch / Guarda](https://www.youtube.com/watch?v=hhr3f9pGwT4) | [Watch / Guarda](https://www.youtube.com/watch?v=VcFQUN89XXs) | [Watch / Guarda](https://www.youtube.com/watch?v=tDeBfcc8I7E) | [Watch / Guarda](https://www.youtube.com/watch?v=2MpI_sxo1Zo&t=19s) |
+
+<a name="hub-section-3"></a>
 
 ## Winter Update highlights
 
@@ -94,6 +107,8 @@ Guarda i tutorial ufficiali di DJ RUSSO. Clicca su un'anteprima per aprire il vi
 The HUB automatically follows the local calendar, including Christmas, New Year, Valentine's Day, Easter, summer and Halloween. You can adjust the intensity of seasonal effects in Settings.
 
 If animations feel heavy on your PC, try the Balanced or Eco graphics profile.
+
+<a name="hub-section-4"></a>
 
 ## Audio tools & individual downloads
 
@@ -124,6 +139,8 @@ Sidechain X, Reverse FX and Stutter FX install together as one VST3. The downloa
 **Coming soon:** SYNTH X and VOCAL REMOVER X.
 
 ---
+
+<a name="hub-section-5"></a>
 
 ## FX HUB interface — previous v0.8.48 captures
 
@@ -171,6 +188,8 @@ The full audio tool catalog, individual downloads, installation controls and Neo
 All HUB screenshots above were captured from the actual v0.8.48 Windows interface. Click any image to enlarge it.
 
 </details>
+
+<a name="hub-section-6"></a>
 
 ## FX HUB plugin gallery
 
@@ -255,6 +274,8 @@ METER X is a portable standalone application. Sidechain X, Reverse FX and Stutte
 
 </details>
 
+<a name="hub-section-7"></a>
+
 ## Official Remix Packs & Bonus Content
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -292,6 +313,8 @@ Create your own versions of DJ RUSSO tracks with official stems and MIDI resourc
 
 Install the original **DJ RUSSO Neon Ghost** FL Studio theme from Bonus & Extras, choose the FL Studio Themes folder and preserve existing theme files. Save the original 3840 × 2160 wallpaper separately. Select the theme from FL Studio's own settings after installation.
 
+<a name="hub-section-8"></a>
+
 ## Performance Analyzer & Auto Optimizer
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -321,6 +344,8 @@ The report shows CPU, GPU (when available), memory and responsiveness. It does n
 | **Ultra Liquid Glass** | Full Neon Ghost visual experience with adjustable effects |
 
 Three interface themes: **Neon Ghost**, **Dark Professional** and **Light Modern**. Personalize Liquid Glass, particles and seasonal intensity; inspect system performance meters and use the optional local optimizer when needed.
+
+<a name="hub-section-9"></a>
 
 ## Main features
 
@@ -363,6 +388,8 @@ Winter Update is the current public release. The roadmap lists planned tools and
 
 [Read the complete development roadmap](docs/DEVELOPMENT-ROADMAP.md).
 
+<a name="hub-section-10"></a>
+
 ## Compatibility and security
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -375,6 +402,8 @@ Winter Update is the current public release. The roadmap lists planned tools and
 - SHA-256 verifies file integrity, not malware safety. VirusTotal hash lookup does not automatically upload files. Optional manual uploads share the selected file with that service; review its privacy terms.
 - Online previews need WebView2 and depend on video availability on YouTube.
 - Performance reports are local until you choose to export or share them.
+
+<a name="hub-section-11"></a>
 
 ## FAQ — Frequently Asked Questions / Domande frequenti
 
@@ -534,6 +563,8 @@ Apri una [Issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) indicand
 
 </details>
 
+<a name="hub-section-12"></a>
+
 ## System Requirements / Requisiti di sistema
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -561,6 +592,8 @@ Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per
 
 [Official Windows 11 requirements / Requisiti ufficiali Windows 11](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements).
 
+<a name="hub-section-13"></a>
+
 ## Release history and support
 
 <p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
@@ -572,6 +605,8 @@ Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per
 | [**Latest release**](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases/latest) · [All releases](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases) | [Full changelog](CHANGELOG.txt) · [Report an issue](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/issues) |
 
 ---
+
+<a name="hub-section-14"></a>
 
 ## DJ RUSSO FX HUB — EVOLUTION · Coming Soon
 
@@ -586,6 +621,8 @@ Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per
 > DJ RUSSO FX HUB EVOLUTION è in fase di test. Sto lavorando a nuovi plugin, agli aggiornamenti degli strumenti esistenti e alle prestazioni. Grazie per il supporto!
 
 ---
+
+<a name="hub-section-15"></a>
 
 ## Terms & Conditions / Termini e condizioni
 
@@ -612,6 +649,8 @@ Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per
 <div align="center">
 
 ❄ **Happy holidays from DJ RUSSO** ❄
+
+[↑ Back to index / Torna all’indice](#hub-contents)
 
 **Made with love by DJ RUSSO 💜** · [Official downloads](https://github.com/djrusso1994/DJ-RUSSO-FX-HUB/releases)
 
