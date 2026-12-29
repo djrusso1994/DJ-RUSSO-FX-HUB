@@ -32,7 +32,7 @@
 
 | 🚀 Get started | 🎛 Explore the suite | 🛟 Help & updates |
 |:---|:---|:---|
-| [Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) | [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) | [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support) |
+| [Download](#download-and-install) · [Video Tutorials](#video-tutorials) · [Winter Update](#winter-update-highlights) | [Audio tools](#audio-tools--individual-downloads) · [Plugin gallery](#fx-hub-plugin-gallery) · [Remix Packs](#official-remix-packs--bonus-content) · [Performance](#performance-analyzer--auto-optimizer) | [FAQ](#faq--frequently-asked-questions--domande-frequenti) · [System Requirements](#system-requirements--requisiti-di-sistema) · [Support](#release-history-and-support) · [Terms & Privacy](#terms--conditions--termini-e-condizioni) |
 
 </div>
 
@@ -584,6 +584,28 @@ Suggested PC configurations for FX HUB v0.8.49. / Configurazioni consigliate per
 > **Italiano**
 >
 > DJ RUSSO FX HUB EVOLUTION è in fase di test. Sto lavorando a nuovi plugin, agli aggiornamenti degli strumenti esistenti e alle prestazioni. Grazie per il supporto!
+
+---
+
+## Terms & Conditions / Termini e condizioni
+
+<p align="center"><img src="docs/banners/neon-ghost-readme-snow-2026.gif" width="960" alt="" /></p>
+
+**LEGAL & PRIVACY / INFORMAZIONI LEGALI E PRIVACY**
+
+| English | Italiano |
+|---|---|
+| Free for personal and commercial music production, subject to the applicable product and content licences. | Utilizzo gratuito per produzioni musicali personali e commerciali, nel rispetto delle licenze di prodotto e dei contenuti. |
+| Original software, artwork and branding remain protected. Please share official download links instead of unauthorised copies. | Software originale, grafiche e marchio restano tutelati. Condividi i link ufficiali, non copie non autorizzate. |
+| Original user presets and packs may be created and shared; any future community catalogue requires review and approval. | È possibile creare e condividere preset e pacchetti originali; l'eventuale catalogo community richiede verifica e approvazione. |
+| Remix Packs have separate licences. Donating is optional. | I Remix Pack hanno licenze specifiche. Le donazioni sono facoltative. |
+| Beta and Test builds may contain bugs. Back up your work before updating. Mandatory legal rights remain unaffected. | Le versioni Beta e Test possono contenere errori. Esegui un backup prima di aggiornare. Restano salvi i diritti inderogabili. |
+
+<p align="center">
+  <a href="TERMS.md"><strong>Terms &amp; Conditions / Termini e condizioni</strong></a>
+  &nbsp;·&nbsp;
+  <a href="PRIVACY.md"><strong>Privacy &amp; Data Use / Privacy e utilizzo dei dati</strong></a>
+</p>
 
 ---
 
